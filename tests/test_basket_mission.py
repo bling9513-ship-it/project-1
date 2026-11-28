@@ -8,6 +8,8 @@
   · 오늘의 미션
       - 날짜만으로 결정(같은 날 같은 미션) · 예산/최소 품목이 정의된 목록 안 · 조건 2개가 서로 다름
       - 60일치 미션이 모두 "달성 가능"한지(최고 조합이 A등급 이상)
+      - 사과(10개 단위)처럼 비싼 품목이 낀 날은 100점(S)이 나오지 않을 수 있으므로,
+        화면에 싣는 최고 조합은 '빌더 완전탐색 결과와 같고 A등급 이상'인지를 본다.
   · 채점
       - 예산 정확도 점수 경계(1,000 / 2,000 / 4,000원)
       - 조건 미충족·최소 품목 미달 감점
@@ -193,7 +195,13 @@ def check_html(data):
         check("임베드 미션 = 빌더 계산",
               embedded["mission"] == bk.mission_for(date.fromisoformat(embedded["mission"]["date"])),
               embedded["mission"])
-        check("임베드 최고 조합 S", embedded["best"]["grade"] == "S", embedded["best"])
+        # 화면에 싣는 최고 조합이 빌더 완전탐색 결과와 같은지(가격·미션 기준) 확인하고,
+        # 달성 가능 기준(A 이상)을 넘는지 본다. 비싼 품목이 낀 날은 S가 불가능할 수 있다.
+        best = bk.best_combination(embedded["mission"], data)
+        expect_best = {key: best[key] for key in ("picks", "total", "grade", "points", "count")}
+        check("임베드 최고 조합 = 빌더 완전탐색", embedded["best"] == expect_best,
+              (embedded["best"], expect_best))
+        check("임베드 최고 조합 A 이상", embedded["best"]["grade"] in ("S", "A"), embedded["best"])
         check("임베드 규칙", embedded["rules"]["tolerance"] == 1000 and embedded["rules"]["budgetPoints"] == 60,
               embedded["rules"])
         check("공통 셸 페이지 등록", "basket" in ui_shell.PAGE_LABEL, ui_shell.PAGE_LABEL.get("basket"))
