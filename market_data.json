@@ -1,10 +1,10 @@
 {
   "meta": {
-    "collectedAt": "2026-11-28 08:57:28 KST",
-    "collectedAtIso": "2026-11-28T08:57:28+09:00",
+    "collectedAt": "2026-11-29 08:40:49 KST",
+    "collectedAtIso": "2026-11-29T08:40:49+09:00",
     "ai": {
       "used": true,
-      "analyzed": 29,
+      "analyzed": 26,
       "fallback": 0,
       "model": "k-exaone_v2.5"
     },
@@ -28,14 +28,14 @@
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
         "status": "ok",
-        "count": 5
+        "count": 2
       },
       {
         "name": "MarketWatch Top Stories",
         "kind": "뉴스",
         "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
         "status": "ok",
-        "count": 5
+        "count": 4
       },
       {
         "name": "연방준비제도 보도자료",
@@ -95,7 +95,7 @@
       "장 상태는 거래소 캘린더(휴장·조기 마감) 기준입니다. 임시 휴장·거래시간 변경은 거래소 공지를 확인하세요.",
       "일정의 한국시간은 서머타임에 따라 1시간 달라질 수 있습니다(현지 시각을 함께 적었습니다)."
     ],
-    "newsCount": 29,
+    "newsCount": 26,
     "calendarCount": 7
   },
   "sessions": {
@@ -106,8 +106,8 @@
       "marketName": "한국거래소(KRX)",
       "timezone": "Asia/Seoul",
       "tzLabel": "KST",
-      "localNow": "11-28 08:57",
-      "localDate": "2026-11-28",
+      "localNow": "11-29 08:40",
+      "localDate": "2026-11-29",
       "sessionText": "09:00~15:30",
       "earlyClose": false,
       "lastTradingDate": "2026-11-27",
@@ -119,16 +119,16 @@
       "calendarUrl": "https://www.krx.co.kr/main/main.jsp"
     },
     "global": {
-      "state": "early_closed",
-      "stateLabel": "조기 마감",
-      "reason": "13:00 ET 조기 마감",
+      "state": "holiday",
+      "stateLabel": "휴장",
+      "reason": "주말",
       "marketName": "NYSE·Nasdaq",
       "timezone": "America/New_York",
       "tzLabel": "ET",
-      "localNow": "11-27 18:57",
-      "localDate": "2026-11-27",
-      "sessionText": "09:30~13:00",
-      "earlyClose": true,
+      "localNow": "11-28 18:40",
+      "localDate": "2026-11-28",
+      "sessionText": "09:30~16:00",
+      "earlyClose": false,
       "lastTradingDate": "2026-11-27",
       "lastTradingLabel": "11월 27일(금)",
       "nextTradingDate": "2026-11-30",
@@ -195,18 +195,121 @@
     },
     "global": {
       "issues": [
-        "MarketWatch: 젠슨 황의 NVIDIA 복귀는 싫지만 내 401(k)에 도움…내가 위선자?",
-        "MarketWatch: 부모 집 정리 법적 악몽, 자녀에게 같은 고생 없이 줄이려면",
-        "CNBC: 인플레이션에 소비자 가성비 추구…블랙프라이데이에 긍정적"
+        "MarketWatch: 시장 폭락 두려워 은퇴자금 100만 달러 중 40만 달러 연금 고민",
+        "CNBC: 트럼프 지원 월드리버티파이낸셜, 토큰 50%↓ 바이낸스 탓",
+        "MarketWatch: 66세 간호사, 500달러 저축 후 은퇴 직면…누구 탓?"
       ],
       "next": [
-        "현재 조기 마감(13:00 ET 조기 마감) · 거래 시간 09:30~13:00 ET",
+        "현재 휴장(주말) · 거래 시간 09:30~16:00 ET",
         "다음 일정 12/02 시간 미정 Marvell Technology, Inc. 실적 발표",
         "그다음 일정 12/03 시간 미정 Salesforce, Inc. 실적 발표"
       ]
     }
   },
   "issues": [
+    {
+      "id": "25d754105152522b",
+      "market": "global",
+      "title": "시장 폭락 두려워 은퇴자금 100만 달러 중 40만 달러 연금 고민",
+      "titleOriginal": "I’m terrified of a market crash. Should I put $400,000 of my $1 million retirement savings into an annuity?",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "금융"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/were-in-our-50s-and-terrified-of-a-market-crash-should-we-put-400-000-of-our-1-million-retirement-savings-into-an-annuity-1943f240?mod=mw_rss_topstories",
+      "publishedKst": "11-29 07:15",
+      "analyzedBy": "cache"
+    },
+    {
+      "id": "8bd8815227902420",
+      "market": "global",
+      "title": "트럼프 지원 월드리버티파이낸셜, 토큰 50%↓ 바이낸스 탓",
+      "titleOriginal": "Trump-backed World Liberty Financial blames Binance after crypto token falls more than 50%",
+      "why": "토큰 50% 이상 하락 후 바이낸스에 책임 돌림",
+      "confidence": "원문 근거",
+      "sectors": [
+        "금융"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/11/28/trump-world-liberty-wlfi-token-binance.html",
+      "publishedKst": "11-29 06:25",
+      "analyzedBy": "exaone"
+    },
+    {
+      "id": "bf85fd7789048a46",
+      "market": "global",
+      "title": "66세 간호사, 500달러 저축 후 은퇴 직면…누구 탓?",
+      "titleOriginal": "A 66-year-old nurse is facing down retirement with just $500 saved. Who’s to blame?",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "금융"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/a-66-year-old-nurse-faces-retirement-with-just-500-saved-whos-to-blame-4249a0fd?mod=mw_rss_topstories",
+      "publishedKst": "11-29 03:03",
+      "analyzedBy": "cache"
+    },
+    {
+      "id": "cd4031b1792e4455",
+      "market": "global",
+      "title": "엔비디아 CEO 젠슨 황이 401(k) 좌우하면 위험한 시대",
+      "titleOriginal": "We are living in perilous times if Nvidia CEO Jensen Huang dictates your 401(k) balance",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체",
+        "금융"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/we-are-living-in-perilous-times-if-nvidias-jensen-huang-dictates-your-401-k-balance-e0942d1e?mod=mw_rss_topstories",
+      "publishedKst": "11-29 01:00",
+      "analyzedBy": "cache"
+    },
+    {
+      "id": "852dc45e8d3bc8e1",
+      "market": "global",
+      "title": "이란 전쟁, 향후 석유 공급 과잉 기대 흔들 수도",
+      "titleOriginal": "The Iran war could shatter rising expectations of surplus oil supply in coming months",
+      "why": "이란 전쟁이 향후 석유 공급 과잉 기대를 흔들 수 있음",
+      "confidence": "추정",
+      "sectors": [
+        "에너지·화학"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/11/28/oil-price-iran-war-strait-hormuz-surplus.html",
+      "publishedKst": "11-28 23:34",
+      "analyzedBy": "exaone"
+    },
+    {
+      "id": "f88383e48b6d362e",
+      "market": "global",
+      "title": "AI 데이터센터 붐, 미국 건설 인력에 부담",
+      "titleOriginal": "AI data center boom strains construction labor across the U.S.",
+      "why": "AI 데이터센터 붐으로 미국 건설 노동에 부담",
+      "confidence": "원문 근거",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/11/28/ai-data-center-construction-worker-shortage-texas.html",
+      "publishedKst": "11-28 23:00",
+      "analyzedBy": "exaone"
+    },
     {
       "id": "1f3e45bae58bb634",
       "market": "global",
@@ -221,25 +324,42 @@
       "sourceSection": "Top Stories",
       "official": false,
       "url": "https://www.marketwatch.com/story/i-hate-that-jensen-huang-is-back-at-nvidia-but-i-love-what-its-done-for-my-401-k-am-i-a-hypocrite-f63c0303?mod=mw_rss_topstories",
-      "publishedKst": "11-28 08:30",
+      "publishedKst": "11-28 22:30",
       "analyzedBy": "cache"
     },
     {
-      "id": "85f51d1a5ce6b340",
+      "id": "b60d47810e0e699c",
       "market": "global",
-      "title": "부모 집 정리 법적 악몽, 자녀에게 같은 고생 없이 줄이려면",
-      "titleOriginal": "Clearing out my parents’ house was a legal nightmare. How can I downsize without putting my kids through the same ordeal?",
+      "title": "사우디, 경제·안보 압박에 비전 2030 지출 조정",
+      "titleOriginal": "Saudi Arabia shifts Vision 2030 spending amid economic and security pressure",
+      "why": "경제·안보 압박 때문에 사우디가 비전 2030 지출을 조정",
+      "confidence": "원문 근거",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/11/28/saudi-arabia-vision-2030-spending.html",
+      "publishedKst": "11-28 15:00",
+      "analyzedBy": "exaone"
+    },
+    {
+      "id": "bde7edb6b7663787",
+      "market": "global",
+      "title": "아프리카 최고 부자, 대형 정유공장 IPO 추진",
+      "titleOriginal": "Africa’s richest man is taking his mega-refinery public in a blockbuster IPO",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
-        "금융"
+        "에너지·화학"
       ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
+      "source": "CNBC",
+      "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.marketwatch.com/story/clearing-out-my-parents-house-was-a-legal-nightmare-how-can-i-downsize-without-putting-my-children-through-the-same-ordeal-6537d804?mod=mw_rss_topstories",
-      "publishedKst": "11-28 08:15",
-      "analyzedBy": "cache"
+      "url": "https://www.cnbc.com/2026/11/28/dangote-refinery-oil-ipo-nigeria-africa-energy.html",
+      "publishedKst": "11-28 15:00",
+      "analyzedBy": "exaone"
     },
     {
       "id": "bd29bcaf897e9bc2",
@@ -259,23 +379,6 @@
       "analyzedBy": "cache"
     },
     {
-      "id": "9a438e849baf1153",
-      "market": "global",
-      "title": "황의 엔비디아 복귀 부각된 요동 주간, 주가 급등 상위 종목",
-      "titleOriginal": "These stocks soared the most during a wild week highlighted by Huang’s return to Nvidia",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/these-stocks-soared-the-most-during-a-wild-week-highlighted-by-huangs-return-to-nvidia-578b3f9a?mod=mw_rss_topstories",
-      "publishedKst": "11-28 05:16",
-      "analyzedBy": "cache"
-    },
-    {
       "id": "7296cc44f2f8beda",
       "market": "global",
       "title": "젠슨 황 복귀에도 AI 불안 못 달래…약세에 매수",
@@ -290,23 +393,6 @@
       "official": false,
       "url": "https://www.cnbc.com/investingclub/2026/11/27/jensen-huangs-return-did-little-to-ease-ai-jitters-we-bought-on-weakness.html",
       "publishedKst": "11-28 03:46",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "2102c26c0c11c169",
-      "market": "global",
-      "title": "이번 주 증시 랠리 뒤의 경고들",
-      "titleOriginal": "The warnings behind this week’s stock-market rally",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/the-warnings-behind-this-weeks-stock-market-rally-86e5319c?mod=mw_rss_topstories",
-      "publishedKst": "11-28 03:40",
       "analyzedBy": "cache"
     },
     {
@@ -344,21 +430,22 @@
       "analyzedBy": "cache"
     },
     {
-      "id": "bf85fd7789048a46",
+      "id": "157088bea68137cd",
       "market": "global",
-      "title": "66세 간호사, 500달러 저축 후 은퇴 직면…누구 탓?",
-      "titleOriginal": "A 66-year-old nurse is facing down retirement with just $500 saved. Who’s to blame?",
+      "title": "AI 쇼핑 에이전트 부상, 아마존 등이 성장 저해 위협",
+      "titleOriginal": "AI shopping agents are having a moment, but Amazon and a growing number of sites threaten to stunt their growth",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
-        "금융"
+        "AI·반도체",
+        "인터넷·플랫폼"
       ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
+      "source": "CNBC",
+      "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.marketwatch.com/story/a-66-year-old-nurse-faces-retirement-with-just-500-saved-whos-to-blame-4249a0fd?mod=mw_rss_topstories",
-      "publishedKst": "11-28 01:00",
-      "analyzedBy": "cache"
+      "url": "https://www.cnbc.com/2026/11/27/ai-shopping-agents-retailer-blocks.html",
+      "publishedKst": "11-28 01:43",
+      "analyzedBy": "exaone"
     },
     {
       "id": "6b6cf9b584edb42b",
@@ -494,7 +581,7 @@
       "official": false,
       "url": "https://www.cnbc.com/2026/11/27/china-chip-stocks-beijing-market-support.html",
       "publishedKst": "11-27 19:13",
-      "analyzedBy": "exaone"
+      "analyzedBy": "cache"
     },
     {
       "id": "877fa681998dce9d",
@@ -528,7 +615,7 @@
       "official": false,
       "url": "https://www.cnbc.com/2026/11/27/private-markets-retail-investors-liquidity.html",
       "publishedKst": "11-27 17:05",
-      "analyzedBy": "exaone"
+      "analyzedBy": "cache"
     },
     {
       "id": "c80494e0629fcffd",
@@ -541,7 +628,7 @@
         "매크로"
       ],
       "source": "CNBC",
-      "sourceSection": "Top News",
+      "sourceSection": "Markets",
       "official": false,
       "url": "https://www.cnbc.com/2026/11/26/pablo-hernandez-de-cos-ecb-president.html",
       "publishedKst": "11-27 15:50",
@@ -562,166 +649,28 @@
       "official": false,
       "url": "https://www.cnbc.com/2026/11/27/china-industrial-profits-october.html",
       "publishedKst": "11-27 15:09",
-      "analyzedBy": "exaone"
-    },
-    {
-      "id": "3dcdb36e6cbd20a0",
-      "market": "global",
-      "title": "할리우드 숏폼·세로 영상 진출에 마이크로드라마 앱 수익성 경쟁",
-      "titleOriginal": "Microdrama apps chase profits as Hollywood moves into short-form, vertical video",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "인터넷·플랫폼"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/11/26/micro-drama-apps-hollywood-vertical-video.html",
-      "publishedKst": "11-27 03:27",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "4dec91b281e5bb97",
-      "market": "global",
-      "title": "반도체 칩은 새로운 석유? 그 이유는",
-      "titleOriginal": "Semiconductor chips are the new oil. Here's why",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/11/26/semiconductor-chips-are-the-new-oil-heres-why.html",
-      "publishedKst": "11-27 02:52",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "f6db0c5966ba0d3a",
-      "market": "global",
-      "title": "Nvidia, GPU 구매 때 중국 렌터 배제 권고",
-      "titleOriginal": "Nvidia chip buyers told to rule out Chinese renters to purchase GPUs, sources say",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/11/26/neoclouds-nvidia-china-ai.html",
-      "publishedKst": "11-27 02:04",
-      "analyzedBy": "exaone"
-    },
-    {
-      "id": "d5644481aa3a071c",
-      "market": "global",
-      "title": "엔비디아 변동성, 단일종목 ETF 위험 드러내",
-      "titleOriginal": "Buyer beware? Nvidia's volatile swings expose risks of single-stock ETFs",
-      "why": "엔비디아의 변동성 급등락이 단일종목 ETF 위험을 드러냄",
-      "confidence": "원문 근거",
-      "sectors": [
-        "AI·반도체",
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "World Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/11/26/nvidias-volatile-swings-expose-risks-of-single-stock-etfs.html",
-      "publishedKst": "11-27 01:00",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "4daf7590242d9131",
-      "market": "global",
-      "title": "미국, 관세 인상 위협으로 무역협정 압박",
-      "titleOriginal": "U.S. tariff-hike threats pile pressure on partners to sign trade deals",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/11/26/us-tariffs-hike-trade-agreement.html",
-      "publishedKst": "11-26 21:46",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "602b47d3f4a3f080",
-      "market": "global",
-      "title": "스위스 최대 은행, 자본 확충 갈등 속 의회와 대치",
-      "titleOriginal": "Switzerland’s biggest bank set for showdown with lawmakers as capital fight intensifies amid crisis planning",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/11/26/ubs-swiss-capital-rules-finma-crisis-plan.html",
-      "publishedKst": "11-26 20:17",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "90a9b9e561d0c755",
-      "market": "global",
-      "title": "라틴아메리카, AI 구축에 필요한 구리·에너지 보유… 인프라가 관건",
-      "titleOriginal": "Latin America has the copper and energy the AI build-out needs. Infrastructure is the test",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체",
-        "에너지·화학"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/11/26/latin-america-copper-energy-ai-investment.html",
-      "publishedKst": "11-26 17:59",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "300a42d699a7f9e2",
-      "market": "global",
-      "title": "펀드매니저들 '상관관계 확대 경계, 미국 신용수익률 확보하라'",
-      "titleOriginal": "Beware higher correlation but nab high U.S. credit yields, fund managers say",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "World Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/11/26/mispricing-risk-fund-managers-ai-volatility.html",
-      "publishedKst": "11-26 14:36",
       "analyzedBy": "cache"
     }
   ],
   "sectors": [
     {
       "name": "AI·반도체",
-      "count": 12,
+      "count": 10,
       "items": [
+        {
+          "title": "엔비디아 CEO 젠슨 황이 401(k) 좌우하면 위험한 시대",
+          "source": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/we-are-living-in-perilous-times-if-nvidias-jensen-huang-dictates-your-401-k-balance-e0942d1e?mod=mw_rss_topstories"
+        },
+        {
+          "title": "AI 데이터센터 붐, 미국 건설 인력에 부담",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/11/28/ai-data-center-construction-worker-shortage-texas.html"
+        },
         {
           "title": "젠슨 황의 NVIDIA 복귀는 싫지만 내 401(k)에 도움…내가 위선자?",
           "source": "MarketWatch",
           "url": "https://www.marketwatch.com/story/i-hate-that-jensen-huang-is-back-at-nvidia-but-i-love-what-its-done-for-my-401-k-am-i-a-hypocrite-f63c0303?mod=mw_rss_topstories"
-        },
-        {
-          "title": "황의 엔비디아 복귀 부각된 요동 주간, 주가 급등 상위 종목",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/these-stocks-soared-the-most-during-a-wild-week-highlighted-by-huangs-return-to-nvidia-578b3f9a?mod=mw_rss_topstories"
-        },
-        {
-          "title": "젠슨 황 복귀에도 AI 불안 못 달래…약세에 매수",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/investingclub/2026/11/27/jensen-huangs-return-did-little-to-ease-ai-jitters-we-bought-on-weakness.html"
         }
       ]
     },
@@ -748,22 +697,22 @@
     },
     {
       "name": "금융",
-      "count": 6,
+      "count": 5,
       "items": [
         {
-          "title": "부모 집 정리 법적 악몽, 자녀에게 같은 고생 없이 줄이려면",
+          "title": "시장 폭락 두려워 은퇴자금 100만 달러 중 40만 달러 연금 고민",
           "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/clearing-out-my-parents-house-was-a-legal-nightmare-how-can-i-downsize-without-putting-my-children-through-the-same-ordeal-6537d804?mod=mw_rss_topstories"
+          "url": "https://www.marketwatch.com/story/were-in-our-50s-and-terrified-of-a-market-crash-should-we-put-400-000-of-our-1-million-retirement-savings-into-an-annuity-1943f240?mod=mw_rss_topstories"
+        },
+        {
+          "title": "트럼프 지원 월드리버티파이낸셜, 토큰 50%↓ 바이낸스 탓",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/11/28/trump-world-liberty-wlfi-token-binance.html"
         },
         {
           "title": "66세 간호사, 500달러 저축 후 은퇴 직면…누구 탓?",
           "source": "MarketWatch",
           "url": "https://www.marketwatch.com/story/a-66-year-old-nurse-faces-retirement-with-just-500-saved-whos-to-blame-4249a0fd?mod=mw_rss_topstories"
-        },
-        {
-          "title": "사모시장 접근성은 최고 수준, 그러나 엑시트는 별개",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/11/27/private-markets-retail-investors-liquidity.html"
         }
       ]
     },
@@ -785,12 +734,17 @@
     },
     {
       "name": "에너지·화학",
-      "count": 1,
+      "count": 2,
       "items": [
         {
-          "title": "라틴아메리카, AI 구축에 필요한 구리·에너지 보유… 인프라가 관건",
+          "title": "이란 전쟁, 향후 석유 공급 과잉 기대 흔들 수도",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/11/26/latin-america-copper-energy-ai-investment.html"
+          "url": "https://www.cnbc.com/2026/11/28/oil-price-iran-war-strait-hormuz-surplus.html"
+        },
+        {
+          "title": "아프리카 최고 부자, 대형 정유공장 IPO 추진",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/11/28/dangote-refinery-oil-ipo-nigeria-africa-energy.html"
         }
       ]
     },
@@ -820,20 +774,20 @@
           "url": "https://www.cnbc.com/2026/11/27/spacex-shares-musk-donations.html"
         },
         {
-          "title": "할리우드 숏폼·세로 영상 진출에 마이크로드라마 앱 수익성 경쟁",
+          "title": "AI 쇼핑 에이전트 부상, 아마존 등이 성장 저해 위협",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/11/26/micro-drama-apps-hollywood-vertical-video.html"
+          "url": "https://www.cnbc.com/2026/11/27/ai-shopping-agents-retailer-blocks.html"
         }
       ]
     },
     {
       "name": "매크로",
-      "count": 6,
+      "count": 5,
       "items": [
         {
-          "title": "이번 주 증시 랠리 뒤의 경고들",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/the-warnings-behind-this-weeks-stock-market-rally-86e5319c?mod=mw_rss_topstories"
+          "title": "사우디, 경제·안보 압박에 비전 2030 지출 조정",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/11/28/saudi-arabia-vision-2030-spending.html"
         },
         {
           "title": "트럼프, 3분기 GDP 대폭 상향 수정에 '기록적 오류' 조사 요구",
