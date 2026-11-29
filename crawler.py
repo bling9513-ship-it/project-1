@@ -1509,29 +1509,33 @@ _WATCH_JS = """
     }
 
     // ---- 저장 검색 ----
+    // 저장 형식: 각 그룹은 선택값 배열. 예전에 저장된 문자열('all'/'원티드')도 그대로 읽는다.
     function currentSearchState() {
       return {
         query: searchTerm,
-        keyword: selectedKeyword,
-        platform: selectedPlatform,
-        region: selectedRegion,
-        experience: selectedExperience,
-        deadline: selectedDeadline,
+        keyword: filterList('keyword'),
+        platform: filterList('platform'),
+        region: filterList('region'),
+        experience: filterList('experience'),
+        deadline: filterList('deadline'),
         sort: sortBy,
-        watch: selectedWatch
+        watch: filterList('watch')
       };
     }
 
     function searchLabel(state) {
       var parts = [];
       if (state.query) parts.push('"' + state.query + '"');
-      if (state.keyword && state.keyword !== 'all') parts.push(state.keyword);
-      if (state.platform && state.platform !== 'all') parts.push(state.platform);
-      if (state.region && state.region !== 'all') parts.push(state.region);
-      if (state.experience && state.experience !== 'all') parts.push(state.experience);
-      if (state.deadline === 'urgent') parts.push('마감임박');
-      else if (state.deadline === 'always') parts.push('상시');
-      if (state.watch === 'watch') parts.push('관심만');
+      var pushValues = function (value, rename) {
+        var list = Array.isArray(value) ? value : (typeof value === 'string' && value && value !== 'all' ? [value] : []);
+        list.forEach(function (item) { parts.push(rename ? rename(item) : item); });
+      };
+      pushValues(state.keyword);
+      pushValues(state.platform);
+      pushValues(state.region);
+      pushValues(state.experience);
+      pushValues(state.deadline, function (v) { return v === 'urgent' ? '마감임박' : (v === 'always' ? '상시' : v); });
+      pushValues(state.watch, function () { return '관심만'; });
       var label = parts.length ? parts.join(' · ') : '전체 조건';
       if (state.sort === 'company') label += ' · 회사명순';
       else if (state.sort === 'default') label += ' · 등록순';
@@ -1610,17 +1614,20 @@ _WATCH_JS = """
 
     function syncFilterButtons() {
       document.querySelectorAll('#keywordNav .segment-btn').forEach(function (btn) {
-        btn.classList.toggle('active', btn.getAttribute('data-kw') === selectedKeyword);
+        var kwVal = btn.getAttribute('data-kw');
+        var kwOn = kwVal === 'all' ? filterIsAll('keyword') : filterSelected('keyword', kwVal);
+        btn.classList.toggle('active', kwOn);
+        btn.setAttribute('aria-pressed', kwOn ? 'true' : 'false');
       });
       document.querySelectorAll('.filter-pill').forEach(function (pill) {
         var type = pill.getAttribute('data-filter');
+        if (!selectedFilters[type]) return;
         var value = pill.getAttribute('data-val');
-        if (type === 'platform') pill.classList.toggle('active', value === selectedPlatform);
-        else if (type === 'region') pill.classList.toggle('active', value === selectedRegion);
-        else if (type === 'experience') pill.classList.toggle('active', value === selectedExperience);
-        else if (type === 'deadline') pill.classList.toggle('active', value === selectedDeadline);
-        else if (type === 'watch') pill.classList.toggle('active', value === selectedWatch);
+        var on = value === 'all' ? filterIsAll(type) : filterSelected(type, value);
+        pill.classList.toggle('active', on);
+        pill.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      updateFilterResetButton();
     }
 
     function applySearchState(state) {
@@ -1628,12 +1635,16 @@ _WATCH_JS = """
       searchTerm = typeof state.query === 'string' ? state.query : '';
       searchInput.value = searchTerm;
       clearSearchBtn.style.display = searchTerm ? 'block' : 'none';
-      selectedKeyword = typeof state.keyword === 'string' ? state.keyword : 'all';
-      selectedPlatform = typeof state.platform === 'string' ? state.platform : 'all';
-      selectedRegion = typeof state.region === 'string' ? state.region : 'all';
-      selectedExperience = typeof state.experience === 'string' ? state.experience : 'all';
-      selectedDeadline = typeof state.deadline === 'string' ? state.deadline : 'all';
-      selectedWatch = state.watch === 'watch' ? 'watch' : 'all';
+      var restoreGroup = function (group, value) {
+        var list = Array.isArray(value) ? value : (typeof value === 'string' && value && value !== 'all' ? [value] : []);
+        selectedFilters[group] = list.filter(function (item) { return typeof item === 'string' && item && item !== 'all'; });
+      };
+      restoreGroup('keyword', state.keyword);
+      restoreGroup('platform', state.platform);
+      restoreGroup('region', state.region);
+      restoreGroup('experience', state.experience);
+      restoreGroup('deadline', state.deadline);
+      restoreGroup('watch', state.watch);
       sortBy = typeof state.sort === 'string' ? state.sort : 'deadline';
       if (sortSelect) sortSelect.value = sortBy;
       if (sortSelectMobile) sortSelectMobile.value = sortBy;
@@ -1696,6 +1707,7 @@ _WATCH_JS = """
       if (saveBtn) saveBtn.addEventListener('click', saveCurrentSearch);
       renderSavedSearches();
       updateWatchCounts();
+      syncFilterButtons();
       renderFeed();
     }
 
@@ -3077,6 +3089,23 @@ def generate_html(jobs, update_time_str):
     .ia-rail-head {{ display: none; }}
     .ia-rail-section {{ display: flex; flex-direction: column; gap: 8px; }}
     .ia-rail-label {{ font-size: 11.5px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.01em; }}
+    /* 다중 선택 안내 + 필터 초기화 (필터가 걸렸을 때만 보인다) */
+    .ia-rail-multi {{ display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }}
+    .ia-rail-hint {{ font-size: 11px; line-height: 1.4; color: var(--text-muted); }}
+    .ia-rail-reset {{
+      padding: 5px 10px;
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }}
+    .ia-rail-reset:hover {{ color: var(--text-primary); border-color: var(--border-strong); }}
+    .ia-rail-reset[hidden] {{ display: none; }}
     .ia-rail .search-input {{ padding: 9px 32px 9px 34px; font-size: 13px; }}
     .ia-rail .search-icon {{ left: 11px; }}
     .ia-rail .clear-search-btn {{ right: 8px; }}
@@ -3344,6 +3373,11 @@ def generate_html(jobs, update_time_str):
           </button>
         </div>
 
+        <div class="ia-rail-multi">
+          <p class="ia-rail-hint">같은 항목은 여러 개 함께 선택할 수 있어요.</p>
+          <button type="button" class="ia-rail-reset" id="filterResetBtn" hidden>필터 초기화</button>
+        </div>
+
         <div class="ia-rail-section">
           <p class="ia-rail-label">검색</p>
           <div class="search-box">
@@ -3501,12 +3535,37 @@ def generate_html(jobs, update_time_str):
     // 빌드 기준일(KST). 날짜 없이 'D-Day (오늘 마감)'처럼 적힌 상대 표기는 이 날짜에만 유효하다.
     const BUILD_KST_DATE = '{build_kst_date}';
 
-    let selectedKeyword = 'all';
-    let selectedPlatform = 'all';
-    let selectedRegion = 'all';
-    let selectedExperience = 'all';
-    let selectedDeadline = 'all';
-    let selectedWatch = 'all';
+    // 다중 선택(중복 선택) 필터 — 그룹 안에서는 OR, 그룹 사이는 AND.
+    // 각 그룹은 '선택된 값의 배열'이고, 빈 배열이면 '전체'와 같은 뜻이다.
+    const FILTER_GROUPS = ['keyword', 'platform', 'region', 'experience', 'deadline', 'watch'];
+    const selectedFilters = {{ keyword: [], platform: [], region: [], experience: [], deadline: [], watch: [] }};
+
+    function filterIsAll(group) {{
+      return !selectedFilters[group] || selectedFilters[group].length === 0;
+    }}
+
+    function filterSelected(group, value) {{
+      return !!(selectedFilters[group] && selectedFilters[group].indexOf(value) >= 0);
+    }}
+
+    function filterClear(group) {{
+      selectedFilters[group] = [];
+    }}
+
+    // '전체'를 누르면 그룹을 비우고, 개별 칩은 누를 때마다 켜짐/꺼짐이 토글된다.
+    // (개별 칩을 모두 꺼서 0개가 되면 '전체'가 자동으로 켜진 상태와 같다)
+    function filterToggle(group, value) {{
+      if (!selectedFilters[group]) selectedFilters[group] = [];
+      if (value === 'all') {{ selectedFilters[group] = []; return; }}
+      const at = selectedFilters[group].indexOf(value);
+      if (at >= 0) selectedFilters[group].splice(at, 1);
+      else selectedFilters[group].push(value);
+    }}
+
+    function filterList(group) {{
+      return selectedFilters[group] ? selectedFilters[group].slice() : [];
+    }}
+
     let sortBy = 'deadline';
     let searchTerm = '';
     let currentView = 'grid';
@@ -3757,7 +3816,7 @@ def generate_html(jobs, update_time_str):
         const count = regionCounts[val] || 0;
         const countEl = btn.querySelector('.filter-pill-count');
         if (countEl) countEl.textContent = count;
-        const isActive = selectedRegion === val || btn.classList.contains('active');
+        const isActive = filterSelected('region', val);
         btn.hidden = count === 0 && !isActive;
       }});
 
@@ -3775,7 +3834,7 @@ def generate_html(jobs, update_time_str):
         if (countEl) countEl.textContent = count;
         const pctEl = btn.querySelector('.xp-chip-pct');
         if (pctEl) pctEl.textContent = Math.round(count * 100 / Math.max(1, live.length)) + '%';
-        const isActive = selectedExperience === val || btn.classList.contains('active');
+        const isActive = filterSelected('experience', val);
         btn.hidden = count === 0 && !isActive;
       }});
 
@@ -3871,25 +3930,28 @@ def generate_html(jobs, update_time_str):
       updateLiveCounts();
       updateFilterBadge();
 
-      // 1. Filter
+      // 1. Filter — 같은 그룹에서 고른 값은 OR, 서로 다른 그룹 사이는 AND.
       let filtered = JOBS.filter(job => {{
-        if (selectedKeyword !== 'all' && (!job.keywords || !job.keywords.includes(selectedKeyword))) {{
+        if (!filterIsAll('keyword') && !(job.keywords || []).some(k => filterSelected('keyword', k))) {{
           return false;
         }}
-        if (selectedPlatform !== 'all' && (!job.platforms || !job.platforms.includes(selectedPlatform))) {{
+        if (!filterIsAll('platform') && !(job.platforms || []).some(p => filterSelected('platform', p))) {{
           return false;
         }}
-        if (selectedRegion !== 'all' && locGroup(job.location) !== selectedRegion) {{
+        if (!filterIsAll('region') && !filterSelected('region', locGroup(job.location))) {{
           return false;
         }}
-        if (selectedExperience !== 'all' && xpGroup(job.experience) !== selectedExperience) {{
+        if (!filterIsAll('experience') && !filterSelected('experience', xpGroup(job.experience))) {{
           return false;
         }}
         const dlMeta = getDeadlineMeta(job.deadline, job.last_seen_at, job.deadline_label);
         if (dlMeta.expired) return false;   // 현재 KST 시각 기준 이미 마감된 공고는 숨김
-        if (selectedDeadline === 'urgent' && !dlMeta.isUrgent) return false;
-        if (selectedDeadline === 'always' && !dlMeta.isAlways) return false;
-        if (selectedWatch === 'watch' && !watchlist[job.job_key]) return false;
+        if (!filterIsAll('deadline')
+          && !(filterSelected('deadline', 'urgent') && dlMeta.isUrgent)
+          && !(filterSelected('deadline', 'always') && dlMeta.isAlways)) {{
+          return false;
+        }}
+        if (filterSelected('watch', 'watch') && !watchlist[job.job_key]) return false;
 
         if (searchTerm) {{
           const term = searchTerm.toLowerCase();
@@ -4024,51 +4086,33 @@ def generate_html(jobs, update_time_str):
     }}
 
     function resetFilters() {{
-      selectedKeyword = 'all';
-      selectedPlatform = 'all';
-      selectedRegion = 'all';
-      selectedExperience = 'all';
-      selectedDeadline = 'all';
-      selectedWatch = 'all';
+      FILTER_GROUPS.forEach(group => filterClear(group));
       searchTerm = '';
       searchInput.value = '';
       clearSearchBtn.style.display = 'none';
-
-      document.querySelectorAll('#keywordNav .segment-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-kw') === 'all'));
-      document.querySelectorAll('.filter-pill[data-filter="platform"]').forEach(b => b.classList.toggle('active', b.getAttribute('data-val') === 'all'));
-      document.querySelectorAll('.filter-pill[data-filter="region"]').forEach(b => b.classList.toggle('active', b.getAttribute('data-val') === 'all'));
-      document.querySelectorAll('.filter-pill[data-filter="experience"]').forEach(b => b.classList.toggle('active', b.getAttribute('data-val') === 'all'));
-      document.querySelectorAll('.filter-pill[data-filter="deadline"]').forEach(b => b.classList.toggle('active', b.getAttribute('data-val') === 'all'));
-      document.querySelectorAll('.filter-pill[data-filter="watch"]').forEach(b => b.classList.toggle('active', b.getAttribute('data-val') === 'all'));
-
+      syncFilterButtons();
       renderFeed();
     }}
 
     // Event Listeners
+    // 키워드 칩 — 같은 그룹에서 여러 개를 함께 고를 수 있다(OR).
     document.querySelectorAll('#keywordNav .segment-btn').forEach(btn => {{
       btn.addEventListener('click', () => {{
-        document.querySelectorAll('#keywordNav .segment-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        selectedKeyword = btn.getAttribute('data-kw');
+        filterToggle('keyword', btn.getAttribute('data-kw'));
+        syncFilterButtons();
         renderFeed();
       }});
     }});
 
+    // 지역·경력·플랫폼·마감·관심 칩 — 누를 때마다 선택/해제가 토글된다.
+    // 경력 현황 바의 경력 칩(.xp-chip)과 모바일 필터 시트의 같은 칩도 한 상태를 공유한다.
     document.querySelectorAll('.filter-pill').forEach(pill => {{
       pill.addEventListener('click', () => {{
         const filterType = pill.getAttribute('data-filter');
-        const val = pill.getAttribute('data-val');
-        document.querySelectorAll(`.filter-pill[data-filter="${{filterType}}"]`).forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
-
-        if (filterType === 'platform') selectedPlatform = val;
-        if (filterType === 'region') selectedRegion = val;
-        if (filterType === 'experience') selectedExperience = val;
-        if (filterType === 'deadline') selectedDeadline = val;
-        if (filterType === 'watch') selectedWatch = val;
-        renderFeed();
-        // 현황 바 요약 칩과 좌측 레일 칩이 같은 필터 상태를 함께 보여 주도록 맞춘다.
+        if (!selectedFilters[filterType]) return;
+        filterToggle(filterType, pill.getAttribute('data-val'));
         syncFilterButtons();
+        renderFeed();
       }});
     }});
 
@@ -4147,18 +4191,23 @@ def generate_html(jobs, update_time_str):
     const filterOpenBtn = document.getElementById('filterOpenBtn');
     const filterCloseBtn = document.getElementById('filterCloseBtn');
     const filterApplyBtn = document.getElementById('filterApplyBtn');
+    const filterResetBtn = document.getElementById('filterResetBtn');
     const sortSelectMobile = document.getElementById('sortSelectMobile');
 
+    // 필터 배지는 '선택한 조건의 개수'다(한 그룹에서 둘을 고르면 2).
     function activeFilterCount() {{
       let n = 0;
-      if (selectedPlatform !== 'all') n += 1;
-      if (selectedRegion !== 'all') n += 1;
-      if (selectedExperience !== 'all') n += 1;
-      if (selectedDeadline !== 'all') n += 1;
-      if (selectedKeyword !== 'all') n += 1;
-      if (selectedWatch === 'watch') n += 1;
+      FILTER_GROUPS.forEach(group => {{ n += selectedFilters[group] ? selectedFilters[group].length : 0; }});
       if (searchTerm) n += 1;
       return n;
+    }}
+
+    // 필터가 하나라도 걸렸을 때만 '필터 초기화' 버튼을 보여 준다.
+    function updateFilterResetButton() {{
+      const btn = document.getElementById('filterResetBtn');
+      if (!btn) return;
+      const n = activeFilterCount();
+      btn.hidden = n === 0;
     }}
 
     function updateFilterBadge() {{
@@ -4168,6 +4217,7 @@ def generate_html(jobs, update_time_str):
         badge.textContent = n;
         badge.classList.toggle('is-zero', n === 0);
       }}
+      updateFilterResetButton();
       const applyCount = document.getElementById('filterApplyCount');
       if (applyCount) {{
         const el = document.getElementById('matchCount');
@@ -4209,6 +4259,7 @@ def generate_html(jobs, update_time_str):
     }}
     if (filterCloseBtn) filterCloseBtn.addEventListener('click', closeFilterSheet);
     if (filterApplyBtn) filterApplyBtn.addEventListener('click', closeFilterSheet);
+    if (filterResetBtn) filterResetBtn.addEventListener('click', resetFilters);
     if (filterBackdrop) filterBackdrop.addEventListener('click', closeFilterSheet);
 
     if (sortSelectMobile) {{
