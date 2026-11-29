@@ -1344,6 +1344,22 @@ JS = """
   expanded = defaultExpanded();
   openFromHash();
   apply();
+
+  // 해시로 바로 들어오면 브라우저의 조각 스크롤이 패널 카드를 밀어 제목을 가리므로 한 번 되돌린다.
+  function resetPanelScroll() {
+    var pc = panel ? panel.querySelector('.inc-panel-card') : null;
+    if (!pc || !panel || panel.hidden) return;
+    pc.scrollTop = 0;
+  }
+  if (panel && !panel.hidden) {
+    resetPanelScroll();
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(function () {
+        resetPanelScroll();
+        window.setTimeout(resetPanelScroll, 60);
+      });
+    }
+  }
 })();
 """
 
