@@ -165,7 +165,7 @@ def vector_counts(incidents, vector_types):
 
 
 def years_of(incidents):
-    """연도 필터는 '처분·공개가 확인된 해'가 아니라 '사고가 일어난 해'를 쓴다.
+    """연도 필터의 기본값은 '사고가 일어난 해'다.
     연도만 알려진 사고도 같은 기준으로 센다."""
     years = set()
     for inc in incidents:
@@ -173,6 +173,49 @@ def years_of(incidents):
         if d:
             years.add(int(d[:4]))
     return sorted(years, reverse=True)
+
+
+def event_date_of(inc):
+    """처분·공개일 기준의 대표 날짜.
+
+    결정일(decision_date)과 공개일(disclosed_date) 중 더 늦은 날짜를 쓴다. 둘 다 없으면
+    (None, 'unknown', None)을 돌려주고 연도 그룹에서는 '0000'(연도 미확인)으로 묶는다.
+    반환값은 (날짜, 정밀도, 표기 접두어)이며 접두어는 '처분' 또는 '공개'다.
+    """
+    candidates = []
+    if inc.get("decision_date") and inc.get("decision_precision", "unknown") != "unknown":
+        candidates.append((inc["decision_date"], inc.get("decision_precision", "day"), "처분"))
+    if inc.get("disclosed_date") and inc.get("disclosed_precision", "unknown") != "unknown":
+        candidates.append((inc["disclosed_date"], inc.get("disclosed_precision", "day"), "공개"))
+    if not candidates:
+        return None, "unknown", None
+    return max(candidates, key=lambda item: item[0])
+
+
+def event_year_of(inc):
+    date, _precision, _kind = event_date_of(inc)
+    return date[:4] if date else "0000"
+
+
+def event_date_label(inc):
+    date, precision, kind = event_date_of(inc)
+    if not date:
+        return "처분·공개일 미확인"
+    if not kind:
+        return "처분·공개일 미확인"
+    return "%s %s" % (kind, fmt_date(date, precision))
+
+
+def year_counts(incidents, basis):
+    """연도 기준별 연도 칩 건수(내림차순 정렬된 dict)."""
+    counts = {}
+    for inc in incidents:
+        year = (inc.get("occurred_date") or "0000")[:4] if basis == "occurred" else event_year_of(inc)
+        counts[year] = counts.get(year, 0) + 1
+    ordered = sorted((y for y in counts if y != "0000"), key=int, reverse=True)
+    if counts.get("0000"):
+        ordered.append("0000")
+    return {y: counts[y] for y in ordered}
 
 
 # ---------------------------------------------------------------------------
@@ -190,10 +233,20 @@ def source_link(label, url, date=None, extra_class=""):
 
 
 def render_filters(data, incidents):
-    """검색창만 먼저 감싼다(칩 필터는 render_filter_rows)."""
-    return render_search()
-    rows.append(render_search())
-    return "".join(rows)
+    """검색창과 연도 기준 전환 토글(칩 필터는 render_filter_rows)."""
+    return render_search() + render_basis_toggle()
+
+
+def render_basis_toggle():
+    """연도 그룹·필터를 '발생일'과 '처분·공개일' 중 무엇으로 묶을지 고르는 토글."""
+    return ('<div class="inc-filter-row inc-basis-row">'
+            '<span class="inc-filter-label" id="incBasisLabel">연도 기준</span>'
+            '<div class="inc-basis" role="group" aria-labelledby="incBasisLabel">'
+            '<button type="button" class="inc-basis-btn is-active" data-basis="occurred" aria-pressed="true">발생일 기준</button>'
+            '<button type="button" class="inc-basis-btn" data-basis="event" aria-pressed="false">처분·공개일 기준</button>'
+            '</div>'
+            '<span class="inc-basis-hint" id="incBasisHint">처분·공개일 기준을 고르면 2026년에 처분·공시된 사건까지 2026년으로 묶입니다</span>'
+            '</div>')
 
 
 def render_filter_rows(data, incidents):
@@ -281,6 +334,7 @@ def search_text(inc, meta=None):
 
 def render_card(inc, meta=None):
     year = (inc.get("occurred_date") or "0000")[:4]
+    event_year = event_year_of(inc)
     region = REGION_LABEL.get(inc["region"], inc["region"])
     first_pen = (inc.get("penalties") or [{}])[0]
     pen_text = ""
@@ -294,24 +348,30 @@ def render_card(inc, meta=None):
         pen_text = '<span class="inc-card-pen is-none">처분 금액 미확인</span>'
     return (
         '<button type="button" class="inc-card" data-incident="{id}" data-year="{year}" '
+        'data-year-event="{event_year}" data-date-occ="{date_raw}" data-date-event="{event_raw}" '
         'data-region="{region_key}" data-vector="{vector}" data-incident-status="{istatus}" '
         'data-regulatory-status="{rstatus}" data-category="{category}" data-search="{search}" '
         'aria-haspopup="dialog" aria-label="{org} 상세 열기">'
         '<span class="inc-card-top"><span class="inc-card-org">{org}</span>'
         '<span class="inc-card-region">{region}</span></span>'
         '<span class="inc-card-title">{headline}</span>'
-        '<span class="inc-card-meta"><span class="inc-card-date">{date}</span>'
+        '<span class="inc-card-meta"><span class="inc-card-date">'
+        '<span class="inc-card-date-occ">{date}</span>'
+        '<span class="inc-card-date-event" hidden>{event_label}</span></span>'
         '{ibadge}{rbadge}</span>'
         '{pen}'
         '<span class="inc-card-more">상세·근거 보기</span>'
         '</button>'
     ).format(
-        id=e(inc["incident_id"]), year=e(year), region_key=e(inc["region"]), vector=e(inc["vector_type"]),
+        id=e(inc["incident_id"]), year=e(year), event_year=e(event_year), region_key=e(inc["region"]),
+        vector=e(inc["vector_type"]),
+        date_raw=e(inc.get("occurred_date") or ""), event_raw=e(event_date_of(inc)[0] or ""),
         istatus=e(inc["incident_status"]), rstatus=e(inc["regulatory_status"]),
         category=e(category_key(inc)),
         search=e(search_text(inc, meta)),
         org=e(inc["org"]), region=e(region), headline=e(inc["headline"]),
         date=e(fmt_date(inc.get("occurred_date"), inc.get("occurred_precision", "unknown"))),
+        event_label=e(event_date_label(inc)),
         ibadge=badge(inc["incident_status"], "st " + INCIDENT_CLASS.get(inc["incident_status"], "is-unknown")),
         rbadge=badge(inc["regulatory_status"], "rg " + REGULATORY_CLASS.get(inc["regulatory_status"], "is-unknown")),
         pen=pen_text,
@@ -330,7 +390,7 @@ def render_timeline(incidents, meta=None):
         label = "%s년" % year if year != "0000" else "연도 미확인"
         # 최근 연도만 처음부터 펼쳐 두고, 나머지는 접어 둔다.
         expanded = idx == 0
-        out.append('<section class="inc-year" data-year="%s">' % e(year))
+        out.append('<section class="inc-year" data-year="%s" data-basis="occurred">' % e(year))
         out.append('  <h2 class="inc-year-head">')
         out.append('    <button type="button" class="inc-year-toggle" data-year-toggle="%s" '
                    'aria-expanded="%s" aria-controls="incYearBody%s">' % (e(year), "true" if expanded else "false", e(year)))
@@ -755,6 +815,23 @@ CSS = """
     }
     .inc-search-clear:hover { color: var(--text-primary); }
     .inc-search-hint { font-size: 11px; color: var(--text-muted); }
+
+    .inc-basis-row { flex-wrap: wrap; align-items: center; }
+    .inc-basis {
+      display: inline-flex; padding: 3px; gap: 3px; border: 1px solid var(--border-default);
+      border-radius: 999px; background: var(--bg-subtle); flex: 0 1 auto;
+    }
+    .inc-basis-btn {
+      border: 0; border-radius: 999px; padding: 5px 12px; background: none;
+      color: var(--text-secondary); font-family: inherit; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: background-color 140ms ease, color 140ms ease;
+    }
+    .inc-basis-btn:hover { color: var(--text-primary); }
+    .inc-basis-btn:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+    .inc-basis-btn.is-active { background: var(--bg-surface); color: var(--accent-primary); box-shadow: var(--card-shadow); }
+    .inc-basis-hint { font-size: 11px; color: var(--text-muted); flex: 1 1 220px; min-width: 0; }
+    .inc-basis-note { font-size: 11.5px; color: var(--text-muted); }
+    .inc-card-date span[hidden] { display: none; }
     .inc-filter-toggle { display: none; }
     .inc-filter-body[hidden] { display: none; }
     .inc-stat-filter { border-color: var(--accent-primary); color: var(--accent-primary); }
@@ -1075,6 +1152,13 @@ JS = """
   var cards = Array.prototype.slice.call(document.querySelectorAll('.inc-card'));
   var years = Array.prototype.slice.call(document.querySelectorAll('.inc-year'));
   var chips = Array.prototype.slice.call(document.querySelectorAll('.inc-chip'));
+  var timelineEl = document.querySelector('.inc-timeline');
+  var basisBtns = Array.prototype.slice.call(document.querySelectorAll('.inc-basis-btn'));
+  var basisNote = document.getElementById('incBasisNote');
+  var yearChipsWrap = document.querySelector('.inc-chips[aria-labelledby="incYearLabel"]');
+  var embedded = {};
+  try { embedded = JSON.parse(document.getElementById('incData').textContent) || {}; } catch (err) { embedded = {}; }
+  var yearCounts = embedded.year_counts || { occurred: {}, event: {} };
   var countEl = document.getElementById('incCount');
   var filterCountEl = document.getElementById('incFilterCount');
   var chartFilterEl = document.getElementById('incChartFilter');
@@ -1089,20 +1173,30 @@ JS = """
   var total = cards.length;
   var state = { category: 'all', year: 'all', region: 'all', vector: 'all', incident: 'all', regulatory: 'all' };
   var query = '';
-  var expanded = {};
+  var basis = 'occurred';
+  var expanded = { occurred: {}, event: {} };
 
-  /* 최근 연도만 기본으로 펼친다. */
-  function defaultExpanded() {
+  function basisKey() { return basis === 'event' ? 'event' : 'occurred'; }
+  function expandedFor() { return expanded[basisKey()]; }
+  function cardYearValue(card) {
+    return card.getAttribute(basisKey() === 'event' ? 'data-year-event' : 'data-year') || '0000';
+  }
+  function cardDateValue(card) {
+    return card.getAttribute(basisKey() === 'event' ? 'data-date-event' : 'data-date-occ') || '';
+  }
+
+  /* 최근 연도만 기본으로 펼치고 나머지는 접어 둔다. */
+  function defaultExpandedFor(sections) {
     var next = {};
-    years.forEach(function (section) {
-      next[section.getAttribute('data-year')] = section === years[0];
+    sections.forEach(function (section, idx) {
+      next[section.getAttribute('data-year')] = idx === 0;
     });
     return next;
   }
 
   function matches(card) {
     var ok = (state.category === 'all' || card.getAttribute('data-category') === state.category)
-      && (state.year === 'all' || card.getAttribute('data-year') === state.year)
+      && (state.year === 'all' || cardYearValue(card) === state.year)
       && (state.region === 'all' || card.getAttribute('data-region') === state.region)
       && (state.vector === 'all' || card.getAttribute('data-vector') === state.vector)
       && (state.incident === 'all' || card.getAttribute('data-incident-status') === state.incident)
@@ -1135,7 +1229,8 @@ JS = """
       card.hidden = !ok;
       if (ok) {
         visible += 1;
-        perYear[card.getAttribute('data-year')] = (perYear[card.getAttribute('data-year')] || 0) + 1;
+        var key = cardYearValue(card);
+        perYear[key] = (perYear[key] || 0) + 1;
       }
     });
     var filtered = isFiltered();
@@ -1147,7 +1242,7 @@ JS = """
         // 검색·필터가 걸리면 일치하는 연도는 자동으로 펼친다.
         setYearOpen(section, has);
       } else {
-        setYearOpen(section, expanded[year] !== false);
+        setYearOpen(section, expandedFor()[year] !== false);
       }
     });
     if (countEl) countEl.textContent = filtered ? (visible + '건 / 전체 ' + total + '건') : (visible + '건');
@@ -1170,13 +1265,17 @@ JS = """
   }
 
   chips.forEach(function (chip) {
+    bindChip(chip);
+  });
+
+  function bindChip(chip) {
     chip.addEventListener('click', function () {
       var group = chip.getAttribute('data-group');
       state[group] = chip.getAttribute('data-value');
       refreshChips(group);
       apply();
     });
-  });
+  }
 
   if (resetBtn) {
     resetBtn.addEventListener('click', function () {
@@ -1185,7 +1284,7 @@ JS = """
       if (searchEl) searchEl.value = '';
       if (searchClear) searchClear.hidden = true;
       Object.keys(state).forEach(refreshChips);
-      expanded = defaultExpanded();
+      expanded[basisKey()] = defaultExpandedFor(years);
       apply();
     });
   }
@@ -1217,17 +1316,18 @@ JS = """
     });
   }
 
-  years.forEach(function (section) {
-    var toggle = section.querySelector('[data-year-toggle]');
-    if (!toggle) return;
-    var sectionYear = section.getAttribute('data-year');
-    toggle.addEventListener('click', function () {
+  if (timelineEl) {
+    timelineEl.addEventListener('click', function (event) {
+      var toggle = event.target && event.target.closest ? event.target.closest('[data-year-toggle]') : null;
+      if (!toggle || !timelineEl.contains(toggle)) return;
+      var section = toggle.closest('.inc-year');
+      if (!section) return;
       var body = section.querySelector('.inc-items');
       var open = body ? body.hidden : true;
-      expanded[sectionYear] = open;
+      expandedFor()[section.getAttribute('data-year')] = open;
       setYearOpen(section, open);
     });
-  });
+  }
 
   var filterToggle = document.getElementById('incFilterToggle');
   var filterBody = document.getElementById('incFilterBody');
@@ -1253,6 +1353,115 @@ JS = """
     filtersMq.addEventListener('change', function (event) { setFilterOpen(!event.matches); });
   }
 
+  /* ---------- 연도 기준 전환(발생일 ↔ 처분·공개일) ---------- */
+  function chipHTML(group, value, label, active, count) {
+    return '<button type="button" class="inc-chip' + (active ? ' is-active' : '') + '" data-group="' + group +
+      '" data-value="' + value + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + label +
+      (count === null || count === undefined ? '' : '<span class="inc-chip-count">' + count + '</span>') +
+      '</button>';
+  }
+
+  function rebuildYearChips() {
+    if (!yearChipsWrap) return;
+    var counts = yearCounts[basisKey()] || {};
+    var list = Object.keys(counts).filter(function (y) { return y !== '0000'; })
+      .sort(function (a, b) { return Number(b) - Number(a); });
+    if (counts['0000']) list.push('0000');
+    var html = chipHTML('year', 'all', '전체', state.year === 'all', total);
+    list.forEach(function (year) {
+      html += chipHTML('year', year, year === '0000' ? '연도 미확인' : year, state.year === year, counts[year]);
+    });
+    yearChipsWrap.innerHTML = html;
+    chips = Array.prototype.slice.call(document.querySelectorAll('.inc-chip'));
+    chips.forEach(function (chip) { bindChip(chip); });
+    refreshChips('year');
+  }
+
+  function buildTimeline() {
+    if (!timelineEl) return;
+    var groups = {};
+    cards.forEach(function (card) {
+      var key = cardYearValue(card);
+      (groups[key] = groups[key] || []).push(card);
+    });
+    var list = Object.keys(groups).filter(function (y) { return y !== '0000'; })
+      .sort(function (a, b) { return Number(b) - Number(a); });
+    if (groups['0000']) list.push('0000');
+    var frag = document.createDocumentFragment();
+    list.forEach(function (year, idx) {
+      var items = groups[year].slice().sort(function (a, b) {
+        return cardDateValue(b).localeCompare(cardDateValue(a));
+      });
+      var section = document.createElement('section');
+      section.className = 'inc-year';
+      section.setAttribute('data-year', year);
+      section.setAttribute('data-basis', basisKey());
+      var open = idx === 0;
+      var head = document.createElement('h2');
+      head.className = 'inc-year-head';
+      head.innerHTML = '<button type="button" class="inc-year-toggle" data-year-toggle="' + year +
+        '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="incYearBody' + year + '">' +
+        '<span class="inc-year-label">' + (year === '0000' ? '연도 미확인' : year + '년') + '</span>' +
+        '<span class="inc-year-count">' + items.length + '건</span>' +
+        '<span class="inc-year-hint">' + (open ? '접기' : '펼치기') + '</span>' +
+        '<svg class="inc-year-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" ' +
+        'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>' +
+        '</button>';
+      var body = document.createElement('div');
+      body.className = 'inc-items';
+      body.id = 'incYearBody' + year;
+      body.hidden = !open;
+      items.forEach(function (card) { body.appendChild(card); });
+      section.appendChild(head);
+      section.appendChild(body);
+      frag.appendChild(section);
+    });
+    timelineEl.innerHTML = '';
+    timelineEl.appendChild(frag);
+    years = Array.prototype.slice.call(timelineEl.querySelectorAll('.inc-year'));
+    var map = expandedFor();
+    years.forEach(function (section, idx) {
+      var key = section.getAttribute('data-year');
+      if (map[key] === undefined) map[key] = idx === 0;
+    });
+  }
+
+  function syncCardDates() {
+    var eventBasis = basisKey() === 'event';
+    cards.forEach(function (card) {
+      var occ = card.querySelector('.inc-card-date-occ');
+      var ev = card.querySelector('.inc-card-date-event');
+      if (occ) occ.hidden = eventBasis;
+      if (ev) ev.hidden = !eventBasis;
+    });
+  }
+
+  function setBasis(next) {
+    basis = next === 'event' ? 'event' : 'occurred';
+    basisBtns.forEach(function (btn) {
+      var on = btn.getAttribute('data-basis') === basis;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (basisNote) {
+      basisNote.textContent = basisKey() === 'event'
+        ? '타임라인·연도 필터: 처분·공개일 기준' : '타임라인·연도 필터: 발생일 기준';
+    }
+    var counts = yearCounts[basisKey()] || {};
+    if (state.year !== 'all' && !counts[state.year]) state.year = 'all';
+    buildTimeline();
+    rebuildYearChips();
+    syncCardDates();
+    apply();
+  }
+
+  basisBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (btn.getAttribute('data-basis') === basisKey()) return;
+      setBasis(btn.getAttribute('data-basis'));
+    });
+  });
+
   /* ---------- 상세 패널 ---------- */
   var focusables = [];
   function refreshFocusables() {
@@ -1269,7 +1478,7 @@ JS = """
     var card = document.querySelector('.inc-card[data-incident="' + id + '"]');
     var section = card && card.closest ? card.closest('.inc-year') : null;
     if (section) {
-      expanded[section.getAttribute('data-year')] = true;
+      expandedFor()[section.getAttribute('data-year')] = true;
       setYearOpen(section, true);
     }
     Array.prototype.slice.call(panelBody.querySelectorAll('.inc-detail')).forEach(function (el) {
@@ -1341,7 +1550,7 @@ JS = """
 
   window.addEventListener('hashchange', openFromHash);
   window.addEventListener('popstate', openFromHash);
-  expanded = defaultExpanded();
+  expanded[basisKey()] = defaultExpandedFor(years);
   openFromHash();
   apply();
 
@@ -1431,7 +1640,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <section class="inc-hero" aria-labelledby="incTitle">
       <span class="inc-eyebrow">SECURITY INCIDENT ARCHIVE</span>
       <h1 class="inc-title" id="incTitle">보안사고 아카이브</h1>
-      <p class="inc-lead">기관 처분 고지서와 공시 원문으로 확인된 국내외 침해사고와 규제·위반 사례를 한곳에 모았습니다. 사고 흐름, 처분 금액과 단계, 확인된 근거 링크를 함께 봅니다.</p>
+      <p class="inc-lead">기관 처분 고지서와 공시 원문으로 확인된 국내외 침해사고와 규제·위반 사례를 한곳에 모았습니다. 사고 흐름, 처분 금액과 단계, 확인된 근거 링크를 함께 봅니다. 2026년에 조사가 시작돼 아직 처분 전인 사건도 넣었고, 연도는 발생일과 처분·공개일 중 골라서 묶을 수 있습니다.</p>
       <div class="inc-stats">
         <span class="inc-stat">침해사고 <strong>__BREACH__</strong>건 · 규제·위반 사례 <strong>__REGULATORY__</strong>건</span>
         <span class="inc-stat">국내 <strong>__DOMESTIC__</strong> · 해외 <strong>__OVERSEAS__</strong></span>
@@ -1466,6 +1675,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     <div class="inc-result">
       <p class="inc-count" id="incCount" role="status" aria-live="polite">__TOTAL__건</p>
+      <span class="inc-basis-note" id="incBasisNote">타임라인·연도 필터: 발생일 기준</span>
       <button type="button" class="inc-reset" id="incReset">필터 초기화</button>
     </div>
 
@@ -1570,6 +1780,9 @@ def build():
         "total": len(incidents),
         "ids": [i["incident_id"] for i in incidents],
         "years": years_of(incidents),
+        "year_counts": {"occurred": year_counts(incidents, "occurred"),
+                        "event": year_counts(incidents, "event")},
+        "year_basis_default": "occurred",
         "categories": ccounts,
         "penalty_groups": [{k: g[k] for k in ("currency", "kind", "stage", "count", "sum_min", "sum_max")}
                            for g in groups],
