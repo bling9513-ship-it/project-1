@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "보안사고 아카이브",
-    "description": "공식 처분·공시 문서로 확인된 국내외 침해사고 64건과 규제·이전 위반 사례 17건(합계 81건), 그리고 일일 공시 수집 결과를 함께 보는 아카이브.",
+    "description": "공식 처분·공시 문서로 확인된 국내외 침해사고 64건과 규제·이전 위반 사례 18건(합계 82건), 그리고 일일 공시 수집 결과를 함께 보는 아카이브.",
     "curated_checked_on": "2026-11-29",
     "curated_note": "수록 81건은 2026-11-29에 기관 원문(보도자료·처분 고지서·8-K·감독기관 결정문)을 직접 열람해 확인했습니다. 원문에서 확인되지 않은 날짜·금액은 비워 두고 '미확인'으로 표시합니다. 규제·이전 위반 사례 17건은 유출·침해 없이 법령상 의무 위반으로 처분된 건으로, 침해사고 집계와 나누어 표시합니다. 국내 사례는 개인정보보호위원회 보도자료 nttId를 근거로 삼았습니다.",
     "source_policy": "기관·규제기관의 처분 문서와 공시를 1차 근거로 씁니다. 언론 보도는 사건 발견과 원문 연결에만 쓰고 본문을 저장하지 않습니다.",
@@ -7798,6 +7798,89 @@
         "애플",
         "Siri",
         "Apple"
+      ],
+      "incident_category": "regulatory"
+    },
+    {
+      "incident_id": "meta-korea-2023-consent",
+      "org": "Meta Platforms, Inc.(한국 서비스)",
+      "org_en": "Meta Platforms, Inc.",
+      "region": "domestic",
+      "country": "KR",
+      "industry": "SNS·플랫폼",
+      "case_number": null,
+      "case_number_note": "개인정보위 전체회의 의결 사안으로 공개된 사건번호가 없습니다(보도자료 nttId=8606, 2023-02-08).",
+      "vector_type": "regulatory",
+      "headline": "타사 행태정보 제공 거부하면 가입 불가 — 시정명령·과태료 660만 원",
+      "summary": "개인정보위는 2023년 2월 8일 제2회 전체회의에서 메타가 타사 행태정보 제공을 거부하면 페이스북·인스타그램에 가입·이용할 수 없도록 한 행위에 대해 시정명령과 과태료 660만 원, 공표를 의결했다. 타사 행태정보는 서비스 제공에 필요한 최소한의 개인정보가 아니므로 거부권을 보장해야 한다는 판단이다.",
+      "vector": {
+        "label": "필수 동의 형식으로 타사 행태정보 제공 강제",
+        "source_url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=8606",
+        "source_date": "2023-02-08"
+      },
+      "cause": {
+        "label": "서비스 제공에 불필요한 타사 행태정보를 필수 동의 항목으로 구성",
+        "source_url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=8606",
+        "source_date": "2023-02-08"
+      },
+      "impact": {
+        "label": "유출 없이 동의 방식·최소수집 원칙을 위반한 규제 사례",
+        "source_url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=8606",
+        "source_date": "2023-02-08"
+      },
+      "remediation": {
+        "label": "시정명령, 과태료 660만 원, 공표",
+        "source_url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=8606",
+        "source_date": "2023-02-08"
+      },
+      "occurred_date": null,
+      "occurred_precision": "unknown",
+      "discovered_date": null,
+      "discovered_precision": "unknown",
+      "disclosed_date": null,
+      "disclosed_precision": "unknown",
+      "decision_date": "2023-02-08",
+      "decision_precision": "day",
+      "incident_status": "미확인",
+      "incident_status_source_url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=8606",
+      "incident_status_checked_on": "2026-11-29",
+      "regulatory_status": "결정",
+      "regulatory_status_source_url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=8606",
+      "penalties": [
+        {
+          "kind": "과징금",
+          "currency": "KRW",
+          "amount_min": 6600000,
+          "amount_max": 6600000,
+          "stage": "결정",
+          "source_url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=8606",
+          "source_date": "2023-02-08",
+          "note": "과태료 660만 원(과징금 없음)."
+        }
+      ],
+      "stages": [
+        {
+          "key": "decision",
+          "label": "제2회 전체회의 의결",
+          "date": "2023-02-08",
+          "date_label": "2023-02-08",
+          "detail": "시정명령·과태료 660만 원·공표 의결",
+          "source_url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=8606"
+        }
+      ],
+      "sources": [
+        {
+          "label": "개인정보위 보도자료(nttId=8606)",
+          "url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=8606",
+          "date": "2023-02-08",
+          "kind": "공식"
+        }
+      ],
+      "aliases": [
+        "메타",
+        "Meta",
+        "인스타그램",
+        "페이스북"
       ],
       "incident_category": "regulatory"
     }
