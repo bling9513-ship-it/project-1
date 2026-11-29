@@ -199,7 +199,7 @@ def build_all():
     from build_security_reference_html import build as build_reference
     reference_total = build_reference()
 
-    # 36. incidents.html 재생성 (보안사고 아카이브: 검증 12건 · 일일 공시 · 처분 규모 집계)
+    # 36. incidents.html 재생성 (보안사고 아카이브: 검증 42건 · 일일 공시 · 처분 규모 집계)
     from build_incidents_html import build as build_incidents
     incidents_total = build_incidents()
 
