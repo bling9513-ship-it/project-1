@@ -7042,7 +7042,7 @@ async function checkIncidents(page, width, base) {
       domestic: cards.filter((c) => c.dataset.region === 'domestic').length,
     };
   });
-  assert.ok(baseState.total >= 75 && baseState.total <= 90, `${tag}: total ${baseState.total}`);
+  assert.ok(baseState.total >= 90 && baseState.total <= 110, `${tag}: total ${baseState.total}`);
   assert.equal(baseState.cards, baseState.total, `${tag}: cards ${baseState.cards}`);
   assert.equal(baseState.details, baseState.total, `${tag}: details ${baseState.details}`);
   assert.equal(baseState.hiddenDetails, baseState.total, `${tag}: detail must start hidden`);
@@ -7062,6 +7062,80 @@ async function checkIncidents(page, width, base) {
   const bars = await readBars();
   assert.ok(bars.bars.length > 0, `${tag}: no chart bars`);
   assert.deepEqual(bars.bars, bars.rows, `${tag}: SVG bars and table rows disagree`);
+
+  // 연도 기준 전환(발생일 ↔ 처분·공개일): 연도 칩·타임라인 그룹·카드 날짜가 함께 바뀐다
+  const sortYearsDesc = (list) => list.slice().sort((a, b) => {
+    if (a === '0000') return 1;
+    if (b === '0000') return -1;
+    return Number(b) - Number(a);
+  });
+  const embeddedYears = await page.evaluate(() => JSON.parse(document.getElementById('incData').textContent).year_counts);
+  const occurredGroups = await page.evaluate(() => Array.from(document.querySelectorAll('.inc-year')).map((s) => s.dataset.year));
+  assert.deepEqual(occurredGroups, sortYearsDesc(Object.keys(embeddedYears.occurred)), `${tag}: occurred year groups`);
+  await page.click('.inc-basis-btn[data-basis="event"]');
+  await page.waitForTimeout(220);
+  const eventBasis = await page.evaluate(() => ({
+    basis: document.querySelector('.inc-basis-btn.is-active').dataset.basis,
+    pressed: document.querySelector('.inc-basis-btn[data-basis="event"]').getAttribute('aria-pressed'),
+    note: document.getElementById('incBasisNote').textContent,
+    years: Array.from(document.querySelectorAll('.inc-year')).map((s) => s.dataset.year),
+    counts: Array.from(document.querySelectorAll('.inc-year')).map((s) => Number(s.querySelector('.inc-year-count').textContent.replace('건', ''))),
+    chips: Array.from(document.querySelectorAll('.inc-chip[data-group="year"]')).map((c) => c.dataset.value),
+    open: Array.from(document.querySelectorAll('.inc-year')).filter((s) => !s.querySelector('.inc-items').hidden).length,
+    datesSwitched: Array.from(document.querySelectorAll('.inc-card')).every((c) => {
+      const occ = c.querySelector('.inc-card-date-occ');
+      const ev = c.querySelector('.inc-card-date-event');
+      return !!occ && !!ev && occ.hidden === true && ev.hidden === false;
+    }),
+    basisVisible: document.querySelector('.inc-basis').getBoundingClientRect().width > 0,
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  }));
+  const expectedEventYears = sortYearsDesc(Object.keys(embeddedYears.event));
+  assert.equal(eventBasis.basis, 'event', `${tag}: basis not switched`);
+  assert.equal(eventBasis.pressed, 'true', `${tag}: basis aria-pressed`);
+  assert.ok(eventBasis.note.includes('처분·공개일 기준'), `${tag}: basis note ${eventBasis.note}`);
+  assert.deepEqual(eventBasis.years, expectedEventYears, `${tag}: event year groups ${eventBasis.years}`);
+  assert.deepEqual(eventBasis.chips, ['all'].concat(expectedEventYears), `${tag}: event year chips ${eventBasis.chips}`);
+  assert.equal(eventBasis.counts.reduce((a, b) => a + b, 0), baseState.total, `${tag}: event year counts`);
+  assert.equal(eventBasis.open, 1, `${tag}: event basis expanded years ${eventBasis.open}`);
+  assert.equal(eventBasis.datesSwitched, true, `${tag}: card date did not switch`);
+  assert.equal(eventBasis.basisVisible, true, `${tag}: basis toggle not visible`);
+  assert.equal(eventBasis.overflow, 0, `${tag}: overflow in event basis ${eventBasis.overflow}px`);
+
+  // 처분·공개일 기준에서 2026년으로 좁히면 2026년에 처분·공시된 사건만 남는다
+  const basisFilterToggle = page.locator('#incFilterToggle');
+  const openedForBasis = await basisFilterToggle.isVisible();
+  if (openedForBasis) await basisFilterToggle.click();
+  await page.click('.inc-chip[data-group="year"][data-value="2026"]');
+  await page.waitForTimeout(160);
+  const eventFiltered = await page.evaluate(() => ({
+    count: document.getElementById('incCount').textContent.trim(),
+    cards: Array.from(document.querySelectorAll('.inc-card')).filter((c) => !c.hidden).length,
+    years: Array.from(document.querySelectorAll('.inc-year')).filter((s) => !s.hidden).map((s) => s.dataset.year),
+    openAll: Array.from(document.querySelectorAll('.inc-year')).filter((s) => !s.hidden)
+      .every((s) => !s.querySelector('.inc-items').hidden),
+    chipsActive: document.querySelector('.inc-chip[data-group="year"][data-value="2026"]').getAttribute('aria-pressed'),
+  }));
+  assert.equal(eventFiltered.cards, embeddedYears.event['2026'], `${tag}: 2026 event filter ${eventFiltered.cards}`);
+  assert.equal(eventFiltered.count, `${embeddedYears.event['2026']}건 / 전체 ${baseState.total}건`, `${tag}: event filter count ${eventFiltered.count}`);
+  assert.deepEqual(eventFiltered.years, ['2026'], `${tag}: event filtered years ${eventFiltered.years}`);
+  assert.equal(eventFiltered.openAll, true, `${tag}: event filtered years must expand`);
+  assert.equal(eventFiltered.chipsActive, 'true', `${tag}: event year chip pressed`);
+
+  await page.click('.inc-chip[data-group="year"][data-value="all"]');
+  await page.click('.inc-basis-btn[data-basis="occurred"]');
+  await page.waitForTimeout(220);
+  if (openedForBasis) await basisFilterToggle.click();
+  const backToOccurred = await page.evaluate(() => ({
+    basis: document.querySelector('.inc-basis-btn.is-active').dataset.basis,
+    years: Array.from(document.querySelectorAll('.inc-year')).map((s) => s.dataset.year),
+    count: document.getElementById('incCount').textContent.trim(),
+    datesBack: Array.from(document.querySelectorAll('.inc-card')).every((c) => c.querySelector('.inc-card-date-occ').hidden === false),
+  }));
+  assert.equal(backToOccurred.basis, 'occurred', `${tag}: basis not restored`);
+  assert.deepEqual(backToOccurred.years, sortYearsDesc(Object.keys(embeddedYears.occurred)), `${tag}: occurred years after toggle`);
+  assert.equal(backToOccurred.count, `${baseState.total}건`, `${tag}: count after toggle ${backToOccurred.count}`);
+  assert.equal(backToOccurred.datesBack, true, `${tag}: card dates not restored`);
 
   // 키보드로 지역 필터(국내) 선택 — 일치하는 연도 그룹은 자동으로 펼쳐진다
   const filterToggle = page.locator('#incFilterToggle');
@@ -7184,6 +7258,8 @@ async function checkIncidentsLayout(page, width) {
     containerW: document.querySelector('.container').getBoundingClientRect().width,
     toggleDisplay: getComputedStyle(document.getElementById('incFilterToggle')).display,
     filterBodyHidden: document.getElementById('incFilterBody').hidden,
+    basisW: (document.querySelector('.inc-basis') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width,
+    basisRowW: document.querySelector('.inc-basis-row').getBoundingClientRect().width,
   }));
   assert.equal(state.cards, state.total, `${tag}: cards ${state.cards}`);
   assert.equal(state.visible, state.total, `${tag}: visible ${state.visible}`);
@@ -7192,6 +7268,8 @@ async function checkIncidentsLayout(page, width) {
   assert.ok(state.chartWidth <= state.boxWidth, `${tag}: chart wider than card`);
   assert.ok(state.searchH > 0 && state.searchH < 60, `${tag}: search field height ${state.searchH}`);
   assert.ok(state.searchFieldW <= state.containerW, `${tag}: search field wider than page`);
+  assert.ok(state.basisW > 0 && state.basisW <= state.containerW, `${tag}: basis toggle width ${state.basisW}`);
+  assert.ok(state.basisRowW <= state.containerW, `${tag}: basis row wider than page ${state.basisRowW}`);
   if (width <= 768) {
     assert.notEqual(state.toggleDisplay, 'none', `${tag}: filter toggle hidden on mobile`);
     assert.equal(state.filterBodyHidden, true, `${tag}: chip filters must start collapsed on mobile`);
