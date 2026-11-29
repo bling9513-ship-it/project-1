@@ -14,8 +14,13 @@
      - 카드·상세 35~45개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
      - 미확인 날짜가 임의 날짜로 채워지지 않음(None·0000년·0원 없음)
      - 검색창·연도 접기(최근 연도만 펼침)·접힌 연도 딥링크·필터 통계(전체/현재)
+     - 침해사고와 규제·위반 사례를 나눈 분류 지표·필터·차트 캡션
      - SVG 막대의 (통화·종류·단계·금액·건수)가 수치 표와 정확히 일치
      - 이모지 0 · 그라데이션 0 · 인라인 on* 핸들러 0
+  3) 원문 대조 정정(AT&T 8-K·FTC Chegg·개인정보위 빗썸)
+     - AT&T: 공개일·근거 날짜가 표지 기준일(2024-05-06)이 아닌 제출·공개일(2024-07-12)
+     - Chegg: 연방관보 동의안(2022-11-14)과 최종 명령(2023-01-26)을 나누어 기록
+     - 빗썸: 침해사고가 아닌 규제 사례로 분류, 근거는 개인정보위 보도자료(2026-06-25)
   3) 수집기(incident_crawler.py)
      - 같은 사건의 후속 공시 중복 제거, 최초 공개일/갱신일 분리
      - 서로 다른 기관의 같은 사건번호는 합치지 않음(기관 간 연결은 event_id)
@@ -79,8 +84,12 @@ def validate_incident(inc, meta):
     iid = inc.get("incident_id")
     check("incident_id %s" % iid, bool(iid) and re.match(r"^[a-z0-9][a-z0-9-]{2,}$", iid or ""), iid)
     for key in ("org", "headline", "summary", "industry", "vector_type", "region",
-                "incident_status", "regulatory_status", "stages", "sources", "penalties"):
+                "incident_status", "regulatory_status", "incident_category",
+                "stages", "sources", "penalties"):
         check("%s 필수 필드 %s" % (iid, key), key in inc, key)
+    check("%s 분류 값" % iid,
+          inc.get("incident_category") in {c["key"] for c in bih.categories_of(meta)},
+          inc.get("incident_category"))
     check("%s 지역 값" % iid, inc.get("region") in {r["key"] for r in meta["regions"]}, inc.get("region"))
     check("%s 유형 값" % iid, inc.get("vector_type") in {v["key"] for v in meta["vector_types"]},
           inc.get("vector_type"))
@@ -184,6 +193,7 @@ def check_data():
         "region": "domestic",
         "country": "KR",
         "vector_type": "system",
+        "incident_category": "breach",
         "case_number": None,
         "case_number_note": "합성 표본",
         "vector": {"label": "시스템 침해", "source_url": "https://example.org/a", "source_date": "2026-01-01"},
@@ -261,6 +271,7 @@ def check_mock_45(meta):
             "region": region,
             "country": "KR" if region == "domestic" else "US",
             "vector_type": vectors[i % len(vectors)],
+            "incident_category": "regulatory" if vectors[i % len(vectors)] == "regulatory" else "breach",
             "case_number": "MOCK-%04d" % i,
             "case_number_note": None,
             "vector": {"label": "침해", "source_url": "https://example.org/%d" % i, "source_date": "%d-02-01" % year},
@@ -299,6 +310,106 @@ def check_mock_45(meta):
     check("모의 기관별 사건번호 구분", len(keys) == 2)
 
 
+def check_source_corrections():
+    """원문 대조로 바로잡은 3건(AT&T·Chegg·빗썸)이 이전 값으로 되돌아가지 않는지 확인한다.
+
+    근거: SEC EDGAR 접수 상세(Filing Date 2024-07-12 · Period of Report 2024-05-06),
+    FTC 사건 페이지(2023-01-26 최종 Decision and Order), 개인정보위 보도자료(nttId=12196, 2026-06-25).
+    """
+    data = load("incidents_data.json")
+    by_id = {i["incident_id"]: i for i in data["incidents"]}
+
+    # 1) AT&T 8-K — 2024-05-06은 표지의 기준일, 실제 제출·공개는 2024-07-12
+    att = by_id.get("att-2024")
+    check("AT&T 수록", att is not None)
+    if att:
+        check("AT&T 공개일 2024-07-12", att.get("disclosed_date") == "2024-07-12", att.get("disclosed_date"))
+        check("AT&T 공개일 정밀도 day", att.get("disclosed_precision") == "day", att.get("disclosed_precision"))
+        for key in ("vector", "cause", "impact", "remediation"):
+            block = att.get(key) or {}
+            check("AT&T %s 근거일 2024-07-12" % key, block.get("source_date") == "2024-07-12",
+                  block.get("source_date"))
+        for src in att.get("sources") or []:
+            check("AT&T 근거 날짜 2024-07-12", src.get("date") == "2024-07-12", src.get("date"))
+        note = att.get("case_number_note") or ""
+        check("AT&T 기준일 설명에 2024-05-06", "2024-05-06" in note, note)
+        check("AT&T 요약에 제출일", "2024년 7월 12일" in (att.get("summary") or ""), (att.get("summary") or "")[:60])
+        disclosed = [s for s in att.get("stages") or [] if s.get("key") == "disclosed"]
+        check("AT&T 공시 단계 2024-07-12", len(disclosed) == 1 and disclosed[0].get("date") == "2024-07-12",
+              [s.get("date") for s in disclosed])
+        check("AT&T 공시 연기 단계 기록", any("연기" in (s.get("label") or "") for s in att.get("stages") or []),
+              [s.get("label") for s in att.get("stages") or []])
+        check("AT&T 표지 기준일을 공개일로 쓰지 않음", att.get("disclosed_date") != "2024-05-06",
+              att.get("disclosed_date"))
+        check("AT&T SEC 접수 상세 근거", any("0000732717-24-000046-index.htm" in (s.get("url") or "")
+                                             for s in att.get("sources") or []),
+              [s.get("url") for s in att.get("sources") or []])
+
+    # 2) Chegg — 2022-11-14 연방관보는 의견수렴용 동의안, 최종 명령은 2023-01-26(결정 확정)
+    chegg = by_id.get("chegg-2017")
+    check("Chegg 수록", chegg is not None)
+    if chegg:
+        check("Chegg 결정일 2023-01-26", chegg.get("decision_date") == "2023-01-26", chegg.get("decision_date"))
+        check("Chegg 규제 상태 확정", chegg.get("regulatory_status") == "확정", chegg.get("regulatory_status"))
+        urls = {s.get("url"): s.get("date") for s in chegg.get("sources") or []}
+        order_url = "https://www.ftc.gov/system/files/ftc_gov/pdf/Chegg-DecisionandOrder.pdf"
+        case_url = "https://www.ftc.gov/legal-library/browse/cases-proceedings/chegg"
+        check("Chegg 최종 명령 근거", order_url in urls, list(urls))
+        check("Chegg 최종 명령 날짜", urls.get(order_url) == "2023-01-26", urls.get(order_url))
+        check("Chegg 사건 페이지 근거", case_url in urls, list(urls))
+        check("Chegg 연방관보 동의안 근거 유지",
+              any("2022-11-14" in (s.get("date") or "") and "federalregister.gov" in (s.get("url") or "")
+                  for s in chegg.get("sources") or []), list(urls))
+        check("Chegg 사건번호 원문 표기",
+              "2023151" in (chegg.get("case_number") or "") and "C-4782" in (chegg.get("case_number") or ""),
+              chegg.get("case_number"))
+        decisions = [s for s in chegg.get("stages") or [] if s.get("key") == "decision"]
+        check("Chegg 결정 단계 2023-01-26", len(decisions) == 1 and decisions[0].get("date") == "2023-01-26",
+              [s.get("date") for s in decisions])
+        check("Chegg 제안 단계 2022-11-14 분리 기록",
+              any(s.get("date") == "2022-11-14" and s.get("key") != "decision" for s in chegg.get("stages") or []),
+              [(s.get("key"), s.get("date")) for s in chegg.get("stages") or []])
+        check("Chegg 최종 명령 설명", "2023년 1월 26일" in (chegg.get("summary") or ""),
+              (chegg.get("summary") or "")[:60])
+
+    # 3) 빗썸 — 침해사고가 아닌 국외이전 요건 위반 규제 사례, 근거는 보도자료 nttId=12196
+    bithumb = by_id.get("bithumb-2026")
+    check("빗썸 수록", bithumb is not None)
+    if bithumb:
+        check("빗썸 분류 규제 사례", bithumb.get("incident_category") == "regulatory",
+              bithumb.get("incident_category"))
+        check("빗썸 사고 상태 미확인", bithumb.get("incident_status") == "미확인", bithumb.get("incident_status"))
+        check("빗썸 결정일 2026-06-24", bithumb.get("decision_date") == "2026-06-24", bithumb.get("decision_date"))
+        for key in ("vector", "cause", "impact", "remediation"):
+            block = bithumb.get(key) or {}
+            check("빗썸 %s 근거 nttId=12196" % key, "nttId=12196" in (block.get("source_url") or ""),
+                  block.get("source_url"))
+            check("빗썸 %s 근거일 2026-06-25" % key, block.get("source_date") == "2026-06-25",
+                  block.get("source_date"))
+        blob = json.dumps(bithumb, ensure_ascii=False)
+        check("빗썸 사진뉴스(12207) 근거 제거", "nttId=12207" not in blob)
+        check("빗썸 보도자료 날짜", any(s.get("date") == "2026-06-25" for s in bithumb.get("sources") or []),
+              [(s.get("date"), s.get("url")) for s in bithumb.get("sources") or []])
+        check("빗썸 과징금 근거", all("nttId=12196" in (p.get("source_url") or "")
+                                     for p in bithumb.get("penalties") or []), bithumb.get("penalties"))
+        check("빗썸 침해사고 아님 명시", "침해" in (bithumb.get("summary") or ""), (bithumb.get("summary") or "")[-40:])
+
+    # 분류 집계: 규제 유형은 모두 규제 사례로, 나머지는 침해사고로 센다.
+    categories = bih.categories_of(data["meta"])
+    keys = {c["key"] for c in categories}
+    check("분류 정의 2종", keys == {"breach", "regulatory"}, keys)
+    missing = [i["incident_id"] for i in data["incidents"] if i.get("incident_category") not in keys]
+    check("모든 사고 분류 있음", not missing, missing)
+    misrouted = [i["incident_id"] for i in data["incidents"]
+                 if (i["vector_type"] == "regulatory") != (i.get("incident_category") == "regulatory")]
+    check("규제 유형은 규제 사례로 분류", not misrouted, misrouted)
+    counts = bih.category_counts(data["incidents"], categories)
+    check("분류 합계 일치", counts.get("breach", 0) + counts.get("regulatory", 0) == len(data["incidents"]),
+          counts)
+    check("규제 사례 4건", counts.get("regulatory") == 4, counts)
+
+
+
 def check_formatters():
     check("금액 포맷 조", bih.fmt_money(624681000000, "KRW") == "6,246억 8,100만 원",
           bih.fmt_money(624681000000, "KRW"))
@@ -332,6 +443,20 @@ def check_page():
     check("인라인 이벤트 핸들러 0", not re.search(r"\son[a-z]+\s*=", src, re.I))
     check("CSP 메타 1개", src.count("Content-Security-Policy") == 1)
     check("딥링크 앵커", all('id="incident-%s"' % i["incident_id"] in src for i in incidents))
+    check("페이지 카드 분류 속성", src.count('data-category="') == len(incidents), src.count('data-category="'))
+    categories = bih.categories_of(data["meta"])
+    counts = bih.category_counts(incidents, categories)
+    check("분류 지표(침해사고·규제 사례)",
+          '침해사고 <strong>%d</strong>건 · 규제·위반 사례 <strong>%d</strong>건'
+          % (counts["breach"], counts["regulatory"]) in src,
+            "%s / %s" % (counts.get("breach"), counts.get("regulatory")))
+    check("분류 필터 칩", 'data-group="category" data-value="regulatory"' in src)
+    caption_at = src.find('id="incVectorCap"')
+    check("유형 차트 캡션", caption_at != -1 and "규제·이전 위반" in src[caption_at:caption_at + 400],
+          src[caption_at:caption_at + 120] if caption_at != -1 else "")
+    check("규제 사례 상세 배지",
+          src.count("규제·위반 사례 · 침해사고 아님") == counts.get("regulatory", 0),
+          src.count("규제·위반 사례 · 침해사고 아님"))
     check("채용·CVE 연결", 'href="index.html"' in src and 'href="cve.html"' in src)
     check("None 누출 없음", ">None<" not in src and "None년" not in src)
     check("0원 표기 없음", "0 원" not in src)
@@ -358,6 +483,7 @@ def check_page():
     check("임베드 사고 수", embedded.get("total") == len(incidents))
     check("임베드 ID 일치", embedded.get("ids") == [i["incident_id"] for i in incidents])
     check("임베드 집계 일치", len(embedded.get("penalty_groups") or []) == len(svg_bars))
+    check("임베드 분류 집계", embedded.get("categories") == counts, embedded.get("categories"))
 
     # 검색·연도 접기·딥링크·필터 통계
     check("검색창", 'id="incSearch"' in src)
@@ -490,6 +616,7 @@ def check_crawler():
 
 def main():
     check_data()
+    check_source_corrections()
     check_formatters()
     check_page()
     check_crawler()

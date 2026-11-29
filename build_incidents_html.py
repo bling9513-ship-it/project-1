@@ -7,7 +7,8 @@
 
 화면 구성
   상단  '일일 갱신 · 최신 원문 확인' 표기(실시간 아님) + 마지막 수집 성공 시각 + 요약 지표(전체 기준·현재 필터 기준)
-  가운데 검색(회사명·별칭·사건번호·유형) + 연도·지역·유형·사고 상태·규제 상태 필터 + 연도별 타임라인 카드
+  가운데 검색(회사명·별칭·사건번호·유형) + 분류·연도·지역·유형·사고 상태·규제 상태 필터 + 연도별 타임라인 카드
+         분류 칩은 침해사고와 규제·위반 사례(유출·침해 없이 처분만 받은 건)를 나눈 집계다.
          최근 연도만 펼치고 이전 연도는 접어 둔다(검색·필터 시 일치 그룹 자동 펼침, 딥링크도 펼침)
          카드 → 상세 패널(딥링크 #incident-{id}) : 확인된 단계만 잇는 사고 흐름 SVG + 근거 링크
   하단  유형 분포와 통화별·종류·확정 단계별 처분 규모 인라인 SVG 차트 + 수치 표
@@ -37,6 +38,10 @@ CURRENCY_UNIT = {"KRW": "원", "USD": "달러", "EUR": "유로", "GBP": "파운�
 CURRENCY_ORDER = ["KRW", "USD", "EUR", "GBP"]
 REGULATORY_CLASS = {"확정": "is-final", "결정": "is-decided", "조사": "is-review",
                     "불복": "is-appeal", "미확인": "is-unknown"}
+# 분류: 침해사고(breach)와, 유출·침해 없이 처분만 받은 규제·위반 사례(regulatory)를 나눠 센다.
+CATEGORY_CLASS = {"breach": "is-cat-breach", "regulatory": "is-cat-regulatory"}
+DEFAULT_CATEGORIES = [{"key": "breach", "label": "침해사고"},
+                      {"key": "regulatory", "label": "규제·위반 사례"}]
 INCIDENT_CLASS = {"복구 확인": "is-recovered", "대응 중": "is-ongoing", "미확인": "is-unknown"}
 
 
@@ -127,6 +132,30 @@ def penalty_groups(incidents):
     return sorted(groups.values(), key=lambda g: (order.get(g["currency"], 9), g["kind"], g["stage"]))
 
 
+def categories_of(meta):
+    return meta.get("incident_categories") or DEFAULT_CATEGORIES
+
+
+def category_key(inc):
+    return inc.get("incident_category") or "breach"
+
+
+def category_label(inc, meta):
+    key = category_key(inc)
+    for c in categories_of(meta):
+        if c["key"] == key:
+            return c["label"]
+    return key
+
+
+def category_counts(incidents, categories):
+    counts = {c["key"]: 0 for c in categories}
+    for inc in incidents:
+        key = category_key(inc)
+        counts[key] = counts.get(key, 0) + 1
+    return counts
+
+
 def vector_counts(incidents, vector_types):
     counts = {v["key"]: 0 for v in vector_types}
     for inc in incidents:
@@ -180,6 +209,16 @@ def render_filter_rows(data, incidents):
                 'aria-pressed="%s">%s%s</button>'
                 % (" is-active" if active else "", group, e(value), pressed, e(label), cnt))
 
+    cats = categories_of(m)
+    ccounts = category_counts(incidents, cats)
+    rows.append('<div class="inc-filter-row" role="group" aria-label="분류 필터">'
+                '<span class="inc-filter-label" id="incCategoryLabel">분류</span>'
+                '<div class="inc-chips" role="group" aria-labelledby="incCategoryLabel">')
+    rows.append(chip("category", "all", "전체", True, len(incidents)))
+    for c in cats:
+        rows.append(chip("category", c["key"], c["label"], False, ccounts.get(c["key"], 0)))
+    rows.append('</div></div>')
+
     rows.append('<div class="inc-filter-row" role="group" aria-label="연도 필터">'
                 '<span class="inc-filter-label" id="incYearLabel">연도</span>'
                 '<div class="inc-chips" role="group" aria-labelledby="incYearLabel">')
@@ -224,17 +263,19 @@ def render_filter_rows(data, incidents):
     return "".join(rows)
 
 
-def search_text(inc):
+def search_text(inc, meta=None):
     """검색창이 찾을 수 있는 문구를 한 문자열로 모은다(회사명·영문명·별칭·사건번호·유형·업종·제목)."""
     parts = [inc.get("org"), inc.get("org_en"), inc.get("headline"), inc.get("industry"),
              inc.get("case_number"), (inc.get("vector") or {}).get("label")]
     parts.extend(inc.get("aliases") or [])
+    if meta is not None:
+        parts.append(category_label(inc, meta))
     for v in inc.get("sources") or []:
         parts.append(v.get("label"))
     return " ".join(str(p).lower() for p in parts if p)
 
 
-def render_card(inc):
+def render_card(inc, meta=None):
     year = (inc.get("occurred_date") or "0000")[:4]
     region = REGION_LABEL.get(inc["region"], inc["region"])
     first_pen = (inc.get("penalties") or [{}])[0]
@@ -250,8 +291,8 @@ def render_card(inc):
     return (
         '<button type="button" class="inc-card" data-incident="{id}" data-year="{year}" '
         'data-region="{region_key}" data-vector="{vector}" data-incident-status="{istatus}" '
-        'data-regulatory-status="{rstatus}" data-search="{search}" aria-haspopup="dialog" '
-        'aria-label="{org} 사고 상세 열기">'
+        'data-regulatory-status="{rstatus}" data-category="{category}" data-search="{search}" '
+        'aria-haspopup="dialog" aria-label="{org} 상세 열기">'
         '<span class="inc-card-top"><span class="inc-card-org">{org}</span>'
         '<span class="inc-card-region">{region}</span></span>'
         '<span class="inc-card-title">{headline}</span>'
@@ -263,7 +304,8 @@ def render_card(inc):
     ).format(
         id=e(inc["incident_id"]), year=e(year), region_key=e(inc["region"]), vector=e(inc["vector_type"]),
         istatus=e(inc["incident_status"]), rstatus=e(inc["regulatory_status"]),
-        search=e(search_text(inc)),
+        category=e(category_key(inc)),
+        search=e(search_text(inc, meta)),
         org=e(inc["org"]), region=e(region), headline=e(inc["headline"]),
         date=e(fmt_date(inc.get("occurred_date"), inc.get("occurred_precision", "unknown"))),
         ibadge=badge(inc["incident_status"], "st " + INCIDENT_CLASS.get(inc["incident_status"], "is-unknown")),
@@ -272,7 +314,7 @@ def render_card(inc):
     )
 
 
-def render_timeline(incidents):
+def render_timeline(incidents, meta=None):
     by_year = {}
     for inc in incidents:
         year = (inc.get("occurred_date") or "0000")[:4]
@@ -298,7 +340,7 @@ def render_timeline(incidents):
         out.append('  </h2>')
         out.append('  <div class="inc-items" id="incYearBody%s"%s>' % (e(year), "" if expanded else " hidden"))
         for inc in items:
-            out.append(render_card(inc))
+            out.append(render_card(inc, meta))
         out.append('  </div>')
         out.append('</section>')
     return "\n".join(out)
@@ -361,9 +403,11 @@ def render_detail(inc):
     out.append('<header class="inc-detail-head">')
     out.append('<p class="inc-detail-org">%s</p>' % e(inc["org"]))
     out.append('<h2 class="inc-detail-title">%s</h2>' % e(inc["headline"]))
-    out.append('<p class="inc-detail-badges">%s %s</p>'
-               % (badge(inc["incident_status"], "st " + INCIDENT_CLASS.get(inc["incident_status"], "is-unknown")),
-                  badge(inc["regulatory_status"], "rg " + REGULATORY_CLASS.get(inc["regulatory_status"], "is-unknown"))))
+    badges = [badge(inc["incident_status"], "st " + INCIDENT_CLASS.get(inc["incident_status"], "is-unknown")),
+              badge(inc["regulatory_status"], "rg " + REGULATORY_CLASS.get(inc["regulatory_status"], "is-unknown"))]
+    if category_key(inc) == "regulatory":
+        badges.append(badge("규제·위반 사례 · 침해사고 아님", "cat " + CATEGORY_CLASS["regulatory"]))
+    out.append('<p class="inc-detail-badges">%s</p>' % " ".join(badges))
     out.append('</header>')
     out.append('<p class="inc-detail-summary">%s</p>' % e(inc["summary"]))
     out.append('<dl class="inc-facts">')
@@ -789,6 +833,7 @@ CSS = """
     .inc-badge.is-decided { background: var(--accent-subtle); color: var(--accent-primary); border-color: var(--accent-primary); }
     .inc-badge.is-review { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
     .inc-badge.is-appeal { background: var(--no-bg); color: var(--no-text); border-color: var(--no-border); }
+    .inc-badge.is-cat-regulatory { background: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border-default); }
 
     .inc-section-title { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; margin: 40px 0 6px; }
     .inc-section-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; }
@@ -1038,7 +1083,7 @@ JS = """
   var closeBtn = document.getElementById('incPanelClose');
   var lastOpener = null;
   var total = cards.length;
-  var state = { year: 'all', region: 'all', vector: 'all', incident: 'all', regulatory: 'all' };
+  var state = { category: 'all', year: 'all', region: 'all', vector: 'all', incident: 'all', regulatory: 'all' };
   var query = '';
   var expanded = {};
 
@@ -1052,7 +1097,8 @@ JS = """
   }
 
   function matches(card) {
-    var ok = (state.year === 'all' || card.getAttribute('data-year') === state.year)
+    var ok = (state.category === 'all' || card.getAttribute('data-category') === state.category)
+      && (state.year === 'all' || card.getAttribute('data-year') === state.year)
       && (state.region === 'all' || card.getAttribute('data-region') === state.region)
       && (state.vector === 'all' || card.getAttribute('data-vector') === state.vector)
       && (state.incident === 'all' || card.getAttribute('data-incident-status') === state.incident)
@@ -1130,7 +1176,7 @@ JS = """
 
   if (resetBtn) {
     resetBtn.addEventListener('click', function () {
-      state = { year: 'all', region: 'all', vector: 'all', incident: 'all', regulatory: 'all' };
+      state = { category: 'all', year: 'all', region: 'all', vector: 'all', incident: 'all', regulatory: 'all' };
       query = '';
       if (searchEl) searchEl.value = '';
       if (searchClear) searchClear.hidden = true;
@@ -1360,9 +1406,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <section class="inc-hero" aria-labelledby="incTitle">
       <span class="inc-eyebrow">SECURITY INCIDENT ARCHIVE</span>
       <h1 class="inc-title" id="incTitle">보안사고 아카이브</h1>
-      <p class="inc-lead">기관 처분 고지서와 공시 원문으로 확인된 국내외 개인정보·보안사고를 한곳에 모았습니다. 사고 흐름, 처분 금액과 단계, 확인된 근거 링크를 함께 봅니다.</p>
+      <p class="inc-lead">기관 처분 고지서와 공시 원문으로 확인된 국내외 침해사고와 규제·위반 사례를 한곳에 모았습니다. 사고 흐름, 처분 금액과 단계, 확인된 근거 링크를 함께 봅니다.</p>
       <div class="inc-stats">
-        <span class="inc-stat">사고 <strong>__TOTAL__</strong>건</span>
+        <span class="inc-stat">침해사고 <strong>__BREACH__</strong>건 · 규제·위반 사례 <strong>__REGULATORY__</strong>건</span>
         <span class="inc-stat">국내 <strong>__DOMESTIC__</strong> · 해외 <strong>__OVERSEAS__</strong></span>
         <span class="inc-stat">규제 확정 <strong>__FINAL__</strong>건</span>
         <span class="inc-stat">공식 근거 링크 <strong>__SOURCES__</strong>개</span>
@@ -1409,6 +1455,7 @@ __TIMELINE__
     <div class="inc-charts">
       <div class="inc-chart-card">
         <h3>사고 유형 분포</h3>
+        <p class="inc-chart-cap" id="incVectorCap">__VECTOR_CAP__</p>
         __VECTOR_CHART__
         __VECTOR_TABLE__
       </div>
@@ -1423,7 +1470,7 @@ __TIMELINE__
     __FEED__
 
     <footer class="inc-footer">
-      <p>수록 사고 __TOTAL__건은 2026-11-29에 기관 원문을 직접 열람해 확인했습니다. 원문에서 확인되지 않은 날짜·금액은 비웠다거나 '미확인'으로 적었습니다.</p>
+      <p>수록 __TOTAL__건(침해사고 __BREACH__건 · 규제·위반 사례 __REGULATORY__건)은 2026-11-29에 기관 원문을 직접 열람해 확인했습니다. 원문에서 확인되지 않은 날짜·금액은 비웠다거나 '미확인'으로 적었습니다.</p>
       <p>최근 공시는 개인정보보호위원회, 미국 FTC, SEC EDGAR 8-K(Item 1.05), EDPB, 영국 ICO 공개 자료에서 매일 수집합니다. 언론 보도는 사건 발견과 원문 연결에만 쓰고 본문을 저장하지 않습니다. 취약점·보안업데이트 경보는 사고가 아니므로 넣지 않습니다.</p>
       <p><a href="cve.html">CVE 리포트</a> · <a href="security-reference.html">점검 백과사전</a> · <a href="index.html">채용공고</a></p>
     </footer>
@@ -1474,10 +1521,18 @@ def build():
     final_count = sum(1 for i in incidents if i["regulatory_status"] == "확정")
     domestic = sum(1 for i in incidents if i["region"] == "domestic")
 
+    cats = categories_of(meta)
+    ccounts = category_counts(incidents, cats)
+    breach_count = ccounts.get("breach", 0)
+    regulatory_count = ccounts.get("regulatory", 0)
     groups = penalty_groups(incidents)
     pen_chart, _ = render_penalty_chart(groups)
     vcounts = vector_counts(incidents, meta["vector_types"])
     vector_chart = render_vector_chart(vcounts, meta["vector_types"])
+    vector_cap = ("침해사고 %d건과 규제·위반 사례 %d건을 합친 %d건입니다. 유형 분포의 '규제·이전 위반'(%d건)은 "
+                  "유출·시스템 침해 없이 법령상 의무 위반으로 처분된 건이라 침해사고 건수와 따로 봅니다."
+                  % (breach_count, regulatory_count, len(incidents),
+                     vcounts.get("regulatory", 0)))
     vector_table = ('<div class="inc-table-wrap"><table class="inc-table"><thead><tr>'
                     '<th scope="col">유형</th><th scope="col">건수</th><th scope="col">비중</th></tr></thead><tbody>'
                     + "".join('<tr><td>%s</td><td class="inc-num">%d</td><td class="inc-num">%d%%</td></tr>'
@@ -1490,6 +1545,7 @@ def build():
         "total": len(incidents),
         "ids": [i["incident_id"] for i in incidents],
         "years": years_of(incidents),
+        "categories": ccounts,
         "penalty_groups": [{k: g[k] for k in ("currency", "kind", "stage", "count", "sum_min", "sum_max")}
                            for g in groups],
     }
@@ -1499,6 +1555,8 @@ def build():
             .replace("__JS__", JS)
             .replace("__META__", "일일 갱신 · 원문 확인")
             .replace("__TOTAL__", str(len(incidents)))
+            .replace("__BREACH__", str(breach_count))
+            .replace("__REGULATORY__", str(regulatory_count))
             .replace("__DOMESTIC__", str(domestic))
             .replace("__OVERSEAS__", str(len(incidents) - domestic))
             .replace("__FINAL__", str(final_count))
@@ -1509,8 +1567,9 @@ def build():
             .replace("__FEED_NOTE__", e(feed_note))
             .replace("__FILTERS__", render_filters(data, incidents))
             .replace("__FILTER_ROWS__", render_filter_rows(data, incidents))
-            .replace("__TIMELINE__", render_timeline(incidents))
+            .replace("__TIMELINE__", render_timeline(incidents, meta))
             .replace("__VECTOR_CHART__", vector_chart)
+            .replace("__VECTOR_CAP__", e(vector_cap))
             .replace("__VECTOR_TABLE__", vector_table)
             .replace("__PEN_CHART__", pen_chart)
             .replace("__PEN_TABLE__", render_penalty_table(groups))
@@ -1525,6 +1584,8 @@ def build():
 
     return {
         "incidents": len(incidents),
+        "breach": breach_count,
+        "regulatory": regulatory_count,
         "domestic": domestic,
         "overseas": len(incidents) - domestic,
         "final": final_count,
