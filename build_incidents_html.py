@@ -43,6 +43,9 @@ CATEGORY_CLASS = {"breach": "is-cat-breach", "regulatory": "is-cat-regulatory"}
 DEFAULT_CATEGORIES = [{"key": "breach", "label": "침해사고"},
                       {"key": "regulatory", "label": "규제·위반 사례"}]
 INCIDENT_CLASS = {"복구 확인": "is-recovered", "대응 중": "is-ongoing", "미확인": "is-unknown"}
+# 근거 수준: 기관·기업의 공식 원문이나 당사자 확인이 없는 보도 단계는 확인된 침해와 따로 센다.
+EVIDENCE_UNCONFIRMED = "press_unconfirmed"
+EVIDENCE_LABEL = "언론 보도 · 공식 확인 전"
 
 
 def e(value):
@@ -156,6 +159,22 @@ def category_counts(incidents, categories):
     return counts
 
 
+def unconfirmed_breach_count(incidents):
+    return sum(1 for i in incidents if is_unconfirmed_report(i) and category_key(i) == "breach")
+
+
+def category_stats_text(incidents):
+    """상단 요약의 분류별 건수. 확인 전 언론 보도는 확인된 침해사고와 따로 센다."""
+    breach = sum(1 for i in incidents if category_key(i) == "breach")
+    regulatory = sum(1 for i in incidents if category_key(i) == "regulatory")
+    unconfirmed = unconfirmed_breach_count(incidents)
+    text = "침해사고 <strong>%d</strong>건" % (breach - unconfirmed)
+    if unconfirmed:
+        text += " · 언론 보도(공식 확인 전) <strong>%d</strong>건" % unconfirmed
+    text += " · 규제·위반 사례 <strong>%d</strong>건" % regulatory
+    return text
+
+
 def vector_counts(incidents, vector_types):
     counts = {v["key"]: 0 for v in vector_types}
     for inc in incidents:
@@ -223,6 +242,21 @@ def year_counts(incidents, basis):
 # ---------------------------------------------------------------------------
 def badge(text, cls):
     return '<span class="inc-badge %s">%s</span>' % (cls, e(text))
+
+
+def evidence_level(inc):
+    return inc.get("evidence_level") or "official"
+
+
+def is_unconfirmed_report(inc):
+    """기관·기업의 공식 확인 없이 언론 보도만 있는 건인지."""
+    return evidence_level(inc) == EVIDENCE_UNCONFIRMED
+
+
+def evidence_badge(inc):
+    if not is_unconfirmed_report(inc):
+        return ""
+    return badge(EVIDENCE_LABEL, "ev is-ev-unconfirmed")
 
 
 def source_link(label, url, date=None, extra_class=""):
@@ -350,7 +384,7 @@ def render_card(inc, meta=None):
         '<button type="button" class="inc-card" data-incident="{id}" data-year="{year}" '
         'data-year-event="{event_year}" data-date-occ="{date_raw}" data-date-event="{event_raw}" '
         'data-region="{region_key}" data-vector="{vector}" data-incident-status="{istatus}" '
-        'data-regulatory-status="{rstatus}" data-category="{category}" data-search="{search}" '
+        'data-regulatory-status="{rstatus}" data-category="{category}" data-evidence="{evidence}" data-search="{search}" '
         'aria-haspopup="dialog" aria-label="{org} 상세 열기">'
         '<span class="inc-card-top"><span class="inc-card-org">{org}</span>'
         '<span class="inc-card-region">{region}</span></span>'
@@ -358,7 +392,7 @@ def render_card(inc, meta=None):
         '<span class="inc-card-meta"><span class="inc-card-date">'
         '<span class="inc-card-date-occ">{date}</span>'
         '<span class="inc-card-date-event" hidden>{event_label}</span></span>'
-        '{ibadge}{rbadge}</span>'
+        '{ibadge}{rbadge}{evbadge}</span>'
         '{pen}'
         '<span class="inc-card-more">상세·근거 보기</span>'
         '</button>'
@@ -368,12 +402,14 @@ def render_card(inc, meta=None):
         date_raw=e(inc.get("occurred_date") or ""), event_raw=e(event_date_of(inc)[0] or ""),
         istatus=e(inc["incident_status"]), rstatus=e(inc["regulatory_status"]),
         category=e(category_key(inc)),
+        evidence=e(evidence_level(inc)),
         search=e(search_text(inc, meta)),
         org=e(inc["org"]), region=e(region), headline=e(inc["headline"]),
         date=e(fmt_date(inc.get("occurred_date"), inc.get("occurred_precision", "unknown"))),
         event_label=e(event_date_label(inc)),
         ibadge=badge(inc["incident_status"], "st " + INCIDENT_CLASS.get(inc["incident_status"], "is-unknown")),
         rbadge=badge(inc["regulatory_status"], "rg " + REGULATORY_CLASS.get(inc["regulatory_status"], "is-unknown")),
+        evbadge=evidence_badge(inc),
         pen=pen_text,
     )
 
@@ -455,6 +491,7 @@ def render_flow_svg(inc):
 
 def render_detail(inc):
     stages_svg, stages = render_flow_svg(inc)
+    confirmed = not is_unconfirmed_report(inc)
     facts = [
         ("사건번호", e(inc.get("case_number") or "미확인")),
         ("발생", e(fmt_date(inc.get("occurred_date"), inc.get("occurred_precision", "unknown")))),
@@ -471,9 +508,16 @@ def render_detail(inc):
               badge(inc["regulatory_status"], "rg " + REGULATORY_CLASS.get(inc["regulatory_status"], "is-unknown"))]
     if category_key(inc) == "regulatory":
         badges.append(badge("규제·위반 사례 · 침해사고 아님", "cat " + CATEGORY_CLASS["regulatory"]))
+    if is_unconfirmed_report(inc):
+        badges.append(evidence_badge(inc))
     out.append('<p class="inc-detail-badges">%s</p>' % " ".join(badges))
     out.append('</header>')
     out.append('<p class="inc-detail-summary">%s</p>' % e(inc["summary"]))
+    if is_unconfirmed_report(inc):
+        out.append('<p class="inc-note inc-evidence-note">%s</p>'
+                   % e(inc.get("evidence_note") or "기관·기업의 공식 확인 전인 언론 보도 단계입니다."))
+    if inc.get("source_note"):
+        out.append('<p class="inc-note">%s</p>' % e(inc["source_note"]))
     out.append('<dl class="inc-facts">')
     for label, value in facts:
         out.append('<div><dt>%s</dt><dd>%s</dd></div>' % (e(label), value))
@@ -482,7 +526,9 @@ def render_detail(inc):
         out.append('<p class="inc-note">%s</p>' % e(inc["case_number_note"]))
 
     out.append('<h3 class="inc-h3">사고 흐름</h3>')
-    out.append('<p class="inc-sub">공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다.</p>')
+    out.append('<p class="inc-sub">%s</p>' % ("공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다."
+                                             if confirmed else
+                                             "공식 확인 전 보도에서 전해진 단계만 이어 붙였습니다. 공격 주체·피해 범위처럼 확인되지 않은 항목은 비워 뒀습니다."))
     out.append(stages_svg)
     out.append('<ol class="inc-stage-list">')
     for st in stages:
@@ -492,9 +538,10 @@ def render_detail(inc):
                       source_link("근거", st.get("source_url"), None, "is-inline")))
     out.append('</ol>')
 
-    out.append('<h3 class="inc-h3">확인된 내용</h3>')
+    out.append('<h3 class="inc-h3">%s</h3>' % ("확인된 내용" if confirmed else "보도된 내용"))
     out.append('<div class="inc-blocks">')
-    for label, key in (("사고 유형", "vector"), ("확인된 원인", "cause"), ("영향", "impact"), ("복구·보안 대처", "remediation")):
+    for label, key in (("사고 유형", "vector"), ("확인된 원인" if confirmed else "보도된 원인", "cause"),
+                       ("영향", "impact"), ("복구·보안 대처", "remediation")):
         block = inc.get(key) or {}
         out.append('<section class="inc-block"><h4>%s</h4><p>%s</p>%s</section>'
                    % (e(label), e(block.get("label") or "미확인"),
@@ -928,6 +975,9 @@ CSS = """
     .inc-badge.is-review { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
     .inc-badge.is-appeal { background: var(--no-bg); color: var(--no-text); border-color: var(--no-border); }
     .inc-badge.is-cat-regulatory { background: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border-default); }
+    .inc-badge.is-ev-unconfirmed { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .inc-stat-note { margin-top: 8px; font-size: 11.5px; color: var(--text-muted); line-height: 1.55; }
+    .inc-evidence-note { color: var(--warn-text); }
 
     .inc-section-title { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; margin: 40px 0 6px; }
     .inc-section-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; }
@@ -1598,7 +1648,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Infosec Archive · 보안사고 아카이브</title>
-  <meta name="description" content="기관·기업 원문과 교차 확인한 보도로 확인된 국내외 개인정보·보안사고 __TOTAL__건을 검색·연도·지역·유형·상태로 살펴보고, 사고 흐름과 과징금·합의금 규모, 최근 공시·보도를 한 페이지에서 확인합니다.">
+  <meta name="description" content="기관·기업 원문과 언론 보도로 확인한 국내외 개인정보·보안사고 __TOTAL__건을 검색·연도·지역·유형·상태로 살펴보고, 사고 흐름과 과징금·합의금 규모, 최근 공시·보도를 한 페이지에서 확인합니다.">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
@@ -1659,14 +1709,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <section class="inc-hero" aria-labelledby="incTitle">
       <span class="inc-eyebrow">SECURITY INCIDENT ARCHIVE</span>
       <h1 class="inc-title" id="incTitle">보안사고 아카이브</h1>
-      <p class="inc-lead">기관·기업 공지와 공시, 교차 확인한 보도로 확인된 국내외 침해사고와 규제·위반 사례를 한곳에 모았습니다. 사고 흐름, 처분 금액과 단계, 확인된 근거 링크를 함께 봅니다. 2026년에 조사가 시작돼 아직 처분 전인 사건도 넣었고, 연도는 발생일과 처분·공개일 중 골라서 묶을 수 있습니다.</p>
+      <p class="inc-lead">기관·기업 공지와 공시, 언론 보도로 확인한 국내외 침해사고와 규제·위반 사례를 한곳에 모았습니다. 기관·기업의 공식 확인 전인 보도 단계 사건은 카드와 상세에 따로 표시하고, 사고 흐름·처분 금액·근거 링크를 함께 봅니다. 2026년에 조사가 시작돼 아직 처분 전인 사건도 넣었고, 연도는 발생일과 처분·공개일 중 골라서 묶을 수 있습니다.</p>
       <div class="inc-stats">
-        <span class="inc-stat">침해사고 <strong>__BREACH__</strong>건 · 규제·위반 사례 <strong>__REGULATORY__</strong>건</span>
+        <span class="inc-stat">__CATEGORY_STATS__</span>
         <span class="inc-stat">국내 <strong>__DOMESTIC__</strong> · 해외 <strong>__OVERSEAS__</strong></span>
         <span class="inc-stat">규제 확정 <strong>__FINAL__</strong>건</span>
         <span class="inc-stat">공식 근거 링크 <strong>__SOURCES__</strong>개</span>
         <span class="inc-stat inc-stat-filter">현재 필터 <strong id="incFilterCount">__TOTAL__</strong>건 · 전체 <strong>__TOTAL__</strong>건</span>
       </div>
+      __STAT_NOTE__
     </section>
 
     <div class="inc-notice" role="status">
@@ -1724,7 +1775,7 @@ __TIMELINE__
     __FEED__
 
     <footer class="inc-footer">
-      <p>수록 __TOTAL__건(침해사고 __BREACH__건 · 규제·위반 사례 __REGULATORY__건)은 2026-11-29에 기관·기업 원문과 교차 확인한 언론 보도를 직접 열람해 확인했습니다. 원문에서 확인되지 않은 날짜·금액은 비우고 '미확인'으로 적었습니다.</p>
+      <p>수록 __TOTAL__건(공식 확인 침해사고 __BREACH_CONFIRMED__건 · 언론 보도(공식 확인 전) __UNCONFIRMED_BREACH__건 · 규제·위반 사례 __REGULATORY__건)은 2026-11-29에 기관·기업 원문과 언론 보도를 직접 열람해 확인했습니다. 원문에서 확인되지 않은 날짜·금액은 비우고 '미확인'으로 적었습니다.</p>
       <p>최근 공시는 개인정보보호위원회, 미국 FTC, SEC EDGAR 8-K(Item 1.05), EDPB, 영국 ICO 공개 자료에서 매일 수집하고, 국내는 보안뉴스·데일리시큐, 해외는 The Hacker News·BleepingComputer·Dark Reading의 보도 중 실제 침해사고·유출 기사만 제목·링크로 싣습니다. 언론 보도는 사건 발견과 원문 연결에만 쓰고 본문을 저장하지 않습니다. 취약점·보안업데이트 경보는 사고가 아니므로 넣지 않습니다.</p>
       <p><a href="cve.html">CVE 리포트</a> · <a href="security-reference.html">점검 백과사전</a> · <a href="index.html">채용공고</a></p>
     </footer>
@@ -1779,6 +1830,15 @@ def build():
     ccounts = category_counts(incidents, cats)
     breach_count = ccounts.get("breach", 0)
     regulatory_count = ccounts.get("regulatory", 0)
+    unconfirmed_breach = unconfirmed_breach_count(incidents)
+    breach_confirmed = breach_count - unconfirmed_breach
+    category_stats = category_stats_text(incidents)
+    stat_note = ""
+    if unconfirmed_breach:
+        stat_note = ('<p class="inc-stat-note">침해사고 수는 기관·기업의 공식 원문이나 당사자 확인이 있는 건만 세고, '
+                     '공식 확인 전인 언론 보도 %d건은 따로 표기했습니다. 분류 필터의 ‘침해사고’ 칩은 '
+                     '보도 단계 %d건을 포함한 %d건입니다.</p>'
+                     % (unconfirmed_breach, unconfirmed_breach, breach_count))
     groups = penalty_groups(incidents)
     pen_chart, _ = render_penalty_chart(groups)
     vcounts = vector_counts(incidents, meta["vector_types"])
@@ -1812,6 +1872,10 @@ def build():
             .replace("__JS__", JS)
             .replace("__META__", "일일 갱신 · 원문 확인")
             .replace("__TOTAL__", str(len(incidents)))
+            .replace("__CATEGORY_STATS__", category_stats)
+            .replace("__STAT_NOTE__", stat_note)
+            .replace("__BREACH_CONFIRMED__", str(breach_confirmed))
+            .replace("__UNCONFIRMED_BREACH__", str(unconfirmed_breach))
             .replace("__BREACH__", str(breach_count))
             .replace("__REGULATORY__", str(regulatory_count))
             .replace("__DOMESTIC__", str(domestic))
