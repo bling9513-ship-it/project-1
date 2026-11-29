@@ -494,6 +494,88 @@ def check_2026_additions():
     check("대표일 표기", bih.event_date_label(probe) == "공개 2026-11-23", bih.event_date_label(probe))
 
 
+def check_west_pharma_filing_date():
+    """West Pharmaceutical 8-K: EDGAR의 Period of Report(2026-05-07)와 Filing Date(2026-05-11)를 구분한다.
+
+    2026-11-29 ChatGPT 교차 검증 지적: 공개일이 Period of Report(5/7)로 적혀 제출일(5/11)과 어긋났다.
+    EDGAR 접수 상세(Accession 0000105770-26-000068)와 8-K 본문 기준으로
+    최초 탐지 5/4 → 중대성 판단(Period of Report) 5/7 → 8-K 제출·공개(Filing Date) 5/11.
+    """
+    data = load("incidents_data.json")
+    inc = {i["incident_id"]: i for i in data["incidents"]}.get("west-pharma-2026") or {}
+    check("웨스트파마 항목 수록", bool(inc))
+    if not inc:
+        return
+
+    check("웨스트파마 8-K 공시일 2026-05-11", inc.get("disclosed_date") == "2026-05-11",
+          inc.get("disclosed_date"))
+    check("웨스트파마 공개일 정밀도 day", inc.get("disclosed_precision") == "day",
+          inc.get("disclosed_precision"))
+    check("웨스트파마 최초 탐지 2026-05-04", inc.get("discovered_date") == "2026-05-04",
+          inc.get("discovered_date"))
+    check("웨스트파마 발생일 미확인", inc.get("occurred_date") is None, inc.get("occurred_date"))
+    check("웨스트파마 처분 결정일 없음", inc.get("decision_date") is None, inc.get("decision_date"))
+
+    stages = {s.get("key"): s for s in inc.get("stages") or []}
+    check("웨스트파마 단계 3개", sorted(stages) == ["decision", "disclosed", "discovered"], sorted(stages))
+    check("웨스트파마 공시 단계 2026-05-11", (stages.get("disclosed") or {}).get("date") == "2026-05-11",
+          (stages.get("disclosed") or {}).get("date"))
+    check("웨스트파마 공시 단계와 공개일 일치",
+          (stages.get("disclosed") or {}).get("date") == inc.get("disclosed_date"),
+          ((stages.get("disclosed") or {}).get("date"), inc.get("disclosed_date")))
+    check("웨스트파마 중대성 판단 2026-05-07", (stages.get("decision") or {}).get("date") == "2026-05-07",
+          (stages.get("decision") or {}).get("date"))
+    check("웨스트파마 단계 시간순 5/4 → 5/7 → 5/11",
+          [s.get("date") for s in inc.get("stages") or []] == ["2026-05-04", "2026-05-07", "2026-05-11"],
+          [s.get("date") for s in inc.get("stages") or []])
+    check("웨스트파마 공시가 중대성 판단보다 앞서지 않음",
+          (stages.get("disclosed") or {}).get("date", "") >= (stages.get("decision") or {}).get("date", ""),
+          ((stages.get("decision") or {}).get("date"), (stages.get("disclosed") or {}).get("date")))
+
+    src_urls = [s.get("url") or "" for s in inc.get("sources") or []]
+    check("웨스트파마 8-K 본문 근거", any("wst-20260507.htm" in u for u in src_urls), src_urls)
+    check("웨스트파마 EDGAR 접수 상세 근거", len([u for u in src_urls if "0000105770-26-000068-index.htm" in u]) == 1,
+          src_urls)
+    check("웨스트파마 근거일 2026-05-11",
+          all(s.get("date") == "2026-05-11" for s in inc.get("sources") or []),
+          [(s.get("label"), s.get("date")) for s in inc.get("sources") or []])
+    for key in ("vector", "cause", "impact", "remediation"):
+        check("웨스트파마 %s 근거일 2026-05-11" % key,
+              (inc.get(key) or {}).get("source_date") == "2026-05-11",
+              (inc.get(key) or {}).get("source_date"))
+
+    summary = inc.get("summary") or ""
+    check("웨스트파마 요약에 제출·공시일 5월 11일", "5월 11일" in summary, summary)
+    check("웨스트파마 요약이 5/7을 공시일로 쓰지 않음", "판단해 8-K로 공시" not in summary, summary)
+
+    check("웨스트파마 처분·공개일 기준 대표일 2026-05-11", bih.event_date_of(inc)[0] == "2026-05-11",
+          bih.event_date_of(inc))
+    check("웨스트파마 처분·공개일 표기", bih.event_date_label(inc) == "공개 2026-05-11",
+          bih.event_date_label(inc))
+
+    # 생성된 페이지에서도 카드·상세의 공개일이 제출일로 나오는지
+    path = os.path.join(BASE_DIR, "incidents.html")
+    if not os.path.exists(path):
+        return
+    src = open(path, encoding="utf-8").read()
+    card = re.search(r'<button type="button" class="inc-card" data-incident="west-pharma-2026".*?</button>', src, re.S)
+    card_html = card.group(0) if card else ""
+    check("웨스트파마 카드 존재", bool(card_html))
+    check("웨스트파마 카드 공개일 속성 2026-05-11", 'data-date-event="2026-05-11"' in card_html,
+          card_html[:400])
+    detail = re.search(r'<article class="inc-detail" id="incident-west-pharma-2026".*?</article>', src, re.S)
+    detail_html = detail.group(0) if detail else ""
+    check("웨스트파마 상세 존재", bool(detail_html))
+    check("웨스트파마 상세 흐름 3단계", detail_html.count('class="inc-flow-step"') == 3,
+          detail_html.count('class="inc-flow-step"'))
+    check("웨스트파마 상세 공시일 2026-05-11", '>2026-05-11</text>' in detail_html,
+          "2026-05-11 표기 없음")
+    check("웨스트파마 상세 접수 상세 링크", "0000105770-26-000068-index.htm" in detail_html)
+    check("웨스트파마 상세 8-K 본문 링크", "wst-20260507.htm" in detail_html)
+    check("웨스트파마 상세 공개일 사실 2026-05-11", "<dt>공개</dt><dd>2026-05-11</dd>" in detail_html,
+          "공개 행 확인 불가")
+
+
 def check_formatters():
     check("금액 포맷 조", bih.fmt_money(624681000000, "KRW") == "6,246억 8,100만 원",
           bih.fmt_money(624681000000, "KRW"))
@@ -739,6 +821,7 @@ def main():
     check_data()
     check_source_corrections()
     check_2026_additions()
+    check_west_pharma_filing_date()
     check_formatters()
     check_page()
     check_crawler()
