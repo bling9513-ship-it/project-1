@@ -7175,12 +7175,19 @@ async function checkIncidentsLayout(page, width) {
       ? document.querySelector('.inc-chart').getBoundingClientRect().width : 0,
     boxWidth: (document.querySelector('.inc-chart-card') || {}).getBoundingClientRect
       ? document.querySelector('.inc-chart-card').getBoundingClientRect().width : 0,
+    searchH: (document.getElementById('incSearch') || {}).getBoundingClientRect
+      ? document.getElementById('incSearch').getBoundingClientRect().height : 0,
+    searchFieldW: (document.querySelector('.inc-search-field') || {}).getBoundingClientRect
+      ? document.querySelector('.inc-search-field').getBoundingClientRect().width : 0,
+    containerW: document.querySelector('.container').getBoundingClientRect().width,
   }));
   assert.equal(state.cards, state.total, `${tag}: cards ${state.cards}`);
   assert.equal(state.visible, state.total, `${tag}: visible ${state.visible}`);
   assert.ok(state.shown > 0 && state.shown < state.total, `${tag}: shown ${state.shown}`);
   assert.equal(state.overflow, 0, `${tag}: overflow ${state.overflow}px`);
   assert.ok(state.chartWidth <= state.boxWidth, `${tag}: chart wider than card`);
+  assert.ok(state.searchH > 0 && state.searchH < 60, `${tag}: search field height ${state.searchH}`);
+  assert.ok(state.searchFieldW <= state.containerW, `${tag}: search field wider than page`);
   console.log(`${tag} passed`);
 }
 
