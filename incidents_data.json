@@ -1,0 +1,1229 @@
+{
+  "meta": {
+    "title": "보안사고 아카이브",
+    "description": "공식 처분·공시 문서로 확인된 국내외 개인정보·보안사고 12건과 일일 공시 수집 결과를 함께 보는 아카이브.",
+    "curated_checked_on": "2026-11-29",
+    "curated_note": "수록 12건은 2026-11-29에 기관 원문(보도자료·처분 고지서·8-K)을 직접 열람해 확인했습니다. 원문에서 확인되지 않은 날짜·금액은 비워 두고 '미확인'으로 표시합니다.",
+    "source_policy": "기관·규제기관의 처분 문서와 공시를 1차 근거로 씁니다. 언론 보도는 사건 발견과 원문 연결에만 쓰고 본문을 저장하지 않습니다.",
+    "regions": [
+      {
+        "key": "domestic",
+        "label": "국내"
+      },
+      {
+        "key": "overseas",
+        "label": "해외"
+      }
+    ],
+    "vector_types": [
+      {
+        "key": "ransomware",
+        "label": "랜섬웨어"
+      },
+      {
+        "key": "credential",
+        "label": "계정·토큰 탈취"
+      },
+      {
+        "key": "web",
+        "label": "웹·시스템 취약점"
+      },
+      {
+        "key": "db",
+        "label": "대규모 DB 침해"
+      },
+      {
+        "key": "system",
+        "label": "침해사고(원인 미확인)"
+      },
+      {
+        "key": "regulatory",
+        "label": "규제·이전 위반"
+      }
+    ],
+    "incident_statuses": [
+      "대응 중",
+      "복구 확인",
+      "미확인"
+    ],
+    "regulatory_statuses": [
+      "조사",
+      "결정",
+      "불복",
+      "확정",
+      "미확인"
+    ],
+    "currencies": [
+      {
+        "code": "KRW",
+        "label": "원화",
+        "symbol": "원"
+      },
+      {
+        "code": "USD",
+        "label": "달러",
+        "symbol": "$"
+      },
+      {
+        "code": "EUR",
+        "label": "유로",
+        "symbol": "€"
+      },
+      {
+        "code": "GBP",
+        "label": "파운드",
+        "symbol": "£"
+      }
+    ]
+  },
+  "incidents": [
+    {
+      "incident_id": "coupang-2025",
+      "org": "쿠팡 주식회사",
+      "org_en": "Coupang, Inc.",
+      "region": "domestic",
+      "country": "KR",
+      "industry": "이커머스",
+      "case_number": null,
+      "case_number_note": "개인정보위 의결 사건으로 공개된 사건번호가 없습니다(제11회 전체회의, 2026-06-10).",
+      "vector_type": "credential",
+      "headline": "전직 직원이 위조한 인증 토큰으로 회원 3,322만 명 개인정보 유출",
+      "summary": "쿠팡에서 대체 인증을 개발했던 전직 직원이 인증 서명키로 위조 토큰을 만들어 회원정보 수정·배송지 관리 페이지를 대량 조회했습니다. 개인정보위는 인증키 관리와 접근통제 소홀을 안전조치 의무 위반으로 보아 2026년 6월 10일 과징금 6,246억 8,100만 원을 의결했습니다.",
+      "vector": {
+        "label": "인증 서명키로 위조한 인증 토큰 + 대량 조회",
+        "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12171",
+        "source_date": "2026-06-11"
+      },
+      "cause": {
+        "label": "인증 서명키 평문 열람 허용·퇴사 후 미갱신, 비정상 접속 탐지 실패",
+        "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12171",
+        "source_date": "2026-06-11"
+      },
+      "impact": {
+        "label": "회원 33,222,472명(계정 기준) + 회원이 아닌 정보주체 최소 4,338,368명(휴대전화 기준). 이름·이메일·배송지(주소·전화)·공동현관 비밀번호(마스킹)·주문정보",
+        "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12171",
+        "source_date": "2026-06-11"
+      },
+      "remediation": {
+        "label": "시정명령: 인증체계 키 관리·접근통제 정비, 회원이 아닌 정보주체 대상 유출 통지, 파기 정책·거버넌스 정비. 타사 온라인 활동기록은 2026-04-17 삭제",
+        "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12171",
+        "source_date": "2026-06-11"
+      },
+      "occurred_date": "2025-04-14",
+      "occurred_precision": "day",
+      "discovered_date": "2025-11-20",
+      "discovered_precision": "day",
+      "disclosed_date": "2025-11-20",
+      "disclosed_precision": "day",
+      "decision_date": "2026-06-10",
+      "decision_precision": "day",
+      "incident_status": "대응 중",
+      "incident_status_source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12171",
+      "incident_status_checked_on": "2026-11-29",
+      "regulatory_status": "결정",
+      "regulatory_status_source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12171",
+      "penalties": [
+        {
+          "kind": "과징금",
+          "currency": "KRW",
+          "amount_min": 624681000000,
+          "amount_max": 624681000000,
+          "stage": "결정",
+          "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12171",
+          "source_date": "2026-06-10",
+          "note": "유출 관련 4,235억 7,500만 원 + 침해 관련 2,011억 600만 원. 과태료 1,680만 원 별도."
+        }
+      ],
+      "stages": [
+        {
+          "key": "occurred",
+          "label": "위조 토큰 시험",
+          "date": "2025-01-25",
+          "date_label": "2025-01-25",
+          "detail": "95개 계정에 위조 인증토큰을 만들어 회원정보 수정·배송지 페이지를 시험 조회",
+          "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12171"
+        },
+        {
+          "key": "occurred",
+          "label": "유출 시작",
+          "date": "2025-04-14",
+          "date_label": "2025-04-14",
+          "detail": "배송지 관리 페이지 대량 조회를 시작으로 회원정보·주문정보 유출",
+          "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12171"
+        },
+        {
+          "key": "discovered",
+          "label": "최초 유출 신고",
+          "date": "2025-11-20",
+          "date_label": "2025-11-20",
+          "detail": "협박 메일을 받은 고객 민원으로 인지하고 최초 신고, 다음 날 개인정보위 조사 착수",
+          "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12171"
+        },
+        {
+          "key": "disclosed",
+          "label": "3차 유출 신고",
+          "date": "2026-02-05",
+          "date_label": "2026-02-05",
+          "detail": "추가 유출 16만 5천여 계정을 인지했으나 법정 72시간이 지나 신고",
+          "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12171"
+        },
+        {
+          "key": "decision",
+          "label": "과징금 의결",
+          "date": "2026-06-10",
+          "date_label": "2026-06-10",
+          "detail": "제11회 전체회의에서 과징금 6,246억 8,100만 원과 시정명령 의결",
+          "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12171"
+        }
+      ],
+      "sources": [
+        {
+          "label": "개인정보위 보도자료 — 쿠팡 및 계열사 제재처분 의결",
+          "url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12171",
+          "date": "2026-06-11",
+          "kind": "공식"
+        },
+        {
+          "label": "개인정보위 보도자료 PDF",
+          "url": "https://pipc.go.kr/np/cmm/fms/FileDown.do?atchFileId=FILE_000000000561021&fileExtsn=pdf&fileSn=1",
+          "date": "2026-06-11",
+          "kind": "공식"
+        }
+      ]
+    },
+    {
+      "incident_id": "golfzon-2023",
+      "org": "㈜골프존",
+      "org_en": "Golfzon Co., Ltd.",
+      "region": "domestic",
+      "country": "KR",
+      "industry": "스포츠·레저 플랫폼",
+      "case_number": null,
+      "case_number_note": "개인정보위 제8회 전체회의(2024-05-08) 의결로 공개된 사건번호가 없습니다.",
+      "vector_type": "ransomware",
+      "headline": "랜섬웨어로 업무망 파일서버가 뚫려 221만 명 개인정보 유출",
+      "summary": "2023년 11월 랜섬웨어 공격으로 직원 가상사설망 계정이 탈취되고 업무망 파일서버의 개인정보가 유출됐습니다. 개인정보위는 재택근무용 VPN을 급히 도입하면서 안전한 인증수단 없이 접속을 허용하고 주민등록번호를 평문 보관한 점을 들어 2024년 5월 8일 과징금 75억 400만 원을 의결했습니다.",
+      "vector": {
+        "label": "랜섬웨어 + 탈취한 가상사설망 계정으로 파일서버 원격 접속",
+        "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760",
+        "source_date": "2024-05-09"
+      },
+      "cause": {
+        "label": "VPN 접속에 아이디·비밀번호만 허용, 파일서버 공유설정·주기 점검 미흡, 주민등록번호 평문 보관",
+        "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760",
+        "source_date": "2024-05-09"
+      },
+      "impact": {
+        "label": "약 221만 명 이상 이용자·임직원 개인정보(일부 주민등록번호·계좌번호 포함)가 유출되어 다크웹에 공개",
+        "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760",
+        "source_date": "2024-05-09"
+      },
+      "remediation": {
+        "label": "시정명령: 개인정보 처리 흐름 분석과 내부관리계획 수립, 공유설정 차단, 개인정보 보호책임자 역할 강화, 전 직원 정기 교육, 홈페이지 공표",
+        "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760",
+        "source_date": "2024-05-09"
+      },
+      "occurred_date": "2023-11",
+      "occurred_precision": "month",
+      "discovered_date": null,
+      "discovered_precision": "unknown",
+      "disclosed_date": null,
+      "disclosed_precision": "unknown",
+      "decision_date": "2024-05-08",
+      "decision_precision": "day",
+      "incident_status": "미확인",
+      "incident_status_source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760",
+      "incident_status_checked_on": "2026-11-29",
+      "regulatory_status": "결정",
+      "regulatory_status_source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760",
+      "penalties": [
+        {
+          "kind": "과징금",
+          "currency": "KRW",
+          "amount_min": 7504000000,
+          "amount_max": 7504000000,
+          "stage": "결정",
+          "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760",
+          "source_date": "2024-05-08",
+          "note": "과태료 540만 원, 시정명령·공표명령 병과."
+        }
+      ],
+      "stages": [
+        {
+          "key": "occurred",
+          "label": "랜섬웨어 공격",
+          "date": "2023-11",
+          "date_label": "2023년 11월",
+          "detail": "해커가 가상사설망 계정정보를 탈취해 업무망 파일서버에 원격 접속",
+          "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760"
+        },
+        {
+          "key": "disclosed",
+          "label": "다크웹 공개",
+          "date": "2023-11",
+          "date_label": "2023년 11월",
+          "detail": "유출 파일을 외부로 반출한 뒤 다크웹에 공개",
+          "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760"
+        },
+        {
+          "key": "decision",
+          "label": "과징금 의결",
+          "date": "2024-05-08",
+          "date_label": "2024-05-08",
+          "detail": "제8회 전체회의에서 과징금 75억 400만 원과 시정명령 의결",
+          "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760"
+        }
+      ],
+      "sources": [
+        {
+          "label": "개인정보위 제8회 전체회의 결과 브리핑(정책브리핑)",
+          "url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760",
+          "date": "2024-05-09",
+          "kind": "공식"
+        }
+      ]
+    },
+    {
+      "incident_id": "kakao-2023",
+      "org": "㈜카카오",
+      "org_en": "Kakao Corp.",
+      "region": "domestic",
+      "country": "KR",
+      "industry": "메신저·플랫폼",
+      "case_number": null,
+      "case_number_note": "개인정보위 제9회 전체회의(2024-05-22) 의결로 공개된 사건번호가 없습니다.",
+      "vector_type": "web",
+      "headline": "오픈채팅방 취약점으로 이용자 정보가 결합·거래, 과징금 151억",
+      "summary": "해커가 오픈채팅방 취약점으로 참여자 정보를 알아내고 친구 추가 기능으로 일반채팅 이용자 정보를 결합해 판매했습니다. 개인정보위는 회원 일련번호 식별체계와 임시 ID 암호화 미흡, 보안 취약점 점검 소홀, 유출 신고·통지 누락을 확인하고 2024년 5월 22일 과징금 151억 4,196만 원을 의결했습니다.",
+      "vector": {
+        "label": "오픈채팅방 취약점 + 친구 추가 기능으로 회원 일련번호 결합",
+        "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079",
+        "source_date": "2024-05-23"
+      },
+      "cause": {
+        "label": "임시 ID 미암호화(2020년 8월 이전 생성 방)와 게시판 취약점, 보안 취약점 점검·개선 소홀, 유출 신고·통지 누락",
+        "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079",
+        "source_date": "2024-05-23"
+      },
+      "impact": {
+        "label": "정확한 유출 규모는 수사 중. 특정 사이트에 오픈채팅방 이용자 약 696명 정보 게시 확인, 한 달 로그에서 해커 조회 65,719건 확인",
+        "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079",
+        "source_date": "2024-05-23"
+      },
+      "remediation": {
+        "label": "시정명령: 이용자 대상 유출 통지 실시, 개인정보위 홈페이지에 처분 결과 공표",
+        "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079",
+        "source_date": "2024-05-23"
+      },
+      "occurred_date": null,
+      "occurred_precision": "unknown",
+      "discovered_date": "2023-03",
+      "discovered_precision": "month",
+      "disclosed_date": "2023-03",
+      "disclosed_precision": "month",
+      "decision_date": "2024-05-22",
+      "decision_precision": "day",
+      "incident_status": "미확인",
+      "incident_status_source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079",
+      "incident_status_checked_on": "2026-11-29",
+      "regulatory_status": "결정",
+      "regulatory_status_source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079",
+      "penalties": [
+        {
+          "kind": "과징금",
+          "currency": "KRW",
+          "amount_min": 15141960000,
+          "amount_max": 15141960000,
+          "stage": "결정",
+          "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079",
+          "source_date": "2024-05-22",
+          "note": "안전조치 의무 위반 과징금. 유출 신고·통지 의무 위반 과태료 780만 원 별도."
+        }
+      ],
+      "stages": [
+        {
+          "key": "discovered",
+          "label": "언론 보도로 인지",
+          "date": "2023-03",
+          "date_label": "2023년 3월",
+          "detail": "오픈채팅 이용자 개인정보 불법 거래 보도로 개인정보위 조사 착수",
+          "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079"
+        },
+        {
+          "key": "decision",
+          "label": "과징금 의결",
+          "date": "2024-05-22",
+          "date_label": "2024-05-22",
+          "detail": "제9회 전체회의에서 과징금 151억 4,196만 원과 시정명령 의결",
+          "source_url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079"
+        }
+      ],
+      "sources": [
+        {
+          "label": "개인정보위 제9회 전체회의 결과 브리핑(정책브리핑)",
+          "url": "https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079",
+          "date": "2024-05-23",
+          "kind": "공식"
+        }
+      ]
+    },
+    {
+      "incident_id": "aliexpress-2024",
+      "org": "알리익스프레스(Alibaba.com Singapore E-Commerce)",
+      "org_en": "AliExpress",
+      "region": "domestic",
+      "country": "KR",
+      "industry": "이커머스",
+      "case_number": null,
+      "case_number_note": "개인정보위 제13회 전체회의(2024-07-24) 의결로 공개된 사건번호가 없습니다.",
+      "vector_type": "regulatory",
+      "headline": "국외 판매자에게 개인정보 넘기며 고지·계약 안전조치 빠져 과징금 19.8억",
+      "summary": "알리익스프레스가 국내 이용자 개인정보를 중국 등 국외 판매자에게 제공하면서 이전 국가·수령자·연락처를 알리지 않고 판매자 약관에 안전성 확보조치를 반영하지 않았습니다. 회원 탈퇴 메뉴를 찾기 어렵게 만든 점도 확인되어 2024년 7월 24일 과징금 19억 7,800만 원이 의결됐습니다.",
+      "vector": {
+        "label": "국외이전 고지·동의 요건 미비, 판매자 계약에 보호조치 미반영",
+        "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=10386",
+        "source_date": "2024-07-25"
+      },
+      "cause": {
+        "label": "국외 이전 고지사항 누락과 판매자 약관상 안전조치 미비, 권리행사 절차 복잡",
+        "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=10386",
+        "source_date": "2024-07-25"
+      },
+      "impact": {
+        "label": "국내 이용자 개인정보를 제공받은 중국 판매자가 18만여 개로 확인. 이전 국가·수령자 정보를 알리지 않아 정보주체가 보호조치 적용 여부를 알 수 없었음",
+        "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=10386",
+        "source_date": "2024-07-25"
+      },
+      "remediation": {
+        "label": "자진 시정: 국외이전 동의 요건 구비, 국내대리인 공개 개선, 처리방침 개정. 시정명령: 판매자 계약에 보호조치 반영, 회원 탈퇴 절차 간소화",
+        "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=10386",
+        "source_date": "2024-07-25"
+      },
+      "occurred_date": null,
+      "occurred_precision": "unknown",
+      "discovered_date": null,
+      "discovered_precision": "unknown",
+      "disclosed_date": "2024-07-25",
+      "disclosed_precision": "day",
+      "decision_date": "2024-07-24",
+      "decision_precision": "day",
+      "incident_status": "미확인",
+      "incident_status_source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=10386",
+      "incident_status_checked_on": "2026-11-29",
+      "regulatory_status": "결정",
+      "regulatory_status_source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=10386",
+      "penalties": [
+        {
+          "kind": "과징금",
+          "currency": "KRW",
+          "amount_min": 1978000000,
+          "amount_max": 1978000000,
+          "stage": "결정",
+          "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=10386",
+          "source_date": "2024-07-24",
+          "note": "과태료 780만 원, 시정명령·개선권고 병과."
+        }
+      ],
+      "stages": [
+        {
+          "key": "decision",
+          "label": "과징금 의결",
+          "date": "2024-07-24",
+          "date_label": "2024-07-24",
+          "detail": "제13회 전체회의에서 과징금 19억 7,800만 원과 시정명령 의결",
+          "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=10386"
+        },
+        {
+          "key": "disclosed",
+          "label": "처분 공표",
+          "date": "2024-07-25",
+          "date_label": "2024-07-25",
+          "detail": "개인정보위 보도자료로 처분 내용 공표",
+          "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=10386"
+        }
+      ],
+      "sources": [
+        {
+          "label": "개인정보위 보도자료 — 알리익스프레스 과징금",
+          "url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=10386",
+          "date": "2024-07-25",
+          "kind": "공식"
+        }
+      ]
+    },
+    {
+      "incident_id": "equifax-2017",
+      "org": "Equifax Inc.",
+      "org_en": "Equifax Inc.",
+      "region": "overseas",
+      "country": "US",
+      "industry": "신용평가",
+      "case_number": "1:19-cv-03300",
+      "case_number_note": "미국 조지아북부지법 CFPB 소송 사건번호. FTC·48개 주 합의가 함께 진행됐습니다.",
+      "vector_type": "web",
+      "headline": "알려진 취약점을 4개월 방치해 1억 4,700만 명 정보 유출",
+      "summary": "Equifax가 2017년 3월 통보받은 ACIS 데이터베이스 취약점을 패치하지 않아 해커가 수개월간 내부에 머물며 이름·생년월일·사회보장번호를 빼냈습니다. 2019년 7월 22일 FTC·CFPB·48개 주와 최대 7억 달러 규모의 전국 합의를 했습니다.",
+      "vector": {
+        "label": "ACIS 데이터베이스의 알려진 취약점 미패치, 평문 관리자 자격증명 악용",
+        "source_url": "https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/",
+        "source_date": "2019-07-22"
+      },
+      "cause": {
+        "label": "패치 이행 미확인, 데이터베이스 서버 미분리, 레거시 DB 침입탐지 미설치, 자격증명·사회보장번호 평문 저장",
+        "source_url": "https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/",
+        "source_date": "2019-07-22"
+      },
+      "impact": {
+        "label": "약 1억 4,700만 명 이름·생년월일, 1억 4,550만 명 사회보장번호, 20만 9천 건 카드번호·유효기간",
+        "source_url": "https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/",
+        "source_date": "2019-07-22"
+      },
+      "remediation": {
+        "label": "포괄적 정보보호 프로그램 구축, 연 1회 내부·외부 위험평가, 이사회 연 1회 준수 인증, 2년마다 제3자 평가, 서비스 제공자 보호조치 확인",
+        "source_url": "https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/",
+        "source_date": "2019-07-22"
+      },
+      "occurred_date": "2017-05",
+      "occurred_precision": "month",
+      "discovered_date": "2017-07",
+      "discovered_precision": "month",
+      "disclosed_date": "2017-09",
+      "disclosed_precision": "month",
+      "decision_date": "2019-07-22",
+      "decision_precision": "day",
+      "incident_status": "미확인",
+      "incident_status_source_url": "https://www.consumerfinance.gov/enforcement/actions/equifax-inc/",
+      "incident_status_checked_on": "2026-11-29",
+      "regulatory_status": "확정",
+      "regulatory_status_source_url": "https://www.consumerfinance.gov/enforcement/actions/equifax-inc/",
+      "penalties": [
+        {
+          "kind": "합의금",
+          "currency": "USD",
+          "amount_min": 575000000,
+          "amount_max": 700000000,
+          "stage": "확정",
+          "source_url": "https://www.consumerfinance.gov/enforcement/actions/equifax-inc/",
+          "source_date": "2019-07-22",
+          "note": "소비자 구제 최대 4억 2,500만 달러 + CFPB 민사벌과금 1억 달러 + 주 합의 1억 7,500만 달러. 1억 2,500만 달러는 추가 적립 조건."
+        }
+      ],
+      "stages": [
+        {
+          "key": "occurred",
+          "label": "침해 발생",
+          "date": "2017-05",
+          "date_label": "2017년 5월",
+          "detail": "취약점을 이용한 해커 접근이 시작되어 7월까지 이어짐",
+          "source_url": "https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/"
+        },
+        {
+          "key": "discovered",
+          "label": "이상 트래픽 탐지",
+          "date": "2017-07",
+          "date_label": "2017년 7월",
+          "detail": "보안팀이 의심스러운 트래픽을 탐지하고 미패치 사실 확인",
+          "source_url": "https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/"
+        },
+        {
+          "key": "disclosed",
+          "label": "침해 공개",
+          "date": "2017-09",
+          "date_label": "2017년 9월",
+          "detail": "약 1억 4,700만 명 정보 노출 발표",
+          "source_url": "https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/"
+        },
+        {
+          "key": "decision",
+          "label": "전국 합의",
+          "date": "2019-07-22",
+          "date_label": "2019-07-22",
+          "detail": "FTC·CFPB·48개 주와 최대 7억 달러 합의 발표",
+          "source_url": "https://www.consumerfinance.gov/enforcement/actions/equifax-inc/"
+        }
+      ],
+      "sources": [
+        {
+          "label": "CFPB — Equifax 사건 페이지",
+          "url": "https://www.consumerfinance.gov/enforcement/actions/equifax-inc/",
+          "date": "2019-07-22",
+          "kind": "공식"
+        },
+        {
+          "label": "CFPB·FTC·주 합의 발표문",
+          "url": "https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/",
+          "date": "2019-07-22",
+          "kind": "공식"
+        }
+      ]
+    },
+    {
+      "incident_id": "yahoo-2014",
+      "org": "Yahoo! Inc. (현 Altaba)",
+      "org_en": "Yahoo! Inc.",
+      "region": "overseas",
+      "country": "US",
+      "industry": "인터넷 서비스",
+      "case_number": "33-10485",
+      "case_number_note": "SEC 행정절차 번호(Order Instituting Cease-and-Desist Proceedings).",
+      "vector_type": "db",
+      "headline": "5억 계정 침해를 2년간 공시하지 않아 SEC 과징금 3,500만 달러",
+      "summary": "2014년 말 러시아 연계 해커가 Yahoo 사용자 데이터베이스를 침해한 사실을 알았지만, Yahoo는 2016년 9월까지 공시하지 않고 위험 요인 공시에서 '발생할 수 있는 위험'으로만 적었습니다. SEC는 2018년 4월 24일 3,500만 달러 과징금에 합의했습니다.",
+      "vector": {
+        "label": "러시아 연계 해커의 사용자 데이터베이스 침해",
+        "source_url": "https://www.sec.gov/newsroom/press-releases/2018-71",
+        "source_date": "2018-04-24"
+      },
+      "cause": {
+        "label": "침해 인지 후 조사·공시 판단 미흡, 정보보안 보고를 공시로 잇는 통제절차 부재",
+        "source_url": "https://www.sec.gov/newsroom/press-releases/2018-71",
+        "source_date": "2018-04-24"
+      },
+      "impact": {
+        "label": "5억 개 이상 계정의 사용자 이름·이메일·전화번호·생년월일·암호화 비밀번호·보안 질문과 답변. 표적된 26개 계정 이메일 접근",
+        "source_url": "https://www.sec.gov/files/litigation/admin/2018/33-10485.pdf",
+        "source_date": "2018-04-24"
+      },
+      "remediation": {
+        "label": "SEC 시정명령(cease-and-desist)과 3,500만 달러 민사벌과금, 공시통제·절차 정비 요구",
+        "source_url": "https://www.sec.gov/files/litigation/admin/2018/33-10485.pdf",
+        "source_date": "2018-04-24"
+      },
+      "occurred_date": "2014",
+      "occurred_precision": "year",
+      "discovered_date": "2014-12",
+      "discovered_precision": "month",
+      "disclosed_date": "2016-09",
+      "disclosed_precision": "month",
+      "decision_date": "2018-04-24",
+      "decision_precision": "day",
+      "incident_status": "미확인",
+      "incident_status_source_url": "https://www.sec.gov/newsroom/press-releases/2018-71",
+      "incident_status_checked_on": "2026-11-29",
+      "regulatory_status": "확정",
+      "regulatory_status_source_url": "https://www.sec.gov/newsroom/press-releases/2018-71",
+      "penalties": [
+        {
+          "kind": "과징금",
+          "currency": "USD",
+          "amount_min": 35000000,
+          "amount_max": 35000000,
+          "stage": "확정",
+          "source_url": "https://www.sec.gov/newsroom/press-releases/2018-71",
+          "source_date": "2018-04-24",
+          "note": "SEC 민사벌과금. 위법 사실을 인정하지 않고 합의(neither admit nor deny)."
+        }
+      ],
+      "stages": [
+        {
+          "key": "occurred",
+          "label": "데이터베이스 침해",
+          "date": "2014",
+          "date_label": "2014년",
+          "detail": "2014년 말 러시아 연계 해커가 사용자 DB 파일을 탈취",
+          "source_url": "https://www.sec.gov/files/litigation/admin/2018/33-10485.pdf"
+        },
+        {
+          "key": "discovered",
+          "label": "내부 인지",
+          "date": "2014-12",
+          "date_label": "2014년 12월",
+          "detail": "정보보안팀이 1억 800만 명 이상 계정 정보 탈취를 확인",
+          "source_url": "https://www.sec.gov/files/litigation/admin/2018/33-10485.pdf"
+        },
+        {
+          "key": "disclosed",
+          "label": "침해 공개",
+          "date": "2016-09",
+          "date_label": "2016년 9월",
+          "detail": "Verizon 인수 절차 중 8-K 첨부 보도자료로 공개",
+          "source_url": "https://www.sec.gov/files/litigation/admin/2018/33-10485.pdf"
+        },
+        {
+          "key": "decision",
+          "label": "SEC 합의",
+          "date": "2018-04-24",
+          "date_label": "2018-04-24",
+          "detail": "3,500만 달러 민사벌과금과 시정명령에 합의",
+          "source_url": "https://www.sec.gov/newsroom/press-releases/2018-71"
+        }
+      ],
+      "sources": [
+        {
+          "label": "SEC 보도자료 2018-71",
+          "url": "https://www.sec.gov/newsroom/press-releases/2018-71",
+          "date": "2018-04-24",
+          "kind": "공식"
+        },
+        {
+          "label": "SEC 시정명령문 33-10485 (PDF)",
+          "url": "https://www.sec.gov/files/litigation/admin/2018/33-10485.pdf",
+          "date": "2018-04-24",
+          "kind": "공식"
+        }
+      ]
+    },
+    {
+      "incident_id": "marriott-2018",
+      "org": "Marriott International, Inc. (Starwood)",
+      "org_en": "Marriott International, Inc.",
+      "region": "overseas",
+      "country": "GB",
+      "industry": "호텔·숙박",
+      "case_number": "COM0804337",
+      "case_number_note": "영국 ICO 과징금 고지서 사건번호.",
+      "vector_type": "db",
+      "headline": "인수한 Starwood 시스템 침해를 4년간 발견하지 못해 3억 3,900만 건 노출",
+      "summary": "2014년 Starwood 호텔 예약 시스템이 침해됐지만 Marriott는 2016년 인수 후에도 2018년 9월까지 이를 발견하지 못했습니다. ICO는 경보 설정과 로그 집계·로깅 부실로 침해를 막지 못했다고 보고 2020년 10월 30일 과징금 1,840만 파운드를 부과했습니다.",
+      "vector": {
+        "label": "정체 미상 공격자의 Starwood 시스템 침해, 4년간 미탐지",
+        "source_url": "https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf",
+        "source_date": "2020-10-30"
+      },
+      "cause": {
+        "label": "카드 소지자 환경 데이터베이스 보안 경보 설정 미흡, 로그 미집계, 파일 생성·대량 반출 로깅 부재로 SIEM·SOC 무력화",
+        "source_url": "https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf",
+        "source_date": "2020-10-30"
+      },
+      "impact": {
+        "label": "Marriott 추정 3억 3,900만 건 게스트 레코드(EEA 3,010만 건, 영국 700만 건). 암호화 여권번호 1,850만 건, 암호화 카드 910만 건 포함",
+        "source_url": "https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf",
+        "source_date": "2020-10-30"
+      },
+      "remediation": {
+        "label": "발견 직후 영향 대상 통지와 즉각적 완화 조치, 추가 기술·조직 보호조치 시행(고지서에 반영)",
+        "source_url": "https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf",
+        "source_date": "2020-10-30"
+      },
+      "occurred_date": "2014",
+      "occurred_precision": "year",
+      "discovered_date": "2018-09",
+      "discovered_precision": "month",
+      "disclosed_date": null,
+      "disclosed_precision": "unknown",
+      "decision_date": "2020-10-30",
+      "decision_precision": "day",
+      "incident_status": "미확인",
+      "incident_status_source_url": "https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf",
+      "incident_status_checked_on": "2026-11-29",
+      "regulatory_status": "확정",
+      "regulatory_status_source_url": "https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf",
+      "penalties": [
+        {
+          "kind": "과징금",
+          "currency": "GBP",
+          "amount_min": 18400000,
+          "amount_max": 18400000,
+          "stage": "확정",
+          "source_url": "https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf",
+          "source_date": "2020-10-30",
+          "note": "당초 예고액 99,200,396파운드에서 감액. ICO 집행 목록상 납부 완료."
+        }
+      ],
+      "stages": [
+        {
+          "key": "occurred",
+          "label": "Starwood 시스템 침해",
+          "date": "2014",
+          "date_label": "2014년",
+          "detail": "정체 미상 공격자가 Starwood IT 시스템에 침투",
+          "source_url": "https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf"
+        },
+        {
+          "key": "occurred",
+          "label": "Marriott 인수",
+          "date": "2016-09",
+          "date_label": "2016년 9월",
+          "detail": "Marriott가 Starwood를 인수했으나 침해는 계속 미탐지",
+          "source_url": "https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf"
+        },
+        {
+          "key": "discovered",
+          "label": "경보로 발견",
+          "date": "2018-09",
+          "date_label": "2018년 9월",
+          "detail": "카드 데이터 테이블 관련 경보가 울려 침해 발견·차단",
+          "source_url": "https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf"
+        },
+        {
+          "key": "decision",
+          "label": "ICO 과징금",
+          "date": "2020-10-30",
+          "date_label": "2020-10-30",
+          "detail": "GDPR 제5조1항f·제32조 위반으로 1,840만 파운드 부과",
+          "source_url": "https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf"
+        }
+      ],
+      "sources": [
+        {
+          "label": "ICO 과징금 고지서 COM0804337 (PDF)",
+          "url": "https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf",
+          "date": "2020-10-30",
+          "kind": "공식"
+        }
+      ]
+    },
+    {
+      "incident_id": "british-airways-2018",
+      "org": "British Airways plc",
+      "org_en": "British Airways plc",
+      "region": "overseas",
+      "country": "GB",
+      "industry": "항공",
+      "case_number": "COM0783542",
+      "case_number_note": "영국 ICO 과징금 고지서 사건번호.",
+      "vector_type": "credential",
+      "headline": "원격접속 계정 탈취 후 웹 스크립트 변조로 42만 명 카드정보 유출",
+      "summary": "공격자가 탈취한 Citrix 원격접속 자격증명으로 내부망에 들어와 예약 웹사이트 자바스크립트를 변조, 결제 정보를 공격자 도메인으로 복사했습니다. ICO는 네트워크 구성과 카드정보 평문 로깅을 문제 삼아 2020년 10월 16일 과징금 2,000만 파운드를 부과했습니다.",
+      "vector": {
+        "label": "Citrix 원격접속 자격증명 탈취 → 웹사이트 스크립트 변조(스키밍)",
+        "source_url": "https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf",
+        "source_date": "2020-10-16"
+      },
+      "cause": {
+        "label": "원격접속·네트워크 구성 미흡, 테스트용 카드정보 평문 로깅 기능이 운영 환경에 남아 있음",
+        "source_url": "https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf",
+        "source_date": "2020-10-16"
+      },
+      "impact": {
+        "label": "약 42만 9,612명. 이름·주소·카드번호·CVV(24만 4천 명), 카드번호·CVV(7만 7천 명), 카드번호만(10만 8천 명), 직원·관리자 계정, Executive Club 612계정",
+        "source_url": "https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf",
+        "source_date": "2020-10-16"
+      },
+      "remediation": {
+        "label": "발견 90분 내 악성 코드 수정·도메인 차단, 다음 날 고객 통보, 차세대 백신·엔드포인트 탐지(CrowdStrike Falcon) 등 추가 기술 조치",
+        "source_url": "https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf",
+        "source_date": "2020-10-16"
+      },
+      "occurred_date": "2018-06-22",
+      "occurred_precision": "day",
+      "discovered_date": "2018-09-05",
+      "discovered_precision": "day",
+      "disclosed_date": "2018-09-06",
+      "disclosed_precision": "day",
+      "decision_date": "2020-10-16",
+      "decision_precision": "day",
+      "incident_status": "복구 확인",
+      "incident_status_source_url": "https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf",
+      "incident_status_checked_on": "2026-11-29",
+      "regulatory_status": "확정",
+      "regulatory_status_source_url": "https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf",
+      "penalties": [
+        {
+          "kind": "과징금",
+          "currency": "GBP",
+          "amount_min": 20000000,
+          "amount_max": 20000000,
+          "stage": "확정",
+          "source_url": "https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf",
+          "source_date": "2020-10-16",
+          "note": "당초 예고액 183,390,000파운드에서 감액. ICO 집행 목록상 납부 완료."
+        }
+      ],
+      "stages": [
+        {
+          "key": "occurred",
+          "label": "최초 접근",
+          "date": "2018-06-22",
+          "date_label": "2018-06-22",
+          "detail": "탈취한 자격증명으로 Citrix 원격접속 도구를 통해 내부망 진입",
+          "source_url": "https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf"
+        },
+        {
+          "key": "occurred",
+          "label": "스크립트 변조",
+          "date": "2018-08-21",
+          "date_label": "2018-08-21",
+          "detail": "결제 정보를 공격자 도메인 BAways.com으로 복사하는 코드가 15일간 작동",
+          "source_url": "https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf"
+        },
+        {
+          "key": "discovered",
+          "label": "외부 통보로 발견",
+          "date": "2018-09-05",
+          "date_label": "2018-09-05",
+          "detail": "제3자 통보로 인지, 90분 내 코드 수정과 도메인 차단",
+          "source_url": "https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf"
+        },
+        {
+          "key": "disclosed",
+          "label": "고객·기관 통보",
+          "date": "2018-09-06",
+          "date_label": "2018-09-06",
+          "detail": "ICO와 카드사, 49만 6,636명 고객에게 통보(다음 날 3만 9,480명 추가)",
+          "source_url": "https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf"
+        },
+        {
+          "key": "decision",
+          "label": "ICO 과징금",
+          "date": "2020-10-16",
+          "date_label": "2020-10-16",
+          "detail": "GDPR 제5조1항f·제32조 위반으로 2,000만 파운드 부과",
+          "source_url": "https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf"
+        }
+      ],
+      "sources": [
+        {
+          "label": "ICO 과징금 고지서 COM0783542 (PDF)",
+          "url": "https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf",
+          "date": "2020-10-16",
+          "kind": "공식"
+        }
+      ]
+    },
+    {
+      "incident_id": "meta-2023",
+      "org": "Meta Platforms Ireland Limited",
+      "org_en": "Meta Platforms Ireland Limited",
+      "region": "overseas",
+      "country": "IE",
+      "industry": "소셜 미디어",
+      "case_number": "IN-20-8-1",
+      "case_number_note": "아일랜드 데이터보호위원회(DPC) 조사 참조번호.",
+      "vector_type": "regulatory",
+      "headline": "미국으로의 데이터 이전 근거 미비로 DPC 사상 최대 12억 유로 과징금",
+      "summary": "Schrems II 판결 이후에도 Meta Ireland가 표준계약조항과 보충조치로 EU/EEA 이용자 데이터를 미국으로 계속 이전한 것이 GDPR 제46조1항 위반이라고 DPC가 판단했습니다. 2023년 5월 12일 결정으로 12억 유로 과징금과 5개월 내 이전 중단 명령이 내려졌습니다.",
+      "vector": {
+        "label": "미국 이전의 적법 근거 부재(표준계약조항·보충조치 미흡)",
+        "source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-concerning-data-transfers-eueea-us-meta-platforms-ireland-limited-its-facebook-service",
+        "source_date": "2023-05-12"
+      },
+      "cause": {
+        "label": "CJEU Schrems II 판결이 지적한 기본권 위험을 표준계약조항·보충조치가 해소하지 못함",
+        "source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-concerning-data-transfers-eueea-us-meta-platforms-ireland-limited-its-facebook-service",
+        "source_date": "2023-05-12"
+      },
+      "impact": {
+        "label": "EU/EEA 페이스북 이용자 개인정보의 미국 이전. 침해사고가 아닌 이전 근거 위반 사건",
+        "source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-concerning-data-transfers-eueea-us-meta-platforms-ireland-limited-its-facebook-service",
+        "source_date": "2023-05-12"
+      },
+      "remediation": {
+        "label": "5개월 내 미국 이전 중단 명령, 6개월 내 GDPR 제5장 준수(미국 내 불법 처리·보관 중단) 명령",
+        "source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-concerning-data-transfers-eueea-us-meta-platforms-ireland-limited-its-facebook-service",
+        "source_date": "2023-05-12"
+      },
+      "occurred_date": null,
+      "occurred_precision": "unknown",
+      "discovered_date": null,
+      "discovered_precision": "unknown",
+      "disclosed_date": "2023-05-22",
+      "disclosed_precision": "day",
+      "decision_date": "2023-05-12",
+      "decision_precision": "day",
+      "incident_status": "미확인",
+      "incident_status_source_url": "https://dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland",
+      "incident_status_checked_on": "2026-11-29",
+      "regulatory_status": "결정",
+      "regulatory_status_source_url": "https://dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland",
+      "penalties": [
+        {
+          "kind": "과징금",
+          "currency": "EUR",
+          "amount_min": 1200000000,
+          "amount_max": 1200000000,
+          "stage": "결정",
+          "source_url": "https://dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland",
+          "source_date": "2023-05-22",
+          "note": "EDPB 구속 결정에 따라 부과. 이후 절차(항소 등)는 공식 확인되지 않음."
+        }
+      ],
+      "stages": [
+        {
+          "key": "decision",
+          "label": "DPC 결정",
+          "date": "2023-05-12",
+          "date_label": "2023-05-12",
+          "detail": "제46조1항 위반과 12억 유로 과징금, 이전 중단 명령",
+          "source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-concerning-data-transfers-eueea-us-meta-platforms-ireland-limited-its-facebook-service"
+        },
+        {
+          "key": "disclosed",
+          "label": "결정 공표",
+          "date": "2023-05-22",
+          "date_label": "2023-05-22",
+          "detail": "DPC가 조사 종결과 과징금을 발표",
+          "source_url": "https://dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland"
+        }
+      ],
+      "sources": [
+        {
+          "label": "DPC 결정 안내 — Meta 데이터 이전",
+          "url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-concerning-data-transfers-eueea-us-meta-platforms-ireland-limited-its-facebook-service",
+          "date": "2023-05-12",
+          "kind": "공식"
+        },
+        {
+          "label": "DPC 보도자료",
+          "url": "https://dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland",
+          "date": "2023-05-22",
+          "kind": "공식"
+        }
+      ]
+    },
+    {
+      "incident_id": "tiktok-2023",
+      "org": "TikTok Technology Limited",
+      "org_en": "TikTok Technology Limited",
+      "region": "overseas",
+      "country": "IE",
+      "industry": "소셜 미디어",
+      "case_number": "IN-21-9-1",
+      "case_number_note": "아일랜드 데이터보호위원회(DPC) 조사 참조번호.",
+      "vector_type": "regulatory",
+      "headline": "아동 계정 공개 기본값과 연령확인 미흡으로 3억 4,500만 유로 과징금",
+      "summary": "DPC는 2020년 7월 31일부터 12월 31일까지 TikTok이 아동 이용자 계정을 공개 기본값으로 두고 Family Pairing·연령확인·투명성 의무를 제대로 지키지 않았다고 판단했습니다. 2023년 9월 1일 결정으로 3억 4,500만 유로 과징금과 3개월 내 시정 명령이 내려졌습니다.",
+      "vector": {
+        "label": "아동 계정 공개 기본값, 연령확인·Family Pairing·투명성 의무 위반",
+        "source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023",
+        "source_date": "2023-09-01"
+      },
+      "cause": {
+        "label": "공개 기본값을 뒤집는 선택 구조와 미흡한 연령확인, 아동 대상 정보 제공 부족",
+        "source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023",
+        "source_date": "2023-09-01"
+      },
+      "impact": {
+        "label": "2020-07-31~2020-12-31 기간 13~17세 아동 이용자와 13세 미만 가입 관련 처리",
+        "source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023",
+        "source_date": "2023-09-01"
+      },
+      "remediation": {
+        "label": "견책과 3개월 내 시정 명령(지정 조치 이행)",
+        "source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023",
+        "source_date": "2023-09-01"
+      },
+      "occurred_date": "2020-07-31",
+      "occurred_precision": "day",
+      "discovered_date": null,
+      "discovered_precision": "unknown",
+      "disclosed_date": "2023-09-15",
+      "disclosed_precision": "day",
+      "decision_date": "2023-09-01",
+      "decision_precision": "day",
+      "incident_status": "미확인",
+      "incident_status_source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023",
+      "incident_status_checked_on": "2026-11-29",
+      "regulatory_status": "결정",
+      "regulatory_status_source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023",
+      "penalties": [
+        {
+          "kind": "과징금",
+          "currency": "EUR",
+          "amount_min": 345000000,
+          "amount_max": 345000000,
+          "stage": "결정",
+          "source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023",
+          "source_date": "2023-09-01",
+          "note": "DPC 결정문상 '행정 과징금 합계 3억 4,500만 유로'."
+        }
+      ],
+      "stages": [
+        {
+          "key": "occurred",
+          "label": "조사 대상 기간 시작",
+          "date": "2020-07-31",
+          "date_label": "2020-07-31",
+          "detail": "아동 이용자 처리 관련 DPC 조사 대상 기간(2020-12-31까지)",
+          "source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023"
+        },
+        {
+          "key": "decision",
+          "label": "DPC 결정",
+          "date": "2023-09-01",
+          "date_label": "2023-09-01",
+          "detail": "8개 조항 위반 확인, 3억 4,500만 유로 과징금과 시정 명령",
+          "source_url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023"
+        },
+        {
+          "key": "disclosed",
+          "label": "결정 공표",
+          "date": "2023-09-15",
+          "date_label": "2023-09-15",
+          "detail": "DPC가 과징금 부과를 발표",
+          "source_url": "https://www.dataprotection.ie/en/news-media/press-releases/DPC-announces-345-million-euro-fine-of-TikTok"
+        }
+      ],
+      "sources": [
+        {
+          "label": "DPC 결정 안내 — TikTok",
+          "url": "https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023",
+          "date": "2023-09-01",
+          "kind": "공식"
+        },
+        {
+          "label": "DPC 보도자료",
+          "url": "https://www.dataprotection.ie/en/news-media/press-releases/DPC-announces-345-million-euro-fine-of-TikTok",
+          "date": "2023-09-15",
+          "kind": "공식"
+        }
+      ]
+    },
+    {
+      "incident_id": "mgm-2023",
+      "org": "MGM Resorts International",
+      "org_en": "MGM Resorts International",
+      "region": "overseas",
+      "country": "US",
+      "industry": "호텔·카지노",
+      "case_number": null,
+      "case_number_note": "규제 처분 사건번호가 확인되지 않았습니다. SEC 8-K 접수번호 0001193125-23-233855(2023-09-13), 0001193125-23-251667(2023-10-05).",
+      "vector_type": "system",
+      "headline": "카지노·호텔 시스템 침해로 9월 영업 중단, 3분기 조정 EBITDAR 약 1억 달러 타격",
+      "summary": "MGM은 2023년 9월 12일 미국 내 일부 시스템에서 사이버 문제를 확인하고 고객 정보 보호를 위해 시스템을 차단했습니다. 10월 5일 공시에서 국내 자산 운영이 정상화되고 손님 대상 시스템이 거의 복구됐다고 밝혔으며, 3분기 조정 EBITDAR에 약 1억 달러 부정적 영향이 있을 것으로 추정했습니다.",
+      "vector": {
+        "label": "외부 공격자의 시스템 침해(공격자·경로는 공시에서 미확인)",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789570/000119312523233855/d502352d8k.htm",
+        "source_date": "2023-09-12"
+      },
+      "cause": {
+        "label": "공시에서 확인되지 않음",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789570/000119312523251667/d461062d8k.htm",
+        "source_date": "2023-10-05"
+      },
+      "impact": {
+        "label": "2019년 3월 이전 거래 고객의 이름·연락처·성별·생년월일·운전면허번호, 일부 고객의 사회보장번호·여권번호. 3분기 라스베이거스·지역 운영 조정 EBITDAR 약 1억 달러 감소 추정, 1회성 비용 1,000만 달러 미만",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789570/000119312523251667/d461062d8k.htm",
+        "source_date": "2023-10-05"
+      },
+      "remediation": {
+        "label": "시스템 즉시 차단·격리, 3자 보안 전문가와 조사, 수사기관 통보, 고객 통지와 무상 신원보호·신용모니터링 제공, 보안 장치 강화",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789570/000119312523251667/d461062d8k.htm",
+        "source_date": "2023-10-05"
+      },
+      "occurred_date": null,
+      "occurred_precision": "unknown",
+      "discovered_date": null,
+      "discovered_precision": "unknown",
+      "disclosed_date": "2023-09-12",
+      "disclosed_precision": "day",
+      "decision_date": null,
+      "decision_precision": "unknown",
+      "incident_status": "복구 확인",
+      "incident_status_source_url": "https://www.sec.gov/Archives/edgar/data/789570/000119312523251667/d461062d8k.htm",
+      "incident_status_checked_on": "2026-11-29",
+      "regulatory_status": "미확인",
+      "regulatory_status_source_url": "https://www.sec.gov/Archives/edgar/data/789570/000119312523251667/d461062d8k.htm",
+      "penalties": [],
+      "stages": [
+        {
+          "key": "disclosed",
+          "label": "사이버 문제 성명",
+          "date": "2023-09-12",
+          "date_label": "2023-09-12",
+          "detail": "일부 시스템 사이버 문제를 확인하고 조사·시스템 차단 착수",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789570/000119312523233855/d502352dex991.htm"
+        },
+        {
+          "key": "recovered",
+          "label": "운영 정상화",
+          "date": "2023-10-05",
+          "date_label": "2023-10-05",
+          "detail": "국내 자산 운영 정상화, 손님 대상 시스템 거의 복구",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/789570/000119312523251667/d461062d8k.htm"
+        }
+      ],
+      "sources": [
+        {
+          "label": "SEC 8-K (2023-09-13) — 사이버 문제 성명",
+          "url": "https://www.sec.gov/Archives/edgar/data/789570/000119312523233855/d502352d8k.htm",
+          "date": "2023-09-12",
+          "kind": "공식"
+        },
+        {
+          "label": "SEC 8-K (2023-10-05) — 복구·영향 공시",
+          "url": "https://www.sec.gov/Archives/edgar/data/789570/000119312523251667/d461062d8k.htm",
+          "date": "2023-10-05",
+          "kind": "공식"
+        }
+      ]
+    },
+    {
+      "incident_id": "change-healthcare-2024",
+      "org": "Change Healthcare (UnitedHealth Group)",
+      "org_en": "Change Healthcare",
+      "region": "overseas",
+      "country": "US",
+      "industry": "의료 청구·결제",
+      "case_number": null,
+      "case_number_note": "규제 처분 사건번호가 확인되지 않았습니다. SEC 8-K 접수번호 0000731766-24-000045(2024-02-22), 8-K/A 0000731766-24-000085(2024-03-08).",
+      "vector_type": "system",
+      "headline": "의료 청구 중계 시스템이 침해돼 처방·청구·결제 차질",
+      "summary": "UnitedHealth Group은 2024년 2월 21일 국가 연계로 의심되는 위협 행위자가 Change Healthcare IT 시스템에 접근한 것을 확인하고 즉시 격리했습니다. 3월 8일 정정 공시에서 처방·청구·결제 서비스 복구에 상당한 진전이 있다고 밝혔지만, 영향 데이터 범위는 조사 중이었습니다.",
+      "vector": {
+        "label": "국가 연계 의심 위협 행위자의 시스템 접근",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000045/unh-20240221.htm",
+        "source_date": "2024-02-21"
+      },
+      "cause": {
+        "label": "공시에서 확인되지 않음",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000085/unh-20240221.htm",
+        "source_date": "2024-03-08"
+      },
+      "impact": {
+        "label": "처방·의료 청구·결제 서비스 중단. 영향받은 데이터 범위는 조사 중으로 공시에서 확정되지 않음",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000085/unh-20240221.htm",
+        "source_date": "2024-03-08"
+      },
+      "remediation": {
+        "label": "영향 시스템 격리, 보안 전문가·수사기관 협력, 고객·정부기관 통지, 약국·청구·결제 서비스 복구 진행",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000085/unh-20240221.htm",
+        "source_date": "2024-03-08"
+      },
+      "occurred_date": "2024-02-21",
+      "occurred_precision": "day",
+      "discovered_date": "2024-02-21",
+      "discovered_precision": "day",
+      "disclosed_date": "2024-02-22",
+      "disclosed_precision": "day",
+      "decision_date": null,
+      "decision_precision": "unknown",
+      "incident_status": "대응 중",
+      "incident_status_source_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000085/unh-20240221.htm",
+      "incident_status_checked_on": "2026-11-29",
+      "regulatory_status": "미확인",
+      "regulatory_status_source_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000085/unh-20240221.htm",
+      "penalties": [],
+      "stages": [
+        {
+          "key": "occurred",
+          "label": "시스템 접근 확인",
+          "date": "2024-02-21",
+          "date_label": "2024-02-21",
+          "detail": "국가 연계 의심 위협 행위자의 Change Healthcare 시스템 접근 확인·격리",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000045/unh-20240221.htm"
+        },
+        {
+          "key": "disclosed",
+          "label": "8-K 공시",
+          "date": "2024-02-22",
+          "date_label": "2024-02-22",
+          "detail": "Item 1.05 중대 사이버 사고로 공시",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000045/unh-20240221.htm"
+        },
+        {
+          "key": "recovered",
+          "label": "복구 진행 공시",
+          "date": "2024-03-08",
+          "date_label": "2024-03-08",
+          "detail": "8-K/A로 복구 진전과 고객 지원 상황 공시(복구 완료는 아님)",
+          "source_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000085/unh-20240221.htm"
+        }
+      ],
+      "sources": [
+        {
+          "label": "SEC 8-K (2024-02-22) — Item 1.05",
+          "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000045/unh-20240221.htm",
+          "date": "2024-02-22",
+          "kind": "공식"
+        },
+        {
+          "label": "SEC 8-K/A (2024-03-08) — 정정 공시",
+          "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176624000085/unh-20240221.htm",
+          "date": "2024-03-08",
+          "kind": "공식"
+        }
+      ]
+    }
+  ]
+}

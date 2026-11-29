@@ -24,6 +24,7 @@ PAGES = [
     ("study", "study.html", "시험 공부", "시험 공부"),
     ("ai", "ai.html", "AI 트렌드", "AI 트렌드"),
     ("cve", "cve.html", "CVE 리포트", "CVE 리포트"),
+    ("incidents", "incidents.html", "보안사고 아카이브", "보안사고"),
     ("tools", "tools.html", "실무 유틸", "실무 유틸"),
     ("reference", "security-reference.html", "점검 백과사전", "점검 백과"),
     ("radar", "radar.html", "피싱 레이더", "피싱 레이더"),
@@ -72,14 +73,14 @@ DAILY_KEYS = ["outfit", "pick", "grocery", "basket", "paymeter", "movein", "near
 # 데스크톱 드롭다운과 모바일 시트가 같은 분류를 쓴다.
 GROUPS = [
     ("보안·채용", ["index", "study"]),
-    ("브리핑·유틸", ["today", "market", "ai", "cve", "tools", "reference", "radar"]),
+    ("브리핑·유틸", ["today", "market", "ai", "cve", "incidents", "tools", "reference", "radar"]),
     ("데일리·생활", DAILY_KEYS),
     ("게임", GAME_GROUPS),
 ]
 
 # 데스크톱 내비게이션의 드롭다운 그룹(대표 메뉴 3개)
 DESKTOP_DROPDOWNS = [
-    ("브리핑·트렌드", ["today", "market", "ai", "cve", "tools", "reference", "radar"]),
+    ("브리핑·트렌드", ["today", "market", "ai", "cve", "incidents", "tools", "reference", "radar"]),
     ("데일리·생활", DAILY_KEYS),
     ("게임", GAME_GROUPS),
 ]
@@ -88,7 +89,7 @@ DESKTOP_DROPDOWNS = [
 MOBILE_TABS = [
     ("jobs", "채용", "index.html", ["index"], "briefcase"),
     ("study", "학습", "study.html", ["study"], "book"),
-    ("brief", "브리핑", "today.html", ["today", "market", "ai", "cve", "tools", "reference", "radar"], "chart"),
+    ("brief", "브리핑", "today.html", ["today", "market", "ai", "cve", "incidents", "tools", "reference", "radar"], "chart"),
     # href 가 None 이면 이동 대신 전체 시트의 게임 목록을 열어 준다.
     ("game", "게임", None, ["wargame", "clue", "mystery90", "mission", "chart", "subway", "ops", "seat", "load", "arcade", "hangul"], "game"),
 ]

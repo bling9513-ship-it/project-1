@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-w9wZVspNJEnbcV9QgBOj1dpwTDvIVHHRNslKPCTK9Jg=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infosec Archive · 보안사고 아카이브</title>
+  <meta name="description" content="공식 처분·공시 문서로 확인된 국내외 개인정보·보안사고 12건을 연도·지역·유형·상태로 살펴보고, 사고 흐름과 과징금·합의금 규모, 최근 공식 공시를 한 페이지에서 확인합니다.">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" integrity="sha384-SN6A48CJQjx946+DRb8wsoifC4a8ur9ZS6R+HCTgnBHOKCa6GLXAR3Qn8d1jztxg" crossorigin="anonymous">
+  <style>
+    :root {
+      --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-muted: #e2e8f0;
+      --border-subtle: #f1f5f9;
+      --border-default: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent-primary: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-subtle: #eff6ff;
+      --ok-bg: #ecfdf5; --ok-text: #047857; --ok-border: #a7f3d0;
+      --no-bg: #fef2f2; --no-text: #b91c1c; --no-border: #fecaca;
+      --warn-bg: #fffbeb; --warn-text: #b45309; --warn-border: #fde68a;
+      --mut-bg: #f1f5f9; --mut-text: #64748b; --mut-border: #e2e8f0;
+      --inc-c-krw: #2563eb;
+      --inc-c-usd: #0284c7;
+      --inc-c-eur: #7c3aed;
+      --inc-c-gbp: #0d9488;
+      --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.02);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #09090b;
+      --bg-surface: #18181b;
+      --bg-subtle: #27272a;
+      --bg-muted: #3f3f46;
+      --border-subtle: #1f1f23;
+      --border-default: #27272a;
+      --border-strong: #3f3f46;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent-primary: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-subtle: rgba(59, 130, 246, 0.15);
+      --ok-bg: rgba(16, 185, 129, 0.12); --ok-text: #6ee7b7; --ok-border: rgba(16, 185, 129, 0.32);
+      --no-bg: rgba(239, 68, 68, 0.12); --no-text: #fca5a5; --no-border: rgba(239, 68, 68, 0.32);
+      --warn-bg: rgba(245, 158, 11, 0.12); --warn-text: #fcd34d; --warn-border: rgba(245, 158, 11, 0.35);
+      --mut-bg: #27272a; --mut-text: #a1a1aa; --mut-border: #3f3f46;
+      --inc-c-krw: #60a5fa;
+      --inc-c-usd: #38bdf8;
+      --inc-c-eur: #a78bfa;
+      --inc-c-gbp: #2dd4bf;
+      --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 34px 20px 72px; }
+
+    .inc-hero { margin-bottom: 22px; }
+    .inc-eyebrow {
+      display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--accent-primary); margin-bottom: 10px;
+    }
+    .inc-title { font-size: 30px; font-weight: 800; letter-spacing: -0.045em; margin-bottom: 10px; }
+    .inc-lead { max-width: 760px; font-size: 15px; color: var(--text-secondary); }
+    .inc-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .inc-stat {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border: 1px solid var(--border-default); border-radius: 999px;
+      background: var(--bg-surface); font-size: 12.5px; color: var(--text-secondary);
+    }
+    .inc-stat strong { color: var(--text-primary); font-weight: 700; }
+
+    .inc-notice {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+      margin: 18px 0 8px; padding: 12px 15px;
+      border: 1px solid var(--border-default); border-radius: 14px; background: var(--bg-surface);
+      font-size: 12.5px; color: var(--text-secondary);
+    }
+    .inc-notice strong { color: var(--text-primary); }
+    .inc-notice .inc-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; flex: 0 0 auto; }
+    .inc-notice-warn { color: var(--warn-text); }
+
+    .inc-filters {
+      margin: 18px 0 6px; padding: 14px 0 4px;
+      border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);
+    }
+    .inc-filter-row { display: flex; align-items: flex-start; gap: 12px; padding: 6px 0; }
+    .inc-filter-label {
+      flex: 0 0 62px; padding-top: 7px; font-size: 11.5px; font-weight: 700;
+      letter-spacing: 0.02em; color: var(--text-muted);
+    }
+    .inc-chips {
+      display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 6px; min-width: 0;
+    }
+    .inc-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border: 1px solid var(--border-default); border-radius: 999px;
+      background: var(--bg-surface); color: var(--text-secondary);
+      font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+    }
+    .inc-chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .inc-chip:active { transform: scale(0.97); }
+    .inc-chip:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+    .inc-chip.is-active {
+      border-color: var(--accent-primary); background: var(--accent-subtle); color: var(--accent-primary);
+    }
+    .inc-chip-count { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
+    .inc-chip.is-active .inc-chip-count { color: var(--accent-primary); }
+
+    .inc-result { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 4px; }
+    .inc-count { font-size: 12.5px; color: var(--text-secondary); }
+    .inc-reset {
+      border: 0; background: none; padding: 4px 2px; color: var(--accent-primary);
+      font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .inc-empty {
+      margin: 26px 0; padding: 26px; text-align: center; border: 1px dashed var(--border-strong);
+      border-radius: 14px; color: var(--text-muted); font-size: 13.5px;
+    }
+
+    .inc-timeline { margin-top: 10px; }
+    .inc-year { position: relative; padding: 20px 0 6px 22px; }
+    .inc-year::before {
+      content: ""; position: absolute; left: 5px; top: 34px; bottom: 6px; width: 2px;
+      background: var(--border-default); border-radius: 2px;
+    }
+    .inc-year-title {
+      position: relative; font-size: 16px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px;
+    }
+    .inc-year-title::before {
+      content: ""; position: absolute; left: -21px; top: 6px; width: 10px; height: 10px;
+      border-radius: 50%; background: var(--accent-primary); border: 2px solid var(--bg-page);
+    }
+    .inc-year-count { margin-left: 6px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .inc-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    .inc-card {
+      display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left;
+      padding: 16px 17px; border: 1px solid var(--border-default); border-radius: 16px;
+      background: var(--bg-surface); color: inherit; font-family: inherit; cursor: pointer;
+      box-shadow: var(--card-shadow);
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .inc-card:hover { border-color: var(--border-strong); }
+    .inc-card:active { transform: scale(0.99); }
+    .inc-card:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+    .inc-card[hidden], .inc-year[hidden], .inc-chips[hidden] { display: none; }
+    .inc-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .inc-card-org { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+    .inc-card-region {
+      font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+      border: 1px solid var(--border-default); border-radius: 999px; padding: 2px 8px;
+    }
+    .inc-card-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.38; }
+    .inc-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .inc-card-date { font-size: 11.5px; color: var(--text-muted); }
+    .inc-card-pen { font-size: 12.5px; font-weight: 700; color: var(--text-primary); }
+    .inc-card-pen.is-none { color: var(--text-muted); font-weight: 600; }
+    .inc-card-pen-stage { font-size: 10.5px; font-weight: 700; color: var(--text-muted); }
+    .inc-card-more { font-size: 11.5px; font-weight: 600; color: var(--accent-primary); }
+
+    .inc-badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; border: 1px solid transparent; white-space: nowrap;
+    }
+    .inc-badge.is-recovered { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .inc-badge.is-ongoing { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .inc-badge.is-unknown { background: var(--mut-bg); color: var(--mut-text); border-color: var(--mut-border); }
+    .inc-badge.is-final { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .inc-badge.is-decided { background: var(--accent-subtle); color: var(--accent-primary); border-color: var(--accent-primary); }
+    .inc-badge.is-review { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .inc-badge.is-appeal { background: var(--no-bg); color: var(--no-text); border-color: var(--no-border); }
+
+    .inc-section-title { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; margin: 40px 0 6px; }
+    .inc-section-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; }
+
+    .inc-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .inc-chart-card {
+      border: 1px solid var(--border-default); border-radius: 16px; background: var(--bg-surface);
+      padding: 16px 17px; min-width: 0;
+    }
+    .inc-chart-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .inc-chart { display: block; width: 100%; height: auto; }
+    .inc-chart-fig { margin-bottom: 12px; }
+    .inc-chart-fig + .inc-chart-fig { border-top: 1px solid var(--border-subtle); padding-top: 12px; }
+    .inc-chart-fig:last-child { margin-bottom: 0; }
+    .inc-chart-cap { font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px; }
+    .inc-vlabel, .inc-plabel { fill: var(--text-secondary); font-size: 12px; font-family: var(--font-sans); }
+    .inc-vvalue, .inc-pvalue { fill: var(--text-primary); font-size: 12px; font-weight: 700; font-family: var(--font-sans); }
+    .inc-vtrack, .inc-ptrack { fill: var(--bg-subtle); }
+    .inc-vfill { fill: var(--accent-primary); }
+    .inc-pfill.inc-c-krw { fill: var(--inc-c-krw); }
+    .inc-pfill.inc-c-usd { fill: var(--inc-c-usd); }
+    .inc-pfill.inc-c-eur { fill: var(--inc-c-eur); }
+    .inc-pfill.inc-c-gbp { fill: var(--inc-c-gbp); }
+
+    .inc-table-wrap { overflow-x: auto; border: 1px solid var(--border-default); border-radius: 14px; background: var(--bg-surface); }
+    .inc-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .inc-table th, .inc-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+    .inc-table th { font-size: 11.5px; font-weight: 700; color: var(--text-muted); background: var(--bg-subtle); white-space: nowrap; }
+    .inc-table tr:last-child td { border-bottom: 0; }
+    .inc-table .inc-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .inc-note { margin-top: 8px; font-size: 11.5px; color: var(--text-muted); line-height: 1.55; }
+
+    .inc-src {
+      color: var(--accent-primary); text-decoration: none; font-size: 12px; font-weight: 600;
+      text-underline-offset: 3px;
+    }
+    .inc-src:hover { text-decoration: underline; }
+    .inc-src-date { color: var(--text-muted); font-weight: 500; }
+    .inc-src.is-inline { white-space: nowrap; }
+
+    .inc-feed { margin-top: 42px; }
+    .inc-feed-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .inc-feed-head h2 { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; }
+    .inc-feed-meta { font-size: 12px; color: var(--text-muted); }
+    .inc-feed-meta strong { color: var(--text-secondary); }
+    .inc-source-status { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+    .inc-status-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+      border-radius: 999px; border: 1px solid var(--border-default); font-size: 10.5px; font-weight: 600;
+      color: var(--text-secondary); background: var(--bg-surface);
+    }
+    .inc-status-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
+    .inc-status-chip.is-ok::before { background: #10b981; }
+    .inc-status-chip.is-empty::before { background: var(--text-muted); }
+    .inc-status-chip.is-error { color: var(--warn-text); border-color: var(--warn-border); }
+    .inc-status-chip.is-error::before { background: #f59e0b; }
+
+    .inc-feed-list { list-style: none; display: grid; gap: 8px; }
+    .inc-feed-item {
+      padding: 12px 14px; border: 1px solid var(--border-default); border-radius: 12px;
+      background: var(--bg-surface);
+    }
+    .inc-feed-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+    .inc-feed-kind {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.02em; padding: 2px 7px; border-radius: 6px;
+      background: var(--bg-subtle); color: var(--text-secondary);
+    }
+    .inc-feed-item.is-official .inc-feed-kind { background: var(--accent-subtle); color: var(--accent-primary); }
+    .inc-feed-date { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .inc-feed-link { font-size: 13.5px; font-weight: 600; color: var(--text-primary); text-decoration: none; }
+    .inc-feed-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .inc-feed-sum { margin-top: 4px; font-size: 12px; color: var(--text-secondary); }
+    .inc-feed-by { margin-top: 3px; font-size: 10.5px; color: var(--text-muted); }
+    .inc-feed-upd {
+      font-size: 10px; font-weight: 700; color: var(--warn-text);
+      border: 1px solid var(--warn-border); border-radius: 6px; padding: 1px 6px; margin-left: 2px;
+    }
+    .inc-feed-note { margin-left: 4px; }
+    .inc-feed-list.is-news-list { opacity: 0.96; }
+
+    /* ----- 상세 패널(모달) ----- */
+    .inc-panel {
+      position: fixed; inset: 0; z-index: 95; display: flex; align-items: flex-end; justify-content: center;
+      background: rgba(15, 23, 42, 0.56); padding: 0;
+    }
+    html.inc-panel-open body { overflow: hidden; }
+    .inc-panel[hidden], .inc-detail[hidden] { display: none; }
+    .inc-panel-card {
+      width: min(820px, 100%); max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      background: var(--bg-surface); border: 1px solid var(--border-default);
+      border-top-left-radius: 20px; border-top-right-radius: 20px;
+      padding: 8px 22px 30px; box-shadow: 0 -18px 44px -24px rgba(15, 23, 42, 0.45);
+    }
+    .inc-panel-bar {
+      position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 8px 0 10px; background: var(--bg-surface); z-index: 2;
+    }
+    .inc-panel-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; color: var(--text-muted); }
+    .inc-panel-close {
+      display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+      border: 1px solid var(--border-default); border-radius: 10px; background: var(--bg-page);
+      color: var(--text-secondary); cursor: pointer;
+    }
+    .inc-panel-close:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .inc-panel-close svg { width: 16px; height: 16px; }
+
+    .inc-detail { display: block; }
+    .inc-detail[hidden] { display: none; }
+    .inc-detail-org { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+    .inc-detail-title { font-size: 21px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.35; margin: 4px 0 8px; }
+    .inc-detail-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .inc-detail-summary { margin-top: 12px; font-size: 13.5px; color: var(--text-secondary); }
+    .inc-facts {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+      margin: 14px 0 6px; padding: 12px; border: 1px solid var(--border-default);
+      border-radius: 12px; background: var(--bg-subtle);
+    }
+    .inc-facts dt { font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 2px; }
+    .inc-facts dd { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+    .inc-h3 { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; margin: 22px 0 6px; }
+    .inc-sub { font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px; }
+
+    .inc-flow { display: block; width: 100%; height: auto; margin: 4px 0 6px; }
+    .inc-flow-box { fill: var(--bg-page); stroke: var(--border-default); }
+    .inc-flow-no { fill: var(--text-muted); font-size: 11px; font-weight: 700; font-family: var(--font-sans); }
+    .inc-flow-date { fill: var(--text-secondary); font-size: 11px; font-weight: 600; font-family: var(--font-sans); }
+    .inc-flow-label { fill: var(--text-primary); font-size: 13px; font-weight: 700; font-family: var(--font-sans); }
+    .inc-flow-link { stroke: var(--border-strong); stroke-width: 1.6; }
+    .inc-flow-arrow { fill: var(--border-strong); }
+    .inc-stage-list { list-style: none; display: grid; gap: 7px; margin-top: 6px; }
+    .inc-stage-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; color: var(--text-secondary); }
+    .inc-stage-date { flex: 0 0 88px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .inc-stage-body strong { color: var(--text-primary); }
+
+    .inc-blocks { display: grid; gap: 8px; }
+    .inc-block { padding: 11px 13px; border: 1px solid var(--border-default); border-radius: 12px; background: var(--bg-surface); }
+    .inc-block h4 { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    .inc-block p { font-size: 12.5px; color: var(--text-primary); margin-bottom: 5px; }
+    .inc-source-list { list-style: none; display: grid; gap: 6px; font-size: 12.5px; }
+    .inc-checked { margin-top: 14px; font-size: 11px; color: var(--text-muted); }
+
+    .inc-footer {
+      margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--border-subtle);
+      font-size: 11.5px; color: var(--text-muted); line-height: 1.7;
+    }
+    .inc-footer a { color: var(--text-secondary); }
+
+    @media (max-width: 960px) {
+      .inc-items { grid-template-columns: 1fr; }
+      .inc-charts { grid-template-columns: 1fr; }
+      .inc-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 22px 14px 48px; }
+      .inc-title { font-size: 23px; }
+      .inc-lead { font-size: 13.5px; }
+      .inc-stat { padding: 6px 10px; font-size: 11.5px; }
+      .inc-notice { font-size: 11.5px; padding: 10px 12px; }
+      .inc-filter-row { flex-direction: column; gap: 5px; align-items: stretch; }
+      .inc-filter-label { flex: none; padding-top: 0; }
+      .inc-chips { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+      .inc-chip { flex: 0 0 auto; }
+      .inc-year { padding-left: 18px; }
+      .inc-year::before { left: 3px; }
+      .inc-year-title::before { left: -18px; }
+      .inc-card { padding: 14px 14px; border-radius: 14px; }
+      .inc-card-title { font-size: 14.5px; }
+      .inc-panel-card { padding: 6px 14px 26px; border-radius: 18px 18px 0 0; max-height: 92vh; }
+      .inc-detail-title { font-size: 18px; }
+      .inc-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; }
+      .inc-stage-list li { flex-direction: column; gap: 2px; }
+      .inc-stage-date { flex: none; }
+      .inc-table { font-size: 12px; }
+    }
+
+    @media (max-width: 380px) {
+      .inc-title { font-size: 21px; }
+      .inc-card-org { font-size: 11.5px; }
+      .inc-facts { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .inc-chip, .inc-card, .inc-panel-card { transition: none; }
+    }
+</style>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('secjobs-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+<style id="ia-shell-style">
+  /* ===== Infosec Archive 공통 셸 (ui_shell.py) ===== */
+  :root {
+    --ia-header-h: 60px;
+    --ia-tabbar-h: 64px;
+    --ia-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ia-press: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .ia-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-default);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    backdrop-filter: saturate(180%) blur(12px);
+  }
+
+  .ia-header-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 20px;
+    height: var(--ia-header-h);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .ia-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: inherit;
+    flex: 0 0 auto;
+    border-radius: 10px;
+    transition: transform var(--ia-press), opacity var(--ia-press);
+  }
+  .ia-brand:active { transform: scale(0.98); opacity: 0.86; }
+
+  .ia-brand-img {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    object-fit: cover;
+    display: block;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+    flex-shrink: 0;
+  }
+
+  .ia-brand-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .ia-current { display: none; }
+
+  .ia-menu {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ia-menu-link,
+  .ia-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-secondary);
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--ia-press), color var(--ia-press), transform var(--ia-press);
+  }
+
+  .ia-menu-link:hover,
+  .ia-menu-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+  .ia-menu-link:active,
+  .ia-menu-btn:active { transform: scale(0.98); }
+
+  .ia-menu-link.is-active,
+  .ia-menu-btn.is-active {
+    color: var(--text-primary);
+    background: var(--bg-subtle);
+  }
+
+  .ia-chevron {
+    width: 14px;
+    height: 14px;
+    color: var(--text-muted);
+    transition: transform var(--ia-press);
+  }
+  .ia-menu-group.is-open .ia-chevron { transform: rotate(180deg); }
+
+  .ia-menu-group { position: relative; }
+
+  .ia-drop {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 214px;
+    padding: 6px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 14px;
+    box-shadow: 0 18px 38px -18px rgba(15, 23, 42, 0.28), 0 2px 8px rgba(15, 23, 42, 0.06);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 150ms var(--ia-ease), transform 150ms var(--ia-ease), visibility 150ms;
+    z-index: 65;
+  }
+  .ia-menu-group.is-open .ia-drop { opacity: 1; visibility: visible; transform: none; }
+
+  .ia-drop-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: background-color 140ms var(--ia-ease), color 140ms var(--ia-ease);
+  }
+  .ia-drop-link:hover { background: var(--bg-subtle); color: var(--text-primary); }
+  .ia-drop-link.is-current { color: var(--accent-primary); font-weight: 600; background: var(--accent-subtle); }
+
+  .ia-drop-label {
+    margin: 7px 9px 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+  }
+  .ia-drop-label:first-child { margin-top: 2px; }
+  .ia-drop-sep { height: 1px; margin: 6px 6px; background: var(--border-subtle); }
+
+  .ia-actions { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; margin-left: auto; }
+
+  .ia-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .ia-meta::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #10b981;
+  }
+
+  .ia-icon-btn,
+  .ia-icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color var(--ia-press), color var(--ia-press), transform var(--ia-press);
+  }
+  .ia-icon-btn:hover,
+  .ia-icon-link:hover { background: var(--bg-subtle); color: var(--text-primary); }
+  .ia-icon-btn:active,
+  .ia-icon-link:active { transform: scale(0.94); }
+
+  /* ----- 모바일 하단 탭 바 ----- */
+  .ia-tabbar { display: none; }
+
+  .ia-tab {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 2px 6px;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    color: var(--text-muted);
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--ia-press), transform var(--ia-press);
+  }
+  .ia-tab:active { transform: scale(0.96); }
+  .ia-tab-icon { display: inline-flex; width: 22px; height: 22px; }
+  .ia-tab-icon svg { width: 22px; height: 22px; }
+  .ia-tab-label { font-size: 10.5px; font-weight: 600; letter-spacing: -0.02em; }
+  .ia-tab.is-active { color: var(--accent-primary); }
+  .ia-tab.is-active .ia-tab-label { font-weight: 700; }
+
+  /* ----- 전체 메뉴 바텀 시트 ----- */
+  .ia-sheet-backdrop,
+  .ia-sheet { display: none; }
+
+  .ia-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.44);
+    opacity: 0;
+    transition: opacity 200ms var(--ia-ease);
+    z-index: 88;
+  }
+  .ia-sheet-backdrop.is-open { opacity: 1; }
+
+  .ia-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    background: var(--bg-surface);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    box-shadow: 0 -18px 40px -22px rgba(15, 23, 42, 0.4);
+    max-height: 84vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 18px calc(26px + env(safe-area-inset-bottom));
+    transform: translateY(100%);
+    transition: transform 240ms var(--ia-ease);
+  }
+  .ia-sheet.is-open { transform: translateY(0); }
+
+  .ia-sheet-head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0 8px;
+    background: var(--bg-surface);
+  }
+  .ia-sheet-title { font-size: 17px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-primary); }
+  .ia-sheet-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-page);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color var(--ia-press), transform var(--ia-press);
+  }
+  .ia-sheet-close svg { width: 18px; height: 18px; }
+  .ia-sheet-close:active { transform: scale(0.94); }
+
+  .ia-sheet-body { padding-bottom: 6px; }
+  .ia-sheet-group {
+    margin: 14px 0 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+  }
+  .ia-sheet-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .ia-sheet-link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 11px 12px;
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    min-width: 0;
+    transition: transform var(--ia-press), border-color var(--ia-press), background-color var(--ia-press);
+  }
+  .ia-sheet-link:active { transform: scale(0.98); }
+  .ia-sheet-link.is-current { border-color: var(--accent-primary); background: var(--accent-subtle); }
+  .ia-sheet-file { font-size: 10.5px; font-weight: 500; color: var(--text-muted); }
+  .ia-sheet-sub {
+    margin: 9px 0 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+  }
+
+  body.ia-sheet-open { overflow: hidden; }
+
+  /* ----- 프레스 피드백(공통) ----- */
+  .job-card,
+  .arc-card,
+  .opt,
+  .stage,
+  .chip,
+  .btn,
+  .filter-pill,
+  .segment-btn,
+  .pad-btn {
+    transition: transform var(--ia-press), box-shadow var(--ia-press), border-color var(--ia-press),
+      background-color var(--ia-press), color var(--ia-press);
+  }
+  .job-card:active,
+  .arc-card:active,
+  .opt:active,
+  .stage:active,
+  .chip:active,
+  .btn:active,
+  .filter-pill:active,
+  .segment-btn:active,
+  .pad-btn:active { transform: scale(0.98); }
+
+  /* 태블릿 폭(769~1100px)에서는 안내 문구·GitHub 버튼을 접어 메뉴가 겹치지 않게 한다. */
+  @media (max-width: 1100px) {
+    .ia-header-inner { gap: 10px; padding: 0 16px; }
+    .ia-meta { display: none; }
+    .ia-menu-link,
+    .ia-menu-btn { padding: 7px 9px; font-size: 13px; }
+  }
+
+  @media (max-width: 900px) {
+    .ia-icon-link { display: none; }
+    .ia-brand-name { font-size: 16px; }
+    .ia-menu-link,
+    .ia-menu-btn { padding: 7px 7px; font-size: 12.5px; }
+    .ia-chevron { width: 12px; height: 12px; }
+  }
+
+  @media (max-width: 768px) {
+    .ia-header-inner { height: 54px; padding: 0 14px; gap: 8px; }
+    .ia-brand-img { width: 25px; height: 25px; border-radius: 7px; }
+    .ia-brand-name { display: none; }
+    .ia-current {
+      display: block;
+      min-width: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ia-menu { display: none; }
+    .ia-actions { margin-left: auto; gap: 8px; }
+    .ia-meta,
+    .ia-icon-link { display: none; }
+    .ia-icon-btn { width: 34px; height: 34px; }
+
+    .ia-tabbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: stretch;
+      height: calc(var(--ia-tabbar-h) + env(safe-area-inset-bottom));
+      padding: 0 4px env(safe-area-inset-bottom);
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-default);
+      box-shadow: 0 -1px 0 rgba(15, 23, 42, 0.02);
+      z-index: 80;
+    }
+
+    .ia-sheet-backdrop,
+    .ia-sheet { display: block; }
+    .ia-sheet-backdrop[hidden],
+    .ia-sheet[hidden] { display: none; }
+
+    body { padding-bottom: calc(var(--ia-tabbar-h) + 16px + env(safe-area-inset-bottom)); }
+  }
+
+  @media (max-width: 380px) {
+    .ia-header-inner { padding: 0 10px; }
+    .ia-current { font-size: 14px; }
+    .ia-sheet { padding-left: 14px; padding-right: 14px; }
+    .ia-sheet-links { gap: 6px; }
+    .ia-sheet-link { padding: 10px; font-size: 12.5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
+      scroll-behavior: auto !important;
+    }
+    .ia-brand:active,
+    .ia-menu-link:active,
+    .ia-menu-btn:active,
+    .ia-icon-btn:active,
+    .ia-icon-link:active,
+    .ia-tab:active,
+    .ia-sheet-close:active,
+    .ia-sheet-link:active,
+    .job-card:active,
+    .arc-card:active,
+    .opt:active,
+    .stage:active,
+    .chip:active,
+    .btn:active,
+    .filter-pill:active,
+    .segment-btn:active,
+    .pad-btn:active { transform: none !important; }
+    .ia-drop,
+    .ia-sheet { transform: none !important; }
+    .ia-chevron { transition: none !important; }
+  }
+</style>
+</head>
+<body data-page="incidents">
+
+  <header class="ia-header"><div class="ia-header-inner"><a class="ia-brand" href="index.html" aria-label="Infosec Archive 홈"><img src="logo.png" alt="Infosec Archive 로고" class="ia-brand-img"><span class="ia-brand-name">Infosec Archive</span></a><span class="ia-current">보안사고</span><nav class="ia-menu" aria-label="주요 메뉴"><a class="ia-menu-link" href="index.html">채용공고</a><a class="ia-menu-link" href="study.html">시험 공부</a><div class="ia-menu-group"><button type="button" class="ia-menu-btn is-active" aria-expanded="true" aria-haspopup="true">브리핑·트렌드<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link" role="menuitem" href="today.html">오늘</a><a class="ia-drop-link" role="menuitem" href="market.html">증시 이슈</a><a class="ia-drop-link" role="menuitem" href="ai.html">AI 트렌드</a><a class="ia-drop-link" role="menuitem" href="cve.html">CVE 리포트</a><a class="ia-drop-link is-current" role="menuitem" href="incidents.html" aria-current="page">보안사고 아카이브</a><a class="ia-drop-link" role="menuitem" href="tools.html">실무 유틸</a><a class="ia-drop-link" role="menuitem" href="security-reference.html">점검 백과사전</a><a class="ia-drop-link" role="menuitem" href="radar.html">피싱 레이더</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">데일리·생활<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link" role="menuitem" href="outfit.html">옷차림</a><a class="ia-drop-link" role="menuitem" href="pick.html">오늘 뭐 먹지</a><a class="ia-drop-link" role="menuitem" href="grocery.html">장보기 타이밍</a><a class="ia-drop-link" role="menuitem" href="basket.html">장바구니 리그</a><a class="ia-drop-link" role="menuitem" href="paymeter.html">월급 미터</a><a class="ia-drop-link" role="menuitem" href="movein.html">입주 점검</a><a class="ia-drop-link" role="menuitem" href="nearby.html">지금 갈 곳</a><a class="ia-drop-link" role="menuitem" href="cards.html">오늘의 카드</a><a class="ia-drop-link" role="menuitem" href="wash.html">세탁 라벨 읽기</a><a class="ia-drop-link" role="menuitem" href="recycle.html">분리배출 읽기</a><a class="ia-drop-link" role="menuitem" href="food.html">식품 라벨 읽기</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">게임<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><p class="ia-drop-label">챌린지</p><a class="ia-drop-link" role="menuitem" href="wargame.html">워게임</a><a class="ia-drop-link" role="menuitem" href="clue.html">3단서 추리</a><a class="ia-drop-link" role="menuitem" href="mystery90.html">90초 추리</a><a class="ia-drop-link" role="menuitem" href="mission.html">퇴근길 미션</a><a class="ia-drop-link" role="menuitem" href="chart.html">차트 추리실</a><a class="ia-drop-link" role="menuitem" href="subway.html">지하철역 맞히기</a><div class="ia-drop-sep" aria-hidden="true"></div><p class="ia-drop-label">미니게임</p><a class="ia-drop-link" role="menuitem" href="arcade.html">아케이드</a><a class="ia-drop-link" role="menuitem" href="ops.html">60초 관제실</a><a class="ia-drop-link" role="menuitem" href="seat.html">막차 자리 배치</a><a class="ia-drop-link" role="menuitem" href="load.html">한 번 더 싣기</a><a class="ia-drop-link" role="menuitem" href="hangul.html">한글 한 칸</a></div></div></nav><div class="ia-actions"><span class="ia-meta">일일 갱신 · 원문 확인</span><button type="button" class="ia-icon-btn" id="themeToggle" title="화면 테마 변경" aria-label="화면 테마 변경"><svg id="moonIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg id="sunIcon" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4"></circle><path d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"></path></svg></button><a class="ia-icon-link" href="https://github.com/bling9513-ship-it/project-1" target="_blank" rel="noopener noreferrer" aria-label="GitHub 저장소 바로가기" title="GitHub 저장소 바로가기"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.3371.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg></a></div></div></header>
+
+  <main class="container">
+
+    <section class="inc-hero" aria-labelledby="incTitle">
+      <span class="inc-eyebrow">SECURITY INCIDENT ARCHIVE</span>
+      <h1 class="inc-title" id="incTitle">보안사고 아카이브</h1>
+      <p class="inc-lead">기관 처분 고지서와 공시 원문으로 확인된 국내외 개인정보·보안사고를 한곳에 모았습니다. 사고 흐름, 처분 금액과 단계, 확인된 근거 링크를 함께 봅니다.</p>
+      <div class="inc-stats">
+        <span class="inc-stat">사고 <strong>12</strong>건</span>
+        <span class="inc-stat">국내 <strong>4</strong> · 해외 <strong>8</strong></span>
+        <span class="inc-stat">규제 확정 <strong>4</strong>건</span>
+        <span class="inc-stat">공식 근거 링크 <strong>19</strong>개</span>
+      </div>
+    </section>
+
+    <div class="inc-notice" role="status">
+      <span class="inc-dot" aria-hidden="true"></span>
+      <strong>일일 갱신 · 최신 원문 확인</strong>
+      <span>마지막 수집 성공 <strong>2026-11-29 12:03:13 KST</strong></span>
+      <span>수록 검증일 2026-11-29</span>
+      <span class="inc-feed-state">공식 소스 수집 정상</span>
+    </div>
+
+    <section class="inc-filters" aria-label="사고 필터">
+      <div class="inc-filter-row" role="group" aria-label="연도 필터"><span class="inc-filter-label" id="incYearLabel">연도</span><div class="inc-chips" role="group" aria-labelledby="incYearLabel"><button type="button" class="inc-chip is-active" data-group="year" data-value="all" aria-pressed="true">전체<span class="inc-chip-count">12</span></button><button type="button" class="inc-chip" data-group="year" data-value="2025" aria-pressed="false">2025<span class="inc-chip-count">1</span></button><button type="button" class="inc-chip" data-group="year" data-value="2024" aria-pressed="false">2024<span class="inc-chip-count">1</span></button><button type="button" class="inc-chip" data-group="year" data-value="2023" aria-pressed="false">2023<span class="inc-chip-count">1</span></button><button type="button" class="inc-chip" data-group="year" data-value="2020" aria-pressed="false">2020<span class="inc-chip-count">1</span></button><button type="button" class="inc-chip" data-group="year" data-value="2018" aria-pressed="false">2018<span class="inc-chip-count">1</span></button><button type="button" class="inc-chip" data-group="year" data-value="2017" aria-pressed="false">2017<span class="inc-chip-count">1</span></button><button type="button" class="inc-chip" data-group="year" data-value="2014" aria-pressed="false">2014<span class="inc-chip-count">2</span></button></div></div><div class="inc-filter-row" role="group" aria-label="지역 필터"><span class="inc-filter-label" id="incRegionLabel">지역</span><div class="inc-chips" role="group" aria-labelledby="incRegionLabel"><button type="button" class="inc-chip is-active" data-group="region" data-value="all" aria-pressed="true">전체<span class="inc-chip-count">12</span></button><button type="button" class="inc-chip" data-group="region" data-value="domestic" aria-pressed="false">국내<span class="inc-chip-count">4</span></button><button type="button" class="inc-chip" data-group="region" data-value="overseas" aria-pressed="false">해외<span class="inc-chip-count">8</span></button></div></div><div class="inc-filter-row" role="group" aria-label="유형 필터"><span class="inc-filter-label" id="incVectorLabel">유형</span><div class="inc-chips" role="group" aria-labelledby="incVectorLabel"><button type="button" class="inc-chip is-active" data-group="vector" data-value="all" aria-pressed="true">전체<span class="inc-chip-count">12</span></button><button type="button" class="inc-chip" data-group="vector" data-value="ransomware" aria-pressed="false">랜섬웨어<span class="inc-chip-count">1</span></button><button type="button" class="inc-chip" data-group="vector" data-value="credential" aria-pressed="false">계정·토큰 탈취<span class="inc-chip-count">2</span></button><button type="button" class="inc-chip" data-group="vector" data-value="web" aria-pressed="false">웹·시스템 취약점<span class="inc-chip-count">2</span></button><button type="button" class="inc-chip" data-group="vector" data-value="db" aria-pressed="false">대규모 DB 침해<span class="inc-chip-count">2</span></button><button type="button" class="inc-chip" data-group="vector" data-value="system" aria-pressed="false">침해사고(원인 미확인)<span class="inc-chip-count">2</span></button><button type="button" class="inc-chip" data-group="vector" data-value="regulatory" aria-pressed="false">규제·이전 위반<span class="inc-chip-count">3</span></button></div></div><div class="inc-filter-row" role="group" aria-label="사고 상태 필터"><span class="inc-filter-label" id="incincidentLabel">사고 상태</span><div class="inc-chips" role="group" aria-labelledby="incincidentLabel"><button type="button" class="inc-chip is-active" data-group="incident" data-value="all" aria-pressed="true">전체<span class="inc-chip-count">12</span></button><button type="button" class="inc-chip" data-group="incident" data-value="대응 중" aria-pressed="false">대응 중<span class="inc-chip-count">2</span></button><button type="button" class="inc-chip" data-group="incident" data-value="복구 확인" aria-pressed="false">복구 확인<span class="inc-chip-count">2</span></button><button type="button" class="inc-chip" data-group="incident" data-value="미확인" aria-pressed="false">미확인<span class="inc-chip-count">8</span></button></div></div><div class="inc-filter-row" role="group" aria-label="규제 상태 필터"><span class="inc-filter-label" id="incregulatoryLabel">규제 상태</span><div class="inc-chips" role="group" aria-labelledby="incregulatoryLabel"><button type="button" class="inc-chip is-active" data-group="regulatory" data-value="all" aria-pressed="true">전체<span class="inc-chip-count">12</span></button><button type="button" class="inc-chip" data-group="regulatory" data-value="조사" aria-pressed="false">조사<span class="inc-chip-count">0</span></button><button type="button" class="inc-chip" data-group="regulatory" data-value="결정" aria-pressed="false">결정<span class="inc-chip-count">6</span></button><button type="button" class="inc-chip" data-group="regulatory" data-value="불복" aria-pressed="false">불복<span class="inc-chip-count">0</span></button><button type="button" class="inc-chip" data-group="regulatory" data-value="확정" aria-pressed="false">확정<span class="inc-chip-count">4</span></button><button type="button" class="inc-chip" data-group="regulatory" data-value="미확인" aria-pressed="false">미확인<span class="inc-chip-count">2</span></button></div></div>
+    </section>
+
+    <div class="inc-result">
+      <p class="inc-count" id="incCount" role="status" aria-live="polite">12건</p>
+      <button type="button" class="inc-reset" id="incReset">필터 초기화</button>
+    </div>
+
+    <p class="inc-empty" id="incEmpty" hidden>조건에 맞는 사고가 없습니다. 다른 필터를 골라 보세요.</p>
+
+    <div class="inc-timeline">
+<section class="inc-year" data-year="2025" aria-labelledby="incYear2025">
+  <h2 class="inc-year-title" id="incYear2025">2025년 <span class="inc-year-count">1건</span></h2>
+  <div class="inc-items">
+<button type="button" class="inc-card" data-incident="coupang-2025" data-year="2025" data-region="domestic" data-vector="credential" data-incident-status="대응 중" data-regulatory-status="결정" aria-haspopup="dialog" aria-label="쿠팡 주식회사 사고 상세 열기"><span class="inc-card-top"><span class="inc-card-org">쿠팡 주식회사</span><span class="inc-card-region">국내</span></span><span class="inc-card-title">전직 직원이 위조한 인증 토큰으로 회원 3,322만 명 개인정보 유출</span><span class="inc-card-meta"><span class="inc-card-date">2025-04-14</span><span class="inc-badge st is-ongoing">대응 중</span><span class="inc-badge rg is-decided">결정</span></span><span class="inc-card-pen">과징금 6,246억 8,100만 원 <span class="inc-card-pen-stage">결정</span></span><span class="inc-card-more">상세·근거 보기</span></button>
+  </div>
+</section>
+<section class="inc-year" data-year="2024" aria-labelledby="incYear2024">
+  <h2 class="inc-year-title" id="incYear2024">2024년 <span class="inc-year-count">1건</span></h2>
+  <div class="inc-items">
+<button type="button" class="inc-card" data-incident="change-healthcare-2024" data-year="2024" data-region="overseas" data-vector="system" data-incident-status="대응 중" data-regulatory-status="미확인" aria-haspopup="dialog" aria-label="Change Healthcare (UnitedHealth Group) 사고 상세 열기"><span class="inc-card-top"><span class="inc-card-org">Change Healthcare (UnitedHealth Group)</span><span class="inc-card-region">해외</span></span><span class="inc-card-title">의료 청구 중계 시스템이 침해돼 처방·청구·결제 차질</span><span class="inc-card-meta"><span class="inc-card-date">2024-02-21</span><span class="inc-badge st is-ongoing">대응 중</span><span class="inc-badge rg is-unknown">미확인</span></span><span class="inc-card-pen is-none">처분 금액 미확인</span><span class="inc-card-more">상세·근거 보기</span></button>
+  </div>
+</section>
+<section class="inc-year" data-year="2023" aria-labelledby="incYear2023">
+  <h2 class="inc-year-title" id="incYear2023">2023년 <span class="inc-year-count">1건</span></h2>
+  <div class="inc-items">
+<button type="button" class="inc-card" data-incident="golfzon-2023" data-year="2023" data-region="domestic" data-vector="ransomware" data-incident-status="미확인" data-regulatory-status="결정" aria-haspopup="dialog" aria-label="㈜골프존 사고 상세 열기"><span class="inc-card-top"><span class="inc-card-org">㈜골프존</span><span class="inc-card-region">국내</span></span><span class="inc-card-title">랜섬웨어로 업무망 파일서버가 뚫려 221만 명 개인정보 유출</span><span class="inc-card-meta"><span class="inc-card-date">2023년 11월</span><span class="inc-badge st is-unknown">미확인</span><span class="inc-badge rg is-decided">결정</span></span><span class="inc-card-pen">과징금 75억 400만 원 <span class="inc-card-pen-stage">결정</span></span><span class="inc-card-more">상세·근거 보기</span></button>
+  </div>
+</section>
+<section class="inc-year" data-year="2020" aria-labelledby="incYear2020">
+  <h2 class="inc-year-title" id="incYear2020">2020년 <span class="inc-year-count">1건</span></h2>
+  <div class="inc-items">
+<button type="button" class="inc-card" data-incident="tiktok-2023" data-year="2020" data-region="overseas" data-vector="regulatory" data-incident-status="미확인" data-regulatory-status="결정" aria-haspopup="dialog" aria-label="TikTok Technology Limited 사고 상세 열기"><span class="inc-card-top"><span class="inc-card-org">TikTok Technology Limited</span><span class="inc-card-region">해외</span></span><span class="inc-card-title">아동 계정 공개 기본값과 연령확인 미흡으로 3억 4,500만 유로 과징금</span><span class="inc-card-meta"><span class="inc-card-date">2020-07-31</span><span class="inc-badge st is-unknown">미확인</span><span class="inc-badge rg is-decided">결정</span></span><span class="inc-card-pen">과징금 3억 4,500만 유로 <span class="inc-card-pen-stage">결정</span></span><span class="inc-card-more">상세·근거 보기</span></button>
+  </div>
+</section>
+<section class="inc-year" data-year="2018" aria-labelledby="incYear2018">
+  <h2 class="inc-year-title" id="incYear2018">2018년 <span class="inc-year-count">1건</span></h2>
+  <div class="inc-items">
+<button type="button" class="inc-card" data-incident="british-airways-2018" data-year="2018" data-region="overseas" data-vector="credential" data-incident-status="복구 확인" data-regulatory-status="확정" aria-haspopup="dialog" aria-label="British Airways plc 사고 상세 열기"><span class="inc-card-top"><span class="inc-card-org">British Airways plc</span><span class="inc-card-region">해외</span></span><span class="inc-card-title">원격접속 계정 탈취 후 웹 스크립트 변조로 42만 명 카드정보 유출</span><span class="inc-card-meta"><span class="inc-card-date">2018-06-22</span><span class="inc-badge st is-recovered">복구 확인</span><span class="inc-badge rg is-final">확정</span></span><span class="inc-card-pen">과징금 2,000만 파운드 <span class="inc-card-pen-stage">확정</span></span><span class="inc-card-more">상세·근거 보기</span></button>
+  </div>
+</section>
+<section class="inc-year" data-year="2017" aria-labelledby="incYear2017">
+  <h2 class="inc-year-title" id="incYear2017">2017년 <span class="inc-year-count">1건</span></h2>
+  <div class="inc-items">
+<button type="button" class="inc-card" data-incident="equifax-2017" data-year="2017" data-region="overseas" data-vector="web" data-incident-status="미확인" data-regulatory-status="확정" aria-haspopup="dialog" aria-label="Equifax Inc. 사고 상세 열기"><span class="inc-card-top"><span class="inc-card-org">Equifax Inc.</span><span class="inc-card-region">해외</span></span><span class="inc-card-title">알려진 취약점을 4개월 방치해 1억 4,700만 명 정보 유출</span><span class="inc-card-meta"><span class="inc-card-date">2017년 5월</span><span class="inc-badge st is-unknown">미확인</span><span class="inc-badge rg is-final">확정</span></span><span class="inc-card-pen">합의금 7억 달러 <span class="inc-card-pen-stage">확정</span></span><span class="inc-card-more">상세·근거 보기</span></button>
+  </div>
+</section>
+<section class="inc-year" data-year="2014" aria-labelledby="incYear2014">
+  <h2 class="inc-year-title" id="incYear2014">2014년 <span class="inc-year-count">2건</span></h2>
+  <div class="inc-items">
+<button type="button" class="inc-card" data-incident="yahoo-2014" data-year="2014" data-region="overseas" data-vector="db" data-incident-status="미확인" data-regulatory-status="확정" aria-haspopup="dialog" aria-label="Yahoo! Inc. (현 Altaba) 사고 상세 열기"><span class="inc-card-top"><span class="inc-card-org">Yahoo! Inc. (현 Altaba)</span><span class="inc-card-region">해외</span></span><span class="inc-card-title">5억 계정 침해를 2년간 공시하지 않아 SEC 과징금 3,500만 달러</span><span class="inc-card-meta"><span class="inc-card-date">2014년</span><span class="inc-badge st is-unknown">미확인</span><span class="inc-badge rg is-final">확정</span></span><span class="inc-card-pen">과징금 3,500만 달러 <span class="inc-card-pen-stage">확정</span></span><span class="inc-card-more">상세·근거 보기</span></button>
+<button type="button" class="inc-card" data-incident="marriott-2018" data-year="2014" data-region="overseas" data-vector="db" data-incident-status="미확인" data-regulatory-status="확정" aria-haspopup="dialog" aria-label="Marriott International, Inc. (Starwood) 사고 상세 열기"><span class="inc-card-top"><span class="inc-card-org">Marriott International, Inc. (Starwood)</span><span class="inc-card-region">해외</span></span><span class="inc-card-title">인수한 Starwood 시스템 침해를 4년간 발견하지 못해 3억 3,900만 건 노출</span><span class="inc-card-meta"><span class="inc-card-date">2014년</span><span class="inc-badge st is-unknown">미확인</span><span class="inc-badge rg is-final">확정</span></span><span class="inc-card-pen">과징금 1,840만 파운드 <span class="inc-card-pen-stage">확정</span></span><span class="inc-card-more">상세·근거 보기</span></button>
+  </div>
+</section>
+<section class="inc-year" data-year="0000" aria-labelledby="incYear0000">
+  <h2 class="inc-year-title" id="incYear0000">연도 미확인 <span class="inc-year-count">4건</span></h2>
+  <div class="inc-items">
+<button type="button" class="inc-card" data-incident="kakao-2023" data-year="0000" data-region="domestic" data-vector="web" data-incident-status="미확인" data-regulatory-status="결정" aria-haspopup="dialog" aria-label="㈜카카오 사고 상세 열기"><span class="inc-card-top"><span class="inc-card-org">㈜카카오</span><span class="inc-card-region">국내</span></span><span class="inc-card-title">오픈채팅방 취약점으로 이용자 정보가 결합·거래, 과징금 151억</span><span class="inc-card-meta"><span class="inc-card-date">미확인</span><span class="inc-badge st is-unknown">미확인</span><span class="inc-badge rg is-decided">결정</span></span><span class="inc-card-pen">과징금 151억 4,196만 원 <span class="inc-card-pen-stage">결정</span></span><span class="inc-card-more">상세·근거 보기</span></button>
+<button type="button" class="inc-card" data-incident="aliexpress-2024" data-year="0000" data-region="domestic" data-vector="regulatory" data-incident-status="미확인" data-regulatory-status="결정" aria-haspopup="dialog" aria-label="알리익스프레스(Alibaba.com Singapore E-Commerce) 사고 상세 열기"><span class="inc-card-top"><span class="inc-card-org">알리익스프레스(Alibaba.com Singapore E-Commerce)</span><span class="inc-card-region">국내</span></span><span class="inc-card-title">국외 판매자에게 개인정보 넘기며 고지·계약 안전조치 빠져 과징금 19.8억</span><span class="inc-card-meta"><span class="inc-card-date">미확인</span><span class="inc-badge st is-unknown">미확인</span><span class="inc-badge rg is-decided">결정</span></span><span class="inc-card-pen">과징금 19억 7,800만 원 <span class="inc-card-pen-stage">결정</span></span><span class="inc-card-more">상세·근거 보기</span></button>
+<button type="button" class="inc-card" data-incident="meta-2023" data-year="0000" data-region="overseas" data-vector="regulatory" data-incident-status="미확인" data-regulatory-status="결정" aria-haspopup="dialog" aria-label="Meta Platforms Ireland Limited 사고 상세 열기"><span class="inc-card-top"><span class="inc-card-org">Meta Platforms Ireland Limited</span><span class="inc-card-region">해외</span></span><span class="inc-card-title">미국으로의 데이터 이전 근거 미비로 DPC 사상 최대 12억 유로 과징금</span><span class="inc-card-meta"><span class="inc-card-date">미확인</span><span class="inc-badge st is-unknown">미확인</span><span class="inc-badge rg is-decided">결정</span></span><span class="inc-card-pen">과징금 12억 유로 <span class="inc-card-pen-stage">결정</span></span><span class="inc-card-more">상세·근거 보기</span></button>
+<button type="button" class="inc-card" data-incident="mgm-2023" data-year="0000" data-region="overseas" data-vector="system" data-incident-status="복구 확인" data-regulatory-status="미확인" aria-haspopup="dialog" aria-label="MGM Resorts International 사고 상세 열기"><span class="inc-card-top"><span class="inc-card-org">MGM Resorts International</span><span class="inc-card-region">해외</span></span><span class="inc-card-title">카지노·호텔 시스템 침해로 9월 영업 중단, 3분기 조정 EBITDAR 약 1억 달러 타격</span><span class="inc-card-meta"><span class="inc-card-date">미확인</span><span class="inc-badge st is-recovered">복구 확인</span><span class="inc-badge rg is-unknown">미확인</span></span><span class="inc-card-pen is-none">처분 금액 미확인</span><span class="inc-card-more">상세·근거 보기</span></button>
+  </div>
+</section>
+    </div>
+
+    <h2 class="inc-section-title">유형 분포와 처분 규모</h2>
+    <p class="inc-section-sub">사고 유형 분포와, 공개된 처분 금액을 통화·종류·단계별로 나눈 합계입니다. 서로 다른 통화는 환산하지 않고 통화 안에서만 비교합니다.</p>
+    <div class="inc-charts">
+      <div class="inc-chart-card">
+        <h3>사고 유형 분포</h3>
+        <svg class="inc-chart inc-vector-chart" viewBox="0 0 560 216" role="img" aria-label="유형별 사고 건수"><g class="inc-vrow"><text class="inc-vlabel" x="0" y="25">랜섬웨어</text><rect class="inc-vtrack" x="130" y="11" width="330" height="16" rx="6"></rect><rect class="inc-vfill" x="130" y="11" width="110" height="16" rx="6" data-vector="ransomware" data-label="랜섬웨어" data-count="1"></rect><text class="inc-vvalue" x="468" y="25">1건</text></g><g class="inc-vrow"><text class="inc-vlabel" x="0" y="59">계정·토큰 탈취</text><rect class="inc-vtrack" x="130" y="45" width="330" height="16" rx="6"></rect><rect class="inc-vfill" x="130" y="45" width="220" height="16" rx="6" data-vector="credential" data-label="계정·토큰 탈취" data-count="2"></rect><text class="inc-vvalue" x="468" y="59">2건</text></g><g class="inc-vrow"><text class="inc-vlabel" x="0" y="93">웹·시스템 취약점</text><rect class="inc-vtrack" x="130" y="79" width="330" height="16" rx="6"></rect><rect class="inc-vfill" x="130" y="79" width="220" height="16" rx="6" data-vector="web" data-label="웹·시스템 취약점" data-count="2"></rect><text class="inc-vvalue" x="468" y="93">2건</text></g><g class="inc-vrow"><text class="inc-vlabel" x="0" y="127">대규모 DB 침해</text><rect class="inc-vtrack" x="130" y="113" width="330" height="16" rx="6"></rect><rect class="inc-vfill" x="130" y="113" width="220" height="16" rx="6" data-vector="db" data-label="대규모 DB 침해" data-count="2"></rect><text class="inc-vvalue" x="468" y="127">2건</text></g><g class="inc-vrow"><text class="inc-vlabel" x="0" y="161">침해사고(원인 미확인)</text><rect class="inc-vtrack" x="130" y="147" width="330" height="16" rx="6"></rect><rect class="inc-vfill" x="130" y="147" width="220" height="16" rx="6" data-vector="system" data-label="침해사고(원인 미확인)" data-count="2"></rect><text class="inc-vvalue" x="468" y="161">2건</text></g><g class="inc-vrow"><text class="inc-vlabel" x="0" y="195">규제·이전 위반</text><rect class="inc-vtrack" x="130" y="181" width="330" height="16" rx="6"></rect><rect class="inc-vfill" x="130" y="181" width="330" height="16" rx="6" data-vector="regulatory" data-label="규제·이전 위반" data-count="3"></rect><text class="inc-vvalue" x="468" y="195">3건</text></g></svg>
+        <div class="inc-table-wrap"><table class="inc-table"><thead><tr><th scope="col">유형</th><th scope="col">건수</th><th scope="col">비중</th></tr></thead><tbody><tr><td>랜섬웨어</td><td class="inc-num">1</td><td class="inc-num">8%</td></tr><tr><td>계정·토큰 탈취</td><td class="inc-num">2</td><td class="inc-num">17%</td></tr><tr><td>웹·시스템 취약점</td><td class="inc-num">2</td><td class="inc-num">17%</td></tr><tr><td>대규모 DB 침해</td><td class="inc-num">2</td><td class="inc-num">17%</td></tr><tr><td>침해사고(원인 미확인)</td><td class="inc-num">2</td><td class="inc-num">17%</td></tr><tr><td>규제·이전 위반</td><td class="inc-num">3</td><td class="inc-num">25%</td></tr></tbody></table></div>
+      </div>
+      <div class="inc-chart-card">
+        <h3>처분 규모(통화·종류·단계)</h3>
+        <figure class="inc-chart-fig"><figcaption class="inc-chart-cap">KRW(원) 처분 규모 — 통화 안에서 최대값 기준 상대 길이</figcaption><svg class="inc-chart inc-pen-chart" viewBox="0 0 560 76" role="img" aria-label="KRW 처분 규모"><g class="inc-prow"><text class="inc-plabel" x="0" y="52">과징금 · 결정</text><rect class="inc-ptrack" x="140" y="38" width="260" height="18" rx="7"></rect><rect class="inc-pfill inc-c-krw" x="140" y="38" width="260" height="18" rx="7" data-currency="KRW" data-kind="과징금" data-stage="결정" data-amount="649304960000" data-count="4"></rect><text class="inc-pvalue" x="410" y="52">6,493억 496만 원 (4건)</text></g></svg></figure><figure class="inc-chart-fig"><figcaption class="inc-chart-cap">USD(달러) 처분 규모 — 통화 안에서 최대값 기준 상대 길이</figcaption><svg class="inc-chart inc-pen-chart" viewBox="0 0 560 112" role="img" aria-label="USD 처분 규모"><g class="inc-prow"><text class="inc-plabel" x="0" y="52">과징금 · 확정</text><rect class="inc-ptrack" x="140" y="38" width="260" height="18" rx="7"></rect><rect class="inc-pfill inc-c-usd" x="140" y="38" width="15" height="18" rx="7" data-currency="USD" data-kind="과징금" data-stage="확정" data-amount="35000000" data-count="1"></rect><text class="inc-pvalue" x="410" y="52">3,500만 달러 (1건)</text></g><g class="inc-prow"><text class="inc-plabel" x="0" y="88">합의금 · 확정</text><rect class="inc-ptrack" x="140" y="74" width="260" height="18" rx="7"></rect><rect class="inc-pfill inc-c-usd" x="140" y="74" width="260" height="18" rx="7" data-currency="USD" data-kind="합의금" data-stage="확정" data-amount="575000000" data-count="1"></rect><text class="inc-pvalue" x="410" y="88">5억 7,500만 달러 (1건)</text></g></svg></figure><figure class="inc-chart-fig"><figcaption class="inc-chart-cap">EUR(유로) 처분 규모 — 통화 안에서 최대값 기준 상대 길이</figcaption><svg class="inc-chart inc-pen-chart" viewBox="0 0 560 76" role="img" aria-label="EUR 처분 규모"><g class="inc-prow"><text class="inc-plabel" x="0" y="52">과징금 · 결정</text><rect class="inc-ptrack" x="140" y="38" width="260" height="18" rx="7"></rect><rect class="inc-pfill inc-c-eur" x="140" y="38" width="260" height="18" rx="7" data-currency="EUR" data-kind="과징금" data-stage="결정" data-amount="1545000000" data-count="2"></rect><text class="inc-pvalue" x="410" y="52">15억 4,500만 유로 (2건)</text></g></svg></figure><figure class="inc-chart-fig"><figcaption class="inc-chart-cap">GBP(파운드) 처분 규모 — 통화 안에서 최대값 기준 상대 길이</figcaption><svg class="inc-chart inc-pen-chart" viewBox="0 0 560 76" role="img" aria-label="GBP 처분 규모"><g class="inc-prow"><text class="inc-plabel" x="0" y="52">과징금 · 확정</text><rect class="inc-ptrack" x="140" y="38" width="260" height="18" rx="7"></rect><rect class="inc-pfill inc-c-gbp" x="140" y="38" width="260" height="18" rx="7" data-currency="GBP" data-kind="과징금" data-stage="확정" data-amount="38400000" data-count="2"></rect><text class="inc-pvalue" x="410" y="52">3,840만 파운드 (2건)</text></g></svg></figure>
+      </div>
+    </div>
+    <h3 class="inc-h3">처분 규모 수치 표</h3>
+    <div class="inc-table-wrap"><table class="inc-table inc-pen-summary"><thead><tr><th scope="col">통화</th><th scope="col">종류</th><th scope="col">단계</th><th scope="col">건수</th><th scope="col">합계(최소 기준)</th><th scope="col">범위</th></tr></thead><tbody><tr data-currency="KRW" data-kind="과징금" data-stage="결정" data-amount="649304960000" data-count="4"><td>KRW</td><td>과징금</td><td>결정</td><td class="inc-num">4</td><td class="inc-num">6,493억 496만 원</td><td class="inc-num">—</td></tr><tr data-currency="USD" data-kind="과징금" data-stage="확정" data-amount="35000000" data-count="1"><td>USD</td><td>과징금</td><td>확정</td><td class="inc-num">1</td><td class="inc-num">3,500만 달러</td><td class="inc-num">—</td></tr><tr data-currency="USD" data-kind="합의금" data-stage="확정" data-amount="575000000" data-count="1"><td>USD</td><td>합의금</td><td>확정</td><td class="inc-num">1</td><td class="inc-num">5억 7,500만 달러</td><td class="inc-num">7억 달러</td></tr><tr data-currency="EUR" data-kind="과징금" data-stage="결정" data-amount="1545000000" data-count="2"><td>EUR</td><td>과징금</td><td>결정</td><td class="inc-num">2</td><td class="inc-num">15억 4,500만 유로</td><td class="inc-num">—</td></tr><tr data-currency="GBP" data-kind="과징금" data-stage="확정" data-amount="38400000" data-count="2"><td>GBP</td><td>과징금</td><td>확정</td><td class="inc-num">2</td><td class="inc-num">3,840만 파운드</td><td class="inc-num">—</td></tr></tbody></table></div><p class="inc-note">합계는 공개된 최소 금액을 더한 값입니다. 범위가 있는 합의금은 최대 금액을 함께 적었습니다.</p>
+
+    <section class="inc-feed" aria-labelledby="incFeedTitle"><div class="inc-feed-head"><h2 id="incFeedTitle">최근 공시</h2><p class="inc-feed-meta">마지막 수집 성공 <strong>2026-11-29 12:03:13 KST</strong> · 공식 9건 · 언론 18건</p></div><p class="inc-sub">공식 기관 공시를 먼저 싣습니다. 언론 보도는 사건 발견과 원문 연결에만 쓰고 본문은 저장·게시하지 않습니다.</p><div class="inc-source-status" role="list" aria-label="수집 소스 상태"><span class="inc-status-chip is-ok" role="listitem" title="">개인정보보호위원회 보도자료 · 정상</span><span class="inc-status-chip is-ok" role="listitem" title="">미국 FTC 보도자료 · 정상</span><span class="inc-status-chip is-empty" role="listitem" title="">SEC EDGAR 8-K 중대 사이버 사고 · 새 항목 없음</span><span class="inc-status-chip is-ok" role="listitem" title="">유럽 개인정보보호위원회(EDPB) 뉴스 · 정상</span><span class="inc-status-chip is-empty" role="listitem" title="">영국 ICO 집행(과징금) 목록 · 새 항목 없음</span><span class="inc-status-chip is-ok" role="listitem" title="">The Hacker News · 정상</span><span class="inc-status-chip is-ok" role="listitem" title="">BleepingComputer · 정상</span><span class="inc-status-chip is-ok" role="listitem" title="">Dark Reading · 정상</span></div><ul class="inc-feed-list"><li class="inc-feed-item is-official"><div class="inc-feed-row"><span class="inc-feed-kind">공식</span><span class="inc-feed-date">2026-11-23</span><a class="inc-feed-link" href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=12664" target="_blank" rel="noopener noreferrer">개인정보위, 한전 개인정보 유출사고 조사 착수</a><span class="inc-feed-upd">갱신 2026-11-23</span></div><p class="inc-feed-sum">개인정보보호위원회가 한전 개인정보 유출사고 조사에 착수했다.</p><p class="inc-feed-by">개인정보보호위원회 보도자료 </p></li><li class="inc-feed-item is-official"><div class="inc-feed-row"><span class="inc-feed-kind">공식</span><span class="inc-feed-date">2026-11-19</span><a class="inc-feed-link" href="https://www.edpb.europa.eu/news/the-norwegian-data-protection-authority-fines-social-garden-as-for-publishing-personal-data_en" target="_blank" rel="noopener noreferrer">The Norwegian Data Protection Authority fines Social Garden AS for publishing personal data without a lawful basis</a><span class="inc-feed-upd">갱신 2026-11-19</span></div><p class="inc-feed-by">유럽 개인정보보호위원회(EDPB) 뉴스 </p></li><li class="inc-feed-item is-official"><div class="inc-feed-row"><span class="inc-feed-kind">공식</span><span class="inc-feed-date">2026-11-19</span><a class="inc-feed-link" href="https://www.edpb.europa.eu/news/norwegian-dpa-fines-private-individual-for-credit-check-and-publication-of-personal-data_en" target="_blank" rel="noopener noreferrer">Norwegian DPA fines private individual for credit check and publication of personal data without a lawful basis</a><span class="inc-feed-upd">갱신 2026-11-19</span></div><p class="inc-feed-sum">노르웨이 DPA가 적법 근거 없는 신용조회와 개인정보 공개로 개인에게 과징금을 부과했다.</p><p class="inc-feed-by">유럽 개인정보보호위원회(EDPB) 뉴스 </p></li><li class="inc-feed-item is-official"><div class="inc-feed-row"><span class="inc-feed-kind">공식</span><span class="inc-feed-date">2026-11-18</span><a class="inc-feed-link" href="https://www.edpb.europa.eu/news/italian-dpa-fines-radiology-centre-and-it-provider-a-combined-eur-28-000-for-exposing-patient_en" target="_blank" rel="noopener noreferrer">Italian DPA fines radiology centre and IT provider a combined EUR 28 000 for exposing patient health data</a><span class="inc-feed-upd">갱신 2026-11-18</span></div><p class="inc-feed-sum">이탈리아 DPA가 환자 건강 데이터 노출로 방사선 센터와 IT 제공업체에 총 2만8천 유로 벌금을 부과했다.</p><p class="inc-feed-by">유럽 개인정보보호위원회(EDPB) 뉴스 </p></li><li class="inc-feed-item is-official"><div class="inc-feed-row"><span class="inc-feed-kind">공식</span><span class="inc-feed-date">2026-11-18</span><a class="inc-feed-link" href="https://www.edpb.europa.eu/news/italian-dpa-fines-a-company-eur-25-500-over-employee-access-rights-and-corporate-email_en" target="_blank" rel="noopener noreferrer">Italian DPA fines a company EUR 25 500 over employee access rights and corporate email accounts</a><span class="inc-feed-upd">갱신 2026-11-18</span></div><p class="inc-feed-sum">이탈리아 개인정보보호감독기관이 직원 접근권과 회사 이메일 계정 문제로 기업에 2만5500유로를 과징금으로 부과했다.</p><p class="inc-feed-by">유럽 개인정보보호위원회(EDPB) 뉴스 </p></li><li class="inc-feed-item is-official"><div class="inc-feed-row"><span class="inc-feed-kind">공식</span><span class="inc-feed-date">2026-11-18</span><a class="inc-feed-link" href="https://www.edpb.europa.eu/news/italian-dpa-fines-meta-eur-805-million-for-unlawful-access-to-facebook-users-photo-galleries_en" target="_blank" rel="noopener noreferrer">Italian DPA fines Meta EUR 805 million for unlawful access to Facebook users’ photo galleries</a><span class="inc-feed-upd">갱신 2026-11-18</span></div><p class="inc-feed-sum">이탈리아 DPA가 메타에 페이스북 사용자 사진 갤러리 불법 접근으로 8억500만 유로 과징금을 부과했다.</p><p class="inc-feed-by">유럽 개인정보보호위원회(EDPB) 뉴스 </p></li><li class="inc-feed-item is-official"><div class="inc-feed-row"><span class="inc-feed-kind">공식</span><span class="inc-feed-date">2026-11-18</span><a class="inc-feed-link" href="https://www.edpb.europa.eu/news/italian-dpa-fines-business-school-eur-8-000-for-unlawful-telemarketing-and-failure-to-handle_en" target="_blank" rel="noopener noreferrer">Italian DPA fines Business School EUR 8 000 for unlawful telemarketing and failure to handle data subject request</a><span class="inc-feed-upd">갱신 2026-11-18</span></div><p class="inc-feed-sum">이탈리아 DPA가 비즈니스 스쿨의 불법 텔레마케팅과 정보주체 요청 처리 실패로 8,000유로를 부과했다.</p><p class="inc-feed-by">유럽 개인정보보호위원회(EDPB) 뉴스 </p></li><li class="inc-feed-item is-official"><div class="inc-feed-row"><span class="inc-feed-kind">공식</span><span class="inc-feed-date">2026-11-17</span><a class="inc-feed-link" href="https://www.edpb.europa.eu/news/irish-data-protection-commission-fines-mtch-eur-11-million-following-inquiry-into-tinder-users_en" target="_blank" rel="noopener noreferrer">Irish Data Protection Commission fines MTCH EUR 11 million following Inquiry into Tinder users’ personal data requests</a><span class="inc-feed-upd">갱신 2026-11-17</span></div><p class="inc-feed-by">유럽 개인정보보호위원회(EDPB) 뉴스 </p></li><li class="inc-feed-item is-official"><div class="inc-feed-row"><span class="inc-feed-kind">공식</span><span class="inc-feed-date">2026-11-10</span><a class="inc-feed-link" href="https://www.ftc.gov/news-events/news/press-releases/2026/11/five-states-join-ftc-lawsuit-alleging-hims-hers-engaged-deceptive-unlawful-privacy-practices" target="_blank" rel="noopener noreferrer">Five States Join FTC Lawsuit Alleging Hims and Hers Engaged in Deceptive and Unlawful Privacy Practices</a><span class="inc-feed-upd">갱신 2026-11-10</span></div><p class="inc-feed-by">미국 FTC 보도자료 </p></li></ul><h3 class="inc-h3">언론 보도 — 원문 확인용</h3><ul class="inc-feed-list is-news-list"><li class="inc-feed-item is-news"><div class="inc-feed-row"><span class="inc-feed-kind">언론</span><span class="inc-feed-date">2026-11-28</span><a class="inc-feed-link" href="https://thehackernews.com/2026/11/pcloud-password-manager-hit-by-cyber.html" target="_blank" rel="noopener noreferrer">pCloud Password Manager Hit by Cyber Attack Involving Email Address Exposure and Login Attempts</a><span class="inc-feed-upd">갱신 2026-11-28</span></div><p class="inc-feed-by">The Hacker News <span class="inc-feed-note">원문 링크 · 본문 미저장 · 재사용 미허용</span></p></li><li class="inc-feed-item is-news"><div class="inc-feed-row"><span class="inc-feed-kind">언론</span><span class="inc-feed-date">2026-11-28</span><a class="inc-feed-link" href="https://www.bleepingcomputer.com/news/security/q-dir-and-desktopok-windows-utilities-compromised-to-push-python-rat/" target="_blank" rel="noopener noreferrer">Q-Dir and DesktopOK Windows utilities compromised to push Python RAT</a><span class="inc-feed-upd">갱신 2026-11-28</span></div><p class="inc-feed-by">BleepingComputer <span class="inc-feed-note">원문 링크 · 본문 미저장 · 재사용 미허용</span></p></li><li class="inc-feed-item is-news"><div class="inc-feed-row"><span class="inc-feed-kind">언론</span><span class="inc-feed-date">2026-11-28</span><a class="inc-feed-link" href="https://www.bleepingcomputer.com/news/security/college-board-confirms-data-breach-after-unauthorized-password-changes/" target="_blank" rel="noopener noreferrer">College Board confirms data breach after unauthorized password changes</a><span class="inc-feed-upd">갱신 2026-11-28</span></div><p class="inc-feed-by">BleepingComputer <span class="inc-feed-note">원문 링크 · 본문 미저장 · 재사용 미허용</span></p></li><li class="inc-feed-item is-news"><div class="inc-feed-row"><span class="inc-feed-kind">언론</span><span class="inc-feed-date">2026-11-27</span><a class="inc-feed-link" href="https://www.bleepingcomputer.com/news/security/pcloud-confirms-password-manager-hack-after-suspicious-login-alerts/" target="_blank" rel="noopener noreferrer">pCloud confirms password manager hack after suspicious login alerts</a><span class="inc-feed-upd">갱신 2026-11-27</span></div><p class="inc-feed-by">BleepingComputer <span class="inc-feed-note">원문 링크 · 본문 미저장 · 재사용 미허용</span></p></li><li class="inc-feed-item is-news"><div class="inc-feed-row"><span class="inc-feed-kind">언론</span><span class="inc-feed-date">2026-11-27</span><a class="inc-feed-link" href="https://www.bleepingcomputer.com/news/security/us-air-force-cloud-platform-reportedly-hacked-in-latest-federal-breach/" target="_blank" rel="noopener noreferrer">US Air Force cloud platform reportedly hacked in latest federal breach</a><span class="inc-feed-upd">갱신 2026-11-27</span></div><p class="inc-feed-by">BleepingComputer <span class="inc-feed-note">원문 링크 · 본문 미저장 · 재사용 미허용</span></p></li><li class="inc-feed-item is-news"><div class="inc-feed-row"><span class="inc-feed-kind">언론</span><span class="inc-feed-date">2026-11-27</span><a class="inc-feed-link" href="https://thehackernews.com/2026/11/switzerland-confirms-ai-assisted.html" target="_blank" rel="noopener noreferrer">Switzerland Confirms AI-Assisted Cyberattacks Breached Critical Infrastructure Operators</a><span class="inc-feed-upd">갱신 2026-11-27</span></div><p class="inc-feed-by">The Hacker News <span class="inc-feed-note">원문 링크 · 본문 미저장 · 재사용 미허용</span></p></li><li class="inc-feed-item is-news"><div class="inc-feed-row"><span class="inc-feed-kind">언론</span><span class="inc-feed-date">2026-11-27</span><a class="inc-feed-link" href="https://thehackernews.com/2026/11/suspected-vietnam-linked-hackers-target.html" target="_blank" rel="noopener noreferrer">Suspected Vietnam-Linked Hackers Target Southeast Asia in South China Sea Espionage Campaign</a><span class="inc-feed-upd">갱신 2026-11-27</span></div><p class="inc-feed-by">The Hacker News <span class="inc-feed-note">원문 링크 · 본문 미저장 · 재사용 미허용</span></p></li><li class="inc-feed-item is-news"><div class="inc-feed-row"><span class="inc-feed-kind">언론</span><span class="inc-feed-date">2026-11-27</span><a class="inc-feed-link" href="https://www.bleepingcomputer.com/news/security/sap-confirms-security-incident-after-suspicious-github-activity/" target="_blank" rel="noopener noreferrer">SAP confirms security incident after suspicious GitHub activity</a><span class="inc-feed-upd">갱신 2026-11-27</span></div><p class="inc-feed-by">BleepingComputer <span class="inc-feed-note">원문 링크 · 본문 미저장 · 재사용 미허용</span></p></li><li class="inc-feed-item is-news"><div class="inc-feed-row"><span class="inc-feed-kind">언론</span><span class="inc-feed-date">2026-11-27</span><a class="inc-feed-link" href="https://www.bleepingcomputer.com/news/security/new-boston-scientific-data-breach-exposes-personal-medical-info/" target="_blank" rel="noopener noreferrer">New Boston Scientific data breach exposes personal, medical info</a><span class="inc-feed-upd">갱신 2026-11-27</span></div><p class="inc-feed-by">BleepingComputer <span class="inc-feed-note">원문 링크 · 본문 미저장 · 재사용 미허용</span></p></li><li class="inc-feed-item is-news"><div class="inc-feed-row"><span class="inc-feed-kind">언론</span><span class="inc-feed-date">2026-11-27</span><a class="inc-feed-link" href="https://www.darkreading.com/cyber-risk/matters-india-cybersecurity-pre-series-ai-data-risks" target="_blank" rel="noopener noreferrer">Matters.AI Lands India’s Largest Cybersecurity Pre-Series A Round to Fight AI Data Risks</a></div><p class="inc-feed-by">Dark Reading <span class="inc-feed-note">원문 링크 · 본문 미저장 · 재사용 미허용</span></p></li></ul><p class="inc-note">요약 다듬기: AI 1건 · 캐시 5건 · 정형 요약 3건 · 한도 도달로 중단(HTTP 429)</p></section>
+
+    <footer class="inc-footer">
+      <p>수록 사고 12건은 2026-11-29에 기관 원문을 직접 열람해 확인했습니다. 원문에서 확인되지 않은 날짜·금액은 비웠다거나 '미확인'으로 적었습니다.</p>
+      <p>최근 공시는 개인정보보호위원회, 미국 FTC, SEC EDGAR 8-K(Item 1.05), EDPB, 영국 ICO 공개 자료에서 매일 수집합니다. 언론 보도는 사건 발견과 원문 연결에만 쓰고 본문을 저장하지 않습니다. 취약점·보안업데이트 경보는 사고가 아니므로 넣지 않습니다.</p>
+      <p><a href="cve.html">CVE 리포트</a> · <a href="security-reference.html">점검 백과사전</a> · <a href="index.html">채용공고</a></p>
+    </footer>
+
+  </main>
+
+  <div class="inc-panel" id="incPanel" hidden>
+    <div class="inc-panel-card" role="dialog" aria-modal="true" aria-labelledby="incPanelLabel">
+      <div class="inc-panel-bar">
+        <span class="inc-panel-label" id="incPanelLabel">사고 상세</span>
+        <button type="button" class="inc-panel-close" id="incPanelClose" aria-label="상세 닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="inc-panel-body">
+<article class="inc-detail" id="incident-coupang-2025" data-incident="coupang-2025">
+<header class="inc-detail-head">
+<p class="inc-detail-org">쿠팡 주식회사</p>
+<h2 class="inc-detail-title">전직 직원이 위조한 인증 토큰으로 회원 3,322만 명 개인정보 유출</h2>
+<p class="inc-detail-badges"><span class="inc-badge st is-ongoing">대응 중</span> <span class="inc-badge rg is-decided">결정</span></p>
+</header>
+<p class="inc-detail-summary">쿠팡에서 대체 인증을 개발했던 전직 직원이 인증 서명키로 위조 토큰을 만들어 회원정보 수정·배송지 관리 페이지를 대량 조회했습니다. 개인정보위는 인증키 관리와 접근통제 소홀을 안전조치 의무 위반으로 보아 2026년 6월 10일 과징금 6,246억 8,100만 원을 의결했습니다.</p>
+<dl class="inc-facts">
+<div><dt>사건번호</dt><dd>미확인</dd></div>
+<div><dt>발생</dt><dd>2025-04-14</dd></div>
+<div><dt>발견</dt><dd>2025-11-20</dd></div>
+<div><dt>공개</dt><dd>2025-11-20</dd></div>
+<div><dt>처분 결정</dt><dd>2026-06-10</dd></div>
+<div><dt>지역·업종</dt><dd>국내 · 이커머스</dd></div>
+</dl>
+<p class="inc-note">개인정보위 의결 사건으로 공개된 사건번호가 없습니다(제11회 전체회의, 2026-06-10).</p>
+<h3 class="inc-h3">사고 흐름</h3>
+<p class="inc-sub">공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다.</p>
+<svg class="inc-flow" viewBox="0 0 620 402" role="img" aria-label="쿠팡 주식회사 사고 흐름 5단계">  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="4" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="30">01</text>    <text class="inc-flow-date" x="22" y="52">2025-01-25</text>    <text class="inc-flow-label" x="132" y="42">위조 토큰 시험</text>  </g>  <line class="inc-flow-link" x1="60" y1="72" x2="60" y2="84"></line>  <path class="inc-flow-arrow" d="M56 80 L60 85 L64 80 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="86" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="112">02</text>    <text class="inc-flow-date" x="22" y="134">2025-04-14</text>    <text class="inc-flow-label" x="132" y="124">유출 시작</text>  </g>  <line class="inc-flow-link" x1="60" y1="154" x2="60" y2="166"></line>  <path class="inc-flow-arrow" d="M56 162 L60 167 L64 162 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="168" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="194">03</text>    <text class="inc-flow-date" x="22" y="216">2025-11-20</text>    <text class="inc-flow-label" x="132" y="206">최초 유출 신고</text>  </g>  <line class="inc-flow-link" x1="60" y1="236" x2="60" y2="248"></line>  <path class="inc-flow-arrow" d="M56 244 L60 249 L64 244 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="250" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="276">04</text>    <text class="inc-flow-date" x="22" y="298">2026-02-05</text>    <text class="inc-flow-label" x="132" y="288">3차 유출 신고</text>  </g>  <line class="inc-flow-link" x1="60" y1="318" x2="60" y2="330"></line>  <path class="inc-flow-arrow" d="M56 326 L60 331 L64 326 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="332" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="358">05</text>    <text class="inc-flow-date" x="22" y="380">2026-06-10</text>    <text class="inc-flow-label" x="132" y="370">과징금 의결</text>  </g></svg>
+<ol class="inc-stage-list">
+<li><span class="inc-stage-date">2025-01-25</span><span class="inc-stage-body"><strong>위조 토큰 시험</strong> — 95개 계정에 위조 인증토큰을 만들어 회원정보 수정·배송지 페이지를 시험 조회 <a class="inc-src is-inline" href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=12171" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2025-04-14</span><span class="inc-stage-body"><strong>유출 시작</strong> — 배송지 관리 페이지 대량 조회를 시작으로 회원정보·주문정보 유출 <a class="inc-src is-inline" href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=12171" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2025-11-20</span><span class="inc-stage-body"><strong>최초 유출 신고</strong> — 협박 메일을 받은 고객 민원으로 인지하고 최초 신고, 다음 날 개인정보위 조사 착수 <a class="inc-src is-inline" href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=12171" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2026-02-05</span><span class="inc-stage-body"><strong>3차 유출 신고</strong> — 추가 유출 16만 5천여 계정을 인지했으나 법정 72시간이 지나 신고 <a class="inc-src is-inline" href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=12171" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2026-06-10</span><span class="inc-stage-body"><strong>과징금 의결</strong> — 제11회 전체회의에서 과징금 6,246억 8,100만 원과 시정명령 의결 <a class="inc-src is-inline" href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=12171" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+</ol>
+<h3 class="inc-h3">확인된 내용</h3>
+<div class="inc-blocks">
+<section class="inc-block"><h4>사고 유형</h4><p>인증 서명키로 위조한 인증 토큰 + 대량 조회</p><a class="inc-src " href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=12171" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2026-06-11</span></a></section>
+<section class="inc-block"><h4>확인된 원인</h4><p>인증 서명키 평문 열람 허용·퇴사 후 미갱신, 비정상 접속 탐지 실패</p><a class="inc-src " href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=12171" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2026-06-11</span></a></section>
+<section class="inc-block"><h4>영향</h4><p>회원 33,222,472명(계정 기준) + 회원이 아닌 정보주체 최소 4,338,368명(휴대전화 기준). 이름·이메일·배송지(주소·전화)·공동현관 비밀번호(마스킹)·주문정보</p><a class="inc-src " href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=12171" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2026-06-11</span></a></section>
+<section class="inc-block"><h4>복구·보안 대처</h4><p>시정명령: 인증체계 키 관리·접근통제 정비, 회원이 아닌 정보주체 대상 유출 통지, 파기 정책·거버넌스 정비. 타사 온라인 활동기록은 2026-04-17 삭제</p><a class="inc-src " href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=12171" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2026-06-11</span></a></section>
+</div>
+<h3 class="inc-h3">처분</h3>
+<div class="inc-table-wrap"><table class="inc-table inc-pen-table"><thead><tr><th scope="col">종류</th><th scope="col">금액</th><th scope="col">단계</th><th scope="col">근거</th></tr></thead><tbody>
+<tr><td>과징금</td><td>6,246억 8,100만 원</td><td>결정</td><td><a class="inc-src " href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=12171" target="_blank" rel="noopener noreferrer">근거 <span class="inc-src-date">2026-06-10</span></a><br><span class="inc-note">유출 관련 4,235억 7,500만 원 + 침해 관련 2,011억 600만 원. 과태료 1,680만 원 별도.</span></td></tr>
+</tbody></table></div>
+<h3 class="inc-h3">공식 근거</h3>
+<ul class="inc-source-list">
+<li><a class="inc-src " href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=12171" target="_blank" rel="noopener noreferrer">공식 — 개인정보위 보도자료 — 쿠팡 및 계열사 제재처분 의결 <span class="inc-src-date">2026-06-11</span></a></li>
+<li><a class="inc-src " href="https://pipc.go.kr/np/cmm/fms/FileDown.do?atchFileId=FILE_000000000561021&amp;fileExtsn=pdf&amp;fileSn=1" target="_blank" rel="noopener noreferrer">공식 — 개인정보위 보도자료 PDF <span class="inc-src-date">2026-06-11</span></a></li>
+</ul>
+<p class="inc-checked">상태 확인일 2026-11-29 · 금액·날짜는 위 원문에서 확인된 값만 적었습니다.</p>
+</article>
+<article class="inc-detail" id="incident-golfzon-2023" data-incident="golfzon-2023">
+<header class="inc-detail-head">
+<p class="inc-detail-org">㈜골프존</p>
+<h2 class="inc-detail-title">랜섬웨어로 업무망 파일서버가 뚫려 221만 명 개인정보 유출</h2>
+<p class="inc-detail-badges"><span class="inc-badge st is-unknown">미확인</span> <span class="inc-badge rg is-decided">결정</span></p>
+</header>
+<p class="inc-detail-summary">2023년 11월 랜섬웨어 공격으로 직원 가상사설망 계정이 탈취되고 업무망 파일서버의 개인정보가 유출됐습니다. 개인정보위는 재택근무용 VPN을 급히 도입하면서 안전한 인증수단 없이 접속을 허용하고 주민등록번호를 평문 보관한 점을 들어 2024년 5월 8일 과징금 75억 400만 원을 의결했습니다.</p>
+<dl class="inc-facts">
+<div><dt>사건번호</dt><dd>미확인</dd></div>
+<div><dt>발생</dt><dd>2023년 11월</dd></div>
+<div><dt>발견</dt><dd>미확인</dd></div>
+<div><dt>공개</dt><dd>미확인</dd></div>
+<div><dt>처분 결정</dt><dd>2024-05-08</dd></div>
+<div><dt>지역·업종</dt><dd>국내 · 스포츠·레저 플랫폼</dd></div>
+</dl>
+<p class="inc-note">개인정보위 제8회 전체회의(2024-05-08) 의결로 공개된 사건번호가 없습니다.</p>
+<h3 class="inc-h3">사고 흐름</h3>
+<p class="inc-sub">공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다.</p>
+<svg class="inc-flow" viewBox="0 0 620 238" role="img" aria-label="㈜골프존 사고 흐름 3단계">  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="4" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="30">01</text>    <text class="inc-flow-date" x="22" y="52">2023년 11월</text>    <text class="inc-flow-label" x="132" y="42">랜섬웨어 공격</text>  </g>  <line class="inc-flow-link" x1="60" y1="72" x2="60" y2="84"></line>  <path class="inc-flow-arrow" d="M56 80 L60 85 L64 80 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="86" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="112">02</text>    <text class="inc-flow-date" x="22" y="134">2023년 11월</text>    <text class="inc-flow-label" x="132" y="124">다크웹 공개</text>  </g>  <line class="inc-flow-link" x1="60" y1="154" x2="60" y2="166"></line>  <path class="inc-flow-arrow" d="M56 162 L60 167 L64 162 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="168" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="194">03</text>    <text class="inc-flow-date" x="22" y="216">2024-05-08</text>    <text class="inc-flow-label" x="132" y="206">과징금 의결</text>  </g></svg>
+<ol class="inc-stage-list">
+<li><span class="inc-stage-date">2023년 11월</span><span class="inc-stage-body"><strong>랜섬웨어 공격</strong> — 해커가 가상사설망 계정정보를 탈취해 업무망 파일서버에 원격 접속 <a class="inc-src is-inline" href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2023년 11월</span><span class="inc-stage-body"><strong>다크웹 공개</strong> — 유출 파일을 외부로 반출한 뒤 다크웹에 공개 <a class="inc-src is-inline" href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2024-05-08</span><span class="inc-stage-body"><strong>과징금 의결</strong> — 제8회 전체회의에서 과징금 75억 400만 원과 시정명령 의결 <a class="inc-src is-inline" href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+</ol>
+<h3 class="inc-h3">확인된 내용</h3>
+<div class="inc-blocks">
+<section class="inc-block"><h4>사고 유형</h4><p>랜섬웨어 + 탈취한 가상사설망 계정으로 파일서버 원격 접속</p><a class="inc-src " href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-05-09</span></a></section>
+<section class="inc-block"><h4>확인된 원인</h4><p>VPN 접속에 아이디·비밀번호만 허용, 파일서버 공유설정·주기 점검 미흡, 주민등록번호 평문 보관</p><a class="inc-src " href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-05-09</span></a></section>
+<section class="inc-block"><h4>영향</h4><p>약 221만 명 이상 이용자·임직원 개인정보(일부 주민등록번호·계좌번호 포함)가 유출되어 다크웹에 공개</p><a class="inc-src " href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-05-09</span></a></section>
+<section class="inc-block"><h4>복구·보안 대처</h4><p>시정명령: 개인정보 처리 흐름 분석과 내부관리계획 수립, 공유설정 차단, 개인정보 보호책임자 역할 강화, 전 직원 정기 교육, 홈페이지 공표</p><a class="inc-src " href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-05-09</span></a></section>
+</div>
+<h3 class="inc-h3">처분</h3>
+<div class="inc-table-wrap"><table class="inc-table inc-pen-table"><thead><tr><th scope="col">종류</th><th scope="col">금액</th><th scope="col">단계</th><th scope="col">근거</th></tr></thead><tbody>
+<tr><td>과징금</td><td>75억 400만 원</td><td>결정</td><td><a class="inc-src " href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760" target="_blank" rel="noopener noreferrer">근거 <span class="inc-src-date">2024-05-08</span></a><br><span class="inc-note">과태료 540만 원, 시정명령·공표명령 병과.</span></td></tr>
+</tbody></table></div>
+<h3 class="inc-h3">공식 근거</h3>
+<ul class="inc-source-list">
+<li><a class="inc-src " href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156629760" target="_blank" rel="noopener noreferrer">공식 — 개인정보위 제8회 전체회의 결과 브리핑(정책브리핑) <span class="inc-src-date">2024-05-09</span></a></li>
+</ul>
+<p class="inc-checked">상태 확인일 2026-11-29 · 금액·날짜는 위 원문에서 확인된 값만 적었습니다.</p>
+</article>
+<article class="inc-detail" id="incident-kakao-2023" data-incident="kakao-2023">
+<header class="inc-detail-head">
+<p class="inc-detail-org">㈜카카오</p>
+<h2 class="inc-detail-title">오픈채팅방 취약점으로 이용자 정보가 결합·거래, 과징금 151억</h2>
+<p class="inc-detail-badges"><span class="inc-badge st is-unknown">미확인</span> <span class="inc-badge rg is-decided">결정</span></p>
+</header>
+<p class="inc-detail-summary">해커가 오픈채팅방 취약점으로 참여자 정보를 알아내고 친구 추가 기능으로 일반채팅 이용자 정보를 결합해 판매했습니다. 개인정보위는 회원 일련번호 식별체계와 임시 ID 암호화 미흡, 보안 취약점 점검 소홀, 유출 신고·통지 누락을 확인하고 2024년 5월 22일 과징금 151억 4,196만 원을 의결했습니다.</p>
+<dl class="inc-facts">
+<div><dt>사건번호</dt><dd>미확인</dd></div>
+<div><dt>발생</dt><dd>미확인</dd></div>
+<div><dt>발견</dt><dd>2023년 3월</dd></div>
+<div><dt>공개</dt><dd>2023년 3월</dd></div>
+<div><dt>처분 결정</dt><dd>2024-05-22</dd></div>
+<div><dt>지역·업종</dt><dd>국내 · 메신저·플랫폼</dd></div>
+</dl>
+<p class="inc-note">개인정보위 제9회 전체회의(2024-05-22) 의결로 공개된 사건번호가 없습니다.</p>
+<h3 class="inc-h3">사고 흐름</h3>
+<p class="inc-sub">공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다.</p>
+<svg class="inc-flow" viewBox="0 0 620 156" role="img" aria-label="㈜카카오 사고 흐름 2단계">  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="4" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="30">01</text>    <text class="inc-flow-date" x="22" y="52">2023년 3월</text>    <text class="inc-flow-label" x="132" y="42">언론 보도로 인지</text>  </g>  <line class="inc-flow-link" x1="60" y1="72" x2="60" y2="84"></line>  <path class="inc-flow-arrow" d="M56 80 L60 85 L64 80 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="86" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="112">02</text>    <text class="inc-flow-date" x="22" y="134">2024-05-22</text>    <text class="inc-flow-label" x="132" y="124">과징금 의결</text>  </g></svg>
+<ol class="inc-stage-list">
+<li><span class="inc-stage-date">2023년 3월</span><span class="inc-stage-body"><strong>언론 보도로 인지</strong> — 오픈채팅 이용자 개인정보 불법 거래 보도로 개인정보위 조사 착수 <a class="inc-src is-inline" href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2024-05-22</span><span class="inc-stage-body"><strong>과징금 의결</strong> — 제9회 전체회의에서 과징금 151억 4,196만 원과 시정명령 의결 <a class="inc-src is-inline" href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+</ol>
+<h3 class="inc-h3">확인된 내용</h3>
+<div class="inc-blocks">
+<section class="inc-block"><h4>사고 유형</h4><p>오픈채팅방 취약점 + 친구 추가 기능으로 회원 일련번호 결합</p><a class="inc-src " href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-05-23</span></a></section>
+<section class="inc-block"><h4>확인된 원인</h4><p>임시 ID 미암호화(2020년 8월 이전 생성 방)와 게시판 취약점, 보안 취약점 점검·개선 소홀, 유출 신고·통지 누락</p><a class="inc-src " href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-05-23</span></a></section>
+<section class="inc-block"><h4>영향</h4><p>정확한 유출 규모는 수사 중. 특정 사이트에 오픈채팅방 이용자 약 696명 정보 게시 확인, 한 달 로그에서 해커 조회 65,719건 확인</p><a class="inc-src " href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-05-23</span></a></section>
+<section class="inc-block"><h4>복구·보안 대처</h4><p>시정명령: 이용자 대상 유출 통지 실시, 개인정보위 홈페이지에 처분 결과 공표</p><a class="inc-src " href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-05-23</span></a></section>
+</div>
+<h3 class="inc-h3">처분</h3>
+<div class="inc-table-wrap"><table class="inc-table inc-pen-table"><thead><tr><th scope="col">종류</th><th scope="col">금액</th><th scope="col">단계</th><th scope="col">근거</th></tr></thead><tbody>
+<tr><td>과징금</td><td>151억 4,196만 원</td><td>결정</td><td><a class="inc-src " href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079" target="_blank" rel="noopener noreferrer">근거 <span class="inc-src-date">2024-05-22</span></a><br><span class="inc-note">안전조치 의무 위반 과징금. 유출 신고·통지 의무 위반 과태료 780만 원 별도.</span></td></tr>
+</tbody></table></div>
+<h3 class="inc-h3">공식 근거</h3>
+<ul class="inc-source-list">
+<li><a class="inc-src " href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=156632079" target="_blank" rel="noopener noreferrer">공식 — 개인정보위 제9회 전체회의 결과 브리핑(정책브리핑) <span class="inc-src-date">2024-05-23</span></a></li>
+</ul>
+<p class="inc-checked">상태 확인일 2026-11-29 · 금액·날짜는 위 원문에서 확인된 값만 적었습니다.</p>
+</article>
+<article class="inc-detail" id="incident-aliexpress-2024" data-incident="aliexpress-2024">
+<header class="inc-detail-head">
+<p class="inc-detail-org">알리익스프레스(Alibaba.com Singapore E-Commerce)</p>
+<h2 class="inc-detail-title">국외 판매자에게 개인정보 넘기며 고지·계약 안전조치 빠져 과징금 19.8억</h2>
+<p class="inc-detail-badges"><span class="inc-badge st is-unknown">미확인</span> <span class="inc-badge rg is-decided">결정</span></p>
+</header>
+<p class="inc-detail-summary">알리익스프레스가 국내 이용자 개인정보를 중국 등 국외 판매자에게 제공하면서 이전 국가·수령자·연락처를 알리지 않고 판매자 약관에 안전성 확보조치를 반영하지 않았습니다. 회원 탈퇴 메뉴를 찾기 어렵게 만든 점도 확인되어 2024년 7월 24일 과징금 19억 7,800만 원이 의결됐습니다.</p>
+<dl class="inc-facts">
+<div><dt>사건번호</dt><dd>미확인</dd></div>
+<div><dt>발생</dt><dd>미확인</dd></div>
+<div><dt>발견</dt><dd>미확인</dd></div>
+<div><dt>공개</dt><dd>2024-07-25</dd></div>
+<div><dt>처분 결정</dt><dd>2024-07-24</dd></div>
+<div><dt>지역·업종</dt><dd>국내 · 이커머스</dd></div>
+</dl>
+<p class="inc-note">개인정보위 제13회 전체회의(2024-07-24) 의결로 공개된 사건번호가 없습니다.</p>
+<h3 class="inc-h3">사고 흐름</h3>
+<p class="inc-sub">공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다.</p>
+<svg class="inc-flow" viewBox="0 0 620 156" role="img" aria-label="알리익스프레스(Alibaba.com Singapore E-Commerce) 사고 흐름 2단계">  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="4" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="30">01</text>    <text class="inc-flow-date" x="22" y="52">2024-07-24</text>    <text class="inc-flow-label" x="132" y="42">과징금 의결</text>  </g>  <line class="inc-flow-link" x1="60" y1="72" x2="60" y2="84"></line>  <path class="inc-flow-arrow" d="M56 80 L60 85 L64 80 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="86" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="112">02</text>    <text class="inc-flow-date" x="22" y="134">2024-07-25</text>    <text class="inc-flow-label" x="132" y="124">처분 공표</text>  </g></svg>
+<ol class="inc-stage-list">
+<li><span class="inc-stage-date">2024-07-24</span><span class="inc-stage-body"><strong>과징금 의결</strong> — 제13회 전체회의에서 과징금 19억 7,800만 원과 시정명령 의결 <a class="inc-src is-inline" href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=10386" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2024-07-25</span><span class="inc-stage-body"><strong>처분 공표</strong> — 개인정보위 보도자료로 처분 내용 공표 <a class="inc-src is-inline" href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=10386" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+</ol>
+<h3 class="inc-h3">확인된 내용</h3>
+<div class="inc-blocks">
+<section class="inc-block"><h4>사고 유형</h4><p>국외이전 고지·동의 요건 미비, 판매자 계약에 보호조치 미반영</p><a class="inc-src " href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=10386" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-07-25</span></a></section>
+<section class="inc-block"><h4>확인된 원인</h4><p>국외 이전 고지사항 누락과 판매자 약관상 안전조치 미비, 권리행사 절차 복잡</p><a class="inc-src " href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=10386" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-07-25</span></a></section>
+<section class="inc-block"><h4>영향</h4><p>국내 이용자 개인정보를 제공받은 중국 판매자가 18만여 개로 확인. 이전 국가·수령자 정보를 알리지 않아 정보주체가 보호조치 적용 여부를 알 수 없었음</p><a class="inc-src " href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=10386" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-07-25</span></a></section>
+<section class="inc-block"><h4>복구·보안 대처</h4><p>자진 시정: 국외이전 동의 요건 구비, 국내대리인 공개 개선, 처리방침 개정. 시정명령: 판매자 계약에 보호조치 반영, 회원 탈퇴 절차 간소화</p><a class="inc-src " href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=10386" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-07-25</span></a></section>
+</div>
+<h3 class="inc-h3">처분</h3>
+<div class="inc-table-wrap"><table class="inc-table inc-pen-table"><thead><tr><th scope="col">종류</th><th scope="col">금액</th><th scope="col">단계</th><th scope="col">근거</th></tr></thead><tbody>
+<tr><td>과징금</td><td>19억 7,800만 원</td><td>결정</td><td><a class="inc-src " href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=10386" target="_blank" rel="noopener noreferrer">근거 <span class="inc-src-date">2024-07-24</span></a><br><span class="inc-note">과태료 780만 원, 시정명령·개선권고 병과.</span></td></tr>
+</tbody></table></div>
+<h3 class="inc-h3">공식 근거</h3>
+<ul class="inc-source-list">
+<li><a class="inc-src " href="https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&amp;mCode=C020010000&amp;nttId=10386" target="_blank" rel="noopener noreferrer">공식 — 개인정보위 보도자료 — 알리익스프레스 과징금 <span class="inc-src-date">2024-07-25</span></a></li>
+</ul>
+<p class="inc-checked">상태 확인일 2026-11-29 · 금액·날짜는 위 원문에서 확인된 값만 적었습니다.</p>
+</article>
+<article class="inc-detail" id="incident-equifax-2017" data-incident="equifax-2017">
+<header class="inc-detail-head">
+<p class="inc-detail-org">Equifax Inc.</p>
+<h2 class="inc-detail-title">알려진 취약점을 4개월 방치해 1억 4,700만 명 정보 유출</h2>
+<p class="inc-detail-badges"><span class="inc-badge st is-unknown">미확인</span> <span class="inc-badge rg is-final">확정</span></p>
+</header>
+<p class="inc-detail-summary">Equifax가 2017년 3월 통보받은 ACIS 데이터베이스 취약점을 패치하지 않아 해커가 수개월간 내부에 머물며 이름·생년월일·사회보장번호를 빼냈습니다. 2019년 7월 22일 FTC·CFPB·48개 주와 최대 7억 달러 규모의 전국 합의를 했습니다.</p>
+<dl class="inc-facts">
+<div><dt>사건번호</dt><dd>1:19-cv-03300</dd></div>
+<div><dt>발생</dt><dd>2017년 5월</dd></div>
+<div><dt>발견</dt><dd>2017년 7월</dd></div>
+<div><dt>공개</dt><dd>2017년 9월</dd></div>
+<div><dt>처분 결정</dt><dd>2019-07-22</dd></div>
+<div><dt>지역·업종</dt><dd>해외 · 신용평가</dd></div>
+</dl>
+<p class="inc-note">미국 조지아북부지법 CFPB 소송 사건번호. FTC·48개 주 합의가 함께 진행됐습니다.</p>
+<h3 class="inc-h3">사고 흐름</h3>
+<p class="inc-sub">공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다.</p>
+<svg class="inc-flow" viewBox="0 0 620 320" role="img" aria-label="Equifax Inc. 사고 흐름 4단계">  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="4" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="30">01</text>    <text class="inc-flow-date" x="22" y="52">2017년 5월</text>    <text class="inc-flow-label" x="132" y="42">침해 발생</text>  </g>  <line class="inc-flow-link" x1="60" y1="72" x2="60" y2="84"></line>  <path class="inc-flow-arrow" d="M56 80 L60 85 L64 80 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="86" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="112">02</text>    <text class="inc-flow-date" x="22" y="134">2017년 7월</text>    <text class="inc-flow-label" x="132" y="124">이상 트래픽 탐지</text>  </g>  <line class="inc-flow-link" x1="60" y1="154" x2="60" y2="166"></line>  <path class="inc-flow-arrow" d="M56 162 L60 167 L64 162 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="168" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="194">03</text>    <text class="inc-flow-date" x="22" y="216">2017년 9월</text>    <text class="inc-flow-label" x="132" y="206">침해 공개</text>  </g>  <line class="inc-flow-link" x1="60" y1="236" x2="60" y2="248"></line>  <path class="inc-flow-arrow" d="M56 244 L60 249 L64 244 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="250" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="276">04</text>    <text class="inc-flow-date" x="22" y="298">2019-07-22</text>    <text class="inc-flow-label" x="132" y="288">전국 합의</text>  </g></svg>
+<ol class="inc-stage-list">
+<li><span class="inc-stage-date">2017년 5월</span><span class="inc-stage-body"><strong>침해 발생</strong> — 취약점을 이용한 해커 접근이 시작되어 7월까지 이어짐 <a class="inc-src is-inline" href="https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2017년 7월</span><span class="inc-stage-body"><strong>이상 트래픽 탐지</strong> — 보안팀이 의심스러운 트래픽을 탐지하고 미패치 사실 확인 <a class="inc-src is-inline" href="https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2017년 9월</span><span class="inc-stage-body"><strong>침해 공개</strong> — 약 1억 4,700만 명 정보 노출 발표 <a class="inc-src is-inline" href="https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2019-07-22</span><span class="inc-stage-body"><strong>전국 합의</strong> — FTC·CFPB·48개 주와 최대 7억 달러 합의 발표 <a class="inc-src is-inline" href="https://www.consumerfinance.gov/enforcement/actions/equifax-inc/" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+</ol>
+<h3 class="inc-h3">확인된 내용</h3>
+<div class="inc-blocks">
+<section class="inc-block"><h4>사고 유형</h4><p>ACIS 데이터베이스의 알려진 취약점 미패치, 평문 관리자 자격증명 악용</p><a class="inc-src " href="https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2019-07-22</span></a></section>
+<section class="inc-block"><h4>확인된 원인</h4><p>패치 이행 미확인, 데이터베이스 서버 미분리, 레거시 DB 침입탐지 미설치, 자격증명·사회보장번호 평문 저장</p><a class="inc-src " href="https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2019-07-22</span></a></section>
+<section class="inc-block"><h4>영향</h4><p>약 1억 4,700만 명 이름·생년월일, 1억 4,550만 명 사회보장번호, 20만 9천 건 카드번호·유효기간</p><a class="inc-src " href="https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2019-07-22</span></a></section>
+<section class="inc-block"><h4>복구·보안 대처</h4><p>포괄적 정보보호 프로그램 구축, 연 1회 내부·외부 위험평가, 이사회 연 1회 준수 인증, 2년마다 제3자 평가, 서비스 제공자 보호조치 확인</p><a class="inc-src " href="https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2019-07-22</span></a></section>
+</div>
+<h3 class="inc-h3">처분</h3>
+<div class="inc-table-wrap"><table class="inc-table inc-pen-table"><thead><tr><th scope="col">종류</th><th scope="col">금액</th><th scope="col">단계</th><th scope="col">근거</th></tr></thead><tbody>
+<tr><td>합의금</td><td>5억 7,500만 달러 ~ 7억 달러</td><td>확정</td><td><a class="inc-src " href="https://www.consumerfinance.gov/enforcement/actions/equifax-inc/" target="_blank" rel="noopener noreferrer">근거 <span class="inc-src-date">2019-07-22</span></a><br><span class="inc-note">소비자 구제 최대 4억 2,500만 달러 + CFPB 민사벌과금 1억 달러 + 주 합의 1억 7,500만 달러. 1억 2,500만 달러는 추가 적립 조건.</span></td></tr>
+</tbody></table></div>
+<h3 class="inc-h3">공식 근거</h3>
+<ul class="inc-source-list">
+<li><a class="inc-src " href="https://www.consumerfinance.gov/enforcement/actions/equifax-inc/" target="_blank" rel="noopener noreferrer">공식 — CFPB — Equifax 사건 페이지 <span class="inc-src-date">2019-07-22</span></a></li>
+<li><a class="inc-src " href="https://www.consumerfinance.gov/archive/newsroom/cfpb-ftc-states-announce-settlement-with-equifax-over-2017-data-breach/" target="_blank" rel="noopener noreferrer">공식 — CFPB·FTC·주 합의 발표문 <span class="inc-src-date">2019-07-22</span></a></li>
+</ul>
+<p class="inc-checked">상태 확인일 2026-11-29 · 금액·날짜는 위 원문에서 확인된 값만 적었습니다.</p>
+</article>
+<article class="inc-detail" id="incident-yahoo-2014" data-incident="yahoo-2014">
+<header class="inc-detail-head">
+<p class="inc-detail-org">Yahoo! Inc. (현 Altaba)</p>
+<h2 class="inc-detail-title">5억 계정 침해를 2년간 공시하지 않아 SEC 과징금 3,500만 달러</h2>
+<p class="inc-detail-badges"><span class="inc-badge st is-unknown">미확인</span> <span class="inc-badge rg is-final">확정</span></p>
+</header>
+<p class="inc-detail-summary">2014년 말 러시아 연계 해커가 Yahoo 사용자 데이터베이스를 침해한 사실을 알았지만, Yahoo는 2016년 9월까지 공시하지 않고 위험 요인 공시에서 &#x27;발생할 수 있는 위험&#x27;으로만 적었습니다. SEC는 2018년 4월 24일 3,500만 달러 과징금에 합의했습니다.</p>
+<dl class="inc-facts">
+<div><dt>사건번호</dt><dd>33-10485</dd></div>
+<div><dt>발생</dt><dd>2014년</dd></div>
+<div><dt>발견</dt><dd>2014년 12월</dd></div>
+<div><dt>공개</dt><dd>2016년 9월</dd></div>
+<div><dt>처분 결정</dt><dd>2018-04-24</dd></div>
+<div><dt>지역·업종</dt><dd>해외 · 인터넷 서비스</dd></div>
+</dl>
+<p class="inc-note">SEC 행정절차 번호(Order Instituting Cease-and-Desist Proceedings).</p>
+<h3 class="inc-h3">사고 흐름</h3>
+<p class="inc-sub">공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다.</p>
+<svg class="inc-flow" viewBox="0 0 620 320" role="img" aria-label="Yahoo! Inc. (현 Altaba) 사고 흐름 4단계">  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="4" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="30">01</text>    <text class="inc-flow-date" x="22" y="52">2014년</text>    <text class="inc-flow-label" x="132" y="42">데이터베이스 침해</text>  </g>  <line class="inc-flow-link" x1="60" y1="72" x2="60" y2="84"></line>  <path class="inc-flow-arrow" d="M56 80 L60 85 L64 80 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="86" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="112">02</text>    <text class="inc-flow-date" x="22" y="134">2014년 12월</text>    <text class="inc-flow-label" x="132" y="124">내부 인지</text>  </g>  <line class="inc-flow-link" x1="60" y1="154" x2="60" y2="166"></line>  <path class="inc-flow-arrow" d="M56 162 L60 167 L64 162 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="168" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="194">03</text>    <text class="inc-flow-date" x="22" y="216">2016년 9월</text>    <text class="inc-flow-label" x="132" y="206">침해 공개</text>  </g>  <line class="inc-flow-link" x1="60" y1="236" x2="60" y2="248"></line>  <path class="inc-flow-arrow" d="M56 244 L60 249 L64 244 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="250" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="276">04</text>    <text class="inc-flow-date" x="22" y="298">2018-04-24</text>    <text class="inc-flow-label" x="132" y="288">SEC 합의</text>  </g></svg>
+<ol class="inc-stage-list">
+<li><span class="inc-stage-date">2014년</span><span class="inc-stage-body"><strong>데이터베이스 침해</strong> — 2014년 말 러시아 연계 해커가 사용자 DB 파일을 탈취 <a class="inc-src is-inline" href="https://www.sec.gov/files/litigation/admin/2018/33-10485.pdf" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2014년 12월</span><span class="inc-stage-body"><strong>내부 인지</strong> — 정보보안팀이 1억 800만 명 이상 계정 정보 탈취를 확인 <a class="inc-src is-inline" href="https://www.sec.gov/files/litigation/admin/2018/33-10485.pdf" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2016년 9월</span><span class="inc-stage-body"><strong>침해 공개</strong> — Verizon 인수 절차 중 8-K 첨부 보도자료로 공개 <a class="inc-src is-inline" href="https://www.sec.gov/files/litigation/admin/2018/33-10485.pdf" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2018-04-24</span><span class="inc-stage-body"><strong>SEC 합의</strong> — 3,500만 달러 민사벌과금과 시정명령에 합의 <a class="inc-src is-inline" href="https://www.sec.gov/newsroom/press-releases/2018-71" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+</ol>
+<h3 class="inc-h3">확인된 내용</h3>
+<div class="inc-blocks">
+<section class="inc-block"><h4>사고 유형</h4><p>러시아 연계 해커의 사용자 데이터베이스 침해</p><a class="inc-src " href="https://www.sec.gov/newsroom/press-releases/2018-71" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2018-04-24</span></a></section>
+<section class="inc-block"><h4>확인된 원인</h4><p>침해 인지 후 조사·공시 판단 미흡, 정보보안 보고를 공시로 잇는 통제절차 부재</p><a class="inc-src " href="https://www.sec.gov/newsroom/press-releases/2018-71" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2018-04-24</span></a></section>
+<section class="inc-block"><h4>영향</h4><p>5억 개 이상 계정의 사용자 이름·이메일·전화번호·생년월일·암호화 비밀번호·보안 질문과 답변. 표적된 26개 계정 이메일 접근</p><a class="inc-src " href="https://www.sec.gov/files/litigation/admin/2018/33-10485.pdf" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2018-04-24</span></a></section>
+<section class="inc-block"><h4>복구·보안 대처</h4><p>SEC 시정명령(cease-and-desist)과 3,500만 달러 민사벌과금, 공시통제·절차 정비 요구</p><a class="inc-src " href="https://www.sec.gov/files/litigation/admin/2018/33-10485.pdf" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2018-04-24</span></a></section>
+</div>
+<h3 class="inc-h3">처분</h3>
+<div class="inc-table-wrap"><table class="inc-table inc-pen-table"><thead><tr><th scope="col">종류</th><th scope="col">금액</th><th scope="col">단계</th><th scope="col">근거</th></tr></thead><tbody>
+<tr><td>과징금</td><td>3,500만 달러</td><td>확정</td><td><a class="inc-src " href="https://www.sec.gov/newsroom/press-releases/2018-71" target="_blank" rel="noopener noreferrer">근거 <span class="inc-src-date">2018-04-24</span></a><br><span class="inc-note">SEC 민사벌과금. 위법 사실을 인정하지 않고 합의(neither admit nor deny).</span></td></tr>
+</tbody></table></div>
+<h3 class="inc-h3">공식 근거</h3>
+<ul class="inc-source-list">
+<li><a class="inc-src " href="https://www.sec.gov/newsroom/press-releases/2018-71" target="_blank" rel="noopener noreferrer">공식 — SEC 보도자료 2018-71 <span class="inc-src-date">2018-04-24</span></a></li>
+<li><a class="inc-src " href="https://www.sec.gov/files/litigation/admin/2018/33-10485.pdf" target="_blank" rel="noopener noreferrer">공식 — SEC 시정명령문 33-10485 (PDF) <span class="inc-src-date">2018-04-24</span></a></li>
+</ul>
+<p class="inc-checked">상태 확인일 2026-11-29 · 금액·날짜는 위 원문에서 확인된 값만 적었습니다.</p>
+</article>
+<article class="inc-detail" id="incident-marriott-2018" data-incident="marriott-2018">
+<header class="inc-detail-head">
+<p class="inc-detail-org">Marriott International, Inc. (Starwood)</p>
+<h2 class="inc-detail-title">인수한 Starwood 시스템 침해를 4년간 발견하지 못해 3억 3,900만 건 노출</h2>
+<p class="inc-detail-badges"><span class="inc-badge st is-unknown">미확인</span> <span class="inc-badge rg is-final">확정</span></p>
+</header>
+<p class="inc-detail-summary">2014년 Starwood 호텔 예약 시스템이 침해됐지만 Marriott는 2016년 인수 후에도 2018년 9월까지 이를 발견하지 못했습니다. ICO는 경보 설정과 로그 집계·로깅 부실로 침해를 막지 못했다고 보고 2020년 10월 30일 과징금 1,840만 파운드를 부과했습니다.</p>
+<dl class="inc-facts">
+<div><dt>사건번호</dt><dd>COM0804337</dd></div>
+<div><dt>발생</dt><dd>2014년</dd></div>
+<div><dt>발견</dt><dd>2018년 9월</dd></div>
+<div><dt>공개</dt><dd>미확인</dd></div>
+<div><dt>처분 결정</dt><dd>2020-10-30</dd></div>
+<div><dt>지역·업종</dt><dd>해외 · 호텔·숙박</dd></div>
+</dl>
+<p class="inc-note">영국 ICO 과징금 고지서 사건번호.</p>
+<h3 class="inc-h3">사고 흐름</h3>
+<p class="inc-sub">공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다.</p>
+<svg class="inc-flow" viewBox="0 0 620 320" role="img" aria-label="Marriott International, Inc. (Starwood) 사고 흐름 4단계">  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="4" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="30">01</text>    <text class="inc-flow-date" x="22" y="52">2014년</text>    <text class="inc-flow-label" x="132" y="42">Starwood 시스템 침해</text>  </g>  <line class="inc-flow-link" x1="60" y1="72" x2="60" y2="84"></line>  <path class="inc-flow-arrow" d="M56 80 L60 85 L64 80 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="86" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="112">02</text>    <text class="inc-flow-date" x="22" y="134">2016년 9월</text>    <text class="inc-flow-label" x="132" y="124">Marriott 인수</text>  </g>  <line class="inc-flow-link" x1="60" y1="154" x2="60" y2="166"></line>  <path class="inc-flow-arrow" d="M56 162 L60 167 L64 162 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="168" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="194">03</text>    <text class="inc-flow-date" x="22" y="216">2018년 9월</text>    <text class="inc-flow-label" x="132" y="206">경보로 발견</text>  </g>  <line class="inc-flow-link" x1="60" y1="236" x2="60" y2="248"></line>  <path class="inc-flow-arrow" d="M56 244 L60 249 L64 244 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="250" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="276">04</text>    <text class="inc-flow-date" x="22" y="298">2020-10-30</text>    <text class="inc-flow-label" x="132" y="288">ICO 과징금</text>  </g></svg>
+<ol class="inc-stage-list">
+<li><span class="inc-stage-date">2014년</span><span class="inc-stage-body"><strong>Starwood 시스템 침해</strong> — 정체 미상 공격자가 Starwood IT 시스템에 침투 <a class="inc-src is-inline" href="https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2016년 9월</span><span class="inc-stage-body"><strong>Marriott 인수</strong> — Marriott가 Starwood를 인수했으나 침해는 계속 미탐지 <a class="inc-src is-inline" href="https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2018년 9월</span><span class="inc-stage-body"><strong>경보로 발견</strong> — 카드 데이터 테이블 관련 경보가 울려 침해 발견·차단 <a class="inc-src is-inline" href="https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2020-10-30</span><span class="inc-stage-body"><strong>ICO 과징금</strong> — GDPR 제5조1항f·제32조 위반으로 1,840만 파운드 부과 <a class="inc-src is-inline" href="https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+</ol>
+<h3 class="inc-h3">확인된 내용</h3>
+<div class="inc-blocks">
+<section class="inc-block"><h4>사고 유형</h4><p>정체 미상 공격자의 Starwood 시스템 침해, 4년간 미탐지</p><a class="inc-src " href="https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2020-10-30</span></a></section>
+<section class="inc-block"><h4>확인된 원인</h4><p>카드 소지자 환경 데이터베이스 보안 경보 설정 미흡, 로그 미집계, 파일 생성·대량 반출 로깅 부재로 SIEM·SOC 무력화</p><a class="inc-src " href="https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2020-10-30</span></a></section>
+<section class="inc-block"><h4>영향</h4><p>Marriott 추정 3억 3,900만 건 게스트 레코드(EEA 3,010만 건, 영국 700만 건). 암호화 여권번호 1,850만 건, 암호화 카드 910만 건 포함</p><a class="inc-src " href="https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2020-10-30</span></a></section>
+<section class="inc-block"><h4>복구·보안 대처</h4><p>발견 직후 영향 대상 통지와 즉각적 완화 조치, 추가 기술·조직 보호조치 시행(고지서에 반영)</p><a class="inc-src " href="https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2020-10-30</span></a></section>
+</div>
+<h3 class="inc-h3">처분</h3>
+<div class="inc-table-wrap"><table class="inc-table inc-pen-table"><thead><tr><th scope="col">종류</th><th scope="col">금액</th><th scope="col">단계</th><th scope="col">근거</th></tr></thead><tbody>
+<tr><td>과징금</td><td>1,840만 파운드</td><td>확정</td><td><a class="inc-src " href="https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf" target="_blank" rel="noopener noreferrer">근거 <span class="inc-src-date">2020-10-30</span></a><br><span class="inc-note">당초 예고액 99,200,396파운드에서 감액. ICO 집행 목록상 납부 완료.</span></td></tr>
+</tbody></table></div>
+<h3 class="inc-h3">공식 근거</h3>
+<ul class="inc-source-list">
+<li><a class="inc-src " href="https://ico.org.uk/media2/migrated/2618524/marriott-international-inc-mpn-20201030.pdf" target="_blank" rel="noopener noreferrer">공식 — ICO 과징금 고지서 COM0804337 (PDF) <span class="inc-src-date">2020-10-30</span></a></li>
+</ul>
+<p class="inc-checked">상태 확인일 2026-11-29 · 금액·날짜는 위 원문에서 확인된 값만 적었습니다.</p>
+</article>
+<article class="inc-detail" id="incident-british-airways-2018" data-incident="british-airways-2018">
+<header class="inc-detail-head">
+<p class="inc-detail-org">British Airways plc</p>
+<h2 class="inc-detail-title">원격접속 계정 탈취 후 웹 스크립트 변조로 42만 명 카드정보 유출</h2>
+<p class="inc-detail-badges"><span class="inc-badge st is-recovered">복구 확인</span> <span class="inc-badge rg is-final">확정</span></p>
+</header>
+<p class="inc-detail-summary">공격자가 탈취한 Citrix 원격접속 자격증명으로 내부망에 들어와 예약 웹사이트 자바스크립트를 변조, 결제 정보를 공격자 도메인으로 복사했습니다. ICO는 네트워크 구성과 카드정보 평문 로깅을 문제 삼아 2020년 10월 16일 과징금 2,000만 파운드를 부과했습니다.</p>
+<dl class="inc-facts">
+<div><dt>사건번호</dt><dd>COM0783542</dd></div>
+<div><dt>발생</dt><dd>2018-06-22</dd></div>
+<div><dt>발견</dt><dd>2018-09-05</dd></div>
+<div><dt>공개</dt><dd>2018-09-06</dd></div>
+<div><dt>처분 결정</dt><dd>2020-10-16</dd></div>
+<div><dt>지역·업종</dt><dd>해외 · 항공</dd></div>
+</dl>
+<p class="inc-note">영국 ICO 과징금 고지서 사건번호.</p>
+<h3 class="inc-h3">사고 흐름</h3>
+<p class="inc-sub">공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다.</p>
+<svg class="inc-flow" viewBox="0 0 620 402" role="img" aria-label="British Airways plc 사고 흐름 5단계">  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="4" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="30">01</text>    <text class="inc-flow-date" x="22" y="52">2018-06-22</text>    <text class="inc-flow-label" x="132" y="42">최초 접근</text>  </g>  <line class="inc-flow-link" x1="60" y1="72" x2="60" y2="84"></line>  <path class="inc-flow-arrow" d="M56 80 L60 85 L64 80 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="86" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="112">02</text>    <text class="inc-flow-date" x="22" y="134">2018-08-21</text>    <text class="inc-flow-label" x="132" y="124">스크립트 변조</text>  </g>  <line class="inc-flow-link" x1="60" y1="154" x2="60" y2="166"></line>  <path class="inc-flow-arrow" d="M56 162 L60 167 L64 162 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="168" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="194">03</text>    <text class="inc-flow-date" x="22" y="216">2018-09-05</text>    <text class="inc-flow-label" x="132" y="206">외부 통보로 발견</text>  </g>  <line class="inc-flow-link" x1="60" y1="236" x2="60" y2="248"></line>  <path class="inc-flow-arrow" d="M56 244 L60 249 L64 244 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="250" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="276">04</text>    <text class="inc-flow-date" x="22" y="298">2018-09-06</text>    <text class="inc-flow-label" x="132" y="288">고객·기관 통보</text>  </g>  <line class="inc-flow-link" x1="60" y1="318" x2="60" y2="330"></line>  <path class="inc-flow-arrow" d="M56 326 L60 331 L64 326 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="332" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="358">05</text>    <text class="inc-flow-date" x="22" y="380">2020-10-16</text>    <text class="inc-flow-label" x="132" y="370">ICO 과징금</text>  </g></svg>
+<ol class="inc-stage-list">
+<li><span class="inc-stage-date">2018-06-22</span><span class="inc-stage-body"><strong>최초 접근</strong> — 탈취한 자격증명으로 Citrix 원격접속 도구를 통해 내부망 진입 <a class="inc-src is-inline" href="https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2018-08-21</span><span class="inc-stage-body"><strong>스크립트 변조</strong> — 결제 정보를 공격자 도메인 BAways.com으로 복사하는 코드가 15일간 작동 <a class="inc-src is-inline" href="https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2018-09-05</span><span class="inc-stage-body"><strong>외부 통보로 발견</strong> — 제3자 통보로 인지, 90분 내 코드 수정과 도메인 차단 <a class="inc-src is-inline" href="https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2018-09-06</span><span class="inc-stage-body"><strong>고객·기관 통보</strong> — ICO와 카드사, 49만 6,636명 고객에게 통보(다음 날 3만 9,480명 추가) <a class="inc-src is-inline" href="https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2020-10-16</span><span class="inc-stage-body"><strong>ICO 과징금</strong> — GDPR 제5조1항f·제32조 위반으로 2,000만 파운드 부과 <a class="inc-src is-inline" href="https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+</ol>
+<h3 class="inc-h3">확인된 내용</h3>
+<div class="inc-blocks">
+<section class="inc-block"><h4>사고 유형</h4><p>Citrix 원격접속 자격증명 탈취 → 웹사이트 스크립트 변조(스키밍)</p><a class="inc-src " href="https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2020-10-16</span></a></section>
+<section class="inc-block"><h4>확인된 원인</h4><p>원격접속·네트워크 구성 미흡, 테스트용 카드정보 평문 로깅 기능이 운영 환경에 남아 있음</p><a class="inc-src " href="https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2020-10-16</span></a></section>
+<section class="inc-block"><h4>영향</h4><p>약 42만 9,612명. 이름·주소·카드번호·CVV(24만 4천 명), 카드번호·CVV(7만 7천 명), 카드번호만(10만 8천 명), 직원·관리자 계정, Executive Club 612계정</p><a class="inc-src " href="https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2020-10-16</span></a></section>
+<section class="inc-block"><h4>복구·보안 대처</h4><p>발견 90분 내 악성 코드 수정·도메인 차단, 다음 날 고객 통보, 차세대 백신·엔드포인트 탐지(CrowdStrike Falcon) 등 추가 기술 조치</p><a class="inc-src " href="https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2020-10-16</span></a></section>
+</div>
+<h3 class="inc-h3">처분</h3>
+<div class="inc-table-wrap"><table class="inc-table inc-pen-table"><thead><tr><th scope="col">종류</th><th scope="col">금액</th><th scope="col">단계</th><th scope="col">근거</th></tr></thead><tbody>
+<tr><td>과징금</td><td>2,000만 파운드</td><td>확정</td><td><a class="inc-src " href="https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf" target="_blank" rel="noopener noreferrer">근거 <span class="inc-src-date">2020-10-16</span></a><br><span class="inc-note">당초 예고액 183,390,000파운드에서 감액. ICO 집행 목록상 납부 완료.</span></td></tr>
+</tbody></table></div>
+<h3 class="inc-h3">공식 근거</h3>
+<ul class="inc-source-list">
+<li><a class="inc-src " href="https://ico.org.uk/media2/migrated/2618421/ba-penalty-20201016.pdf" target="_blank" rel="noopener noreferrer">공식 — ICO 과징금 고지서 COM0783542 (PDF) <span class="inc-src-date">2020-10-16</span></a></li>
+</ul>
+<p class="inc-checked">상태 확인일 2026-11-29 · 금액·날짜는 위 원문에서 확인된 값만 적었습니다.</p>
+</article>
+<article class="inc-detail" id="incident-meta-2023" data-incident="meta-2023">
+<header class="inc-detail-head">
+<p class="inc-detail-org">Meta Platforms Ireland Limited</p>
+<h2 class="inc-detail-title">미국으로의 데이터 이전 근거 미비로 DPC 사상 최대 12억 유로 과징금</h2>
+<p class="inc-detail-badges"><span class="inc-badge st is-unknown">미확인</span> <span class="inc-badge rg is-decided">결정</span></p>
+</header>
+<p class="inc-detail-summary">Schrems II 판결 이후에도 Meta Ireland가 표준계약조항과 보충조치로 EU/EEA 이용자 데이터를 미국으로 계속 이전한 것이 GDPR 제46조1항 위반이라고 DPC가 판단했습니다. 2023년 5월 12일 결정으로 12억 유로 과징금과 5개월 내 이전 중단 명령이 내려졌습니다.</p>
+<dl class="inc-facts">
+<div><dt>사건번호</dt><dd>IN-20-8-1</dd></div>
+<div><dt>발생</dt><dd>미확인</dd></div>
+<div><dt>발견</dt><dd>미확인</dd></div>
+<div><dt>공개</dt><dd>2023-05-22</dd></div>
+<div><dt>처분 결정</dt><dd>2023-05-12</dd></div>
+<div><dt>지역·업종</dt><dd>해외 · 소셜 미디어</dd></div>
+</dl>
+<p class="inc-note">아일랜드 데이터보호위원회(DPC) 조사 참조번호.</p>
+<h3 class="inc-h3">사고 흐름</h3>
+<p class="inc-sub">공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다.</p>
+<svg class="inc-flow" viewBox="0 0 620 156" role="img" aria-label="Meta Platforms Ireland Limited 사고 흐름 2단계">  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="4" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="30">01</text>    <text class="inc-flow-date" x="22" y="52">2023-05-12</text>    <text class="inc-flow-label" x="132" y="42">DPC 결정</text>  </g>  <line class="inc-flow-link" x1="60" y1="72" x2="60" y2="84"></line>  <path class="inc-flow-arrow" d="M56 80 L60 85 L64 80 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="86" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="112">02</text>    <text class="inc-flow-date" x="22" y="134">2023-05-22</text>    <text class="inc-flow-label" x="132" y="124">결정 공표</text>  </g></svg>
+<ol class="inc-stage-list">
+<li><span class="inc-stage-date">2023-05-12</span><span class="inc-stage-body"><strong>DPC 결정</strong> — 제46조1항 위반과 12억 유로 과징금, 이전 중단 명령 <a class="inc-src is-inline" href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-concerning-data-transfers-eueea-us-meta-platforms-ireland-limited-its-facebook-service" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2023-05-22</span><span class="inc-stage-body"><strong>결정 공표</strong> — DPC가 조사 종결과 과징금을 발표 <a class="inc-src is-inline" href="https://dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+</ol>
+<h3 class="inc-h3">확인된 내용</h3>
+<div class="inc-blocks">
+<section class="inc-block"><h4>사고 유형</h4><p>미국 이전의 적법 근거 부재(표준계약조항·보충조치 미흡)</p><a class="inc-src " href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-concerning-data-transfers-eueea-us-meta-platforms-ireland-limited-its-facebook-service" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2023-05-12</span></a></section>
+<section class="inc-block"><h4>확인된 원인</h4><p>CJEU Schrems II 판결이 지적한 기본권 위험을 표준계약조항·보충조치가 해소하지 못함</p><a class="inc-src " href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-concerning-data-transfers-eueea-us-meta-platforms-ireland-limited-its-facebook-service" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2023-05-12</span></a></section>
+<section class="inc-block"><h4>영향</h4><p>EU/EEA 페이스북 이용자 개인정보의 미국 이전. 침해사고가 아닌 이전 근거 위반 사건</p><a class="inc-src " href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-concerning-data-transfers-eueea-us-meta-platforms-ireland-limited-its-facebook-service" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2023-05-12</span></a></section>
+<section class="inc-block"><h4>복구·보안 대처</h4><p>5개월 내 미국 이전 중단 명령, 6개월 내 GDPR 제5장 준수(미국 내 불법 처리·보관 중단) 명령</p><a class="inc-src " href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-concerning-data-transfers-eueea-us-meta-platforms-ireland-limited-its-facebook-service" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2023-05-12</span></a></section>
+</div>
+<h3 class="inc-h3">처분</h3>
+<div class="inc-table-wrap"><table class="inc-table inc-pen-table"><thead><tr><th scope="col">종류</th><th scope="col">금액</th><th scope="col">단계</th><th scope="col">근거</th></tr></thead><tbody>
+<tr><td>과징금</td><td>12억 유로</td><td>결정</td><td><a class="inc-src " href="https://dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland" target="_blank" rel="noopener noreferrer">근거 <span class="inc-src-date">2023-05-22</span></a><br><span class="inc-note">EDPB 구속 결정에 따라 부과. 이후 절차(항소 등)는 공식 확인되지 않음.</span></td></tr>
+</tbody></table></div>
+<h3 class="inc-h3">공식 근거</h3>
+<ul class="inc-source-list">
+<li><a class="inc-src " href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-concerning-data-transfers-eueea-us-meta-platforms-ireland-limited-its-facebook-service" target="_blank" rel="noopener noreferrer">공식 — DPC 결정 안내 — Meta 데이터 이전 <span class="inc-src-date">2023-05-12</span></a></li>
+<li><a class="inc-src " href="https://dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland" target="_blank" rel="noopener noreferrer">공식 — DPC 보도자료 <span class="inc-src-date">2023-05-22</span></a></li>
+</ul>
+<p class="inc-checked">상태 확인일 2026-11-29 · 금액·날짜는 위 원문에서 확인된 값만 적었습니다.</p>
+</article>
+<article class="inc-detail" id="incident-tiktok-2023" data-incident="tiktok-2023">
+<header class="inc-detail-head">
+<p class="inc-detail-org">TikTok Technology Limited</p>
+<h2 class="inc-detail-title">아동 계정 공개 기본값과 연령확인 미흡으로 3억 4,500만 유로 과징금</h2>
+<p class="inc-detail-badges"><span class="inc-badge st is-unknown">미확인</span> <span class="inc-badge rg is-decided">결정</span></p>
+</header>
+<p class="inc-detail-summary">DPC는 2020년 7월 31일부터 12월 31일까지 TikTok이 아동 이용자 계정을 공개 기본값으로 두고 Family Pairing·연령확인·투명성 의무를 제대로 지키지 않았다고 판단했습니다. 2023년 9월 1일 결정으로 3억 4,500만 유로 과징금과 3개월 내 시정 명령이 내려졌습니다.</p>
+<dl class="inc-facts">
+<div><dt>사건번호</dt><dd>IN-21-9-1</dd></div>
+<div><dt>발생</dt><dd>2020-07-31</dd></div>
+<div><dt>발견</dt><dd>미확인</dd></div>
+<div><dt>공개</dt><dd>2023-09-15</dd></div>
+<div><dt>처분 결정</dt><dd>2023-09-01</dd></div>
+<div><dt>지역·업종</dt><dd>해외 · 소셜 미디어</dd></div>
+</dl>
+<p class="inc-note">아일랜드 데이터보호위원회(DPC) 조사 참조번호.</p>
+<h3 class="inc-h3">사고 흐름</h3>
+<p class="inc-sub">공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다.</p>
+<svg class="inc-flow" viewBox="0 0 620 238" role="img" aria-label="TikTok Technology Limited 사고 흐름 3단계">  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="4" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="30">01</text>    <text class="inc-flow-date" x="22" y="52">2020-07-31</text>    <text class="inc-flow-label" x="132" y="42">조사 대상 기간 시작</text>  </g>  <line class="inc-flow-link" x1="60" y1="72" x2="60" y2="84"></line>  <path class="inc-flow-arrow" d="M56 80 L60 85 L64 80 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="86" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="112">02</text>    <text class="inc-flow-date" x="22" y="134">2023-09-01</text>    <text class="inc-flow-label" x="132" y="124">DPC 결정</text>  </g>  <line class="inc-flow-link" x1="60" y1="154" x2="60" y2="166"></line>  <path class="inc-flow-arrow" d="M56 162 L60 167 L64 162 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="168" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="194">03</text>    <text class="inc-flow-date" x="22" y="216">2023-09-15</text>    <text class="inc-flow-label" x="132" y="206">결정 공표</text>  </g></svg>
+<ol class="inc-stage-list">
+<li><span class="inc-stage-date">2020-07-31</span><span class="inc-stage-body"><strong>조사 대상 기간 시작</strong> — 아동 이용자 처리 관련 DPC 조사 대상 기간(2020-12-31까지) <a class="inc-src is-inline" href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2023-09-01</span><span class="inc-stage-body"><strong>DPC 결정</strong> — 8개 조항 위반 확인, 3억 4,500만 유로 과징금과 시정 명령 <a class="inc-src is-inline" href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2023-09-15</span><span class="inc-stage-body"><strong>결정 공표</strong> — DPC가 과징금 부과를 발표 <a class="inc-src is-inline" href="https://www.dataprotection.ie/en/news-media/press-releases/DPC-announces-345-million-euro-fine-of-TikTok" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+</ol>
+<h3 class="inc-h3">확인된 내용</h3>
+<div class="inc-blocks">
+<section class="inc-block"><h4>사고 유형</h4><p>아동 계정 공개 기본값, 연령확인·Family Pairing·투명성 의무 위반</p><a class="inc-src " href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2023-09-01</span></a></section>
+<section class="inc-block"><h4>확인된 원인</h4><p>공개 기본값을 뒤집는 선택 구조와 미흡한 연령확인, 아동 대상 정보 제공 부족</p><a class="inc-src " href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2023-09-01</span></a></section>
+<section class="inc-block"><h4>영향</h4><p>2020-07-31~2020-12-31 기간 13~17세 아동 이용자와 13세 미만 가입 관련 처리</p><a class="inc-src " href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2023-09-01</span></a></section>
+<section class="inc-block"><h4>복구·보안 대처</h4><p>견책과 3개월 내 시정 명령(지정 조치 이행)</p><a class="inc-src " href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2023-09-01</span></a></section>
+</div>
+<h3 class="inc-h3">처분</h3>
+<div class="inc-table-wrap"><table class="inc-table inc-pen-table"><thead><tr><th scope="col">종류</th><th scope="col">금액</th><th scope="col">단계</th><th scope="col">근거</th></tr></thead><tbody>
+<tr><td>과징금</td><td>3억 4,500만 유로</td><td>결정</td><td><a class="inc-src " href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023" target="_blank" rel="noopener noreferrer">근거 <span class="inc-src-date">2023-09-01</span></a><br><span class="inc-note">DPC 결정문상 &#x27;행정 과징금 합계 3억 4,500만 유로&#x27;.</span></td></tr>
+</tbody></table></div>
+<h3 class="inc-h3">공식 근거</h3>
+<ul class="inc-source-list">
+<li><a class="inc-src " href="https://www.dataprotection.ie/en/dpc-guidance/decisions/inquiry-tiktok-technology-limited-september-2023" target="_blank" rel="noopener noreferrer">공식 — DPC 결정 안내 — TikTok <span class="inc-src-date">2023-09-01</span></a></li>
+<li><a class="inc-src " href="https://www.dataprotection.ie/en/news-media/press-releases/DPC-announces-345-million-euro-fine-of-TikTok" target="_blank" rel="noopener noreferrer">공식 — DPC 보도자료 <span class="inc-src-date">2023-09-15</span></a></li>
+</ul>
+<p class="inc-checked">상태 확인일 2026-11-29 · 금액·날짜는 위 원문에서 확인된 값만 적었습니다.</p>
+</article>
+<article class="inc-detail" id="incident-mgm-2023" data-incident="mgm-2023">
+<header class="inc-detail-head">
+<p class="inc-detail-org">MGM Resorts International</p>
+<h2 class="inc-detail-title">카지노·호텔 시스템 침해로 9월 영업 중단, 3분기 조정 EBITDAR 약 1억 달러 타격</h2>
+<p class="inc-detail-badges"><span class="inc-badge st is-recovered">복구 확인</span> <span class="inc-badge rg is-unknown">미확인</span></p>
+</header>
+<p class="inc-detail-summary">MGM은 2023년 9월 12일 미국 내 일부 시스템에서 사이버 문제를 확인하고 고객 정보 보호를 위해 시스템을 차단했습니다. 10월 5일 공시에서 국내 자산 운영이 정상화되고 손님 대상 시스템이 거의 복구됐다고 밝혔으며, 3분기 조정 EBITDAR에 약 1억 달러 부정적 영향이 있을 것으로 추정했습니다.</p>
+<dl class="inc-facts">
+<div><dt>사건번호</dt><dd>미확인</dd></div>
+<div><dt>발생</dt><dd>미확인</dd></div>
+<div><dt>발견</dt><dd>미확인</dd></div>
+<div><dt>공개</dt><dd>2023-09-12</dd></div>
+<div><dt>처분 결정</dt><dd>미확인</dd></div>
+<div><dt>지역·업종</dt><dd>해외 · 호텔·카지노</dd></div>
+</dl>
+<p class="inc-note">규제 처분 사건번호가 확인되지 않았습니다. SEC 8-K 접수번호 0001193125-23-233855(2023-09-13), 0001193125-23-251667(2023-10-05).</p>
+<h3 class="inc-h3">사고 흐름</h3>
+<p class="inc-sub">공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다.</p>
+<svg class="inc-flow" viewBox="0 0 620 156" role="img" aria-label="MGM Resorts International 사고 흐름 2단계">  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="4" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="30">01</text>    <text class="inc-flow-date" x="22" y="52">2023-09-12</text>    <text class="inc-flow-label" x="132" y="42">사이버 문제 성명</text>  </g>  <line class="inc-flow-link" x1="60" y1="72" x2="60" y2="84"></line>  <path class="inc-flow-arrow" d="M56 80 L60 85 L64 80 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="86" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="112">02</text>    <text class="inc-flow-date" x="22" y="134">2023-10-05</text>    <text class="inc-flow-label" x="132" y="124">운영 정상화</text>  </g></svg>
+<ol class="inc-stage-list">
+<li><span class="inc-stage-date">2023-09-12</span><span class="inc-stage-body"><strong>사이버 문제 성명</strong> — 일부 시스템 사이버 문제를 확인하고 조사·시스템 차단 착수 <a class="inc-src is-inline" href="https://www.sec.gov/Archives/edgar/data/789570/000119312523233855/d502352dex991.htm" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2023-10-05</span><span class="inc-stage-body"><strong>운영 정상화</strong> — 국내 자산 운영 정상화, 손님 대상 시스템 거의 복구 <a class="inc-src is-inline" href="https://www.sec.gov/Archives/edgar/data/789570/000119312523251667/d461062d8k.htm" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+</ol>
+<h3 class="inc-h3">확인된 내용</h3>
+<div class="inc-blocks">
+<section class="inc-block"><h4>사고 유형</h4><p>외부 공격자의 시스템 침해(공격자·경로는 공시에서 미확인)</p><a class="inc-src " href="https://www.sec.gov/Archives/edgar/data/789570/000119312523233855/d502352d8k.htm" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2023-09-12</span></a></section>
+<section class="inc-block"><h4>확인된 원인</h4><p>공시에서 확인되지 않음</p><a class="inc-src " href="https://www.sec.gov/Archives/edgar/data/789570/000119312523251667/d461062d8k.htm" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2023-10-05</span></a></section>
+<section class="inc-block"><h4>영향</h4><p>2019년 3월 이전 거래 고객의 이름·연락처·성별·생년월일·운전면허번호, 일부 고객의 사회보장번호·여권번호. 3분기 라스베이거스·지역 운영 조정 EBITDAR 약 1억 달러 감소 추정, 1회성 비용 1,000만 달러 미만</p><a class="inc-src " href="https://www.sec.gov/Archives/edgar/data/789570/000119312523251667/d461062d8k.htm" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2023-10-05</span></a></section>
+<section class="inc-block"><h4>복구·보안 대처</h4><p>시스템 즉시 차단·격리, 3자 보안 전문가와 조사, 수사기관 통보, 고객 통지와 무상 신원보호·신용모니터링 제공, 보안 장치 강화</p><a class="inc-src " href="https://www.sec.gov/Archives/edgar/data/789570/000119312523251667/d461062d8k.htm" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2023-10-05</span></a></section>
+</div>
+<h3 class="inc-h3">처분</h3>
+<p class="inc-sub">공식 처분 금액이 확인되지 않았습니다(미확인).</p>
+<h3 class="inc-h3">공식 근거</h3>
+<ul class="inc-source-list">
+<li><a class="inc-src " href="https://www.sec.gov/Archives/edgar/data/789570/000119312523233855/d502352d8k.htm" target="_blank" rel="noopener noreferrer">공식 — SEC 8-K (2023-09-13) — 사이버 문제 성명 <span class="inc-src-date">2023-09-12</span></a></li>
+<li><a class="inc-src " href="https://www.sec.gov/Archives/edgar/data/789570/000119312523251667/d461062d8k.htm" target="_blank" rel="noopener noreferrer">공식 — SEC 8-K (2023-10-05) — 복구·영향 공시 <span class="inc-src-date">2023-10-05</span></a></li>
+</ul>
+<p class="inc-checked">상태 확인일 2026-11-29 · 금액·날짜는 위 원문에서 확인된 값만 적었습니다.</p>
+</article>
+<article class="inc-detail" id="incident-change-healthcare-2024" data-incident="change-healthcare-2024">
+<header class="inc-detail-head">
+<p class="inc-detail-org">Change Healthcare (UnitedHealth Group)</p>
+<h2 class="inc-detail-title">의료 청구 중계 시스템이 침해돼 처방·청구·결제 차질</h2>
+<p class="inc-detail-badges"><span class="inc-badge st is-ongoing">대응 중</span> <span class="inc-badge rg is-unknown">미확인</span></p>
+</header>
+<p class="inc-detail-summary">UnitedHealth Group은 2024년 2월 21일 국가 연계로 의심되는 위협 행위자가 Change Healthcare IT 시스템에 접근한 것을 확인하고 즉시 격리했습니다. 3월 8일 정정 공시에서 처방·청구·결제 서비스 복구에 상당한 진전이 있다고 밝혔지만, 영향 데이터 범위는 조사 중이었습니다.</p>
+<dl class="inc-facts">
+<div><dt>사건번호</dt><dd>미확인</dd></div>
+<div><dt>발생</dt><dd>2024-02-21</dd></div>
+<div><dt>발견</dt><dd>2024-02-21</dd></div>
+<div><dt>공개</dt><dd>2024-02-22</dd></div>
+<div><dt>처분 결정</dt><dd>미확인</dd></div>
+<div><dt>지역·업종</dt><dd>해외 · 의료 청구·결제</dd></div>
+</dl>
+<p class="inc-note">규제 처분 사건번호가 확인되지 않았습니다. SEC 8-K 접수번호 0000731766-24-000045(2024-02-22), 8-K/A 0000731766-24-000085(2024-03-08).</p>
+<h3 class="inc-h3">사고 흐름</h3>
+<p class="inc-sub">공식 문서에서 확인된 단계만 이어 붙였습니다. 비어 있는 단계는 날짜가 확인되지 않아 표시하지 않습니다.</p>
+<svg class="inc-flow" viewBox="0 0 620 238" role="img" aria-label="Change Healthcare (UnitedHealth Group) 사고 흐름 3단계">  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="4" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="30">01</text>    <text class="inc-flow-date" x="22" y="52">2024-02-21</text>    <text class="inc-flow-label" x="132" y="42">시스템 접근 확인</text>  </g>  <line class="inc-flow-link" x1="60" y1="72" x2="60" y2="84"></line>  <path class="inc-flow-arrow" d="M56 80 L60 85 L64 80 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="86" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="112">02</text>    <text class="inc-flow-date" x="22" y="134">2024-02-22</text>    <text class="inc-flow-label" x="132" y="124">8-K 공시</text>  </g>  <line class="inc-flow-link" x1="60" y1="154" x2="60" y2="166"></line>  <path class="inc-flow-arrow" d="M56 162 L60 167 L64 162 Z"></path>  <g class="inc-flow-step">    <rect class="inc-flow-box" x="1" y="168" width="618" height="66" rx="12"></rect>    <text class="inc-flow-no" x="22" y="194">03</text>    <text class="inc-flow-date" x="22" y="216">2024-03-08</text>    <text class="inc-flow-label" x="132" y="206">복구 진행 공시</text>  </g></svg>
+<ol class="inc-stage-list">
+<li><span class="inc-stage-date">2024-02-21</span><span class="inc-stage-body"><strong>시스템 접근 확인</strong> — 국가 연계 의심 위협 행위자의 Change Healthcare 시스템 접근 확인·격리 <a class="inc-src is-inline" href="https://www.sec.gov/Archives/edgar/data/731766/000073176624000045/unh-20240221.htm" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2024-02-22</span><span class="inc-stage-body"><strong>8-K 공시</strong> — Item 1.05 중대 사이버 사고로 공시 <a class="inc-src is-inline" href="https://www.sec.gov/Archives/edgar/data/731766/000073176624000045/unh-20240221.htm" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+<li><span class="inc-stage-date">2024-03-08</span><span class="inc-stage-body"><strong>복구 진행 공시</strong> — 8-K/A로 복구 진전과 고객 지원 상황 공시(복구 완료는 아님) <a class="inc-src is-inline" href="https://www.sec.gov/Archives/edgar/data/731766/000073176624000085/unh-20240221.htm" target="_blank" rel="noopener noreferrer">근거</a></span></li>
+</ol>
+<h3 class="inc-h3">확인된 내용</h3>
+<div class="inc-blocks">
+<section class="inc-block"><h4>사고 유형</h4><p>국가 연계 의심 위협 행위자의 시스템 접근</p><a class="inc-src " href="https://www.sec.gov/Archives/edgar/data/731766/000073176624000045/unh-20240221.htm" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-02-21</span></a></section>
+<section class="inc-block"><h4>확인된 원인</h4><p>공시에서 확인되지 않음</p><a class="inc-src " href="https://www.sec.gov/Archives/edgar/data/731766/000073176624000085/unh-20240221.htm" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-03-08</span></a></section>
+<section class="inc-block"><h4>영향</h4><p>처방·의료 청구·결제 서비스 중단. 영향받은 데이터 범위는 조사 중으로 공시에서 확정되지 않음</p><a class="inc-src " href="https://www.sec.gov/Archives/edgar/data/731766/000073176624000085/unh-20240221.htm" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-03-08</span></a></section>
+<section class="inc-block"><h4>복구·보안 대처</h4><p>영향 시스템 격리, 보안 전문가·수사기관 협력, 고객·정부기관 통지, 약국·청구·결제 서비스 복구 진행</p><a class="inc-src " href="https://www.sec.gov/Archives/edgar/data/731766/000073176624000085/unh-20240221.htm" target="_blank" rel="noopener noreferrer">근거 원문 <span class="inc-src-date">2024-03-08</span></a></section>
+</div>
+<h3 class="inc-h3">처분</h3>
+<p class="inc-sub">공식 처분 금액이 확인되지 않았습니다(미확인).</p>
+<h3 class="inc-h3">공식 근거</h3>
+<ul class="inc-source-list">
+<li><a class="inc-src " href="https://www.sec.gov/Archives/edgar/data/731766/000073176624000045/unh-20240221.htm" target="_blank" rel="noopener noreferrer">공식 — SEC 8-K (2024-02-22) — Item 1.05 <span class="inc-src-date">2024-02-22</span></a></li>
+<li><a class="inc-src " href="https://www.sec.gov/Archives/edgar/data/731766/000073176624000085/unh-20240221.htm" target="_blank" rel="noopener noreferrer">공식 — SEC 8-K/A (2024-03-08) — 정정 공시 <span class="inc-src-date">2024-03-08</span></a></li>
+</ul>
+<p class="inc-checked">상태 확인일 2026-11-29 · 금액·날짜는 위 원문에서 확인된 값만 적었습니다.</p>
+</article>
+      </div>
+    </div>
+  </div>
+
+  <noscript><p class="container inc-note">상세 패널과 필터는 브라우저 스크립트로 동작합니다. 스크립트를 켜면 카드별 사고 흐름과 근거를 볼 수 있습니다.</p></noscript>
+
+  <script type="application/json" id="incData">{"total": 12, "ids": ["coupang-2025", "golfzon-2023", "kakao-2023", "aliexpress-2024", "equifax-2017", "yahoo-2014", "marriott-2018", "british-airways-2018", "meta-2023", "tiktok-2023", "mgm-2023", "change-healthcare-2024"], "years": [2025, 2024, 2023, 2020, 2018, 2017, 2014], "penalty_groups": [{"currency": "KRW", "kind": "과징금", "stage": "결정", "count": 4, "sum_min": 649304960000, "sum_max": 649304960000}, {"currency": "USD", "kind": "과징금", "stage": "확정", "count": 1, "sum_min": 35000000, "sum_max": 35000000}, {"currency": "USD", "kind": "합의금", "stage": "확정", "count": 1, "sum_min": 575000000, "sum_max": 700000000}, {"currency": "EUR", "kind": "과징금", "stage": "결정", "count": 2, "sum_min": 1545000000, "sum_max": 1545000000}, {"currency": "GBP", "kind": "과징금", "stage": "확정", "count": 2, "sum_min": 38400000, "sum_max": 38400000}]}</script>
+  <script>
+(function () {
+  'use strict';
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.inc-card'));
+  var years = Array.prototype.slice.call(document.querySelectorAll('.inc-year'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.inc-chip'));
+  var countEl = document.getElementById('incCount');
+  var emptyEl = document.getElementById('incEmpty');
+  var resetBtn = document.getElementById('incReset');
+  var panel = document.getElementById('incPanel');
+  var panelBody = panel ? panel.querySelector('.inc-panel-body') : null;
+  var closeBtn = document.getElementById('incPanelClose');
+  var lastOpener = null;
+  var state = { year: 'all', region: 'all', vector: 'all', incident: 'all', regulatory: 'all' };
+
+  function matches(card) {
+    return (state.year === 'all' || card.getAttribute('data-year') === state.year)
+      && (state.region === 'all' || card.getAttribute('data-region') === state.region)
+      && (state.vector === 'all' || card.getAttribute('data-vector') === state.vector)
+      && (state.incident === 'all' || card.getAttribute('data-incident-status') === state.incident)
+      && (state.regulatory === 'all' || card.getAttribute('data-regulatory-status') === state.regulatory);
+  }
+
+  function apply() {
+    var visible = 0;
+    var perYear = {};
+    cards.forEach(function (card) {
+      var ok = matches(card);
+      card.hidden = !ok;
+      if (ok) {
+        visible += 1;
+        perYear[card.getAttribute('data-year')] = (perYear[card.getAttribute('data-year')] || 0) + 1;
+      }
+    });
+    years.forEach(function (section) {
+      var year = section.getAttribute('data-year');
+      section.hidden = !perYear[year];
+    });
+    if (countEl) countEl.textContent = visible + '건';
+    if (emptyEl) emptyEl.hidden = visible !== 0;
+    document.documentElement.setAttribute('data-inc-filtered', visible === cards.length ? 'false' : 'true');
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var group = chip.getAttribute('data-group');
+      var value = chip.getAttribute('data-value');
+      state[group] = value;
+      chips.filter(function (c) { return c.getAttribute('data-group') === group; }).forEach(function (c) {
+        var on = c === chip;
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      apply();
+    });
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      state = { year: 'all', region: 'all', vector: 'all', incident: 'all', regulatory: 'all' };
+      chips.forEach(function (c) {
+        var on = c.getAttribute('data-value') === 'all';
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      apply();
+    });
+  }
+
+  /* ---------- 상세 패널 ---------- */
+  var focusables = [];
+  function refreshFocusables() {
+    if (!panel) return;
+    focusables = Array.prototype.slice.call(panel.querySelectorAll('a[href], button:not([disabled])'))
+      .filter(function (el) { return el.offsetParent !== null; });
+  }
+
+  function openPanel(id, push) {
+    if (!panel || !panelBody) return;
+    var detail = document.getElementById('incident-' + id);
+    if (!detail) return;
+    Array.prototype.slice.call(panelBody.querySelectorAll('.inc-detail')).forEach(function (el) {
+      el.hidden = el !== detail;
+    });
+    panel.hidden = false;
+    document.documentElement.classList.add('inc-panel-open');
+    refreshFocusables();
+    (closeBtn || detail).focus();
+    if (push) {
+      try { history.pushState({ incident: id }, '', '#incident-' + id); } catch (err) { /* 해시만 바꾼다 */ }
+    }
+  }
+
+  function closePanel(restoreHash) {
+    if (!panel || panel.hidden) return;
+    panel.hidden = true;
+    document.documentElement.classList.remove('inc-panel-open');
+    if (restoreHash) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+    }
+    if (lastOpener && lastOpener.focus) lastOpener.focus();
+  }
+
+  cards.forEach(function (card) {
+    card.addEventListener('click', function () {
+      lastOpener = card;
+      openPanel(card.getAttribute('data-incident'), true);
+    });
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', function () { closePanel(true); });
+  if (panel) {
+    panel.addEventListener('click', function (event) {
+      if (event.target === panel) closePanel(true);
+    });
+  }
+
+  document.addEventListener('keydown', function (event) {
+    if (!panel || panel.hidden) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closePanel(true);
+      return;
+    }
+    if (event.key === 'Tab' && focusables.length) {
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      }
+    }
+  });
+
+  function openFromHash() {
+    var hash = location.hash || '';
+    if (hash.indexOf('#incident-') === 0) {
+      openPanel(hash.slice('#incident-'.length), false);
+    } else {
+      closePanel(false);
+    }
+  }
+
+  window.addEventListener('hashchange', openFromHash);
+  window.addEventListener('popstate', openFromHash);
+  openFromHash();
+  apply();
+})();
+</script>
+<nav class="ia-tabbar" aria-label="빠른 이동"><a class="ia-tab" href="index.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"></rect><path d="M8.5 7V5.6A1.6 1.6 0 0 1 10.1 4h3.8a1.6 1.6 0 0 1 1.6 1.6V7"></path><path d="M3 12.5h18"></path></svg></span><span class="ia-tab-label">채용</span></a><a class="ia-tab" href="study.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2 2 0 0 1 6 4h5v16H6a2 2 0 0 1-2-1.5z"></path><path d="M20 5.5A2 2 0 0 0 18 4h-5v16h5a2 2 0 0 0 2-1.5z"></path></svg></span><span class="ia-tab-label">학습</span></a><a class="ia-tab is-active" href="today.html" aria-current="page"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="M7.5 15.5l3.5-4 3 2.4L19 8"></path></svg></span><span class="ia-tab-label">브리핑</span></a><button type="button" class="ia-tab" id="iaGameBtn" aria-haspopup="dialog" aria-controls="iaSheet" aria-expanded="false" data-sheet-target="iaSheetGroupGame"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="10" rx="4"></rect><path d="M8 11v2.6M6.7 12.3h2.6"></path><circle cx="16" cy="11.6" r="0.9" fill="currentColor" stroke="none"></circle><circle cx="17.8" cy="13.4" r="0.9" fill="currentColor" stroke="none"></circle></svg></span><span class="ia-tab-label">게임</span></button><button type="button" class="ia-tab" id="iaAllBtn" aria-expanded="false" aria-controls="iaSheet"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"></rect></svg></span><span class="ia-tab-label">전체</span></button></nav><div class="ia-sheet-backdrop" id="iaSheetBackdrop" hidden></div><section class="ia-sheet" id="iaSheet" role="dialog" aria-modal="true" aria-labelledby="iaSheetTitle" hidden><div class="ia-sheet-head"><h2 class="ia-sheet-title" id="iaSheetTitle">전체 메뉴</h2><button type="button" class="ia-sheet-close" id="iaSheetClose" aria-label="전체 메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="ia-sheet-body"><p class="ia-sheet-group">보안·채용</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="index.html"><span>채용공고</span><span class="ia-sheet-file">index.html</span></a><a class="ia-sheet-link" href="study.html"><span>시험 공부</span><span class="ia-sheet-file">study.html</span></a></div><p class="ia-sheet-group">브리핑·유틸</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="today.html"><span>오늘</span><span class="ia-sheet-file">today.html</span></a><a class="ia-sheet-link" href="market.html"><span>증시 이슈</span><span class="ia-sheet-file">market.html</span></a><a class="ia-sheet-link" href="ai.html"><span>AI 트렌드</span><span class="ia-sheet-file">ai.html</span></a><a class="ia-sheet-link" href="cve.html"><span>CVE 리포트</span><span class="ia-sheet-file">cve.html</span></a><a class="ia-sheet-link is-current" href="incidents.html" aria-current="page"><span>보안사고 아카이브</span><span class="ia-sheet-file">incidents.html</span></a><a class="ia-sheet-link" href="tools.html"><span>실무 유틸</span><span class="ia-sheet-file">tools.html</span></a><a class="ia-sheet-link" href="security-reference.html"><span>점검 백과사전</span><span class="ia-sheet-file">security-reference.html</span></a><a class="ia-sheet-link" href="radar.html"><span>피싱 레이더</span><span class="ia-sheet-file">radar.html</span></a></div><p class="ia-sheet-group">데일리·생활</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="outfit.html"><span>옷차림</span><span class="ia-sheet-file">outfit.html</span></a><a class="ia-sheet-link" href="pick.html"><span>오늘 뭐 먹지</span><span class="ia-sheet-file">pick.html</span></a><a class="ia-sheet-link" href="grocery.html"><span>장보기 타이밍</span><span class="ia-sheet-file">grocery.html</span></a><a class="ia-sheet-link" href="basket.html"><span>장바구니 리그</span><span class="ia-sheet-file">basket.html</span></a><a class="ia-sheet-link" href="paymeter.html"><span>월급 미터</span><span class="ia-sheet-file">paymeter.html</span></a><a class="ia-sheet-link" href="movein.html"><span>입주 점검</span><span class="ia-sheet-file">movein.html</span></a><a class="ia-sheet-link" href="nearby.html"><span>지금 갈 곳</span><span class="ia-sheet-file">nearby.html</span></a><a class="ia-sheet-link" href="cards.html"><span>오늘의 카드</span><span class="ia-sheet-file">cards.html</span></a><a class="ia-sheet-link" href="wash.html"><span>세탁 라벨 읽기</span><span class="ia-sheet-file">wash.html</span></a><a class="ia-sheet-link" href="recycle.html"><span>분리배출 읽기</span><span class="ia-sheet-file">recycle.html</span></a><a class="ia-sheet-link" href="food.html"><span>식품 라벨 읽기</span><span class="ia-sheet-file">food.html</span></a></div><p class="ia-sheet-group" id="iaSheetGroupGame" tabindex="-1">게임</p><p class="ia-sheet-sub">챌린지</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="wargame.html"><span>워게임</span><span class="ia-sheet-file">wargame.html</span></a><a class="ia-sheet-link" href="clue.html"><span>3단서 추리</span><span class="ia-sheet-file">clue.html</span></a><a class="ia-sheet-link" href="mystery90.html"><span>90초 추리</span><span class="ia-sheet-file">mystery90.html</span></a><a class="ia-sheet-link" href="mission.html"><span>퇴근길 미션</span><span class="ia-sheet-file">mission.html</span></a><a class="ia-sheet-link" href="chart.html"><span>차트 추리실</span><span class="ia-sheet-file">chart.html</span></a><a class="ia-sheet-link" href="subway.html"><span>지하철역 맞히기</span><span class="ia-sheet-file">subway.html</span></a></div><p class="ia-sheet-sub">미니게임</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="arcade.html"><span>아케이드</span><span class="ia-sheet-file">arcade.html</span></a><a class="ia-sheet-link" href="ops.html"><span>60초 관제실</span><span class="ia-sheet-file">ops.html</span></a><a class="ia-sheet-link" href="seat.html"><span>막차 자리 배치</span><span class="ia-sheet-file">seat.html</span></a><a class="ia-sheet-link" href="load.html"><span>한 번 더 싣기</span><span class="ia-sheet-file">load.html</span></a><a class="ia-sheet-link" href="hangul.html"><span>한글 한 칸</span><span class="ia-sheet-file">hangul.html</span></a></div></div></section><script id="ia-shell-script">
+(function () {
+  'use strict';
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 데스크톱 드롭다운 ---------- */
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.ia-menu-group'));
+
+  function closeGroup(group) {
+    if (!group) return;
+    group.classList.remove('is-open');
+    var btn = group.querySelector('.ia-menu-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function closeAllGroups(except) {
+    groups.forEach(function (group) {
+      if (group !== except) closeGroup(group);
+    });
+  }
+
+  groups.forEach(function (group) {
+    var btn = group.querySelector('.ia-menu-btn');
+    if (!btn) return;
+
+    btn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      // 마우스 호버로 이미 열린 메뉴를 같은 클릭으로 닫아 버리지 않는다.
+      if (group.getAttribute('data-hover-open') === '1' && event.detail > 0) {
+        group.removeAttribute('data-hover-open');
+        return;
+      }
+      var willOpen = !group.classList.contains('is-open');
+      closeAllGroups(group);
+      group.classList.toggle('is-open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (willOpen) {
+        var first = group.querySelector('.ia-drop-link');
+        if (first && document.activeElement === btn) first.focus();
+      }
+    });
+
+    group.addEventListener('mouseenter', function () {
+      if (window.innerWidth > 768 && window.matchMedia('(hover: hover)').matches) {
+        closeAllGroups(group);
+        group.classList.add('is-open');
+        group.setAttribute('data-hover-open', '1');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    group.addEventListener('mouseleave', function () {
+      if (window.innerWidth > 768) {
+        closeGroup(group);
+        group.removeAttribute('data-hover-open');
+      }
+    });
+
+    group.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && group.classList.contains('is-open')) {
+        closeGroup(group);
+        btn.focus();
+      }
+    });
+  });
+
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || !target.closest || !target.closest('.ia-menu-group')) closeAllGroups(null);
+  });
+
+  /* ---------- 모바일 전체 메뉴 시트 ---------- */
+  var sheet = document.getElementById('iaSheet');
+  var backdrop = document.getElementById('iaSheetBackdrop');
+  var allBtn = document.getElementById('iaAllBtn');
+  var gameBtn = document.getElementById('iaGameBtn');
+  var sheetClose = document.getElementById('iaSheetClose');
+  var lastOpener = null;
+  var hideTimer = null;
+  var openRaf = null;   // is-open 을 붙이려고 예약한 프레임(열기→같은 프레임 닫기 경합 차단)
+  var isOpen = false;   // 실제 열림 상태 플래그(예약된 콜백이 이 값을 다시 확인한다)
+
+  function sheetItems() {
+    if (!sheet) return [];
+    return Array.prototype.slice.call(sheet.querySelectorAll('a[href], button:not([disabled])'));
+  }
+
+  function cancelOpenFrame() {
+    if (openRaf !== null) {
+      window.cancelAnimationFrame(openRaf);
+      openRaf = null;
+    }
+  }
+
+  // 시트 안 특정 그룹(예: 게임 목록)을 시트 상단으로 스크롤하고 그 제목에 포커스를 준다.
+  function focusSheetTarget(targetId) {
+    var target = document.getElementById(targetId);
+    if (!target) return;
+    var sheetBox = sheet.getBoundingClientRect();
+    var box = target.getBoundingClientRect();
+    sheet.scrollTop = Math.max(0, sheet.scrollTop + (box.top - sheetBox.top) - 10);
+    if (target.focus) {
+      try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
+    }
+  }
+
+  function openSheet(opener, targetId) {
+    if (!sheet || !backdrop || !allBtn) return;
+    if (hideTimer) { window.clearTimeout(hideTimer); hideTimer = null; }
+    lastOpener = opener || allBtn;
+    isOpen = true;
+    sheet.hidden = false;
+    backdrop.hidden = false;
+    document.body.classList.add('ia-sheet-open');
+    allBtn.setAttribute('aria-expanded', 'true');
+    if (gameBtn) gameBtn.setAttribute('aria-expanded', 'true');
+    cancelOpenFrame();
+    if (reduceMotion) {
+      sheet.classList.add('is-open');
+      backdrop.classList.add('is-open');
+    } else {
+      openRaf = window.requestAnimationFrame(function () {
+        openRaf = window.requestAnimationFrame(function () {
+          openRaf = null;
+          // 예약된 프레임 사이에 닫혔다면(isOpen=false) 다시 열지 않는다.
+          if (!isOpen) return;
+          sheet.classList.add('is-open');
+          backdrop.classList.add('is-open');
+        });
+      });
+    }
+    if (targetId) {
+      focusSheetTarget(targetId);
+    } else if (sheetClose) {
+      sheetClose.focus();
+    }
+  }
+
+  function closeSheet() {
+    if (!sheet || !backdrop || !allBtn || sheet.hidden) return;
+    isOpen = false;
+    cancelOpenFrame();
+    sheet.classList.remove('is-open');
+    backdrop.classList.remove('is-open');
+    document.body.classList.remove('ia-sheet-open');
+    allBtn.setAttribute('aria-expanded', 'false');
+    if (gameBtn) gameBtn.setAttribute('aria-expanded', 'false');
+    hideTimer = window.setTimeout(function () {
+      sheet.hidden = true;
+      backdrop.hidden = true;
+      hideTimer = null;
+    }, reduceMotion ? 0 : 240);
+    if (lastOpener && lastOpener.focus) lastOpener.focus();
+    else allBtn.focus();
+  }
+
+  if (allBtn) {
+    allBtn.addEventListener('click', function () {
+      if (sheet && !sheet.hidden) closeSheet();
+      else openSheet(allBtn);
+    });
+  }
+
+  if (gameBtn) {
+    gameBtn.addEventListener('click', function () {
+      if (sheet && !sheet.hidden) {
+        focusSheetTarget(gameBtn.getAttribute('data-sheet-target'));
+        return;
+      }
+      openSheet(gameBtn, gameBtn.getAttribute('data-sheet-target'));
+    });
+  }
+  if (sheetClose) sheetClose.addEventListener('click', closeSheet);
+  if (backdrop) backdrop.addEventListener('click', closeSheet);
+
+  document.addEventListener('keydown', function (event) {
+    if (!sheet || sheet.hidden) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeSheet();
+      return;
+    }
+    if (event.key === 'Tab') {
+      var items = sheetItems();
+      if (!items.length) return;
+      var first = items[0];
+      var last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 768) {
+      closeAllGroups(null);
+      if (sheet && !sheet.hidden) closeSheet();
+    }
+  });
+})();
+</script>
+</body>
+</html>
