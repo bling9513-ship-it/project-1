@@ -18,10 +18,13 @@
      - 침해사고와 규제·위반 사례를 나눈 분류 지표·필터·차트 캡션
      - SVG 막대의 (통화·종류·단계·금액·건수)가 수치 표와 정확히 일치
      - 이모지 0 · 그라데이션 0 · 인라인 on* 핸들러 0
-  3) 원문 대조 정정(AT&T 8-K·FTC Chegg·개인정보위 빗썸)
+  3) 원문 대조 정정(AT&T 8-K·FTC Chegg·개인정보위 빗썸·Clorox·Cathay Pacific)
      - AT&T: 공개일·근거 날짜가 표지 기준일(2024-05-06)이 아닌 제출·공개일(2024-07-12)
      - Chegg: 연방관보 동의안(2022-11-14)과 최종 명령(2023-01-26)을 나누어 기록
      - 빗썸: 침해사고가 아닌 규제 사례로 분류, 근거는 개인정보위 보도자료(2026-06-25)
+     - Clorox: 최초 공시를 8-K 접수일(2023-08-14)로, 9/18·10/4 공시는 후속 공시로 구분
+     - Cathay Pacific: ICO 처분서 기준 2014-10-15 최초 무단 접근~2018-03-13 탐지,
+       과징금 50만 파운드(2020-02-10)
   3) 수집기(incident_crawler.py)
      - 같은 사건의 후속 공시 중복 제거, 최초 공개일/갱신일 분리
      - 서로 다른 기관의 같은 사건번호는 합치지 않음(기관 간 연결은 event_id)
@@ -581,6 +584,167 @@ def check_west_pharma_filing_date():
     check("웨스트파마 상세 8-K 본문 링크", "wst-20260507.htm" in detail_html)
     check("웨스트파마 상세 공개일 사실 2026-05-11", "<dt>공개</dt><dd>2026-05-11</dd>" in detail_html,
           "공개 행 확인 불가")
+
+
+def check_clorox_cathay_corrections():
+    """2026-11-30 원문 대조 정정: Clorox·Cathay Pacific 두 건이 이전 값으로 되돌아가지 않는지 확인한다.
+
+    근거
+    - Clorox: SEC EDGAR 8-K Accession 0001206774-23-000969 (Filing Date 2023-08-14, Item 8.01) —
+      무단 활동 최초 공시. 2023-09-18 8-K(Item 8.01)는 업무·재무 영향, 2023-10-04 8-K(Item 2.02)·
+      보도자료는 1분기 잠정 실적(순매출 23~28% 감소, 희석 EPS -0.75~-0.35달러).
+    - Cathay Pacific: ICO Monetary Penalty Notice (2020-02-10, £500,000) — 시스템 최초 무단 접근
+      2014-10-15, 개인정보 최초 무단 접근 2015-07-02, 의심 활동 인지 2018-03-13, 개인정보 무단 접근
+      종료 2018-05-11. HKEX 내부정보 공시 2018-10-24.
+    """
+    data = load("incidents_data.json")
+    by_id = {i["incident_id"]: i for i in data["incidents"]}
+    ico = "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf"
+
+    # 1) Clorox — 최초 공시는 2023-08-14(8-K 접수일), 9/18은 후속 공시
+    clx = by_id.get("clorox-2023")
+    check("Clorox 수록", clx is not None)
+    if clx:
+        check("Clorox 공개일 2023-08-14", clx.get("disclosed_date") == "2023-08-14", clx.get("disclosed_date"))
+        check("Clorox 공개일 정밀도 day", clx.get("disclosed_precision") == "day", clx.get("disclosed_precision"))
+        check("Clorox 이전 공개일(2023-09-18)로 되돌아가지 않음", clx.get("disclosed_date") != "2023-09-18",
+              clx.get("disclosed_date"))
+        check("Clorox 발생일 2023-08-14", clx.get("occurred_date") == "2023-08-14", clx.get("occurred_date"))
+        check("Clorox 발견일 2023-08-14", clx.get("discovered_date") == "2023-08-14", clx.get("discovered_date"))
+        check("Clorox 처분 결정일 없음", clx.get("decision_date") is None, clx.get("decision_date"))
+
+        stages = clx.get("stages") or []
+        stage_dates = [s.get("date") for s in stages]
+        check("Clorox 단계 시간순", stage_dates == sorted(stage_dates), stage_dates)
+        disclosed = [s for s in stages if s.get("key") == "disclosed"]
+        check("Clorox 최초 공시 단계 2023-08-14",
+              len(disclosed) == 1 and disclosed[0].get("date") == "2023-08-14",
+              [s.get("date") for s in disclosed])
+        check("Clorox 최초 공시 단계 = 공개일",
+              (disclosed[0].get("date") if disclosed else None) == clx.get("disclosed_date"),
+              clx.get("disclosed_date"))
+        check("Clorox 9/18 후속 공시 단계 유지",
+              any(s.get("date") == "2023-09-18" and s.get("key") != "disclosed" for s in stages),
+              [(s.get("key"), s.get("date")) for s in stages])
+        check("Clorox 10/4 잠정 실적 단계 기록",
+              any(s.get("date") == "2023-10-04" for s in stages),
+              [(s.get("key"), s.get("date")) for s in stages])
+        check("Clorox 후속 단계에 업무·재무 영향 명시",
+              any("1분기 실적" in (s.get("detail") or "") for s in stages),
+              [s.get("detail") for s in stages])
+
+        urls = [s.get("url") or "" for s in clx.get("sources") or []]
+        check("Clorox 최초 공시 접수 상세 근거",
+              any("0001206774-23-000969-index.htm" in u for u in urls), urls)
+        check("Clorox 최초 공시 본문 근거", any("clx4231381-8k.htm" in u for u in urls), urls)
+        check("Clorox 후속 8-K 근거 유지", any("clx4242401-8k.htm" in u for u in urls), urls)
+        check("Clorox 잠정 실적 근거", any("clx4249171-ex991.htm" in u for u in urls), urls)
+        check("Clorox 근거일 2023-08-14 포함",
+              any((s.get("date") or "") == "2023-08-14" for s in clx.get("sources") or []),
+              [(s.get("date"), s.get("url")) for s in clx.get("sources") or []])
+        for key in ("vector",):
+            check("Clorox %s 근거일 2023-08-14" % key,
+                  (clx.get(key) or {}).get("source_date") == "2023-08-14",
+                  (clx.get(key) or {}).get("source_date"))
+        check("Clorox 영향 근거일 2023-10-04", (clx.get("impact") or {}).get("source_date") == "2023-10-04",
+              (clx.get("impact") or {}).get("source_date"))
+        summary = clx.get("summary") or ""
+        check("Clorox 요약에 최초 공시 8월 14일", "2023년 8월 14일" in summary, summary[:80])
+        check("Clorox 요약에 9월 18일 후속 공시 구분", "9월 18일" in summary, summary[:120])
+        check("Clorox 요약에 잠정 실적 수치", "23~28%" in summary, summary[-120:])
+        check("Clorox 처분·공개일 대표일 2023-08-14", bih.event_date_of(clx)[0] == "2023-08-14",
+              bih.event_date_of(clx))
+
+    # 2) Cathay Pacific — ICO 처분서 기준 발생·탐지·처분 분리
+    cp = by_id.get("cathay-pacific-2018")
+    check("Cathay Pacific 수록", cp is not None)
+    if cp:
+        check("캐세이 최초 무단 접근 2014-10-15", cp.get("occurred_date") == "2014-10-15", cp.get("occurred_date"))
+        check("캐세이 발생일 정밀도 day", cp.get("occurred_precision") == "day", cp.get("occurred_precision"))
+        check("캐세이 이전 발생일(2018-03)로 되돌아가지 않음", cp.get("occurred_date") != "2018-03",
+              cp.get("occurred_date"))
+        check("캐세이 의심 활동 탐지 2018-03-13", cp.get("discovered_date") == "2018-03-13",
+              cp.get("discovered_date"))
+        check("캐세이 공시 2018-10-24", cp.get("disclosed_date") == "2018-10-24", cp.get("disclosed_date"))
+        check("캐세이 ICO 처분 2020-02-10", cp.get("decision_date") == "2020-02-10", cp.get("decision_date"))
+        check("캐세이 규제 상태 결정", cp.get("regulatory_status") == "결정", cp.get("regulatory_status"))
+        check("캐세이 규제 상태 근거 ICO", (cp.get("regulatory_status_source_url") or "").startswith(ico),
+              cp.get("regulatory_status_source_url"))
+        check("캐세이 사고 상태 복구 확인", cp.get("incident_status") == "복구 확인", cp.get("incident_status"))
+
+        stages = cp.get("stages") or []
+        stage_dates = [s.get("date") for s in stages]
+        check("캐세이 단계 시간순", stage_dates == sorted(stage_dates), stage_dates)
+        for want in ("2014-10-15", "2015-07-02", "2018-03-13", "2018-05-11", "2018-10-24", "2020-02-10"):
+            check("캐세이 단계 %s" % want, want in stage_dates, stage_dates)
+        check("캐세이 공시 단계 = 공개일",
+              [s.get("date") for s in stages if s.get("key") == "disclosed"] == ["2018-10-24"],
+              [s.get("date") for s in stages if s.get("key") == "disclosed"])
+        check("캐세이 ICO 단계 = 처분일",
+              [s.get("date") for s in stages if s.get("key") == "decision"] == ["2020-02-10"],
+              [s.get("date") for s in stages if s.get("key") == "decision"])
+
+        pens = cp.get("penalties") or []
+        check("캐세이 과징금 1건", len(pens) == 1, pens)
+        if pens:
+            p = pens[0]
+            check("캐세이 과징금 50만 GBP",
+                  p.get("currency") == "GBP" and p.get("amount_min") == 500000 and p.get("amount_max") == 500000,
+                  (p.get("currency"), p.get("amount_min"), p.get("amount_max")))
+            check("캐세이 과징금 단계 결정", p.get("stage") == "결정", p.get("stage"))
+            check("캐세이 과징금 근거 ICO", (p.get("source_url") or "").startswith(ico), p.get("source_url"))
+            check("캐세이 과징금 근거일 2020-02-10", p.get("source_date") == "2020-02-10", p.get("source_date"))
+
+        urls = [s.get("url") or "" for s in cp.get("sources") or []]
+        check("캐세이 ICO 처분서 근거", ico in urls, urls)
+        check("캐세이 ICO 처분서 근거일",
+              [s.get("date") for s in cp.get("sources") or [] if s.get("url") == ico] == ["2020-02-10"],
+              [(s.get("date"), s.get("url")) for s in cp.get("sources") or []])
+        check("캐세이 죽은 ICO 주소 미사용",
+              not any("ico.org.uk/media/action-weve-taken" in u for u in urls), urls)
+        check("캐세이 HKEX 공시 근거 유지", any("hkexnews.hk" in u for u in urls), urls)
+        summary = cp.get("summary") or ""
+        check("캐세이 요약에 최초 접근 2014년 10월 15일", "2014년 10월 15일" in summary, summary[:120])
+        check("캐세이 요약에 개인정보 접근 2015년 7월 2일", "2015년 7월 2일" in summary, summary[:160])
+        check("캐세이 요약에 과징금 50만 파운드", "50만 파운드" in summary, summary[-80:])
+        check("캐세이 요약이 2018년 3월을 발생일로 쓰지 않음", "2018년 3월 13일" in summary, summary[:120])
+        check("캐세이 처분·공개일 대표일 2020-02-10", bih.event_date_of(cp)[0] == "2020-02-10",
+              bih.event_date_of(cp))
+        check("캐세이 처분·공개일 표기", bih.event_date_label(cp) == "처분 2020-02-10", bih.event_date_label(cp))
+
+    # 3) 생성된 페이지 반영
+    path = os.path.join(BASE_DIR, "incidents.html")
+    if not os.path.exists(path):
+        return
+    src = open(path, encoding="utf-8").read()
+    card = re.search(r'<button type="button" class="inc-card" data-incident="clorox-2023".*?</button>', src, re.S)
+    card_html = card.group(0) if card else ""
+    check("Clorox 카드 존재", bool(card_html))
+    check("Clorox 카드 대표일 2023-08-14", 'data-date-event="2023-08-14"' in card_html, card_html[:500])
+    detail = re.search(r'<article class="inc-detail" id="incident-clorox-2023".*?</article>', src, re.S)
+    detail_html = detail.group(0) if detail else ""
+    check("Clorox 상세 존재", bool(detail_html))
+    check("Clorox 상세 공개 2023-08-14", "<dt>공개</dt><dd>2023-08-14</dd>" in detail_html, "공개 행 확인 불가")
+    check("Clorox 상세 흐름 4단계", detail_html.count('class="inc-flow-step"') == 4,
+          detail_html.count('class="inc-flow-step"'))
+    check("Clorox 상세 최초 공시 링크", "0001206774-23-000969-index.htm" in detail_html)
+
+    cp_card = re.search(r'<button type="button" class="inc-card" data-incident="cathay-pacific-2018".*?</button>', src, re.S)
+    cp_card_html = cp_card.group(0) if cp_card else ""
+    check("캐세이 카드 존재", bool(cp_card_html))
+    check("캐세이 카드 대표일 2020-02-10", 'data-date-event="2020-02-10"' in cp_card_html, cp_card_html[:500])
+    check("캐세이 카드에 과징금 50만 파운드", "50만 파운드" in cp_card_html, cp_card_html[:600])
+    cp_detail = re.search(r'<article class="inc-detail" id="incident-cathay-pacific-2018".*?</article>', src, re.S)
+    cp_detail_html = cp_detail.group(0) if cp_detail else ""
+    check("캐세이 상세 존재", bool(cp_detail_html))
+    check("캐세이 상세 발생 2014-10-15", "<dt>발생</dt><dd>2014-10-15</dd>" in cp_detail_html, "발생 행 확인 불가")
+    check("캐세이 상세 발견 2018-03-13", "<dt>발견</dt><dd>2018-03-13</dd>" in cp_detail_html, "발견 행 확인 불가")
+    check("캐세이 상세 처분 결정 2020-02-10", "<dt>처분 결정</dt><dd>2020-02-10</dd>" in cp_detail_html,
+          "처분 결정 행 확인 불가")
+    check("캐세이 상세 흐름 6단계", cp_detail_html.count('class="inc-flow-step"') == 6,
+          cp_detail_html.count('class="inc-flow-step"'))
+    check("캐세이 상세 ICO 근거 링크", ico in cp_detail_html)
+    check("캐세이 상세 과징금 표", "50만 파운드" in cp_detail_html, cp_detail_html[-1200:])
 
 
 def check_formatters():
@@ -1176,6 +1340,7 @@ def check_vector_basis_alignment():
 def main():
     check_data()
     check_source_corrections()
+    check_clorox_cathay_corrections()
     check_2026_additions()
     check_west_pharma_filing_date()
     check_expansion_1129()
