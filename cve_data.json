@@ -1,12 +1,12 @@
 {
   "meta": {
-    "total": 291,
-    "critical": 222,
-    "high": 34,
+    "total": 319,
+    "critical": 238,
+    "high": 36,
     "kev": 47,
-    "poc": 58,
-    "collected_at": "2026-11-29 08:32:18 KST",
-    "built_at": "2026-11-30 04:43 KST",
+    "poc": 61,
+    "collected_at": "2026-11-30 08:33:28 KST",
+    "built_at": "2026-11-30 08:48 KST",
     "sources": [
       "CISA KEV",
       "CISA 경보",
@@ -28,46 +28,50 @@
   },
   "items": [
     {
-      "cve_id": "CVE-2026-138005",
-      "title_ko": "TRENDnet TEW-751DR UPnP 명령어 주입 취약점",
-      "summary_ko": "TRENDnet TEW-751DR 1.03B01의 UPnP Event Handler 내 gena.php::GENA_notify_init 함수에서 uri 인자를 조작하면 OS 명령어 주입이 발생한다. 공격은 원격에서 가능하며 익스플로잇이 공개되어 사용될 수 있다.",
-      "impact_ko": "공격 성공 시 공격자가 운영체제 명령을 실행할 수 있다.",
-      "remediation_ko": "① 제조사 안내를 확인해 보안 업데이트·완화책을 적용한다. ② 인터넷 노출 자산을 우선 점검하고 외부 접근을 제한한다. ③ UPnP 등 해당 서비스 노출을 최소화하고 불필요 시 비활성화한다.",
+      "cve_id": "CVE-2026-138165",
+      "title_ko": "D-Link R15 업로드 핸들러 명령어 주입 취약점",
+      "summary_ko": "D-Link R15의 Upload Handler에서 /flupl/nodered의 filename 인자 조작으로 OS 명령 주입이 가능한 취약점이 보고됐다. CWE-78/CWE-77에 해당하며 원격 공격이 가능하고 익스플로잇이 공개되어 악용 위험이 있다. 제공된 영향 버전은 1.0, 1.1, 1.2 외이며 설명상 1.22까지 영향을 받고 CVSS 10.0 Critical, KEV 미등재다.",
+      "impact_ko": "공격 성공 시 원격에서 OS 명령이 실행되어 장치 제어·데이터 유출·서비스 중단 등 심각한 영향이 발생할 수 있다. Critical 등급과 공개 익스플로잇 존재를 고려해야 한다.",
+      "remediation_ko": "① D-Link 벤더 지침을 확인해 펌웨어 업데이트 또는 완화 조치를 적용한다. ② 인터넷 노출 R15 관리 인터페이스 접근을 제한하고 불필요 서비스를 차단한다. ③ 공개 익스플로잇 존재를 고려해 로그·모니터링과 침해 지표 점검을 수행한다.",
       "cvss_score": 10.0,
       "severity": "CRITICAL",
-      "epss_score": 0.03253,
-      "epss_percentile": 0.89127,
+      "epss_score": 0.02517,
+      "epss_percentile": 0.85569,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
       "kev_required_action": "",
       "kev_ransomware": "",
-      "vendor": "TRENDnet",
-      "product": "TEW-751DR",
+      "vendor": "D-Link",
+      "product": "R15",
       "affected_products": [
-        "TRENDnet TEW-751DR (1.03B01)"
+        "D-Link R15 (1.0, 1.1, 1.2 외)"
       ],
       "poc_count": 0,
       "poc_links": [],
       "references": [
         {
-          "url": "https://vuldb.com/vuln/444940",
+          "url": "https://vuldb.com/vuln/445049",
           "title": ""
         },
         {
-          "url": "https://vuldb.com/vuln/444940/cti",
+          "url": "https://vuldb.com/vuln/445049/cti",
           "title": ""
         },
         {
-          "url": "https://vuldb.com/cve/CVE-2026-138005",
+          "url": "https://vuldb.com/cve/CVE-2026-138165",
           "title": ""
         },
         {
-          "url": "https://vuldb.com/submit/1066878",
+          "url": "https://vuldb.com/submit/1062797",
           "title": ""
         },
         {
-          "url": "https://gist.github.com/qwq-nm/70b4fd27c21fd32e68f929261c01757f",
+          "url": "https://github.com/nenghun/Hacker/tree/main/R15_nb_rce",
+          "title": ""
+        },
+        {
+          "url": "https://www.dlink.com/",
           "title": ""
         }
       ],
@@ -75,17 +79,17 @@
         "CWE-78",
         "CWE-77"
       ],
-      "description_orig": "A vulnerability was detected in TRENDnet TEW-751DR 1.03B01. Affected by this vulnerability is the function gena.php::GENA_notify_init of the file htdocs/upnpinc/gena.php of the component UPnP Event Handler. Performing a manipulation of the argument uri results in os command injection. It is possible to initiate the attack remotely. The exploit is now public and may be used.",
-      "published_at": "2026-11-28",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "description_orig": "A flaw has been found in D-Link R15 up to 1.22. Affected is an unknown function of the file /flupl/nodered of the component Upload Handler. Executing a manipulation of the argument filename can lead to os command injection. The attack may be performed from remote. The exploit has been published and may be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone"
     },
     {
-      "cve_id": "CVE-2026-138091",
-      "title_ko": "Tenda AC10U Telnet 웹 UI 인증 누락 취약점",
-      "summary_ko": "Tenda AC10U 15.03.06.48의 Web UI /goform/telnet 내 TendaTelnet 기능에서 인증이 누락되는 문제가 확인되었다. 공격자는 원격에서 이 기능에 접근해 인증 없이 조작할 수 있으며, 익스플로잇이 공개되어 악용 가능성이 있다. CVSS 10.0 CRITICAL이며 CWE-287, CWE-306 관련으로 제시되었다.",
-      "impact_ko": "공격 성공 시 인증 없이 해당 기능에 접근할 수 있어 비인가 조작 가능성이 생긴다.",
-      "remediation_ko": "① 인터넷에 노출된 Tenda AC10U 및 Web UI, Telnet 관련 인터페이스를 우선 점검한다. ② 해당 기능을 사용하지 않으면 비활성화하고, 필요 시 관리 접근을 제한한다. ③ 펌웨어 업데이트 권고를 확인하고 공개 익스플로잇 악용 징후를 모니터링한다.",
+      "cve_id": "CVE-2026-138290",
+      "title_ko": "D-Link DSL-2640B IP Filter 명령어 주입 취약점",
+      "summary_ko": "D-Link DSL-2640B 3.0.6.0.41의 IP Filter 구성요소에서 scoutflt/scinflt 함수가 srcAddr 인자를 적절히 검증하지 않아 OS 명령어 주입이 발생한다. 공격은 원격에서 가능할 수 있으며, 익스플로잇이 공개되어 악용될 가능성이 있다. CVSS 10.0(CRITICAL)이며 CWE-78, CWE-77에 해당한다.",
+      "impact_ko": "공격 성공 시 공격자가 OS 명령을 실행해 필터 설정을 변조하거나 기기 제어권을 획득하고 네트워크 서비스를 중단시킬 수 있다.",
+      "remediation_ko": "① 인터넷에 노출된 D-Link DSL-2640B 3.0.6.0.41 자산을 우선 점검하고 불필요한 관리 접근을 차단한다. ② 제조사가 공개한 패치 또는 완화 조치를 확인해 적용하고, 확인되지 않은 버전은 임의로 명시하지 않는다. ③ IP Filter 관련 입력값 검증과 접근제어를 강화하고 관련 로그를 모니터링한다.",
       "cvss_score": 10.0,
       "severity": "CRITICAL",
       "epss_score": null,
@@ -95,30 +99,267 @@
       "kev_due_date": "",
       "kev_required_action": "",
       "kev_ransomware": "",
-      "vendor": "",
-      "product": "",
-      "affected_products": [],
+      "vendor": "D-Link",
+      "product": "DSL-2640B",
+      "affected_products": [
+        "D-Link DSL-2640B (3.0.6.0.41)"
+      ],
       "poc_count": 0,
       "poc_links": [],
       "references": [
         {
-          "url": "https://github.com/qwq-nm/CVE/tree/18f733ab4be59979078a45fe74420c76b5deccdb/CVE4",
+          "url": "https://vuldb.com/vuln/445115",
           "title": ""
         },
         {
-          "url": "https://vuldb.com/cve/CVE-2026-138091",
+          "url": "https://vuldb.com/vuln/445115/cti",
           "title": ""
         },
         {
-          "url": "https://vuldb.com/submit/1071535",
+          "url": "https://vuldb.com/cve/CVE-2026-138290",
           "title": ""
         },
         {
-          "url": "https://vuldb.com/vuln/445008",
+          "url": "https://vuldb.com/submit/1074582",
           "title": ""
         },
         {
-          "url": "https://vuldb.com/vuln/445008/cti",
+          "url": "https://github.com/dujiaode/DSL2640B/tree/main/04-scoutflt-scinflt-filter-cmd-injection",
+          "title": ""
+        },
+        {
+          "url": "https://www.dlink.com/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A vulnerability was determined in D-Link DSL-2640B 3.0.6.0.41. Affected is the function scoutflt/scinflt of the component IP Filter. Executing a manipulation of the argument srcAddr can lead to os command injection. The attack may be launched remotely. The exploit has been publicly disclosed and may be utilized.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138288",
+      "title_ko": "D-Link DSL-2640B WAN 설정 명령어 주입 취약점",
+      "summary_ko": "D-Link DSL-2640B 3.0.6.0.41의 /wancfg.cmd 파일 내 cgiWanCfg 함수가 ifname 인자를 적절히 검증하지 않아 OS 명령어 주입이 발생한다. 공격은 원격에서 가능하며, 익스플로잇이 공개되어 악용될 수 있다. CVSS 10.0(CRITICAL)이며 CWE-78, CWE-77에 해당한다.",
+      "impact_ko": "공격 성공 시 공격자가 OS 명령을 실행해 WAN 설정을 변경하거나 기기 제어권을 획득하고 서비스 중단을 유발할 수 있다.",
+      "remediation_ko": "① 인터넷에 노출된 D-Link DSL-2640B 3.0.6.0.41 자산을 우선 점검하고 불필요한 웹 관리 접근을 차단한다. ② 제조사가 공개한 패치 또는 완화 조치를 확인해 적용하고, 확인되지 않은 버전은 임의로 명시하지 않는다. ③ WAN 설정 관련 입력값 검증과 접근제어를 강화하고 로그를 모니터링한다.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "D-Link",
+      "product": "DSL-2640B",
+      "affected_products": [
+        "D-Link DSL-2640B (3.0.6.0.41)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445113",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445113/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138288",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1074580",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/dujiaode/DSL2640B/tree/main/02-wancfg-ifname-cmd-injection",
+          "title": ""
+        },
+        {
+          "url": "https://www.dlink.com/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A vulnerability has been found in D-Link DSL-2640B 3.0.6.0.41. This affects the function cgiWanCfg of the file /wancfg.cmd. Such manipulation of the argument ifname leads to os command injection. The attack can be launched remotely. The exploit has been disclosed to the public and may be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138287",
+      "title_ko": "D-Link DSL-2640B OS 명령어 주입 취약점",
+      "summary_ko": "D-Link DSL-2640B 3.0.6.0.41에서 portmapcfg.cmd 파일의 cgiPortMapQrySwitch 함수가 pmapCfgName 인자를 적절히 검증하지 않아 OS 명령어 주입이 발생한다. 이 문제는 원격에서 악용될 수 있고, 관련 익스플로잇이 공개되어 실제 공격에 사용될 가능성이 있다. CVSS 10.0(CRITICAL)이며 CWE-78, CWE-77에 해당하는 심각한 취약점이다.",
+      "impact_ko": "공격 성공 시 공격자가 OS 명령을 실행해 기기 설정을 변조하거나 네트워크 서비스를 중단·장악할 수 있다.",
+      "remediation_ko": "① 인터넷에 노출된 D-Link DSL-2640B 3.0.6.0.41 자산을 우선 점검하고 불필요한 관리 인터페이스 노출을 차단한다. ② 제조사가 공개한 패치 또는 완화 조치를 확인해 적용하고, 확인되지 않은 버전은 임의로 명시하지 않는다. ③ 해당 장비의 입력값 검증과 접근제어를 강화하고 관련 로그를 모니터링한다.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "D-Link",
+      "product": "DSL-2640B",
+      "affected_products": [
+        "D-Link DSL-2640B (3.0.6.0.41)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445112",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445112/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138287",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1074577",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/dujiaode/DSL2640B/tree/main/01-portmapcfg-pmapcfgname-cmd-injection",
+          "title": ""
+        },
+        {
+          "url": "https://www.dlink.com/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A flaw has been found in D-Link DSL-2640B 3.0.6.0.41. The impacted element is the function cgiPortMapQrySwitch of the file portmapcfg.cmd of the component Endpoint. This manipulation of the argument pmapCfgName causes os command injection. The attack can be initiated remotely. The exploit has been published and may be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138286",
+      "title_ko": "ComputerUseAgent AutoCua 텔레그램 원격제어 인증 우회 취약점",
+      "summary_ko": "ComputerUseAgent AutoCua 0.1.9 이하의 Telegram Remote-Control Service에서 service.py 내 _is_owner_chat 함수의 부적절한 인증 처리가 확인됩니다. 공격은 원격에서 가능하며 인증 우회로 이어질 수 있습니다. 0.2.0 업그레이드 또는 c3191faadf0922f0a446196a0f4aec6877431a6f 패치로 수정됩니다.",
+      "impact_ko": "원격 인증 우회가 성공하면 텔레그램 원격 제어 기능이 오용되거나 권한 탈취로 이어질 수 있습니다.",
+      "remediation_ko": "① ComputerUseAgent AutoCua를 0.2.0 이상으로 업그레이드하거나 c3191faadf0922f0a446196a0f4aec6877431a6f 패치를 적용합니다. ② 텔레그램 원격제어 서비스의 접속 범위와 토큰 관리를 점검합니다. ③ 불필요한 원격제어 기능은 중지하고 관련 로그를 모니터링합니다.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "ComputerUseAgent",
+      "product": "AutoCua",
+      "affected_products": [
+        "ComputerUseAgent AutoCua (0.1.0, 0.1.1, 0.1.2 외)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445111",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445111/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138286",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1074573",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/ComputerUseAgent/AutoCua/issues/85",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/ComputerUseAgent/AutoCua/pull/87",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/ComputerUseAgent/AutoCua/commit/c3191faadf0922f0a446196a0f4aec6877431a6f",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/ComputerUseAgent/AutoCua/releases/tag/v0.2.0",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-287"
+      ],
+      "description_orig": "A vulnerability was detected in ComputerUseAgent AutoCua up to 0.1.9. The affected element is the function _is_owner_chat of the file AutoCua/mac/remote_connection/telegram/service.py of the component Telegram Remote-Control Service. The manipulation results in improper authentication. It is possible to launch the attack remotely. Upgrading to version 0.2.0 is sufficient to fix this issue. The patch is identified as c3191faadf0922f0a446196a0f4aec6877431a6f. It is advisable to upgrade the affected component.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138280",
+      "title_ko": "Tenda FH1201 인증 우회 취약점",
+      "summary_ko": "Tenda FH1201 1.2.0.19(946)의 /login.asp 내 authSecurityHandler 함수에서 부적절한 인증 처리가 발생할 수 있습니다. 공격은 원격에서 가능하며 exploit이 공개되어 악용될 수 있습니다.",
+      "impact_ko": "인증 우회가 성공하면 관리자 기능 접근, 설정 변경 등 무단 조작으로 이어질 수 있습니다.",
+      "remediation_ko": "① Tenda 보안 공지와 펌웨어 업데이트를 확인하고 적용을 검토합니다. ② 관리 인터페이스의 인터넷 노출을 줄이고 접근 가능한 경로를 제한합니다. ③ 인증 관련 로그와 비정상 접근 여부를 점검합니다.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "Tenda",
+      "product": "FH1201",
+      "affected_products": [
+        "Tenda FH1201 (1.2.0.19(946))"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445105",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445105/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138280",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1074567",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/dujiaode/FH1201_CVE/tree/main/01-auth-bypass-login-asp",
           "title": ""
         },
         {
@@ -127,21 +368,597 @@
         }
       ],
       "cwe": [
-        "CWE-287",
-        "CWE-306"
+        "CWE-287"
       ],
-      "description_orig": "A vulnerability was identified in Tenda AC10U 15.03.06.48. This affects the function TendaTelnet of the file /goform/telnet of the component Web UI. The manipulation leads to missing authentication. The attack is possible to be carried out remotely. The exploit is publicly available and might be used.",
-      "published_at": "2026-11-28",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "description_orig": "A vulnerability was found in Tenda FH1201 1.2.0.19(946). Affected by this vulnerability is the function authSecurityHandler of the file /login.asp. The manipulation results in improper authentication. The attack may be launched remotely. The exploit has been made public and could be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone"
     },
     {
-      "cve_id": "CVE-2026-138090",
-      "title_ko": "Tenda AC10U ATE 서비스 OS 명령어 주입 취약점",
-      "summary_ko": "Tenda AC10U 15.03.06.48에서 /bin/httpd 파일의 ate_ifconfig_set 함수가 ATE Service 처리 중 사용자 입력을 안전하게 검증하지 못하는 문제로 설명된다. 이로 인해 조작된 요청이 OS 명령어 주입으로 이어질 수 있으며, 공격은 원격에서 수행 가능하다. 해당 익스플로잇은 공개되어 실제 악용 가능성이 있고 CVSS 10.0 CRITICAL로 평가되었다.",
-      "impact_ko": "공격 성공 시 원격 임의 명령 실행이 가능해 기기 제어권 상실이나 서비스 중단으로 이어질 수 있다.",
-      "remediation_ko": "① 인터넷에 노출된 Tenda AC10U 기기를 우선 식별하고 ATE Service 및 원격 관리 기능 사용 여부를 점검한다. ② 벤더가 제공하는 최신 펌웨어를 확인해 적용하고, 불가능하면 해당 서비스 비활성화 또는 접근 제한을 적용한다. ③ 공개 익스플로잇 존재를 고려해 관련 로그와 비정상 요청을 모니터링하고 필요 시 네트워크 격리한다.",
+      "cve_id": "CVE-2026-138279",
+      "title_ko": "D-Link DIR-X1860Z 텔넷 CGI 명령어 주입 취약점",
+      "summary_ko": "D-Link DIR-X1860Z 1.0.7.260821.161908의 /www/cgi-bin/telnet 내 알 수 없는 함수에서 x 인자를 조작하면 OS 명령 주입이 발생할 수 있습니다. 공격은 원격에서 시작될 수 있으며 exploit이 공개되어 악용될 수 있습니다.",
+      "impact_ko": "원격 명령 주입이 성공하면 라우터 설정 변경, 데이터 유출, 서비스 중단 등 심각한 영향이 발생할 수 있습니다.",
+      "remediation_ko": "① 해당 텔넷 CGI 기능이 불필요하면 비활성화하고, 필요한 경우에도 접근을 제한합니다. ② 인터넷 노출 자산 여부를 우선 점검하고 방화벽 등으로 외부 접근을 차단합니다. ③ D-Link 패치 및 완화 조치를 확인해 적용합니다.",
       "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "D-Link",
+      "product": "DIR-X1860Z",
+      "affected_products": [
+        "D-Link DIR-X1860Z (1.0.7.260821.161908)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445104",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445104/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138279",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1074426",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/jiangnandiyishenqin/D-link-DIR-X1860Z",
+          "title": ""
+        },
+        {
+          "url": "https://www.dlink.com/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A vulnerability has been found in D-Link DIR-X1860Z 1.0.7.260821.161908. Affected is an unknown function of the file /www/cgi-bin/telnet. The manipulation of the argument x leads to os command injection. The attack may be initiated remotely. The exploit has been disclosed to the public and may be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138278",
+      "title_ko": "D-Link DIR-X1860Z 스택 버퍼 오버플로 취약점",
+      "summary_ko": "D-Link DIR-X1860Z 1.0.7.260821.161908의 liblubus.so 내 routerd 구성요소 hexString2bin 함수에서 key_index 인자를 조작하면 스택 기반 버퍼 오버플로가 발생할 수 있습니다. 공격은 원격에서 가능하며 exploit이 공개되어 악용될 수 있습니다.",
+      "impact_ko": "원격 공격자가 취약점을 악용해 라우터 서비스에 영향을 줄 수 있으며, 스택 오버플로 특성상 추가 피해로 이어질 가능성이 있습니다.",
+      "remediation_ko": "① D-Link 보안 공지와 펌웨어 업데이트를 확인하고 적용을 검토합니다. ② 인터넷에 노출된 DIR-X1860Z 자산을 우선 점검하고 불필요한 경우 외부 접근을 제한합니다. ③ 공급사가 권고하는 완화 조치와 설정 변경을 확인해 반영합니다.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "D-Link",
+      "product": "DIR-X1860Z",
+      "affected_products": [
+        "D-Link DIR-X1860Z (1.0.7.260821.161908)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445103",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445103/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138278",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1074425",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/jiangnandiyishenqin/D-link-DIR-X1860Z",
+          "title": ""
+        },
+        {
+          "url": "https://www.dlink.com/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-121",
+        "CWE-119"
+      ],
+      "description_orig": "A flaw has been found in D-Link DIR-X1860Z 1.0.7.260821.161908. This impacts the function hexString2bin of the file liblubus.so of the component routerd. Executing a manipulation of the argument key_index can lead to stack-based buffer overflow. The attack can be launched remotely. The exploit has been published and may be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138274",
+      "title_ko": "Tenda W12 부적절한 인증 취약점",
+      "summary_ko": "Tenda W12 3.0.0.7의 /bin/httpd 웹 관리 인터페이스에 있는 loginCheck 함수에서 부적절한 인증이 발생한다. 공격은 원격에서 가능하며 악용 코드가 공개되어 공격에 사용될 수 있다. CWE-287에 해당하고 CVSS 10.0(CRITICAL)으로 평가되었으며 KEV에는 등재되지 않았다.",
+      "impact_ko": "공격 성공 시 부적절한 인증으로 인해 웹 관리 인터페이스에 비인가 접근하거나 설정을 변경할 수 있는 심각한 영향이 발생할 수 있다.",
+      "remediation_ko": "① 인터넷에 노출된 Tenda W12 자산을 우선 점검하고 웹 관리 인터페이스 접근을 제한한다. ② 제조사 보안 공지와 펌웨어 업데이트를 확인해 적용한다. ③ 불필요한 경우 관리 인터페이스를 외부에 노출하지 않고 접근 통제를 강화한다.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "Tenda",
+      "product": "W12",
+      "affected_products": [
+        "Tenda W12 (3.0.0.7)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445100",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445100/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138274",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1071185",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/buobo/bo-s-CVE/tree/main/tenda/w12",
+          "title": ""
+        },
+        {
+          "url": "https://www.tenda.com.cn/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-287"
+      ],
+      "description_orig": "A weakness has been identified in Tenda W12 3.0.0.7. The affected element is the function loginCheck of the file /bin/httpd of the component Web Management Interface. This manipulation causes improper authentication. It is possible to initiate the attack remotely. The exploit has been made available to the public and could be used for attacks.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138227",
+      "title_ko": "D-Link R95 SetTimeSettings 명령어 주입 취약점",
+      "summary_ko": "D-Link R95 1.04B04Beta의 /bin/ssi 내 DHMAPI에 있는 SetTimeSettings 함수는 TZLocation 인자를 조작당하면 OS 명령어 주입으로 이어질 수 있다. 원격 악용이 가능하고 공격 코드가 공개되어 실제 공격에 사용될 수 있다. CWE-78, CWE-77에 해당하고 CVSS 10.0(CRITICAL)으로 평가되었으며 KEV에는 등재되지 않았다.",
+      "impact_ko": "공격 성공 시 OS 명령 주입으로 이어져 장비 설정 변경이나 서비스 중단 등 심각한 보안 영향이 발생할 수 있다.",
+      "remediation_ko": "① 인터넷에 노출된 D-Link R95 자산을 우선 점검하고 DHMAPI 인터페이스 접근을 제한한다. ② 제조사 보안 공지와 펌웨어 업데이트를 확인해 적용한다. ③ 불필요한 관리 인터페이스 외부 노출을 줄이고 네트워크 접근 통제를 강화한다.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "D-Link",
+      "product": "R95",
+      "affected_products": [
+        "D-Link R95 (1.04B04Beta)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445096",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445096/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138227",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1074376",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/jiangnandiyishenqin/D-link-R95A1",
+          "title": ""
+        },
+        {
+          "url": "https://www.dlink.com/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A vulnerability was found in D-Link R95 1.04B04Beta. This affects the function SetTimeSettings of the file /bin/ssi of the component DHMAPI. Performing a manipulation of the argument TZLocation results in os command injection. Remote exploitation of the attack is possible. The exploit has been made public and could be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138226",
+      "title_ko": "D-Link R95 SetSecureDNSSettings 명령어 주입 취약점",
+      "summary_ko": "D-Link R95 1.04B04Beta의 /bin/ssi 내 DHMAPI SOAP Interface에 있는 SetSecureDNSSettings 함수는 URI 인자를 조작당하면 OS 명령어 주입으로 이어질 수 있다. 공격은 원격에서 시작 가능하며 악용 코드가 공개되어 사용될 수 있다. CWE-78, CWE-77에 해당하고 CVSS 10.0(CRITICAL)으로 평가되었으며 KEV에는 등재되지 않았다.",
+      "impact_ko": "공격 성공 시 OS 명령 주입으로 이어져 장비 설정 변경이나 서비스 중단 등 심각한 보안 영향이 발생할 수 있다.",
+      "remediation_ko": "① 인터넷에 노출된 D-Link R95 자산을 우선 점검하고 DHMAPI SOAP Interface 접근을 제한한다. ② 제조사 보안 공지와 펌웨어 업데이트를 확인해 적용한다. ③ 불필요한 관리 인터페이스 외부 노출을 줄이고 네트워크 접근 통제를 강화한다.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "D-Link",
+      "product": "R95",
+      "affected_products": [
+        "D-Link R95 (1.04B04Beta)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445095",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445095/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138226",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1074366",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/jiangnandiyishenqin/D-link-R95A1",
+          "title": ""
+        },
+        {
+          "url": "https://www.dlink.com/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A vulnerability has been found in D-Link R95 1.04B04Beta. Affected by this issue is the function SetSecureDNSSettings of the file /bin/ssi of the component DHMAPI SOAP interface. Such manipulation of the argument URI leads to os command injection. The attack may be launched remotely. The exploit has been disclosed to the public and may be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138225",
+      "title_ko": "D-Link R95 SetQoSHostInfo 명령어 주입 취약점",
+      "summary_ko": "D-Link R95 1.04B04Beta의 /bin/ssi 내 DHMAPI SOAP Interface에 있는 SetQoSHostInfo 함수는 Hostname 인자를 조작당하면 OS 명령어 주입으로 이어질 수 있다. 이 취약점은 원격에서 악용 가능하며 공격 코드가 공개되어 실제 공격에 사용될 수 있다. CWE-78, CWE-77에 해당하고 CVSS 10.0(CRITICAL)으로 평가되었으며 KEV에는 등재되지 않았다.",
+      "impact_ko": "공격 성공 시 OS 명령 주입으로 이어져 장비 설정 변경이나 서비스 중단 등 심각한 보안 영향이 발생할 수 있다.",
+      "remediation_ko": "① 인터넷에 노출된 D-Link R95 자산을 우선 점검하고 DHMAPI SOAP Interface 접근을 제한한다. ② 제조사 보안 공지와 펌웨어 업데이트를 확인해 적용한다. ③ 불필요한 관리 인터페이스 외부 노출을 줄이고 네트워크 접근 통제를 강화한다.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "D-Link",
+      "product": "R95",
+      "affected_products": [
+        "D-Link R95 (1.04B04Beta)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445094",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445094/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138225",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1074363",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/jiangnandiyishenqin/D-link-R95A1",
+          "title": ""
+        },
+        {
+          "url": "https://www.dlink.com/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A flaw has been found in D-Link R95 1.04B04Beta. Affected by this vulnerability is the function SetQoSHostInfo of the file /bin/ssi of the component DHMAPI SOAP Interface. This manipulation of the argument Hostname causes os command injection. The attack may be initiated remotely. The exploit has been published and may be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138223",
+      "title_ko": "David-Crty Databasement 토스트 템플릿 중화 취약점",
+      "summary_ko": "David-Crty Databasement의 Toast Notification Helper에서 app/Traits/Toast.php의 toast 함수가 icon 인자 조작 시 템플릿 엔진 특수 요소를 부적절하게 중화하는 취약점이 보고됐다. CWE-1336/CWE-791에 해당하며 원격 공격이 가능하다. CVSS 10.0 Critical이고 1.7.13 업그레이드 및 패치 식별자 713f71f5336663493e8c4dc07e7f3e96a291775b가 제시됐다.",
+      "impact_ko": "원격 공격자가 icon 인자를 조작해 템플릿 엔진 특수 요소 중화 실패를 유발할 수 있다. CVSS 10.0 Critical로 높은 심각도이므로 우선 대응 대상이다.",
+      "remediation_ko": "① 제공된 패치에 따라 1.7.13으로 업그레이드하고 패치 식별자 713f71f5336663493e8c4dc07e7f3e96a291775b를 확인한다. ② 즉시 업그레이드가 불가하면 벤더 완화 조치와 접근 제한을 적용한다. ③ 인터넷 노출 자산을 우선 점검하고 관련 로그를 모니터링한다.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "David-Crty",
+      "product": "Databasement",
+      "affected_products": [
+        "David-Crty Databasement (1.7.0, 1.7.1, 1.7.2 외)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445092",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445092/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138223",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1074298",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/David-Crty/databasement/security/advisories/GHSA-76f6-wp5v-23c2",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/David-Crty/databasement/pull/605",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/David-Crty/databasement/commit/713f71f5336663493e8c4dc07e7f3e96a291775b",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/David-Crty/databasement/releases/tag/v1.7.13",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-1336",
+        "CWE-791"
+      ],
+      "description_orig": "A security vulnerability has been detected in David-Crty Databasement up to 1.7.12. This impacts the function toast of the file app/Traits/Toast.php of the component Toast Notification Helper. The manipulation of the argument icon leads to improper neutralization of special elements used in a template engine. The attack can be initiated remotely. Upgrading to version 1.7.13 will fix this issue. The identifier of the patch is 713f71f5336663493e8c4dc07e7f3e96a291775b. The affected component should be upgraded.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138102",
+      "title_ko": "D-Link DIR-620S 진단 핸들러 명령어 주입 취약점",
+      "summary_ko": "D-Link DIR-620S 4.0.2의 Diagnostic Handler 구성 요소에서 /usr/sbin/anweb 파일의 미지 코드가 I 인자를 적절히 검증하지 않아 OS 명령어 주입이 발생한다. 공격자는 원격에서 이 인자를 조작해 명령을 실행할 수 있으며, 공개된 익스플로잇을 통해 악용될 가능성이 있다. 이 취약점은 CVSS 9.9(CRITICAL)로 평가되었고 EPSS 2.2%로 상위 83%에 해당하므로 인터넷에 노출된 장비를 우선 점검해야 한다.",
+      "impact_ko": "공격 성공 시 원격에서 임의 명령 실행이 가능해 장치 설정 변경, 민감 정보 유출, 서비스 중단 등 심각한 영향을 줄 수 있다.",
+      "remediation_ko": "① 인터넷에 노출된 D-Link DIR-620S 4.0.2 자산을 우선 식별하고 Diagnostic Handler 기능 접근을 제한한다. ② 제조사 보안 공지와 펌웨어 업데이트를 확인해 적용하되 확인되지 않은 패치 버전은 추측하지 않는다. ③ 불필요한 원격 관리 인터페이스를 차단하고 관련 로그와 모니터링을 강화한다.",
+      "cvss_score": 9.9,
+      "severity": "CRITICAL",
+      "epss_score": 0.0217,
+      "epss_percentile": 0.82987,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "D-Link",
+      "product": "DIR-620S",
+      "affected_products": [
+        "D-Link DIR-620S (4.0.2)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445020",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445020/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138102",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1073265",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/MadLies/dlink-dir620s-anweb-cmdinjection",
+          "title": ""
+        },
+        {
+          "url": "https://www.dlink.com/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A security vulnerability has been detected in D-Link DIR-620S 4.0.2. This vulnerability affects unknown code of the file /usr/sbin/anweb of the component Diagnostic Handler. The manipulation of the argument I leads to os command injection. It is possible to initiate the attack remotely. The exploit has been disclosed publicly and may be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138199",
+      "title_ko": "D-Link DIR-629 DHCP 서버 명령어 주입 취약점",
+      "summary_ko": "D-Link DIR-629 1.03.B01 CN의 DHCP Server 구성 요소에서 /etc/services/DHCPS/dhcpserver.php 파일의 dhcps4start 함수가 domain 인자를 적절히 검증하지 않아 OS 명령어 주입이 발생한다. 공격자는 원격에서 이 인자를 조작해 명령을 실행할 수 있으며, 공개된 익스플로잇을 통해 악용될 가능성이 있다. 이 취약점은 CVSS 9.9(CRITICAL)로 평가되었고 EPSS 1.9%로 상위 80%에 해당하므로 인터넷 노출 장비를 우선 점검해야 한다.",
+      "impact_ko": "공격 성공 시 원격에서 임의 명령 실행이 가능해 장치 설정 변경, 민감 정보 유출, 서비스 중단 등 심각한 영향을 줄 수 있다.",
+      "remediation_ko": "① 인터넷에 노출된 D-Link DIR-629 1.03.B01 CN 자산을 우선 식별하고 DHCP Server 기능 접근을 제한한다. ② 제조사 보안 공지와 펌웨어 업데이트를 확인해 적용하되 확인되지 않은 패치 버전은 추측하지 않는다. ③ 불필요한 원격 관리 인터페이스를 차단하고 관련 로그와 모니터링을 강화한다.",
+      "cvss_score": 9.9,
+      "severity": "CRITICAL",
+      "epss_score": 0.01874,
+      "epss_percentile": 0.79961,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "D-Link",
+      "product": "DIR-629",
+      "affected_products": [
+        "D-Link DIR-629 (1.03.B01 CN)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445069",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445069/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138199",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1069937",
+          "title": ""
+        },
+        {
+          "url": "https://gist.github.com/H3rmesk1t/145154c032b4f057e9b804d3a83492c3",
+          "title": ""
+        },
+        {
+          "url": "https://www.dlink.com/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A vulnerability was found in D-Link DIR-629 1.03.B01 CN. This affects the function dhcps4start of the file /etc/services/DHCPS/dhcpserver.php of the component DHCP Server. The manipulation of the argument domain results in os command injection. The attack may be performed from remote. The exploit has been made public and could be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138201",
+      "title_ko": "D-Link DIR-629 NTP 서비스 명령어 주입 취약점",
+      "summary_ko": "D-Link DIR-629 1.03.B01_CN의 NTP Time Service 구성 요소에서 /etc/services/DEVICE.TIME.php 파일의 미지 함수가 server 인자를 적절히 검증하지 않아 OS 명령어 주입이 발생한다. 공격자는 원격에서 이 인자를 조작해 명령을 실행할 수 있으며, 해당 취약점을 이용한 익스플로잇이 공개되어 실제 악용 가능성이 있다. 이 취약점은 CVSS 9.9(CRITICAL)로 평가되었고 EPSS 1.8%로 상위 80%에 해당하므로 인터넷에 노출된 장비를 우선 점검해야 한다.",
+      "impact_ko": "공격 성공 시 원격에서 임의 명령 실행이 가능해 장치 설정 변경, 민감 정보 유출, 서비스 중단 등 심각한 영향을 줄 수 있다.",
+      "remediation_ko": "① 인터넷에 노출된 D-Link DIR-629 1.03.B01_CN 자산을 우선 식별하고 NTP Time Service 기능 접근을 제한한다. ② 제조사 보안 공지와 펌웨어 업데이트를 확인해 적용하되 확인되지 않은 패치 버전은 추측하지 않는다. ③ 불필요한 원격 관리 인터페이스를 차단하고 관련 로그와 모니터링을 강화한다.",
+      "cvss_score": 9.9,
+      "severity": "CRITICAL",
+      "epss_score": 0.01838,
+      "epss_percentile": 0.79521,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "D-Link",
+      "product": "DIR-629",
+      "affected_products": [
+        "D-Link DIR-629 (1.03.B01_CN)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445071",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445071/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138201",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1069944",
+          "title": ""
+        },
+        {
+          "url": "https://gist.github.com/H3rmesk1t/08e501d86a84b34df5037ad7aa24df0f",
+          "title": ""
+        },
+        {
+          "url": "https://www.dlink.com/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A vulnerability was identified in D-Link DIR-629 1.03.B01_CN. Affected is an unknown function of the file /etc/services/DEVICE.TIME.php of the component NTP Time Service. Such manipulation of the argument server leads to os command injection. It is possible to launch the attack remotely. The exploit is publicly available and might be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138445",
+      "title_ko": "Umami Reports API SQL 주입 취약점",
+      "summary_ko": "Umami 3.5.0까지 Reports API 객체 필터의 prefix 필드에 조작된 값을 넣으면 SQL 주입이 가능하다. 공유 토큰 보유자나 인증 사용자가 /api/reports/ 엔드포인트로 조작 필터를 전송하면 getFilterQuery가 따옴표 없이 Postgres WHERE 절에 결합한다. 이로 인해 요청 범위를 넘어선 데이터를 읽거나 수정할 수 있다. 해당 취약점은 CWE-89이며 CVSS 9.9 Critical로 평가됐고, 인증 또는 공유 토큰 보유 상태가 악용 조건이 된다.",
+      "impact_ko": "공격 성공 시 요청 범위를 초과한 데이터 유출·변조가 발생할 수 있으며, 인증된 사용자나 공유 토큰 보유자가 악용할 수 있다.",
+      "remediation_ko": "① 제조사 보안 패치 또는 최신 버전 적용 여부를 확인하고 적용한다. ② Reports API 입력 검증과 파라미터화된 쿼리를 사용하고 불필요한 필터 기능을 제한한다. ③ 인터넷에 노출된 Umami 인스턴스를 우선 점검하고 비정상 /api/reports/ 요청과 SQL 오류를 모니터링한다.",
+      "cvss_score": 9.9,
       "severity": "CRITICAL",
       "epss_score": null,
       "epss_percentile": null,
@@ -157,11 +974,665 @@
       "poc_links": [],
       "references": [
         {
-          "url": "https://github.com/qwq-nm/CVE/tree/99748fed609c9e6bbf4804d809fd570caa440861/cve3",
+          "url": "https://github.com/umami-software/umami",
           "title": ""
         },
         {
-          "url": "https://github.com/qwq-nm/CVE/tree/99748fed609c9e6bbf4804d809fd570caa440861/cve3/poc",
+          "url": "https://github.com/umami-software/umami/blob/d3c62a805beda8643cb468924dda38617fb4c286/src/lib/params.ts#L84-L91",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/umami-software/umami/blob/d3c62a805beda8643cb468924dda38617fb4c286/src/lib/prisma.ts#L194",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/umami-software/umami/commit/98937e71bd776a44c58190051a58cdac811a5daf",
+          "title": ""
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/umami-through-3.5.0-sql-injection-via-reports-api-filter-prefix",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-89"
+      ],
+      "description_orig": "Umami through 3.5.0 contains an sql injection vulnerability that allows share token holders or authenticated users to inject SQL by supplying a crafted prefix field in Reports API object filters. Attackers can send crafted filters to /api/reports/ endpoints, which getFilterQuery concatenates unquoted into Postgres WHERE clauses, to read or modify data beyond the requested website.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138289",
+      "title_ko": "D-Link DSL-2640B OS 명령어 주입 취약점",
+      "summary_ko": "D-Link DSL-2640B 3.0.6.0.41의 DMZ Host Handler 구성요소에서 SecCfgMngr::setDmzHost 함수가 address 인자를 부적절하게 처리해 OS 명령어 주입이 발생할 수 있다. CWE-78, CWE-77에 해당하며 CVSS 9.9 CRITICAL이고 원격 공격이 가능하다. exploit이 공개되어 악용될 수 있다. DMZ 호스트 설정 과정의 인자 조작이 명령 실행으로 이어질 수 있다는 점이 핵심이다.",
+      "impact_ko": "공격 성공 시 원격 명령 실행으로 이어져 장치 제어·네트워크 침해에 영향을 줄 수 있다.",
+      "remediation_ko": "① 인터넷 노출 자산을 최우선 점검하고 DMZ 설정 기능의 접근 제한을 적용한다. ② 벤더 펌웨어·보안 권고를 확인해 업데이트한다. ③ 공개 exploit 존재를 고려해 주소 인자 처리 점검, 명령 실행 차단, 모니터링 강화를 수행한다.",
+      "cvss_score": 9.9,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "D-Link",
+      "product": "DSL-2640B",
+      "affected_products": [
+        "D-Link DSL-2640B (3.0.6.0.41)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445114",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445114/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138289",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1074581",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/dujiaode/DSL2640B/tree/main/03-scdmz-dmz-address-cmd-injection",
+          "title": ""
+        },
+        {
+          "url": "https://www.dlink.com/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A vulnerability was found in D-Link DSL-2640B 3.0.6.0.41. This impacts the function SecCfgMngr::setDmzHost of the component DMZ Host Handler. Performing a manipulation of the argument address results in os command injection. The attack may be initiated remotely. The exploit has been made public and could be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138311",
+      "title_ko": "RT-Thread 9PFS 드라이버 타입 변환 오류 취약점",
+      "summary_ko": "영향받는 버전은 RT-Thread 5.3.0이며, 9PFS 파일시스템 드라이버 구성요소의 components/dfs/dfs_v1/filesystems/9pfs/dfs_9pfs.c 파일 내 get_rx_value64_of 함수에서 부적절한 타입 변환이 발생한다. 이 취약점은 원격 악용이 가능하고, 패치 해시 47831b738626b93c6d5700f41b7d52f9253f9625가 제시되었다. CVSS 8.7 HIGH로 평가되었고 CWE-704와 관련된다.",
+      "impact_ko": "원격 공격자가 악용할 수 있는 높은 위험도(8.7) 취약점으로, 성공 시 9PFS 처리의 타입 변환 오류에 따른 오동작 가능성이 있다.",
+      "remediation_ko": "① RT-Thread 5.3.0 사용 자산과 9PFS 파일시스템 사용 여부를 우선 점검한다. ② 제공된 패치 해시 적용 가능 여부를 확인해 적용한다. ③ 인터넷 노출 자산은 우선 점검하고 원격 접근 제한을 검토한다.",
+      "cvss_score": 8.7,
+      "severity": "HIGH",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "n/a",
+      "product": "RT-Thread",
+      "affected_products": [
+        "N/a RT-Thread (5.3.0)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445136",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445136/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138311",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1075658",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/RT-Thread/rt-thread/issues/11868",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/RT-Thread/rt-thread/pull/11876",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/RT-Thread/rt-thread/commit/47831b738626b93c6d5700f41b7d52f9253f9625",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/RT-Thread/rt-thread/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-704"
+      ],
+      "description_orig": "A weakness has been identified in RT-Thread 5.3.0. This impacts the function get_rx_value64_of of the file components/dfs/dfs_v1/filesystems/9pfs/dfs_9pfs.c of the component 9PFS Filesystem Driver. This manipulation causes incorrect type conversion. Remote exploitation of the attack is possible. Patch name: 47831b738626b93c6d5700f41b7d52f9253f9625. It is recommended to apply a patch to fix this issue.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138406",
+      "title_ko": "PostgreSQL psqlODBC pgenlist.dll 하이재킹 취약점",
+      "summary_ko": "PostgreSQL psqlODBC는 MSDTC 등록을 위해 드라이버와 함께 설치된 pgenlist.dll을 사용하며, Visual C++ 14 이상 빌드에서는 이를 경로가 아닌 이름으로 로드한다. Windows가 애플리케이션 디렉터리, 현재 디렉터리, PATH를 검색하지만 실제 설치 위치가 아니어서, 해당 디렉터리에 쓸 권한이 있는 다른 로컬 사용자가 악성 pgenlist.dll을 두면 다음 MSDTC 등록 시 애플리케이션 계정 권한으로 코드가 실행될 수 있다. SQL_ATTR_ENLIST_IN_DTC를 설정하지 않는 애플리케이션은 영향을 받지 않고 Windows 빌드만 해당한다.",
+      "impact_ko": "로컬 공격자가 애플리케이션 계정으로 임의 코드를 실행할 수 있으며, 서버에서는 해당 계정이 공격자 자신의 계정보다 더 높은 권한을 가질 수 있다.",
+      "remediation_ko": "① 제조사 패치 또는 최신 psqlODBC 버전 적용 여부를 확인하고 적용한다. ② 애플리케이션 디렉터리·현재 디렉터리·PATH 등 DLL 검색 경로의 쓰기 권한을 최소화하고 신뢰할 수 없는 디렉터리를 점검한다. ③ 서버 애플리케이션 계정 권한과 MSDTC 등록 필요성을 검토하고 비정상 DLL 로드를 모니터링한다.",
+      "cvss_score": 7.3,
+      "severity": "HIGH",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "PostgreSQL",
+      "product": "psqlODBC",
+      "affected_products": [
+        "PostgreSQL psqlODBC"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/postgresql-interfaces/psqlodbc/security/advisories/GHSA-xqhj-2prq-g662",
+          "title": ""
+        },
+        {
+          "url": "https://odbc.postgresql.org/changelog/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-427"
+      ],
+      "description_orig": "psqlODBC uses pgenlist.dll, which is installed with the driver, for MSDTC enlistment. It loads the DLL the first time an application enlists. On builds made with Visual C++ 14 or later, it loaded the DLL by name, not by its path. Windows then searched the application's directory, the current directory and the directories on PATH, and none of them is where the driver installs pgenlist.dll. So another local user who could write to one of those directories could put their own pgenlist.dll there. The next time the application enlisted in MSDTC, that DLL's code ran in the application, under the application's account. On a server, that account can have more privileges than the attacker's own. An application that never sets SQL_ATTR_ENLIST_IN_DTC does not load pgenlist.dll and is unaffected. Only the Windows builds of the driver use pgenlist.dll. Versions up to and including psqlODBC 18.00.0007 are affected.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138310",
+      "title_ko": "lettoz libnodave ISO 패킷 처리 OOB 쓰기 취약점",
+      "summary_ko": "lettoz libnodave 0.8.5까지 nodave.c의 _daveReadISOPacket 함수에서 out-of-bounds write가 발생한다. 이 취약점은 원격 공격으로 악용될 수 있고, 익스플로잇이 공개되어 실제 악용 가능성이 있다. 프로젝트에는 이슈 보고를 통해 조기에 통보되었으나 아직 응답하지 않은 상태이며, CWE-787, CWE-119와 관련되고 CVSS 6.9 MEDIUM으로 평가되었다.",
+      "impact_ko": "원격 공격 성공 시 out-of-bounds write로 메모리 손상 가능성이 있으며, 공개 익스플로잇으로 실제 악용 위험이 있다.",
+      "remediation_ko": "① 인터넷 노출 libnodave 사용 자산을 우선 점검한다. ② 공급사 패치 또는 완화책을 확인할 때까지 불필요한 네트워크 접근 제한을 검토한다. ③ 조기 보고 후 미응답 상태이므로 사용 중인 버전의 보안 공지를 지속 모니터링한다.",
+      "cvss_score": 6.9,
+      "severity": "MEDIUM",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "lettoz",
+      "product": "libnodave",
+      "affected_products": [
+        "Lettoz libnodave (0.8.0, 0.8.1, 0.8.2 외)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445135",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445135/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138310",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1075420",
+          "title": ""
+        },
+        {
+          "url": "https://sourceforge.net/p/libnodave/bugs/22/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-787",
+        "CWE-119"
+      ],
+      "description_orig": "A security flaw has been discovered in lettoz libnodave up to 0.8.5. This affects the function _daveReadISOPacket of the file nodave.c. The manipulation results in out-of-bounds write. The attack may be launched remotely. The exploit has been released to the public and may be used for attacks. The project was informed of the problem early through an issue report but has not responded yet.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138309",
+      "title_ko": "lettoz libnodave S7 응답 PDU OOB 읽기 취약점",
+      "summary_ko": "lettoz libnodave 0.8.5까지 nodave.c의 S7 Response PDU Handler _daveSetupReceivedPDU 함수에서 out-of-bounds read가 발생한다. 이 취약점은 원격 공격으로 악용될 수 있고, 익스플로잇이 공개되어 실제 악용 가능성이 있다. 프로젝트에는 이슈 보고를 통해 조기에 통보되었으나 아직 응답하지 않은 상태이며, CWE-125, CWE-119와 관련되고 CVSS 6.9 MEDIUM으로 평가되었다.",
+      "impact_ko": "원격 공격 성공 시 out-of-bounds read로 메모리 내용 노출 가능성이 있으며, 공개 익스플로잇으로 실제 악용 위험이 있다.",
+      "remediation_ko": "① 인터넷 노출 libnodave 사용 자산을 우선 점검한다. ② 공급사 패치 또는 완화책을 확인할 때까지 불필요한 원격 접근 제한을 검토한다. ③ 조기 보고 후 미응답 상태이므로 보안 공지를 지속 확인하고 영향도를 점검한다.",
+      "cvss_score": 6.9,
+      "severity": "MEDIUM",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "lettoz",
+      "product": "libnodave",
+      "affected_products": [
+        "Lettoz libnodave (0.8.0, 0.8.1, 0.8.2 외)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445134",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445134/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138309",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1075418",
+          "title": ""
+        },
+        {
+          "url": "https://sourceforge.net/p/libnodave/bugs/23/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-125",
+        "CWE-119"
+      ],
+      "description_orig": "A vulnerability was identified in lettoz libnodave up to 0.8.5. The impacted element is the function _daveSetupReceivedPDU of the file nodave.c of the component S7 Response PDU Handler. The manipulation leads to out-of-bounds read. The attack may be initiated remotely. The exploit is publicly available and might be used. The project was informed of the problem early through an issue report but has not responded yet.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138306",
+      "title_ko": "Youzan ZanProxy 플러그인 설치 인증 결여 취약점",
+      "summary_ko": "Youzan ZanProxy 5.0, 5.1.0의 src/core/manager/controller/plugin.ts 내 Add 함수에서 registry 인자 조작 시 인증이 결여될 수 있다. CWE-306, CWE-287에 해당하며 CVSS 6.9 MEDIUM이고 원격에서 공격 가능하다. exploit이 공개되어 악용될 수 있으며, 해당 문제는 Plugin Installation 구성요소와 관련된다. 프로젝트에는 이슈 보고로 조기 통보되었으나 아직 응답이 없다.",
+      "impact_ko": "인증 결여로 Add 기능에 비인가 접근이 가능할 수 있으며, 원격 악용 가능성이 있다.",
+      "remediation_ko": "① 인터넷 노출 인스턴스와 Plugin Installation/Add 경로 접근 통제를 점검한다. ② registry 인자 처리와 인증 적용 여부를 검토하고 벤더 권고·응답을 확인한다. ③ 공개 exploit 가능성에 대비해 관련 로그 모니터링과 불필요 기능 비활성화를 검토한다.",
+      "cvss_score": 6.9,
+      "severity": "MEDIUM",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "Youzan",
+      "product": "ZanProxy",
+      "affected_products": [
+        "Youzan ZanProxy (5.0, 5.1.0)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445130",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445130/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138306",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1075366",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/youzan/zan-proxy/issues/153",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-306",
+        "CWE-287"
+      ],
+      "description_orig": "A flaw has been found in Youzan ZanProxy up to 5.1.0. This vulnerability affects the function Add of the file src/core/manager/controller/plugin.ts of the component Plugin Installation. This manipulation of the argument registry causes missing authentication. It is possible to initiate the attack remotely. The exploit has been published and may be used. The project was informed of the problem early through an issue report but has not responded yet.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138404",
+      "title_ko": "PostgreSQL psqlODBC 예측 가능 로그 파일 취약점",
+      "summary_ko": "Debug 또는 CommLog가 켜진 psqlODBC는 Unix 계열의 /tmp, Windows의 C:\\ 같은 공유 디렉터리에 프로세스 ID가 포함된 예측 가능한 이름으로 로그를 기록하며, 로그에는 SQL 텍스트·데이터·연결 세부정보가 담길 수 있다. Unix 계열에서 CVE-2026-120066 수정은 심볼릭 링크를 거부하고 일반 파일·소유자 확인을 했지만 하드링크는 검사하지 않아, 다른 로컬 사용자가 로그 경로의 하드링크를 피해자 소유 파일로 만들면 로그가 그 파일에 덧붙을 수 있다. FIFO를 로그 경로에 두면 다른 프로세스가 읽을 때까지 애플리케이션이 블록될 수 있으며, Windows 관련 수정 세부는 제공된 설명에서 확인되지 않는다.",
+      "impact_ko": "로컬 공격자가 로그를 피해자 소유 파일에 덧붙이거나 FIFO로 애플리케이션을 블록시켜 민감 정보 노출·무결성 훼손·서비스 지연을 유발할 수 있다.",
+      "remediation_ko": "① 제조사 보안 패치 또는 최신 버전 적용 여부를 확인하고 적용한다. ② Debug/CommLog 등 로그 활성화를 최소화하고 로그 디렉터리 접근 권한을 최소화한다. ③ 예측 가능한 로그 파일과 하드링크·FIFO·심볼릭 링크를 점검·제거하고 공유 디렉터리 사용을 줄인다.",
+      "cvss_score": 6.3,
+      "severity": "MEDIUM",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "PostgreSQL",
+      "product": "psqlODBC",
+      "affected_products": [
+        "PostgreSQL psqlODBC"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/postgresql-interfaces/psqlodbc/security/advisories/GHSA-g696-gg8r-7j45",
+          "title": ""
+        },
+        {
+          "url": "https://odbc.postgresql.org/changelog/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-59",
+        "CWE-732",
+        "CWE-379"
+      ],
+      "description_orig": "With Debug or CommLog on, psqlODBC writes its log files to a shared directory under predictable names. By default that is /tmp on Unix-like systems and C:\\ on Windows, and each file name holds the process ID. The logs hold SQL text, data and connection details. On Unix-like systems, the fix for CVE-2026-120066 in 18.00.0006 made the driver refuse a symbolic link at the log path. It used an existing file only if it was a regular file owned by the user running the application. It did not check whether the file had other hard links. So another local user could create a hard link at the log path to a file the victim owns. The link passed every check, and the driver appended its log to the victim's file. A FIFO at the log path is a second case, which CVE-2026-120066 did not cover: opening it blocked the application until another process read from it. On Windows, the fix for CVE-2026-120066 did not apply, and the driver opened the log file without any of these checks. A log file created in C:\\ by a service or an elevated process got that directory's permissions, which let other local users read it. In a log directory created under C:\\ with default permissions, they could also modify it. A file that another user had already created at the log path was used as it was. The MSDTC log in C:\\ or C:\\pgdtclog was opened the same way. Debug and CommLog are off by default, and only an administrator turns them on. Versions up to and including psqlODBC 18.00.0007 are affected.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138308",
+      "title_ko": "Ylianst MeshCentral 권한 관리 취약점",
+      "summary_ko": "Ylianst MeshCentral 1.3.0, 1.3.1에서 meshuser.js의 serverCommandAddDeviceUser 함수가 rights 인자를 부적절하게 처리하여 권한 관리 오류를 발생시킬 수 있다. CWE-269, CWE-266로 분류되며 CVSS 5.3 MEDIUM이고, 공격은 원격에서 가능하다. exploit이 공개되어 악용될 수 있으며, 벤더는 1.2.5 시점 통보 당시 최신 버전 1.3.1 미테스트를 이유로 문제를 이의 제기했다. 해당 취약점은 장치 사용자/권한 설정 관련 함수에서 인자 조작으로 부적절한 권한 관리가 일어날 수 있다는 점이 핵심이다.",
+      "impact_ko": "공격자가 rights 인자를 조작해 부적절한 권한 관리를 유발할 수 있으며, 원격에서 악용될 가능성이 있다.",
+      "remediation_ko": "① 인터넷 노출 자산을 포함해 설치본의 권한 설정과 serverCommandAddDeviceUser 관련 변경 이력을 점검한다. ② 벤더 보안 권고와 버전별 수정 여부를 확인해 적용한다. ③ 공개 exploit 존재를 고려해 해당 기능 접근 제한과 모니터링을 강화한다.",
+      "cvss_score": 5.3,
+      "severity": "MEDIUM",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "Ylianst",
+      "product": "MeshCentral",
+      "affected_products": [
+        "Ylianst MeshCentral (1.3.0, 1.3.1)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445133",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445133/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138308",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1076936",
+          "title": ""
+        },
+        {
+          "url": "https://gist.github.com/k4z01/8f9d5ff48577aa2b886575e2bdfc870b",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-269",
+        "CWE-266"
+      ],
+      "description_orig": "A vulnerability was determined in Ylianst MeshCentral up to 1.3.1. The affected element is the function serverCommandAddDeviceUser of the file meshuser.js. Executing a manipulation of the argument rights can lead to improper privilege management. The attack can be launched remotely. The exploit has been publicly disclosed and may be utilized. The vendor was initially informed about this issue in version 1.2.5 which caused him to \"dispute this as the reporter is not using th[e] latest version of the software 1.3.1 and are testing against an older version.\"",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138307",
+      "title_ko": "itsourcecode Stock Management System SQL 삽입 취약점",
+      "summary_ko": "itsourcecode Stock Management System 1.0의 /php_action/createProduct.php에서 productName 인자 조작으로 SQL 삽입이 발생할 수 있다. CWE-89, CWE-74에 해당하며 CVSS 5.3 MEDIUM이고 원격 공격이 가능하다. exploit이 공개되어 악용될 수 있으며, 해당 취약점은 제품 생성 처리 과정의 일부 미지정 처리와 관련된다. 공격자는 productName을 통해 악의적 SQL 구문을 주입하려 할 수 있고, 성공 시 데이터베이스에 대한 비정상 질의 실행으로 이어질 수 있다.",
+      "impact_ko": "원격 공격자가 SQL 삽입을 시도할 수 있으며, 성공 시 데이터베이스 질의의 무결성·기밀성에 영향을 줄 수 있다.",
+      "remediation_ko": "① 인터넷 노출 자산을 우선 점검하고 /php_action/createProduct.php의 productName 입력 검증과 파라미터화를 적용한다. ② 벤더 패치 또는 완화책을 확인해 반영한다. ③ 공개 exploit 가능성에 대비해 관련 로그와 비정상 질의를 모니터링한다.",
+      "cvss_score": 5.3,
+      "severity": "MEDIUM",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "itsourcecode",
+      "product": "Stock Management System",
+      "affected_products": [
+        "Itsourcecode Stock Management System (1.0)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445131",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445131/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138307",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1075663",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/echoen/submit/issues/1",
+          "title": ""
+        },
+        {
+          "url": "https://itsourcecode.com/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-89",
+        "CWE-74"
+      ],
+      "description_orig": "A vulnerability has been found in itsourcecode Stock Management System 1.0. This issue affects some unknown processing of the file /php_action/createProduct.php. Such manipulation of the argument productName leads to sql injection. It is possible to launch the attack remotely. The exploit has been disclosed to the public and may be used.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138313",
+      "title_ko": "RT-Thread 그래픽 드라이버 경계 외 쓰기 취약점",
+      "summary_ko": "RT-Thread 5.3.0까지의 Graphic Device Driver에서 components/drivers/graphic/graphic.c의 _graphic_read/_graphic_write 함수가 인자 Pos를 조작당하면 경계 외 쓰기(out-of-bounds write)가 발생한다. 공격은 로컬 접근이 필요하지만 익스플로잇이 공개되어 사용될 수 있다. 패치는 3277e831bfcef03c26158b110f0e925e9c5e71ee로 제시되며 설치가 권장된다. 해당 취약점은 CWE-787, CWE-119에 해당하고 CVSS 4.8 Medium으로 평가됐다.",
+      "impact_ko": "로컬 공격자가 메모리 손상을 일으켜 인접 데이터 훼손이나 프로세스 안정성 저하를 유발할 수 있다.",
+      "remediation_ko": "① 패치 커밋 3277e831bfcef03c26158b110f0e925e9c5e71ee를 적용하거나 RT-Thread를 최신 보안 버전으로 갱신한다. ② 그래픽 드라이버 사용 환경에서 로컬 접근 권한을 최소화하고 불필요한 드라이버 노출을 제한한다. ③ 공개 익스플로잇 존재를 고려해 해당 버전 사용 시스템을 식별·점검한다.",
+      "cvss_score": 4.8,
+      "severity": "MEDIUM",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "n/a",
+      "product": "RT-Thread",
+      "affected_products": [
+        "N/a RT-Thread (5.0, 5.1, 5.2 외)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445138",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445138/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138313",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1075661",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/RT-Thread/rt-thread/issues/11969",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/RT-Thread/rt-thread/pull/11970",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/RT-Thread/rt-thread/commit/3277e831bfcef03c26158b110f0e925e9c5e71ee",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/RT-Thread/rt-thread/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-787",
+        "CWE-119"
+      ],
+      "description_orig": "A vulnerability was detected in RT-Thread up to 5.3.0. Affected by this vulnerability is the function _graphic_read/_graphic_write of the file components/drivers/graphic/graphic.c of the component Graphic Device Driver. Performing a manipulation of the argument Pos results in out-of-bounds write. The attack requires a local approach. The exploit is now public and may be used. The patch is named 3277e831bfcef03c26158b110f0e925e9c5e71ee. It is suggested to install a patch to address this issue.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138312",
+      "title_ko": "RT-Thread POSIX Pipe IPC 드라이버 OOB 쓰기 취약점",
+      "summary_ko": "RT-Thread 5.3.0까지 components/drivers/ipc/pipe.c의 POSIX Pipe IPC 드라이버에 있는 pipe_fops_ioctl 함수에서 out-of-bounds write가 발생한다. 이 취약점은 로컬 조작으로 악용될 수 있으며, 익스플로잇이 공개되어 실제 악용 가능성이 있다. CWE-787, CWE-119와 관련되고 CVSS 4.8 MEDIUM으로 평가되었으며, 제공된 패치 해시 7b0edb49799630b56aec5c24d639ff530ebcf1a8 적용이 권고된다.",
+      "impact_ko": "로컬 공격 성공 시 메모리 손상으로 이어질 수 있으며, 공개 익스플로잇으로 실제 악용 위험이 있다.",
+      "remediation_ko": "① 인터넷 노출 자산 여부를 우선 점검하고 RT-Thread 5.3.0 이하 사용 자산을 식별한다. ② 제공된 패치 해시 적용 가능 여부를 확인해 적용을 검토한다. ③ 로컬 공격 조건을 고려해 불필요한 로컬 접근을 제한하고 최신 보안 업데이트를 확인한다.",
+      "cvss_score": 4.8,
+      "severity": "MEDIUM",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "n/a",
+      "product": "RT-Thread",
+      "affected_products": [
+        "N/a RT-Thread (5.0, 5.1, 5.2 외)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445137",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445137/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138312",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1075659",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/RT-Thread/rt-thread/issues/11958",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/RT-Thread/rt-thread/pull/11971",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/RT-Thread/rt-thread/commit/7b0edb49799630b56aec5c24d639ff530ebcf1a8",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/RT-Thread/rt-thread/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-787",
+        "CWE-119"
+      ],
+      "description_orig": "A security vulnerability has been detected in RT-Thread up to 5.3.0. Affected is the function pipe_fops_ioctl of the file components/drivers/ipc/pipe.c of the component POSIX Pipe IPC Driver. Such manipulation leads to out-of-bounds write. The attack needs to be performed locally. The exploit has been disclosed publicly and may be used. The name of the patch is 7b0edb49799630b56aec5c24d639ff530ebcf1a8. Applying a patch is advised to resolve this issue.",
+      "published_at": "2026-11-29",
+      "updated_at": "2026-11-30 08:33:28 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138090",
+      "title_ko": "Tenda AC10U ATE 서비스 명령어 주입 취약점",
+      "summary_ko": "Tenda AC10U 15.03.06.48의 /bin/httpd 파일 내 ate_ifconfig_set 함수에서 인자 조작 시 OS 명령어 주입이 발생한다. ATE Service 구성요소가 영향을 받으며, 공격은 원격에서 실행될 수 있고 익스플로잇이 공개되어 악용될 가능성이 있다. CVSS 10.0(CRITICAL), EPSS 2.3%(상위 84%), CWE-78 및 CWE-77로 표시된다.",
+      "impact_ko": "공격 성공 시 공격자가 OS 명령을 실행해 기기 설정을 변경하거나 서비스를 중단시키고 추가 공격을 위한 제어권을 확보할 수 있다.",
+      "remediation_ko": "① 인터넷에 노출된 Tenda AC10U 15.03.06.48 자산을 우선 점검하고 불필요한 서비스 노출을 최소화한다. ② 제조사가 공개한 패치 또는 완화 조치를 확인해 적용하고, 확인되지 않은 버전은 임의로 명시하지 않는다. ③ ATE Service 등 관리 기능의 접근을 제한하고 관련 로그를 모니터링한다.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": 0.02278,
+      "epss_percentile": 0.83851,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "Tenda",
+      "product": "AC10U",
+      "affected_products": [
+        "Tenda AC10U (15.03.06.48)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445007",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445007/cti",
           "title": ""
         },
         {
@@ -173,11 +1644,11 @@
           "title": ""
         },
         {
-          "url": "https://vuldb.com/vuln/445007",
+          "url": "https://github.com/qwq-nm/CVE/tree/99748fed609c9e6bbf4804d809fd570caa440861/cve3",
           "title": ""
         },
         {
-          "url": "https://vuldb.com/vuln/445007/cti",
+          "url": "https://github.com/qwq-nm/CVE/tree/99748fed609c9e6bbf4804d809fd570caa440861/cve3/poc",
           "title": ""
         },
         {
@@ -186,12 +1657,12 @@
         }
       ],
       "cwe": [
-        "CWE-77",
-        "CWE-78"
+        "CWE-78",
+        "CWE-77"
       ],
       "description_orig": "A vulnerability was determined in Tenda AC10U 15.03.06.48. Affected by this issue is the function ate_ifconfig_set of the file /bin/httpd of the component ATE Service. Executing a manipulation can lead to os command injection. The attack can be executed remotely. The exploit has been publicly disclosed and may be utilized.",
       "published_at": "2026-11-28",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone"
     },
     {
@@ -202,8 +1673,8 @@
       "remediation_ko": "① 제조사 안내를 확인해 보안 업데이트·완화책을 적용한다. ② 인터넷 노출 자산을 우선 점검하고 외부 접근을 제한한다. ③ ATE 서비스 노출을 최소화하고 불필요 시 비활성화한다.",
       "cvss_score": 10.0,
       "severity": "CRITICAL",
-      "epss_score": null,
-      "epss_percentile": null,
+      "epss_score": 0.02206,
+      "epss_percentile": 0.83297,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -248,19 +1719,129 @@
       ],
       "description_orig": "A vulnerability has been found in Tenda AC10U 15.03.06.48_multi_TDE01. This vulnerability affects the function ate_ifconfig_set of the file /bin/httpd of the component ATE Service. Such manipulation leads to os command injection. The attack can be executed remotely. The exploit has been disclosed to the public and may be used.",
       "published_at": "2026-11-28",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138005",
+      "title_ko": "TRENDnet TEW-751DR UPnP 명령어 주입 취약점",
+      "summary_ko": "TRENDnet TEW-751DR 1.03B01의 UPnP Event Handler 내 gena.php::GENA_notify_init 함수에서 uri 인자를 조작하면 OS 명령어 주입이 발생한다. 공격은 원격에서 가능하며 익스플로잇이 공개되어 사용될 수 있다.",
+      "impact_ko": "공격 성공 시 공격자가 운영체제 명령을 실행할 수 있다.",
+      "remediation_ko": "① 제조사 안내를 확인해 보안 업데이트·완화책을 적용한다. ② 인터넷 노출 자산을 우선 점검하고 외부 접근을 제한한다. ③ UPnP 등 해당 서비스 노출을 최소화하고 불필요 시 비활성화한다.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": 0.02145,
+      "epss_percentile": 0.82775,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "TRENDnet",
+      "product": "TEW-751DR",
+      "affected_products": [
+        "TRENDnet TEW-751DR (1.03B01)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/444940",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/444940/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138005",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1066878",
+          "title": ""
+        },
+        {
+          "url": "https://gist.github.com/qwq-nm/70b4fd27c21fd32e68f929261c01757f",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A vulnerability was detected in TRENDnet TEW-751DR 1.03B01. Affected by this vulnerability is the function gena.php::GENA_notify_init of the file htdocs/upnpinc/gena.php of the component UPnP Event Handler. Performing a manipulation of the argument uri results in os command injection. It is possible to initiate the attack remotely. The exploit is now public and may be used.",
+      "published_at": "2026-11-28",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone"
+    },
+    {
+      "cve_id": "CVE-2026-138091",
+      "title_ko": "Tenda AC10U Telnet 웹 UI 인증 누락 취약점",
+      "summary_ko": "Tenda AC10U 15.03.06.48의 Web UI /goform/telnet 내 TendaTelnet 기능에서 인증이 누락되는 문제가 확인되었다. 공격자는 원격에서 이 기능에 접근해 인증 없이 조작할 수 있으며, 익스플로잇이 공개되어 악용 가능성이 있다. CVSS 10.0 CRITICAL이며 CWE-287, CWE-306 관련으로 제시되었다.",
+      "impact_ko": "공격 성공 시 인증 없이 해당 기능에 접근할 수 있어 비인가 조작 가능성이 생긴다.",
+      "remediation_ko": "① 인터넷에 노출된 Tenda AC10U 및 Web UI, Telnet 관련 인터페이스를 우선 점검한다. ② 해당 기능을 사용하지 않으면 비활성화하고, 필요 시 관리 접근을 제한한다. ③ 펌웨어 업데이트 권고를 확인하고 공개 익스플로잇 악용 징후를 모니터링한다.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": 0.01398,
+      "epss_percentile": 0.7266,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "Tenda",
+      "product": "AC10U",
+      "affected_products": [
+        "Tenda AC10U (15.03.06.48)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/445008",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/445008/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-138091",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1071535",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/qwq-nm/CVE/tree/18f733ab4be59979078a45fe74420c76b5deccdb/CVE4",
+          "title": ""
+        },
+        {
+          "url": "https://www.tenda.com.cn/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-306",
+        "CWE-287"
+      ],
+      "description_orig": "A vulnerability was identified in Tenda AC10U 15.03.06.48. This affects the function TendaTelnet of the file /goform/telnet of the component Web UI. The manipulation leads to missing authentication. The attack is possible to be carried out remotely. The exploit is publicly available and might be used.",
+      "published_at": "2026-11-28",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone"
     },
     {
       "cve_id": "CVE-2026-136716",
-      "title_ko": "Drupal core 예외·비정상 상태 검사 미흡 취약점",
-      "summary_ko": "Drupal core는 비정상적이거나 불완전한 설치 상태에 대한 검사가 부적절한 취약점(CWE-754)을 포함한다. 영향 버전은 Drupal core 10.6.23 미만, 11.3.23 미만, 11.4.14 미만이며, 노출된 Drupal installer를 통해 인증되지 않은 원격 공격자가 사이트를 장악할 수 있다. 이 취약점은 KEV에 실제 악용으로 등재되었고 조치기한은 2026-11-30이다.",
-      "impact_ko": "공격 성공 시 인증 없이 사이트를 장악당할 수 있다.",
-      "remediation_ko": "① CISA 권고에 따라 벤더 지침에 맞는 완화를 적용하고 BOD 26-04 및 포렌식 트리아지 요구사항을 준수한다. ② 인터넷 노출 자산을 우선 평가·점검하고 조치기한 2026-11-30을 고려한다. ③ 클라우드 서비스는 BOD 26-04 지침을 적용하며 완화가 불가하면 사용 중단을 검토한다.",
-      "cvss_score": 9.8,
-      "severity": "CRITICAL",
+      "title_ko": "Drupal core 비정상 조건 점검 취약점",
+      "summary_ko": "Drupal core에 CWE-754로 보고된 비정상/예외 조건 점검 부적절 취약점이 있다. 영향받는 설치 상태에서 노출된 Drupal installer를 통해 인증되지 않은 원격 공격자가 사이트를 탈취할 수 있다. 영향 버전은 Drupal core <10.6.23, <11.3.23, <11.4.14이며 CVSS는 미평가, EPSS 5.5%이고 KEV 실제 악용 등재로 조치기한 2026-11-30이 제시됐다. CISA는 BOD 26-04에 따른 위험 기반 업데이트 우선순위와 Forensics Triage Requirements 준수를 권고한다.",
+      "impact_ko": "공격 성공 시 인증 없이 사이트가 탈취될 수 있어 콘텐츠·설정·서비스 통제권 상실로 이어질 수 있다. 실제 악용 등재 취약점이므로 조직 자산에 대한 신속한 확인이 필요하다.",
+      "remediation_ko": "① CISA 권고에 따라 벤더 지침 기반 완화·보안 업데이트를 적용하고 BOD 26-04 및 Forensics Triage Requirements를 준수한다. ② 인터넷 노출 자산을 우선 점검하고 노출된 Drupal installer 및 비정상/불완전 설치 상태를 확인한다. ③ 클라우드 서비스는 BOD 26-04 지침을 따르고 완화 불가 시 제품 사용 중단을 검토한다.",
+      "cvss_score": null,
+      "severity": "UNKNOWN",
       "epss_score": 0.05461,
-      "epss_percentile": 0.93526,
+      "epss_percentile": 0.93528,
       "is_kev": true,
       "kev_date_added": "2026-11-27",
       "kev_due_date": "2026-11-30",
@@ -271,8 +1852,23 @@
       "affected_products": [
         "Drupal core (< 10.6.23, < 11.3.23, < 11.4.14)"
       ],
-      "poc_count": 0,
-      "poc_links": [],
+      "poc_count": 2,
+      "poc_links": [
+        {
+          "name": "googlesky/CVE-2026-136716",
+          "url": "https://github.com/googlesky/CVE-2026-136716",
+          "stars": 0,
+          "description": "Drupal core SA-CORE-2026-019 (CVE-2026-136716): installer reachable on an installed site lets an anonymous caller re-run install.php and take over user 1 — expl…",
+          "updated": "2026-11-26"
+        },
+        {
+          "name": "foxcornlab/drupal-installer-scanner",
+          "url": "https://github.com/foxcornlab/drupal-installer-scanner",
+          "stars": 0,
+          "description": "Detection-only triage for Drupal core CVE-2026-132165 + CVE-2026-136716 (SA-CORE-2026-017/-019) — unauthenticated installer takeover, CISA KEV 2026-11-24. Grade…",
+          "updated": "2026-11-27"
+        }
+      ],
       "references": [
         {
           "url": "https://www.drupal.org/sa-core-2026-019",
@@ -284,7 +1880,7 @@
       ],
       "description_orig": "Drupal Core contains an improper check for unusual or exceptional conditions vulnerability that allows an unauthenticated remote attacker to take over a site via the exposed Drupal installer when the site is in one of the affected unusual or incomplete installation states.",
       "published_at": "2026-11-27",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -319,13 +1915,28 @@
       "vendor": "OSGeo",
       "product": "GeoServer",
       "affected_products": [],
-      "poc_count": 0,
-      "poc_links": [],
+      "poc_count": 2,
+      "poc_links": [
+        {
+          "name": "Crypto-Cat/geoserver-unauth-rce-poc",
+          "url": "https://github.com/Crypto-Cat/geoserver-unauth-rce-poc",
+          "stars": 39,
+          "description": "Proof of concept for a pre-auth GeoServer RCE chain (CVE-2026-129244, CVE-2026-129243, CVE-2026-120705, CVE-2026-129245, CVE-2026-129242) via WFS stored queries…",
+          "updated": "2026-11-29"
+        },
+        {
+          "name": "foxcornlab/geoserver-scanner",
+          "url": "https://github.com/foxcornlab/geoserver-scanner",
+          "stars": 0,
+          "description": "Detection-only triage for the GeoServer November 2026 batch (CVE-2026-129245/129243/120705/129242/129244 + 14 more) — grades versions against the 3.0.2/2.28.6/2…",
+          "updated": "2026-11-28"
+        }
+      ],
       "references": [],
       "cwe": [],
       "description_orig": "GeoServer contains an incorrect authorization vulnerability that allows an unauthenticated remote attacker to bypass service-level role checks and invoke operations protected solely by those checks via a request with a prefixed service parameter. This vulnerability can be chained with CVE-2026-129244, CVE-2026-120705, CVE-2026-129245, and CVE-2026-129242 to achieve unauthenticated remote code execution on an affected GeoServer instance.",
       "published_at": "2026-11-27",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -360,13 +1971,28 @@
       "vendor": "OSGeo",
       "product": "GeoServer",
       "affected_products": [],
-      "poc_count": 0,
-      "poc_links": [],
+      "poc_count": 2,
+      "poc_links": [
+        {
+          "name": "Crypto-Cat/geoserver-unauth-rce-poc",
+          "url": "https://github.com/Crypto-Cat/geoserver-unauth-rce-poc",
+          "stars": 39,
+          "description": "Proof of concept for a pre-auth GeoServer RCE chain (CVE-2026-129244, CVE-2026-129243, CVE-2026-120705, CVE-2026-129245, CVE-2026-129242) via WFS stored queries…",
+          "updated": "2026-11-29"
+        },
+        {
+          "name": "foxcornlab/geoserver-scanner",
+          "url": "https://github.com/foxcornlab/geoserver-scanner",
+          "stars": 0,
+          "description": "Detection-only triage for the GeoServer November 2026 batch (CVE-2026-129245/129243/120705/129242/129244 + 14 more) — grades versions against the 3.0.2/2.28.6/2…",
+          "updated": "2026-11-28"
+        }
+      ],
       "references": [],
       "cwe": [],
       "description_orig": "OsGeo GeoServer contains an XML injection vulnerability that allows an unauthenticated remote attacker to cause the server to read local text files accessible to the GeoServer process or fetch attacker-specified HTTP or HTTPS URLs via a crafted ID parameter in the WFS 2.0 GetFeatureById stored query. This vulnerability can be chained with CVE-2026-129244, CVE-2026-129243, CVE-2026-129245, and CVE-2026-129242 to achieve unauthenticated remote code execution on an affected GeoServer instance.",
       "published_at": "2026-11-27",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -392,7 +2018,7 @@
       "cvss_score": 10.0,
       "severity": "CRITICAL",
       "epss_score": 0.03226,
-      "epss_percentile": 0.8902,
+      "epss_percentile": 0.89023,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -417,7 +2043,7 @@
       ],
       "description_orig": "A vulnerability in the Platform component of Mitel OpenScape 4000 and OpenScape 4000 Manager could allow an attacker to conduct a command injection attack due to insufficient parameter sanitization. A successful exploit could allow an attacker to execute arbitrary commands within the context of the system. This vulnerability affects OpenScape 4000, versions V11 R0.22 through V11 R2.11 and V10 R1.68 and earlier, and OpenScape 4000 Manager, versions V11 R0.22 through V11 R2.11 and V10 R1.34 through V10 R1.68. This is MTLVULN-1786.",
       "published_at": "2026-11-27",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone"
     },
     {
@@ -429,7 +2055,7 @@
       "cvss_score": 10.0,
       "severity": "CRITICAL",
       "epss_score": 0.02142,
-      "epss_percentile": 0.82754,
+      "epss_percentile": 0.82755,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -471,7 +2097,7 @@
       ],
       "description_orig": "A security vulnerability has been detected in TRENDnet TEW-751DR and TEW-733GR 1.03B01. Affected is the function soapcgi_main of the file /soap.cgi of the component UPnP Igd Control Endpoint. Such manipulation of the argument service leads to os command injection. The attack may be performed from remote. The exploit has been disclosed publicly and may be used.",
       "published_at": "2026-11-27",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone"
     },
     {
@@ -483,7 +2109,7 @@
       "cvss_score": 10.0,
       "severity": "CRITICAL",
       "epss_score": 0.0054,
-      "epss_percentile": 0.38972,
+      "epss_percentile": 0.38963,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -508,7 +2134,7 @@
       ],
       "description_orig": "A vulnerability in the Platform component of Mitel OpenScape 4000, and OpenScape 4000 Manager could allow an unauthenticated attacker to conduct an unauthorized access attack due to improper authentication mechanisms. A successful exploit could allow an attacker to obtain sensitive information and gain unauthorized access to system. This vulnerability affects OpenScape 4000, versions V11 R0.22 through V11 R2.11 and V10 R1.68 and earlier, and OpenScape 4000 Manager, versions V11 R0.22 through V11 R2.11 and V10 R1.34 through V10 R1.68. This is MTLVULN-1785.",
       "published_at": "2026-11-27",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone"
     },
     {
@@ -1205,8 +2831,8 @@
       "remediation_ko": "① 벤더 지침에 따라 완화 조치를 적용하고 CISA BOD 26-04 및 Forensics Triage Requirements를 준수한다. ② KEV 조치기한 2026-11-28을 고려해 인터넷 노출 자산을 우선 점검한다. ③ 완화책이 없으면 제품 사용 중단을 검토한다.",
       "cvss_score": 10.0,
       "severity": "CRITICAL",
-      "epss_score": 0.07309,
-      "epss_percentile": 0.95138,
+      "epss_score": 0.12422,
+      "epss_percentile": 0.96909,
       "is_kev": true,
       "kev_date_added": "2026-11-25",
       "kev_due_date": "2026-11-28",
@@ -1217,14 +2843,28 @@
       "affected_products": [
         "Mitel MiCollab"
       ],
-      "poc_count": 1,
+      "poc_count": 3,
       "poc_links": [
         {
           "name": "cveForge/CVE-2026-133323",
           "url": "https://github.com/cveForge/CVE-2026-133323",
-          "stars": 0,
+          "stars": 1,
           "description": "PoC for CVE-2026-133323 — Mitel MiCollab OS Command Injection",
-          "updated": "2026-11-24"
+          "updated": "2026-11-26"
+        },
+        {
+          "name": "foxcornlab/mitel-micollab-scanner",
+          "url": "https://github.com/foxcornlab/mitel-micollab-scanner",
+          "stars": 1,
+          "description": "Detection-only triage for Mitel MiCollab CVE-2026-133323 (MISA-2026-0012, CVSS 10.0, CISA KEV) — grades versions against the 10.3.0.18 + KB000129195 fix and hun…",
+          "updated": "2026-11-26"
+        },
+        {
+          "name": "mehmet-emir-eroglu/CVE-2026-133323",
+          "url": "https://github.com/mehmet-emir-eroglu/CVE-2026-133323",
+          "stars": 0,
+          "description": "Offline inventory assessor for Mitel MiCollab AWV patch state and CVE-2026-133323.",
+          "updated": "2026-11-29"
         }
       ],
       "references": [
@@ -1238,7 +2878,7 @@
       ],
       "description_orig": "Mitel MiCollab contains an improper neutralization of special elements used in an OS command (OS command injection) vulnerability in its Audio, Web, and Video Conferencing (AWV) component that could allow an unauthenticated attacker to execute arbitrary system commands.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -1258,7 +2898,7 @@
       "cvss_score": 9.9,
       "severity": "CRITICAL",
       "epss_score": 0.0294,
-      "epss_percentile": 0.87874,
+      "epss_percentile": 0.87877,
       "is_kev": true,
       "kev_date_added": "2026-11-25",
       "kev_due_date": "2026-11-28",
@@ -1286,7 +2926,7 @@
       ],
       "description_orig": "Danfoss AK-SM 800A Series contains an improper input validation vulnerability that could allow a remote attacker to run arbitrary commands on the affected system.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -1352,7 +2992,7 @@
       ],
       "description_orig": "Vates Xen Orchestra contains an improper validation of specified type of input vulnerability that could allow an unauthenticated attacker to bypass authentication and perform actions with administrative privileges via a specially crafted authentication token containing an empty JSON object.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -1411,7 +3051,7 @@
       ],
       "description_orig": "Hewlett Packard Enterprise (HPE) Juniper Session Smart Conductor and Session Smart Router contain an OS command injection vulnerability that could allow a remote attacker to execute arbitrary commands as root via a specially crafted salt minion ID.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -1455,7 +3095,7 @@
       ],
       "description_orig": "Mitel MiCollab contains an XML injection vulnerability in its Audio, Web, and Video Conferencing (AWV) component that could allow an unauthenticated attacker to execute arbitrary commands using pre-staged malicious content.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -1475,7 +3115,7 @@
       "cvss_score": 8.8,
       "severity": "HIGH",
       "epss_score": 0.02184,
-      "epss_percentile": 0.83104,
+      "epss_percentile": 0.83105,
       "is_kev": true,
       "kev_date_added": "2026-11-25",
       "kev_due_date": "2026-11-28",
@@ -1503,7 +3143,7 @@
       ],
       "description_orig": "Danfoss AK-SM 800A Series contains a path traversal vulnerability that could allow an attacker to access and read underlying server system files via the XML interface.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -1569,7 +3209,7 @@
       ],
       "description_orig": "Danfoss AK-SM 800A Series contains an improper authentication vulnerability that could allow an attacker to generate a web report exposing sensitive information, including internal IP addresses, usernames, and store names.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -1589,7 +3229,7 @@
       "cvss_score": 5.9,
       "severity": "MEDIUM",
       "epss_score": 0.01128,
-      "epss_percentile": 0.66092,
+      "epss_percentile": 0.66088,
       "is_kev": true,
       "kev_date_added": "2026-11-25",
       "kev_due_date": "2026-12-09",
@@ -1613,7 +3253,7 @@
       ],
       "description_orig": "Mitel MiCollab contains a weak authentication vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an unauthenticated attacker to access sensitive information using a specific system-generated random identifier or pre-staged content.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -1633,7 +3273,7 @@
       "cvss_score": 5.3,
       "severity": "MEDIUM",
       "epss_score": 0.00973,
-      "epss_percentile": 0.60806,
+      "epss_percentile": 0.60802,
       "is_kev": true,
       "kev_date_added": "2026-11-25",
       "kev_due_date": "2026-11-28",
@@ -1657,7 +3297,7 @@
       ],
       "description_orig": "Mitel MiCollab contains a not failing securely vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an unauthenticated attacker to bypass authentication controls and perform unauthorized actions.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -1677,7 +3317,7 @@
       "cvss_score": 5.3,
       "severity": "MEDIUM",
       "epss_score": 0.00903,
-      "epss_percentile": 0.57817,
+      "epss_percentile": 0.57813,
       "is_kev": true,
       "kev_date_added": "2026-11-25",
       "kev_due_date": "2026-11-28",
@@ -1701,7 +3341,7 @@
       ],
       "description_orig": "Mitel MiCollab contains an unrestricted upload of file with dangerous type vulnerability in the Audio, Web and Video Conferencing (AWV) component due to insufficient file type validation that could allow an unauthenticated attacker to upload arbitrary files.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -2236,84 +3876,6 @@
       "analyzed_by": "exaone"
     },
     {
-      "cve_id": "CVE-2026-132165",
-      "title_ko": "Drupal core 안전 실패 취약점",
-      "summary_ko": "Drupal Core는 안전하게 실패하지 않는 취약점(CWE-306)을 포함한다. 영향 버전은 Drupal core 10.6.22 미만, 11.3.22 미만, 11.4.13 미만이며, 인증되지 않은 공격자가 Drupal installer를 통해 기존 사이트를 장악하거나 임의 코드를 실행할 수 있고, 특정 조건에서는 install.php로 재설치를 시도할 수 있다. KEV 실제 악용 등재, 조치기한 2026-11-27.",
-      "impact_ko": "공격 성공 시 기존 사이트 장악 또는 임의 코드 실행으로 이어질 수 있다.",
-      "remediation_ko": "① CISA 권고에 따라 벤더 지침에 맞는 완화를 적용하고 BOD 26-04 및 포렌식 트리아지 요구사항을 준수한다. ② 인터넷 노출 자산을 우선 평가·점검하고 조치기한 2026-11-27을 고려한다. ③ 클라우드 서비스는 BOD 26-04 지침을 적용하며 완화가 불가하면 사용 중단을 검토한다.",
-      "cvss_score": 9.8,
-      "severity": "CRITICAL",
-      "epss_score": 0.13979,
-      "epss_percentile": 0.97216,
-      "is_kev": true,
-      "kev_date_added": "2026-11-24",
-      "kev_due_date": "2026-11-27",
-      "kev_required_action": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
-      "kev_ransomware": "Unknown",
-      "vendor": "Drupal",
-      "product": "Drupal core",
-      "affected_products": [
-        "Drupal core (< 10.6.22, < 11.3.22, < 11.4.13)"
-      ],
-      "poc_count": 3,
-      "poc_links": [
-        {
-          "name": "abraxas/drupal-install-takeover",
-          "url": "https://github.com/abraxas/drupal-install-takeover",
-          "stars": 9,
-          "description": "CVE-2026-132165 - Drupal - Critical: 18/25 - Remote - Site takeover - installer resume replaces the admin account. No password. A finished site whose installer…",
-          "updated": "2026-11-25"
-        },
-        {
-          "name": "lxdwnpiper/CVE-2026-132165-Drupal",
-          "url": "https://github.com/lxdwnpiper/CVE-2026-132165-Drupal",
-          "stars": 1,
-          "description": "Drupal CVE-2026-132165 POC RCE",
-          "updated": "2026-11-25"
-        },
-        {
-          "name": "ashrafzaryouh/CVE-2026-132165",
-          "url": "https://github.com/ashrafzaryouh/CVE-2026-132165",
-          "stars": 0,
-          "description": "CVE-2026-132165",
-          "updated": "2026-11-25"
-        }
-      ],
-      "references": [
-        {
-          "url": "https://www.drupal.org/sa-core-2026-017",
-          "title": ""
-        }
-      ],
-      "cwe": [
-        "CWE-306"
-      ],
-      "description_orig": "Drupal Core contains a not failing securely vulnerability that could allow an unauthenticated attacker to take over an existing site or execute arbitrary code via the Drupal installer. Under specific conditions, the attacker can use install.php to attempt to reinstall Drupal on the site.",
-      "published_at": "2026-11-24",
-      "updated_at": "2026-11-29 08:32:18 KST",
-      "analyzed_by": "exaone",
-      "alerts": [
-        {
-          "source": "The Hacker News",
-          "title": "Drupal Warns of New Highly Critical Site Takeover Vulnerability Under Active Exploitation",
-          "url": "https://thehackernews.com/2026/11/drupal-warns-of-new-highly-critical.html",
-          "published_at": "2026-11-26"
-        },
-        {
-          "source": "The Hacker News",
-          "title": "Drupal Fail2Install Exploit Details Emerge as Critical RCE Flaw Faces Active Exploitation",
-          "url": "https://thehackernews.com/2026/11/drupal-fail2install-exploit-details.html",
-          "published_at": "2026-11-25"
-        },
-        {
-          "source": "CISA Alert",
-          "title": "CISA Adds Three Known Exploited Vulnerabilities to Catalog",
-          "url": "https://www.cisa.gov/news-events/alerts/2026/11/24/cisa-adds-three-known-exploited-vulnerabilities-catalog",
-          "published_at": "2026-11-24"
-        }
-      ]
-    },
-    {
       "cve_id": "CVE-2026-131914",
       "title_ko": "Idunno AntiCsrf 역직렬화 취약점",
       "summary_ko": "Idunno AntiCsrf에는 신뢰할 수 없는 데이터 역직렬화(CWE-502) 취약점이 있다. 인증되지 않은 원격 공격자가 객체 주입을 통해 임의 코드를 실행할 수 있다. CVSS 9.3(CRITICAL)이며 KEV 실제 악용 등재, EPSS 0.6%(상위 50%)로 제공되었다. 영향 제품이 EoL/EoS일 수 있어 지원 버전으로 전환하거나 사용을 중단하도록 권고된다.",
@@ -2322,7 +3884,7 @@
       "cvss_score": 9.3,
       "severity": "CRITICAL",
       "epss_score": 0.04238,
-      "epss_percentile": 0.91806,
+      "epss_percentile": 0.91807,
       "is_kev": true,
       "kev_date_added": "2026-11-24",
       "kev_due_date": "2026-11-27",
@@ -2338,9 +3900,9 @@
         {
           "name": "dinosn/cve-2026-131914-poc",
           "url": "https://github.com/dinosn/cve-2026-131914-poc",
-          "stars": 7,
+          "stars": 8,
           "description": "CVE-2026-131914 PoC: unauthenticated RCE in ASP.NET sites using Idunno.AntiCsrf (unkeyed ObjectStateFormatter deserialization). Single-file pure Python with DNS…",
-          "updated": "2026-11-25"
+          "updated": "2026-11-27"
         },
         {
           "name": "l0lsec/CVE-2026-131914",
@@ -2372,7 +3934,7 @@
       ],
       "description_orig": "Idunno AntiCsrf contains a deserialization of untrusted data vulnerability that allows an unauthenticated remote attacker to execute arbitrary code via object injection. The impacted product(s) could be end-of-life (EoL) and/or end-of-service (EoS). Users are advised to discontinue use and/or transition to a supported version.",
       "published_at": "2026-11-24",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -2398,7 +3960,7 @@
       "cvss_score": 7.1,
       "severity": "HIGH",
       "epss_score": 0.01055,
-      "epss_percentile": 0.63863,
+      "epss_percentile": 0.63856,
       "is_kev": true,
       "kev_date_added": "2026-11-24",
       "kev_due_date": "2026-11-27",
@@ -2450,9 +4012,87 @@
       ],
       "description_orig": "Optimizely Web Experimentation contains an external control of critical state data vulnerability in its account signup flow that could allow an attacker to impersonate existing customer users and modify Project JavaScript. Successful exploitation can result in attacker-controlled JavaScript being distributed through Optimizely-hosted assets and executed in browsers visiting affected customer websites.",
       "published_at": "2026-11-24",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
+        {
+          "source": "CISA Alert",
+          "title": "CISA Adds Three Known Exploited Vulnerabilities to Catalog",
+          "url": "https://www.cisa.gov/news-events/alerts/2026/11/24/cisa-adds-three-known-exploited-vulnerabilities-catalog",
+          "published_at": "2026-11-24"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-132165",
+      "title_ko": "Drupal core 안전하지 않은 실패 처리 취약점",
+      "summary_ko": "Drupal core에 CWE-306로 보고된 not failing securely 취약점이 있다. 특정 조건에서 인증되지 않은 공격자가 Drupal installer, 특히 install.php를 통해 기존 사이트 탈취 또는 임의 코드 실행을 시도할 수 있다. 영향 버전은 <10.6.22, <11.3.22, <11.4.13이며 KEV 실제 악용 등재, 조치기한 2026-11-27, EPSS 14.0%이다. CISA는 BOD 26-04에 따른 위험 기반 업데이트 우선순위와 Forensics Triage Requirements 준수를 권고한다.",
+      "impact_ko": "공격 성공 시 기존 사이트 탈취 또는 임의 코드 실행으로 이어질 수 있어 웹 서비스 통제권과 데이터 무결성이 위협받는다. 실제 악용 등재 상태로 신속한 대응이 필요하다.",
+      "remediation_ko": "① CISA 권고에 따라 벤더 지침 기반 완화·보안 업데이트를 적용하고 BOD 26-04 및 Forensics Triage Requirements를 준수한다. ② 인터넷 노출 자산을 우선 점검하고 install.php 접근 및 재설치 시도 징후를 모니터링한다. ③ 완화가 불가한 자산은 벤더 지침에 따라 사용 중단을 검토한다.",
+      "cvss_score": null,
+      "severity": "UNKNOWN",
+      "epss_score": 0.13979,
+      "epss_percentile": 0.97216,
+      "is_kev": true,
+      "kev_date_added": "2026-11-24",
+      "kev_due_date": "2026-11-27",
+      "kev_required_action": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "kev_ransomware": "Unknown",
+      "vendor": "Drupal",
+      "product": "Drupal core",
+      "affected_products": [
+        "Drupal core (< 10.6.22, < 11.3.22, < 11.4.13)"
+      ],
+      "poc_count": 3,
+      "poc_links": [
+        {
+          "name": "abraxas/drupal-install-takeover",
+          "url": "https://github.com/abraxas/drupal-install-takeover",
+          "stars": 9,
+          "description": "CVE-2026-132165 - Drupal - Critical: 18/25 - Remote - Site takeover - installer resume replaces the admin account. No password. A finished site whose installer…",
+          "updated": "2026-11-28"
+        },
+        {
+          "name": "lxdwnpiper/CVE-2026-132165-Drupal",
+          "url": "https://github.com/lxdwnpiper/CVE-2026-132165-Drupal",
+          "stars": 5,
+          "description": "Drupal CVE-2026-132165 POC RCE",
+          "updated": "2026-11-29"
+        },
+        {
+          "name": "ashrafzaryouh/CVE-2026-132165",
+          "url": "https://github.com/ashrafzaryouh/CVE-2026-132165",
+          "stars": 0,
+          "description": "CVE-2026-132165",
+          "updated": "2026-11-25"
+        }
+      ],
+      "references": [
+        {
+          "url": "https://www.drupal.org/sa-core-2026-017",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-306"
+      ],
+      "description_orig": "Drupal Core contains a not failing securely vulnerability that could allow an unauthenticated attacker to take over an existing site or execute arbitrary code via the Drupal installer. Under specific conditions, the attacker can use install.php to attempt to reinstall Drupal on the site.",
+      "published_at": "2026-11-24",
+      "updated_at": "2026-11-30 08:27:37 KST",
+      "analyzed_by": "exaone",
+      "alerts": [
+        {
+          "source": "The Hacker News",
+          "title": "Drupal Warns of New Highly Critical Site Takeover Vulnerability Under Active Exploitation",
+          "url": "https://thehackernews.com/2026/11/drupal-warns-of-new-highly-critical.html",
+          "published_at": "2026-11-26"
+        },
+        {
+          "source": "The Hacker News",
+          "title": "Drupal Fail2Install Exploit Details Emerge as Critical RCE Flaw Faces Active Exploitation",
+          "url": "https://thehackernews.com/2026/11/drupal-fail2install-exploit-details.html",
+          "published_at": "2026-11-25"
+        },
         {
           "source": "CISA Alert",
           "title": "CISA Adds Three Known Exploited Vulnerabilities to Catalog",
@@ -3419,14 +5059,14 @@
       "affected_products": [
         "Project-MONIA MONAI Label (< 0.8.6)"
       ],
-      "poc_count": 4,
+      "poc_count": 5,
       "poc_links": [
         {
-          "name": "cveForge/CVE-2026-133968",
-          "url": "https://github.com/cveForge/CVE-2026-133968",
+          "name": "evenomn/CVE-2026-133968",
+          "url": "https://github.com/evenomn/CVE-2026-133968",
           "stars": 0,
-          "description": "MONAI Label Path Traversal to RCE",
-          "updated": "2026-11-23"
+          "description": "CVE-2026-133968 PoC 与原理分析：MONAI Label（≤ 0.8.5）未认证路径遍历，经 PUT /datastore/image 实现任意文件写入并以服务权限执行命令，0.8.6 修复。",
+          "updated": "2026-11-26"
         },
         {
           "name": "googlesky/CVE-2026-133968",
@@ -3434,6 +5074,13 @@
           "stars": 0,
           "description": "MONAI Label <=0.8.5: image IDs/label tags concatenated into datastore write paths with no confinement — ../ traversal gives arbitrary file write/RCE (CISA KEV).…",
           "updated": "2026-11-24"
+        },
+        {
+          "name": "cveForge/CVE-2026-133968",
+          "url": "https://github.com/cveForge/CVE-2026-133968",
+          "stars": 0,
+          "description": "MONAI Label Path Traversal to RCE",
+          "updated": "2026-11-23"
         },
         {
           "name": "foxcornlab/monai-label-scanner",
@@ -3473,7 +5120,7 @@
       ],
       "description_orig": "Project MONAI MONAI Label contains a path traversal vulnerability that allows an unauthenticated remote attacker to write arbitrary files outside the intended datastore directory, potentially resulting in remote code execution.",
       "published_at": "2026-11-23",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -3525,7 +5172,7 @@
       ],
       "description_orig": "N-able MailAssure (SpamExperts) contains a server-side request forgery vulnerability in the LDAP synchronization connection check that allows an authenticated API user to connect to arbitrary internal hosts and ports, determine which are reachable, and send crafted data to internal services.",
       "published_at": "2026-11-23",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -4721,7 +6368,7 @@
       ],
       "description_orig": "Apache Roller contains a deserialization of untrusted data vulnerability that allows an unauthenticated remote attacker to execute arbitrary code via the XML-RPC endpoint, which accepts and deserializes vendor extension types before authentication. This CVE covers the same underlying vulnerability as CVE-2026-82384 but applies to a broader range of affected versions.",
       "published_at": "2026-11-20",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -4771,9 +6418,9 @@
         {
           "name": "dinosn/CVE-2026-123890",
           "url": "https://github.com/dinosn/CVE-2026-123890",
-          "stars": 25,
+          "stars": 26,
           "description": "PoC for CVE-2026-123890: unauthenticated SRP-6a session-key disclosure in VMware vCenter vmdird DCE/RPC (TCP 2012). Bind -> rpc_srp_verifier new -> get_session_…",
-          "updated": "2026-11-25"
+          "updated": "2026-11-27"
         },
         {
           "name": "Sable-Research/CVE-2026-123890-Research",
@@ -4815,7 +6462,7 @@
       ],
       "description_orig": "Broadcom VMware vCenter contains an authentication bypass using an alternate path or channel vulnerability in the VMware Directory Service that allows an unauthenticated attacker with network access to vCenter to bypass authentication and gain unauthorized access to the system.",
       "published_at": "2026-11-20",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -4852,8 +6499,8 @@
       "remediation_ko": "① 벤더 지침에 따른 완화를 적용하고 CISA BOD 26-04 우선순위 및 Forensics Triage Requirements를 준수한다. ② 인터넷 노출 자산을 우선 점검해 노출을 줄이고, ③ 완화 불가 시 제품 사용 중단을 검토하며 클라우드 서비스는 해당 BOD 26-04 지침을 적용한다. KEV 조치기한(2026-11-23)을 고려해 신속히 처리한다.",
       "cvss_score": 9.8,
       "severity": "CRITICAL",
-      "epss_score": 0.01116,
-      "epss_percentile": 0.65748,
+      "epss_score": 0.02697,
+      "epss_percentile": 0.86676,
       "is_kev": true,
       "kev_date_added": "2026-11-20",
       "kev_due_date": "2026-11-23",
@@ -4869,16 +6516,16 @@
         {
           "name": "dinosn/cve-2026-76466",
           "url": "https://github.com/dinosn/cve-2026-76466",
-          "stars": 9,
+          "stars": 10,
           "description": "CVE-2026-76466: Cisco Expressway cluster database root RCE (CVSS 9.8) — Python exploit and fleet detector",
-          "updated": "2026-11-22"
+          "updated": "2026-11-27"
         },
         {
           "name": "wa6n3r/cve-2026-76466",
           "url": "https://github.com/wa6n3r/cve-2026-76466",
-          "stars": 0,
+          "stars": 1,
           "description": "CVE-2026-76466 - Cisco Expressway root RCE exploit with a console pwnfx starfield animation. Author: wa6n3r",
-          "updated": "2026-11-21"
+          "updated": "2026-11-26"
         },
         {
           "name": "cveForge/CVE-2026-76466",
@@ -4906,7 +6553,7 @@
       ],
       "description_orig": "Cisco Expressway Series contains a use of hard-coded credentials vulnerability that allows an unauthenticated, remote attacker with persistent cookies and network access to execute commands as root on a clustered device via the database service.",
       "published_at": "2026-11-20",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -4932,7 +6579,7 @@
       "cvss_score": 6.5,
       "severity": "MEDIUM",
       "epss_score": 0.01102,
-      "epss_percentile": 0.65351,
+      "epss_percentile": 0.65349,
       "is_kev": true,
       "kev_date_added": "2026-11-20",
       "kev_due_date": "2026-11-23",
@@ -4968,7 +6615,7 @@
       ],
       "description_orig": "SAP NetWeaver Enterprise Portal contains an improper neutralization of special elements in data query logic vulnerability that allows an unauthenticated attacker to disclose or modify server information via injected JNDI environment properties or a URL used during JNDI lookup operations.",
       "published_at": "2026-11-20",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -6295,7 +7942,7 @@
       ],
       "description_orig": "Vanderbilt University Research Electronic Data Capture (REDCap) contains a code injection vulnerability which could allow an unauthenticated attacker to execute arbitrary code on the server. An attacker could exploit this via crafted HTTP requests that access an unintended controller route from a public survey context and supply a crafted file-path or stream parameter during data import processing. Exploitation requires knowledge of a valid public survey hash.",
       "published_at": "2026-11-18",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -6361,7 +8008,7 @@
       ],
       "description_orig": "BerriAI LiteLLM contains an unprotected alternate channel vulnerability that could allow remote attackers to execute arbitrary code via bytecode rewriting at the /guardrails/test_custom_code URI.",
       "published_at": "2026-11-18",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -6393,7 +8040,7 @@
       "cvss_score": null,
       "severity": "UNKNOWN",
       "epss_score": 0.02695,
-      "epss_percentile": 0.86666,
+      "epss_percentile": 0.86668,
       "is_kev": true,
       "kev_date_added": "2026-11-18",
       "kev_due_date": "2026-11-21",
@@ -6409,6 +8056,13 @@
       "poc_count": 4,
       "poc_links": [
         {
+          "name": "dinosn/axis-cve-2026-90436-lab-poc",
+          "url": "https://github.com/dinosn/axis-cve-2026-90436-lab-poc",
+          "stars": 4,
+          "description": "CVE-2026-90436 Apache Axis 1.x SOAP-fault unsafe reflection: Docker lab + PoC. Unauthenticated class instantiation/static-init on stock Axis 1.4, fires on any U…",
+          "updated": "2026-11-26"
+        },
+        {
           "name": "fixedbyreboot/CVE-2026-90436-POC",
           "url": "https://github.com/fixedbyreboot/CVE-2026-90436-POC",
           "stars": 2,
@@ -6416,11 +8070,11 @@
           "updated": "2026-11-18"
         },
         {
-          "name": "dinosn/axis-cve-2026-90436-lab-poc",
-          "url": "https://github.com/dinosn/axis-cve-2026-90436-lab-poc",
-          "stars": 2,
-          "description": "CVE-2026-90436 Apache Axis 1.x SOAP-fault unsafe reflection: Docker lab + PoC. Unauthenticated class instantiation/static-init on stock Axis 1.4, fires on any U…",
-          "updated": "2026-11-18"
+          "name": "evenomn/CVE-2026-90436",
+          "url": "https://github.com/evenomn/CVE-2026-90436",
+          "stars": 0,
+          "description": "",
+          "updated": "2026-11-19"
         },
         {
           "name": "cveForge/CVE-2026-90436",
@@ -6428,13 +8082,6 @@
           "stars": 0,
           "description": "Apache Axis 1.x AdminService unsafe reflection and SOAP fault deserialization leading to unauthenticated remote code execution",
           "updated": "2026-11-24"
-        },
-        {
-          "name": "evenomn/CVE-2026-90436",
-          "url": "https://github.com/evenomn/CVE-2026-90436",
-          "stars": 0,
-          "description": "",
-          "updated": "2026-11-19"
         }
       ],
       "references": [
@@ -6452,7 +8099,7 @@
       ],
       "description_orig": "Apache Axis contains an unsafe reflection vulnerability that could allow an unauthenticated remote attacker to execute arbitrary code via a crafted SOAP fault message that causes Axis to load and instantiate an attacker-specified class when a suitable class is available on the application classpath. The impacted product(s) could be end-of-life (EoL) and/or end-of-service (EoS). Users are advised to discontinue use and/or transition to a supported version.",
       "published_at": "2026-11-18",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -7781,7 +9428,7 @@
       "cvss_score": 9.2,
       "severity": "CRITICAL",
       "epss_score": 0.72539,
-      "epss_percentile": 0.99603,
+      "epss_percentile": 0.99602,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -7856,7 +9503,7 @@
       ],
       "description_orig": "Vulnerability in the Oracle Java SE, Oracle GraalVM for JDK, Oracle GraalVM Enterprise Edition product of Oracle Java SE (component: Compiler). Supported versions that are affected are Oracle Java SE: 8u511b33-perf, 17.0.21.0.3, 21.0.13.0.3, 25.0.5.0.3, 27.0.1.0.3; Oracle GraalVM for JDK: 17.0.21.0.3 and 21.0.13.0.3; Oracle GraalVM Enterprise Edition: 21.3.20.0.3. Difficult to exploit vulnerability allows unauthenticated attacker with network access via multiple protocols to compromise Oracle Java SE, Oracle GraalVM for JDK, Oracle GraalVM Enterprise Edition. Successful attacks of this vulnerability can result in takeover of Oracle Java SE, Oracle GraalVM for JDK, Oracle GraalVM Enterprise Edition. Note: This vulnerability can only be exploited by supplying data to APIs in the specified Component without using Untrusted Java Web Start applications or Untrusted Java applets, such as through a web service. CVSS 3.1 Base Score 8.1 (Confidentiality, Integrity and Availability impacts). CVSS Vector: (CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H).",
       "published_at": "2026-11-17",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "curated",
       "alerts": [
         {
@@ -12299,7 +13946,7 @@
       "cvss_score": 7.5,
       "severity": "HIGH",
       "epss_score": 0.00519,
-      "epss_percentile": 0.37462,
+      "epss_percentile": 0.37454,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -12328,7 +13975,7 @@
       ],
       "description_orig": "A vulnerability has been identified in SIMATIC BATCH V9.1 (All versions), SIMATIC Information Server 2020 (All versions), SIMATIC Information Server 2022 (All versions), SIMATIC PCS 7 V9.1 (All versions), SIMATIC Process Historian 2020 (All versions), SIMATIC Process Historian 2022 (All versions), SIMATIC WinCC Runtime Professional V17 (All versions), SIMATIC WinCC Runtime Professional V18 (All versions), SIMATIC WinCC Runtime Professional V19 (All versions), SIMATIC WinCC Runtime Professional V20 (All versions), SIMATIC WinCC Runtime Professional V21 (All versions), SIMATIC WinCC V7.5 (All versions), SIMATIC WinCC V8.0 (All versions), SIMATIC WinCC V8.1 (All versions). Affected systems do not properly secure their remote user authentication with the deprecated NTLM protocol. This could allow unauthenticated remote attackers, who have achieved a machine in the middle position, to relay NTLM authentication and impersonate a legitimate user. The potential impact depends on the services that are accessible, e.g. a SQL server used by WinCC.",
       "published_at": "2026-11-10",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -13105,7 +14752,7 @@
       "cvss_score": 9.9,
       "severity": "CRITICAL",
       "epss_score": 0.12579,
-      "epss_percentile": 0.96934,
+      "epss_percentile": 0.96935,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -13145,7 +14792,7 @@
       ],
       "description_orig": "Deserialization of untrusted data in the report-processing code of Puppet, as used by Puppet Server, in the affected releases, allows a client that holds any CA-signed agent certificate to execute arbitrary code on the Puppet Server as its service user by submitting a report containing a crafted rich-data type via PUT request. Where the certificate authority autosigns requests without strong verification, an unauthenticated network attacker can obtain such a certificate.",
       "published_at": "2026-11-03",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -13911,7 +15558,7 @@
       "cvss_score": 9.3,
       "severity": "CRITICAL",
       "epss_score": 0.00583,
-      "epss_percentile": 0.41857,
+      "epss_percentile": 0.41846,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -13945,7 +15592,7 @@
       ],
       "description_orig": "Insufficient authentication and access control on the internal-only IPC SOAP endpoint of the Genian NAC/ZTNA policy server allows an unauthenticated attacker to invoke internal functions",
       "published_at": "2026-10-01",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone"
     },
     {
@@ -13981,7 +15628,7 @@
       ],
       "description_orig": "An OS command injection vulnerability in Genian SSL PNS allows an attacker who knows only the client access ID, without the password, to execute arbitrary commands remotely",
       "published_at": "2026-10-01",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone"
     },
     {
@@ -13993,7 +15640,7 @@
       "cvss_score": 7.5,
       "severity": "HIGH",
       "epss_score": 0.00388,
-      "epss_percentile": 0.24616,
+      "epss_percentile": 0.24604,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -14018,7 +15665,7 @@
       ],
       "description_orig": "An improper privilege management vulnerability in Genian SSL PNS allows an attacker to escalate to super administrator privileges and force the creation of an OS account by manipulating the permission column during CSV bulk user registration",
       "published_at": "2026-10-01",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone"
     },
     {
@@ -14030,7 +15677,7 @@
       "cvss_score": 7.3,
       "severity": "HIGH",
       "epss_score": 0.00498,
-      "epss_percentile": 0.3565,
+      "epss_percentile": 0.35641,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -14054,7 +15701,7 @@
       ],
       "description_orig": "A missing authorization vulnerability in Genian SSL PNS allows an attacker to bypass multi-factor authentication by manipulating a login request parameter.",
       "published_at": "2026-10-01",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone"
     },
     {
@@ -14066,7 +15713,7 @@
       "cvss_score": 5.9,
       "severity": "MEDIUM",
       "epss_score": 0.00579,
-      "epss_percentile": 0.41591,
+      "epss_percentile": 0.41581,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -14101,7 +15748,7 @@
       ],
       "description_orig": "A path traversal (ZIP Slip) vulnerability caused by insufficient authorization and integrity verification in the agent upgrade feature of Genian NAC/ZTNA allows a remote attacker to execute arbitrary code",
       "published_at": "2026-10-01",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone"
     },
     {
@@ -14113,7 +15760,7 @@
       "cvss_score": 1.8,
       "severity": "LOW",
       "epss_score": 0.00129,
-      "epss_percentile": 0.01236,
+      "epss_percentile": 0.01235,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -14138,7 +15785,7 @@
       ],
       "description_orig": "An unrestricted file upload vulnerability caused by insufficient file extension and integrity verification in Genian SSL PNS allows an attacker to upload a dangerous file that is not an official patch",
       "published_at": "2026-10-01",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone"
     },
     {
@@ -14150,7 +15797,7 @@
       "cvss_score": 9.8,
       "severity": "CRITICAL",
       "epss_score": 0.0276,
-      "epss_percentile": 0.87015,
+      "epss_percentile": 0.87018,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -14201,7 +15848,7 @@
       ],
       "description_orig": "Improper encoding or escaping of output vulnerability in the system plugin daemon in Synology BeeStation OS (BSM) before 1.1-65374 and Synology DiskStation Manager (DSM) before 7.2-64570-4, 7.2.1-69057-6 and 7.2.2-72806-1 allows remote attackers to execute arbitrary code via unspecified vectors.",
       "published_at": "2025-03-19",
-      "updated_at": "2026-11-29 08:32:18 KST",
+      "updated_at": "2026-11-30 08:27:37 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
