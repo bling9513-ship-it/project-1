@@ -12578,8 +12578,8 @@
    },
    "occurred_date": "2017-03",
    "occurred_precision": "month",
-   "discovered_date": "2017-03-07",
-   "discovered_precision": "day",
+   "discovered_date": null,
+   "discovered_precision": "unknown",
    "disclosed_date": "2017-04-26",
    "disclosed_precision": "day",
    "decision_date": "2017-09-08",
@@ -14745,7 +14745,7 @@
    "incident_status": "복구 확인",
    "incident_status_source_url": "https://cdn1.singteldigital.com/content/dam/singtel/investorRelations/stockExchange/2022/MR-20221003-OptusMediaAlert.pdf",
    "incident_status_checked_on": "2026-11-29",
-   "regulatory_status": "조사",
+   "regulatory_status": "미확인",
    "regulatory_status_source_url": "https://www.homeaffairs.gov.au/foi/files/2022/fa-221001083-document-released.PDF",
    "penalties": [],
    "stages": [
@@ -15109,7 +15109,7 @@
    "incident_status": "대응 중",
    "incident_status_source_url": "https://corporate.marksandspencer.com/newsroom/press-releases/cyber-incident-further-update-0",
    "incident_status_checked_on": "2026-11-29",
-   "regulatory_status": "조사",
+   "regulatory_status": "미확인",
    "regulatory_status_source_url": "https://corporate.marksandspencer.com/newsroom/press-releases/cyber-incident-further-update",
    "penalties": [],
    "stages": [
@@ -15202,7 +15202,7 @@
    "incident_status": "대응 중",
    "incident_status_source_url": "https://www.londonstockexchange.com/en/news/article/ongoing-cyber-attacks/17019400",
    "incident_status_checked_on": "2026-11-29",
-   "regulatory_status": "조사",
+   "regulatory_status": "미확인",
    "regulatory_status_source_url": "https://www.londonstockexchange.com/en/news/article/ongoing-cyber-attacks/17019400",
    "penalties": [],
    "stages": [
@@ -15755,7 +15755,7 @@
    "incident_status": "복구 확인",
    "incident_status_source_url": "https://assets.xfinity.com/assets/dotcom/learn/Notice%20To%20Customers%20of%20Data%20Security%20Incident.pdf?INTCMP=dsi-12152023",
    "incident_status_checked_on": "2026-11-29",
-   "regulatory_status": "조사",
+   "regulatory_status": "미확인",
    "regulatory_status_source_url": "https://ago.vermont.gov/document/2023-12-18-comcast-cable-communications-xfinity-data-breach-notice-consumers",
    "penalties": [],
    "stages": [
