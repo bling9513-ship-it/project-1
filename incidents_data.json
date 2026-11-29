@@ -13657,72 +13657,107 @@
    "country": "US",
    "industry": "소비재",
    "case_number": null,
-   "case_number_note": "SEC 8-K(Item 8.01) 공시 건으로 사건번호가 없습니다.",
+   "case_number_note": "SEC 8-K(Item 8.01) 공시 건으로 사건번호가 없습니다(최초 공시 2023-08-14).",
    "vector_type": "system",
    "headline": "클로락스 IT 시스템 무단 침해로 주문 처리 지연·제품 공급 차질",
-   "summary": "클로락스는 2023년 8월 14일 일부 IT 시스템의 무단 활동을 확인하고 시스템을 오프라인으로 전환한 뒤 수작업 주문·처리로 전환했습니다. 9월 18일 8-K에서 공격이 IT 인프라 일부를 손상시켜 광범위한 업무 중단과 제품 공급 문제가 발생했다고 공시했고, 10월 4일 8-K에서 1분기 실적에 중대한 영향이 있을 것으로 밝혔습니다.",
+   "summary": "클로락스는 2023년 8월 14일 일부 IT 시스템에서 무단 활동을 확인해 시스템을 오프라인으로 전환하고, 같은 날 8-K(Item 8.01)로 이 사실과 업무 중단 가능성, 법 집행기관 협조를 처음 공시했습니다. 9월 18일 8-K에서는 공격이 IT 인프라 일부를 손상시켜 광범위한 업무 중단과 제품 공급 차질이 발생했고 1분기 실적에 중대한 영향이 있을 것으로 밝혔고, 10월 4일 8-K와 보도자료(잠정 실적)에서는 1분기 순매출이 전년 대비 23~28% 감소하고 희석 주당순이익(EPS)이 -0.75~-0.35달러가 될 것으로 전망했습니다. 자동 주문 처리는 9월 25일부터 재개했습니다.",
    "vector": {
-    "label": "IT 시스템 무단 활동 확인 후 시스템 오프라인 전환",
-    "source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001133/clx4242401-8k.htm",
-    "source_date": "2023-09-18"
+    "label": "IT 시스템 무단 활동 확인 후 시스템 오프라인 전환·법 집행기관 협조",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423000969/clx4231381-8k.htm",
+    "source_date": "2023-08-14"
    },
    "cause": {
-    "label": "8-K 기준 원인 미확인. 공격이 IT 인프라 일부를 손상시킨 것으로 공시",
+    "label": "8-K 기준 침투 경로 미공개. 공격이 IT 인프라 일부를 손상시킨 것으로 공시",
     "source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001133/clx4242401-8k.htm",
     "source_date": "2023-09-18"
    },
    "impact": {
-    "label": "주문 처리 속도 저하, 제품 공급 부족, 1분기 실적에 중대한 영향(2023-10-04 8-K)",
-    "source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001133/clx4242401-8k.htm",
-    "source_date": "2023-09-18"
+    "label": "주문 처리 지연·제품 공급 차질, 1분기 순매출 전년 대비 23~28% 감소, 희석 EPS -0.75~-0.35달러 전망",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001174/clx4249171-ex991.htm",
+    "source_date": "2023-10-04"
    },
    "remediation": {
-    "label": "시스템 격리·복구, 수작업 주문 처리 등 업무연속성 계획 가동",
-    "source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001133/clx4242401-8k.htm",
-    "source_date": "2023-09-18"
+    "label": "시스템 격리·복구, 수작업 주문 처리, 9월 25일 자동 주문 처리 재개·재고 재충전",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001174/clx4249171-ex991.htm",
+    "source_date": "2023-10-04"
    },
    "occurred_date": "2023-08-14",
    "occurred_precision": "day",
    "discovered_date": "2023-08-14",
    "discovered_precision": "day",
-   "disclosed_date": "2023-09-18",
+   "disclosed_date": "2023-08-14",
    "disclosed_precision": "day",
    "decision_date": null,
    "decision_precision": "unknown",
-   "incident_status": "대응 중",
-   "incident_status_source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001133/clx4242401-8k.htm",
-   "incident_status_checked_on": "2026-11-29",
+   "incident_status": "복구 확인",
+   "incident_status_source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001174/clx4249171-ex991.htm",
+   "incident_status_checked_on": "2026-11-30",
    "regulatory_status": "미확인",
-   "regulatory_status_source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001133/clx4242401-8k.htm",
+   "regulatory_status_source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423000969/clx4231381-8k.htm",
    "penalties": [],
    "stages": [
     {
      "key": "occurred",
-     "label": "무단 활동 확인",
+     "label": "무단 활동 확인·시스템 오프라인",
      "date": "2023-08-14",
      "date_label": "2023-08-14",
-     "detail": "일부 IT 시스템에서 무단 활동을 확인하고 시스템 오프라인 전환·수작업 처리로 전환",
-     "source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001133/clx4242401-8k.htm"
+     "detail": "일부 IT 시스템에서 무단 활동을 확인하고 시스템을 오프라인으로 전환, 수작업 주문·처리로 전환",
+     "source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423000969/clx4231381-8k.htm"
     },
     {
      "key": "disclosed",
-     "label": "8-K 공시",
+     "label": "최초 8-K 공시",
+     "date": "2023-08-14",
+     "date_label": "2023-08-14",
+     "detail": "Item 8.01로 무단 활동과 업무 중단 가능성, 법 집행기관 협조·외부 보안업체 투입을 처음 공시",
+     "source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423000969/0001206774-23-000969-index.htm"
+    },
+    {
+     "key": "followup",
+     "label": "후속 8-K — 업무·재무 영향",
      "date": "2023-09-18",
      "date_label": "2023-09-18",
-     "detail": "Item 8.01로 사고와 업무 중단, 공급 차질을 공시",
+     "detail": "공격이 IT 인프라 일부를 손상시켜 광범위한 업무 중단·제품 공급 차질, 1분기 실적에 중대한 영향 예상",
      "source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001133/clx4242401-8k.htm"
+    },
+    {
+     "key": "earnings",
+     "label": "잠정 실적 공시",
+     "date": "2023-10-04",
+     "date_label": "2023-10-04",
+     "detail": "1분기 순매출 23~28% 감소·희석 EPS -0.75~-0.35달러 전망, 9월 25일 자동 주문 처리 재개",
+     "source_url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001174/clx4249171-ex991.htm"
     }
    ],
    "sources": [
     {
-     "label": "The Clorox Company 8-K (2023-09-18, Item 8.01)",
+     "label": "SEC EDGAR 접수 상세 — 8-K Accession 0001206774-23-000969 (Filing Date 2023-08-14)",
+     "url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423000969/0001206774-23-000969-index.htm",
+     "date": "2023-08-14",
+     "kind": "공식"
+    },
+    {
+     "label": "The Clorox Company 8-K (2023-08-14, Item 8.01) — 무단 활동 최초 공시",
+     "url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423000969/clx4231381-8k.htm",
+     "date": "2023-08-14",
+     "kind": "공식"
+    },
+    {
+     "label": "The Clorox Company 8-K (2023-09-18, Item 8.01) — 업무·재무 영향 후속 공시",
      "url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001133/clx4242401-8k.htm",
      "date": "2023-09-18",
+     "kind": "공식"
+    },
+    {
+     "label": "The Clorox Company 8-K (2023-10-04, Item 2.02)·보도자료 — 1분기 잠정 실적",
+     "url": "https://www.sec.gov/Archives/edgar/data/21076/000120677423001174/clx4249171-ex991.htm",
+     "date": "2023-10-04",
      "kind": "공식"
     }
    ],
    "aliases": [
     "클로락스",
+    "클로록스",
     "Clorox",
     "The Clorox Company"
    ],
@@ -14334,79 +14369,120 @@
    "country": "HK",
    "industry": "항공",
    "case_number": null,
-   "case_number_note": "홍콩거래소 내부정보 공시 건으로 사건번호가 없습니다(2018-10-24).",
+   "case_number_note": "홍콩거래소 내부정보 공시(2018-10-24)와 영국 ICO 과징금 처분(2020-02-10) 건으로 사건번호가 없습니다.",
    "vector_type": "system",
    "headline": "캐세이퍼시픽 승객 940만 명 정보 유출, 여권번호 86만 개 포함",
-   "summary": "캐세이퍼시픽은 2018년 3월 시스템에서 의심 활동을 처음 발견하고 5월 초 승객 정보 무단 접근을 확인해, 10월 24일 승객 최대 940만 명의 정보가 유출됐다고 공시했습니다. 유출 항목은 이름·국적·생년월일·전화·이메일·주소·여권번호·신분증번호·마일리지 번호·탑승 이력 등이며 여권번호 약 86만 개, 홍콩 신분증번호 약 24만 5천 개가 포함됐습니다. 만료 카드 403건과 CVV 없는 카드 27건도 포함됐습니다.",
+   "summary": "캐세이퍼시픽은 2018년 3월 13일 자사 Active Directory 데이터베이스에 대한 무차별 대입 공격으로 의심 활동을 처음 인지하고 외부 보안업체와 조사에 착수했습니다. 영국 ICO 처분서는 시스템에 대한 최초 무단 접근을 2014년 10월 15일, 개인정보에 대한 최초 무단 접근을 2015년 7월 2일로 확인했고, 2018년 5월 초 침해가 확인돼 10월 24일 홍콩거래소에 공시했습니다. 승객 약 940만 명(EEA 233,234명·영국 111,578명)의 이름·국적·생년월일·전화·이메일·주소·여권번호·신분증번호·마일리지 번호·탑승 이력 등이 유출됐고 여권번호 약 86만 개, 홍콩 신분증번호 약 24만 5천 개, 만료 카드 403건과 CVV 없는 카드 27건이 포함됐습니다. ICO는 2020년 2월 10일 데이터보호법(DPA 1998) 제7원칙 위반으로 과징금 50만 파운드를 부과했습니다.",
    "vector": {
-    "label": "정보시스템 무단 접근, 2018년 3월 의심 활동 발견 후 5월 초 침해 확인",
-    "source_url": "https://news.cathaypacific.com/cathay-pacific-announces-data-security-event-affecting-passenger-data",
-    "source_date": "2018-10-24"
+    "label": "정보시스템 무단 접근 — 2014-10-15 최초, 2018-03-13 의심 활동 탐지",
+    "source_url": "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf",
+    "source_date": "2020-02-10"
    },
    "cause": {
-    "label": "원문에 침투 경로 미공개. IT 시스템은 운항 시스템과 분리돼 안전 영향 없음",
-    "source_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2018/1024/ltn20181024758_c.pdf",
-    "source_date": "2018-10-24"
+    "label": "ICO: 개인정보 백업 미암호화(자체 정책 위반), 인터넷 노출 서버의 공개된 취약점 미조치. 공격자는 2017-08-10부터 자격증명 수집 악성코드로 VPN·관리 콘솔에 접근",
+    "source_url": "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf",
+    "source_date": "2020-02-10"
    },
    "impact": {
-    "label": "승객 최대 940만 명. 여권번호 약 86만 개, 홍콩 신분증 약 24만 5천 개, 만료 카드 403건·CVV 없는 카드 27건",
-    "source_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2018/1024/ltn20181024758_c.pdf",
-    "source_date": "2018-10-24"
+    "label": "승객 약 940만 명(EEA 233,234명·영국 111,578명). 여권번호 약 86만 개(EEA 발급 199,714개), 홍콩 신분증 약 24만 5천 개, 만료 카드 403건·CVV 없는 카드 27건",
+    "source_url": "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf",
+    "source_date": "2020-02-10"
    },
    "remediation": {
-    "label": "즉시 격리·조사, 외부 보안업체 투입, 홍콩 경찰·당국 통보, 승객 통지·전용 콜센터 운영",
-    "source_url": "https://news.cathaypacific.com/cathay-pacific-announces-data-security-event-affecting-passenger-data",
-    "source_date": "2018-10-24"
+    "label": "즉시 격리·조사, 외부 보안업체 투입, 홍콩 경찰·당국 통보, 승객 통지·전용 콜센터 운영, 조치로 2018-05-11 개인정보 무단 접근 종료",
+    "source_url": "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf",
+    "source_date": "2020-02-10"
    },
-   "occurred_date": "2018-03",
-   "occurred_precision": "month",
-   "discovered_date": "2018-05",
-   "discovered_precision": "month",
+   "occurred_date": "2014-10-15",
+   "occurred_precision": "day",
+   "discovered_date": "2018-03-13",
+   "discovered_precision": "day",
    "disclosed_date": "2018-10-24",
    "disclosed_precision": "day",
-   "decision_date": null,
-   "decision_precision": "unknown",
+   "decision_date": "2020-02-10",
+   "decision_precision": "day",
    "incident_status": "복구 확인",
-   "incident_status_source_url": "https://news.cathaypacific.com/cathay-pacific-announces-data-security-event-affecting-passenger-data",
-   "incident_status_checked_on": "2026-11-29",
-   "regulatory_status": "미확인",
-   "regulatory_status_source_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2018/1024/ltn20181024758_c.pdf",
-   "penalties": [],
+   "incident_status_source_url": "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf",
+   "incident_status_checked_on": "2026-11-30",
+   "regulatory_status": "결정",
+   "regulatory_status_source_url": "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf",
+   "penalties": [
+    {
+     "kind": "과징금",
+     "currency": "GBP",
+     "amount_min": 500000,
+     "amount_max": 500000,
+     "stage": "결정",
+     "source_url": "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf",
+     "source_date": "2020-02-10",
+     "note": "데이터보호법(DPA 1998) 제7원칙 위반. 2020-03-12까지 자진 납부 시 20% 감액된 40만 파운드"
+    }
+   ],
    "stages": [
     {
      "key": "occurred",
-     "label": "의심 활동 발견",
-     "date": "2018-03",
-     "date_label": "2018년 3월",
-     "detail": "자체 IT 보안 점검 중 정보시스템에서 의심 활동을 처음 발견",
-     "source_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2018/1024/ltn20181024758_c.pdf"
+     "label": "시스템 최초 무단 접근",
+     "date": "2014-10-15",
+     "date_label": "2014-10-15",
+     "detail": "ICO 처분서 기준 시스템에 대한 최초 확인 무단 접근일. 침해는 이날부터 2018년 5월까지 이어짐",
+     "source_url": "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf"
     },
     {
-     "key": "discovered",
-     "label": "무단 접근 확인",
-     "date": "2018-05",
-     "date_label": "2018년 5월 초",
-     "detail": "승객 개인정보 무단 접근을 확인하고 조사·격리에 착수",
-     "source_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2018/1024/ltn20181024758_c.pdf"
+     "key": "accessed",
+     "label": "개인정보 최초 무단 접근",
+     "date": "2015-07-02",
+     "date_label": "2015-07-02",
+     "detail": "ICO 처분서 기준 개인정보에 대한 최초 확인 무단 접근일",
+     "source_url": "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf"
+    },
+    {
+     "key": "detected",
+     "label": "의심 활동 탐지",
+     "date": "2018-03-13",
+     "date_label": "2018-03-13",
+     "detail": "Active Directory 데이터베이스 무차별 대입 공격으로 의심 활동을 처음 인지, 외부 보안업체와 조사 착수",
+     "source_url": "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf"
+    },
+    {
+     "key": "confirmed",
+     "label": "무단 접근 확인·종료",
+     "date": "2018-05-11",
+     "date_label": "2018-05-11",
+     "detail": "2018년 5월 초 승객 개인정보 무단 접근을 확인, 조치로 개인정보 무단 접근은 2018-05-11에 종료",
+     "source_url": "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf"
     },
     {
      "key": "disclosed",
      "label": "공시·승객 통지",
      "date": "2018-10-24",
      "date_label": "2018-10-24",
-     "detail": "홍콩거래소에 내부정보로 공시하고 승객 통지·전용 콜센터를 개설",
-     "source_url": "https://news.cathaypacific.com/cathay-pacific-announces-data-security-event-affecting-passenger-data"
+     "detail": "홍콩거래소에 내부정보로 공시(약 940만 명), 홍콩경찰 통보, 승객 통지·전용 콜센터 개설",
+     "source_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2018/1024/ltn20181024758_c.pdf"
+    },
+    {
+     "key": "decision",
+     "label": "ICO 과징금 처분",
+     "date": "2020-02-10",
+     "date_label": "2020-02-10",
+     "detail": "영국 ICO가 데이터보호법(DPA 1998) 제7원칙 위반으로 과징금 50만 파운드 부과",
+     "source_url": "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf"
     }
    ],
    "sources": [
     {
-     "label": "Cathay Pacific 공지 — 승객 데이터 보안 사건",
+     "label": "ICO Monetary Penalty Notice — Cathay Pacific Airways Limited (2020-02-10, £500,000)",
+     "url": "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf",
+     "date": "2020-02-10",
+     "kind": "공식"
+    },
+    {
+     "label": "Cathay Pacific 공지 — 승객 데이터 보안 사건 (2018-10-24)",
      "url": "https://news.cathaypacific.com/cathay-pacific-announces-data-security-event-affecting-passenger-data",
      "date": "2018-10-24",
      "kind": "공식"
     },
     {
-     "label": "홍콩거래소 내부정보 공시 — Data Breach (2018-10-24)",
+     "label": "홍콩거래소 내부정보 공시 — 資料外洩事件 (2018-10-24)",
      "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2018/1024/ltn20181024758_c.pdf",
      "date": "2018-10-24",
      "kind": "공식"
