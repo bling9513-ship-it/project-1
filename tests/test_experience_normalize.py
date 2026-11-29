@@ -168,8 +168,11 @@ def test_index_html():
     check("경력 미표기 안내", EXPERIENCE_EMPTY_LABEL in src)
     check("경력 그룹 함수", "function xpGroup" in src)
     check("검색 경력 매칭", "matchExperience" in src)
-    check("저장 검색 경력 조건", "experience: selectedExperience" in src)
-    check("경력 상태 변수", "let selectedExperience = 'all';" in src)
+    # 필터는 그룹별 중복 선택(같은 그룹 OR · 그룹 사이 AND) 상태를 공유한다.
+    check("저장 검색 경력 조건", "experience: filterList('experience')" in src)
+    check("경력 상태 변수", "experience: []" in src and "selectedFilters" in src)
+    check("경력 다중 선택 토글", "function filterToggle" in src and "filterToggle(filterType" in src)
+    check("경력 OR 조건", "filterSelected('experience', xpGroup(job.experience))" in src)
 
 
 def test_readme():
