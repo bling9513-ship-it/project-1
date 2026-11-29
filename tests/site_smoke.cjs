@@ -7986,7 +7986,94 @@ async function checkGamePolish(browser, base) {
 }
 
 // ---- 페이지 루프 밖의 추가 검사(게임·레이아웃·미리보기) ----
+async function readIndexLiveState(page) {
+  return page.evaluate(() => {
+    const num = (id) => {
+      const el = document.getElementById(id);
+      return el ? String(el.textContent || '').trim() : null;
+    };
+    const badges = Array.from(document.querySelectorAll('.job-card .badge-dl, .list-item .badge-dl'))
+      .map((el) => String(el.textContent || '').trim());
+    return {
+      cards: document.querySelectorAll('.job-card').length,
+      live: typeof getLiveJobs === 'function' ? getLiveJobs().length : -1,
+      active: num('statActiveCount'),
+      match: num('matchCount'),
+      dueToday: num('statDueToday'),
+      xpNote: num('xpNote'),
+      todayBadges: badges.filter((text) => text.includes('오늘 마감')).length,
+      badges: badges.length,
+    };
+  });
+}
+
+// 자정이 지나면(빌드 기준일과 오늘 KST 날짜가 달라지면) 어제 마감된 공고가 화면에서 사라지는지 확인한다.
+// 2026-11-30 00:05 사용자 지적("채용공고 페이지 왜 마감된 공고 정리 안해?")의 회귀 방지.
+async function checkIndexDeadlineExpiry(browser, base) {
+  const tag = 'index deadline expiry';
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${base}/index.html`, { waitUntil: 'load' });
+    const built = await page.evaluate(() => (typeof BUILD_KST_DATE === 'string' ? BUILD_KST_DATE : ''));
+    assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(built), `${tag}: BUILD_KST_DATE missing (${built})`);
+    const parts = built.split('-').map(Number);
+    const mmdd = `${String(parts[1]).padStart(2, '0')}/${String(parts[2]).padStart(2, '0')}`;
+
+    // 고정 시각으로 판정·라벨 규칙을 직접 확인한다 (빌드일 자정 직후 = 다음 날 00:05 KST)
+    const rules = await page.evaluate(({ buildDate, stamp }) => {
+      const [by, bm, bd] = buildDate.split('-').map(Number);
+      const nextDay = new Date(by, bm - 1, bd + 1, 0, 5);
+      const sameDay = new Date(by, bm - 1, bd, 23, 0);
+      const seen = buildDate + ' 08:07:35 KST';
+      const staleToday = getDeadlineMeta('D-Day (오늘 마감)', seen, 'D-Day (오늘 마감)', nextDay);
+      const staleDate = getDeadlineMeta('D-Day (~ ' + stamp + ' 일)', seen, 'D-Day (~ ' + stamp + ' 일)', nextDay);
+      const rollover = getDeadlineMeta('D-1 (내일 마감)', seen, 'D-1 (내일 마감)', nextDay);
+      const fresh = getDeadlineMeta('D-Day (오늘 마감)', buildDate + ' 08:00:00 KST', 'D-Day (오늘 마감)', sameDay);
+      const always = getDeadlineMeta('상시채용', seen, '상시채용', nextDay);
+      return { staleToday, staleDate, rollover, fresh, always };
+    }, { buildDate: built, stamp: mmdd });
+
+    assert.equal(rules.staleToday.expired, true, `${tag}: 빌드일 'D-Day (오늘 마감)' 가 다음 날에도 남음`);
+    assert.equal(rules.staleDate.expired, true, `${tag}: 빌드일 날짜(~${mmdd}) 공고가 다음 날에도 남음`);
+    assert.equal(rules.rollover.expired, false, `${tag}: 'D-1 (내일 마감)' 이 다음 날에 마감 처리됨`);
+    assert.equal(rules.rollover.daysLeft, 0, `${tag}: 'D-1 (내일 마감)' 남은 일수 ${rules.rollover.daysLeft}`);
+    assert.equal(rules.rollover.label, 'D-Day (오늘 마감)', `${tag}: 라벨 보정 실패 (${rules.rollover.label})`);
+    assert.equal(rules.fresh.expired, false, `${tag}: 당일 'D-Day (오늘 마감)' 가 숨겨짐`);
+    assert.equal(rules.fresh.daysLeft, 0, `${tag}: 당일 남은 일수 ${rules.fresh.daysLeft}`);
+    assert.equal(rules.always.expired, false, `${tag}: 상시채용이 숨겨짐`);
+
+    // 빌드일 23:55 → 00:05로 시계만 진행(새로고침 없이 타이머가 다시 그린다)
+    await page.clock.install({ time: new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 14, 55)) });
+    await page.reload({ waitUntil: 'load' });
+    const before = await readIndexLiveState(page);
+    await page.clock.fastForward(10 * 60 * 1000);
+    const after = await readIndexLiveState(page);
+
+    assert.equal(after.cards, after.live, `${tag}: 화면 카드 수 ${after.cards} ≠ 살아있는 공고 ${after.live}`);
+    assert.equal(parseInt(after.active, 10), after.live, `${tag}: KPI 전체 공고 ${after.active} ≠ ${after.live}`);
+    assert.equal(parseInt(after.match, 10), after.live, `${tag}: 표시 건수 ${after.match} ≠ ${after.live}`);
+    assert.ok(String(after.xpNote || '').startsWith(`전체 ${after.live}건`), `${tag}: 경력 현황 문구 ${after.xpNote}`);
+    assert.ok(after.cards < before.cards, `${tag}: 자정 후에도 카드 수가 줄지 않음 (${before.cards} → ${after.cards})`);
+    assert.equal(after.todayBadges, 0, `${tag}: 자정 후에도 '오늘 마감' 배지 ${after.todayBadges}건`);
+
+    const staleBadges = await page.evaluate((stamp) => {
+      const re = new RegExp('~\\s*' + stamp.replace('/', '\\s*/\\s*'));
+      return Array.from(document.querySelectorAll('.job-card .badge-dl'))
+        .map((el) => String(el.textContent || '').trim())
+        .filter((text) => re.test(text)).length;
+    }, mmdd);
+    assert.equal(staleBadges, 0, `${tag}: 자정 후에도 빌드일(${mmdd}) 마감 배지 ${staleBadges}건`);
+
+    console.log(`${tag} passed (${built} → 다음 날 00:05, ${before.cards} → ${after.cards}건)`);
+  } finally {
+    await page.close();
+    await context.close();
+  }
+}
+
 async function runExtras(browser, base) {
+    await checkIndexDeadlineExpiry(browser, base);
     await checkMissionMobile(browser, base);
     await checkReducedMotion(browser, base);
     const timelineContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });

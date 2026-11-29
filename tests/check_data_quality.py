@@ -13,6 +13,7 @@
        · tests/test_wargame_rotate.py · tests/test_wargame_spread.py
        · tests/test_job_dedup.py · tests/test_job_dedup_active.py · tests/test_location_normalize.py
        · tests/test_experience_normalize.py (경력 정규화·현황 바·경력 필터)
+       · tests/test_deadline_expiry.py (KST 자정 경과·빌드 기준일 불일치 시 마감 공고 정리)
        · tests/test_chart_synthetic.py (차트 추리실 합성 OHLCV·정답·해설 무결성)
        · tests/test_security_reference.py (점검 백과사전 22항목·오픈소스 툴 7·판별 패턴 3·샘플 위생·tools 상호 링크)
        · tests/test_incidents.py (보안사고 42건 근거·날짜 정밀도·처분 단계·검색/연도 접기·수집기 폴백·SVG/표 집계)
@@ -176,6 +177,7 @@ def run_unit_tests():
                "tests/test_wargame_rotate.py", "tests/test_wargame_spread.py",
                "tests/test_job_dedup.py", "tests/test_job_dedup_active.py",
                "tests/test_location_normalize.py", "tests/test_experience_normalize.py",
+               "tests/test_deadline_expiry.py",
                "tests/test_chart_synthetic.py",
                "tests/test_incidents.py",
                "tests/test_outfit_band.py",

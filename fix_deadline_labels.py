@@ -8,6 +8,8 @@
 - 이 스크립트는 그 어긋남을 DB에서 없앤다. 보정 직전 원문은 jobs.deadline_raw 에 남긴다.
 
 보정 규칙 (db_manager.compute_remaining_days / normalize_deadline_label 과 동일한 우선순위)
+0) 남은 일수가 음수(이미 마감)인 행은 건드리지 않는다 — 어제 마감분을 '오늘'로 다시 쓰면 마감이 되살아난다.
+   만료 전환(status=EXPIRED)은 빌드의 mark_expired_jobs 가 담당한다.
 1) 라벨에 실제 날짜(MM/DD)가 있으면 그 날짜를 기준으로 D-N 숫자만 다시 쓴다(날짜 표기는 보존).
 2) 날짜가 없으면 수집일과 오늘의 차이만큼 되돌려 남은 일수를 구하고, 그 날짜를 괄호로 함께 적는다
    ('D-13' → 'D-10 (~ 12/01(화))'). 날짜를 함께 적어야 다음 빌드·수집에서도 숫자가 다시 어긋나지 않는다.
@@ -93,6 +95,11 @@ def main():
         if not dl:
             continue
         days = compute_remaining_days(dl, today, r["last_seen_at"])
+        if days is not None and days < 0:
+            # 이미 마감된 공고를 '오늘'로 다시 쓰면 마감이 되살아나므로(재수집 없는 어제 마감분) 손대지 않는다.
+            # 만료 전환은 빌드의 mark_expired_jobs 가 담당한다.
+            skipped.append((r["company"], dl, "이미 마감", "EXPIRED"))
+            continue
         reason = stale_reason(dl, days)
         if not reason:
             continue
@@ -133,6 +140,8 @@ def main():
         "SELECT company, deadline, last_seen_at FROM jobs WHERE status = 'ACTIVE'"
     ).fetchall():
         days = compute_remaining_days(r["deadline"], today, r["last_seen_at"])
+        if days is not None and days < 0:
+            continue
         reason = stale_reason((r["deadline"] or "").strip(), days)
         if reason:
             left.append((r["company"], r["deadline"], reason))
