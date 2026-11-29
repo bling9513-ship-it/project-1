@@ -7042,7 +7042,7 @@ async function checkIncidents(page, width, base) {
       domestic: cards.filter((c) => c.dataset.region === 'domestic').length,
     };
   });
-  assert.ok(baseState.total >= 125 && baseState.total <= 160, `${tag}: total ${baseState.total}`);
+  assert.ok(baseState.total >= 160 && baseState.total <= 200, `${tag}: total ${baseState.total}`);
   assert.equal(baseState.cards, baseState.total, `${tag}: cards ${baseState.cards}`);
   assert.equal(baseState.details, baseState.total, `${tag}: details ${baseState.details}`);
   assert.equal(baseState.hiddenDetails, baseState.total, `${tag}: detail must start hidden`);
