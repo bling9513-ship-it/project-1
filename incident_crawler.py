@@ -84,7 +84,9 @@ ADVISORY_PATTERN = re.compile(
     r"patch tuesday|security update|vulnerability (?:advisory|notice)|"
     r"CVE-\d{4}-\d{4,}\b|정기\s*점검\s*안내|서비스\s*점검|"
     r"사칭|주의\s*안내|당부|예방조치|캠페인|교육|공모|포럼|간담회|협약|MOU|"
-    r"체계\s*가동|점검지원|실태점검\s*결과|워크숍|컨퍼런스|세미나)", re.I)
+    r"체계\s*가동|점검지원|실태점검\s*결과|워크숍|컨퍼런스|세미나|"
+    r"series\s+[a-c]|pre-series|funding round|raises?\s+\$|appoints|partnership|"
+    r"acquires?|acquisition|webinar|whitepaper|sponsored)", re.I)
 
 # 같은 사건의 후속 공시(정정·추가 공시)를 묶기 위한 표기 정규화
 FOLLOWUP_PATTERN = re.compile(r"(\s*[-–—:]\s*(?:update|정정|추가|후속|amendment).*)$", re.I)
@@ -222,8 +224,8 @@ def merge_items(previous, new_items):
             kept["updated_at"] = new_date
             kept["updates"] = int(kept.get("updates") or 0) + 1
         else:
-            kept["updates"] = int(kept.get("updates") or 0) + 1
-            kept["updated_at"] = max(old_date, new_date) or kept.get("updated_at")
+            # 같은 발행본을 다시 본 경우다. 갱신으로 세지 않는다(최초 공개일만 유지).
+            kept["updates"] = int(kept.get("updates") or 0)
         kept["case_key"] = key
         kept["first_seen_at"] = min(filter(None, [kept.get("first_seen_at"), item.get("first_seen_at")])) \
             if kept.get("first_seen_at") else item.get("first_seen_at")

@@ -1,7 +1,7 @@
 {
  "meta": {
-  "collected_at": "2026-11-29 12:03:13 KST",
-  "last_success_at": "2026-11-29 12:03:13 KST",
+  "collected_at": "2026-11-29 12:21:32 KST",
+  "last_success_at": "2026-11-29 12:21:32 KST",
   "official_success": true,
   "window_days": 45,
   "total": 27,
@@ -15,7 +15,7 @@
     "status": "ok",
     "count": 1,
     "error": null,
-    "checked_at": "2026-11-29 12:02:29 KST"
+    "checked_at": "2026-11-29 12:20:57 KST"
    },
    {
     "id": "ftc",
@@ -24,7 +24,7 @@
     "status": "ok",
     "count": 1,
     "error": null,
-    "checked_at": "2026-11-29 12:02:31 KST"
+    "checked_at": "2026-11-29 12:20:59 KST"
    },
    {
     "id": "sec8k",
@@ -33,7 +33,7 @@
     "status": "empty",
     "count": 0,
     "error": null,
-    "checked_at": "2026-11-29 12:02:31 KST"
+    "checked_at": "2026-11-29 12:20:59 KST"
    },
    {
     "id": "edpb",
@@ -42,7 +42,7 @@
     "status": "ok",
     "count": 7,
     "error": null,
-    "checked_at": "2026-11-29 12:02:32 KST"
+    "checked_at": "2026-11-29 12:21:00 KST"
    },
    {
     "id": "ico",
@@ -51,7 +51,7 @@
     "status": "empty",
     "count": 0,
     "error": null,
-    "checked_at": "2026-11-29 12:02:33 KST"
+    "checked_at": "2026-11-29 12:21:02 KST"
    },
    {
     "id": "thehackernews",
@@ -60,7 +60,7 @@
     "status": "ok",
     "count": 6,
     "error": null,
-    "checked_at": "2026-11-29 12:02:33 KST"
+    "checked_at": "2026-11-29 12:21:02 KST"
    },
    {
     "id": "bleepingcomputer",
@@ -69,7 +69,7 @@
     "status": "ok",
     "count": 6,
     "error": null,
-    "checked_at": "2026-11-29 12:02:33 KST"
+    "checked_at": "2026-11-29 12:21:02 KST"
    },
    {
     "id": "darkreading",
@@ -78,16 +78,15 @@
     "status": "ok",
     "count": 6,
     "error": null,
-    "checked_at": "2026-11-29 12:02:33 KST"
+    "checked_at": "2026-11-29 12:21:02 KST"
    }
   ],
   "ai": {
-   "calls": 1,
-   "cached": 5,
-   "polished": 1,
-   "fallback": 3,
-   "stopped": "HTTP 429",
-   "last_error": "ValueError: empty"
+   "calls": 2,
+   "cached": 6,
+   "polished": 2,
+   "fallback": 1,
+   "stopped": null
   },
   "policy": {
    "official_first": true,
@@ -108,11 +107,10 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://thehackernews.com/2026/11/pcloud-password-manager-hit-by-cyber.html",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "The Hacker News · 2026-11-28 · 언론 보도(원문 확인 필요) — pCloud Password Manager Hit by Cyber Attack Involving Email Address Exposure and Login Attempts",
-   "summary_source": "extract",
-   "updated_at": "2026-11-28"
+   "summary_source": "extract"
   },
   {
    "source_id": "bleepingcomputer",
@@ -125,11 +123,10 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://www.bleepingcomputer.com/news/security/q-dir-and-desktopok-windows-utilities-compromised-to-push-python-rat/",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "BleepingComputer · 2026-11-28 · 언론 보도(원문 확인 필요) — Q-Dir and DesktopOK Windows utilities compromised to push Python RAT",
-   "summary_source": "extract",
-   "updated_at": "2026-11-28"
+   "summary_source": "extract"
   },
   {
    "source_id": "bleepingcomputer",
@@ -142,11 +139,10 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://www.bleepingcomputer.com/news/security/college-board-confirms-data-breach-after-unauthorized-password-changes/",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "BleepingComputer · 2026-11-28 · 언론 보도(원문 확인 필요) — College Board confirms data breach after unauthorized password changes",
-   "summary_source": "extract",
-   "updated_at": "2026-11-28"
+   "summary_source": "extract"
   },
   {
    "source_id": "bleepingcomputer",
@@ -159,11 +155,10 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://www.bleepingcomputer.com/news/security/pcloud-confirms-password-manager-hack-after-suspicious-login-alerts/",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "BleepingComputer · 2026-11-27 · 언론 보도(원문 확인 필요) — pCloud confirms password manager hack after suspicious login alerts",
-   "summary_source": "extract",
-   "updated_at": "2026-11-27"
+   "summary_source": "extract"
   },
   {
    "source_id": "bleepingcomputer",
@@ -176,11 +171,10 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://www.bleepingcomputer.com/news/security/us-air-force-cloud-platform-reportedly-hacked-in-latest-federal-breach/",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "BleepingComputer · 2026-11-27 · 언론 보도(원문 확인 필요) — US Air Force cloud platform reportedly hacked in latest federal breach",
-   "summary_source": "extract",
-   "updated_at": "2026-11-27"
+   "summary_source": "extract"
   },
   {
    "source_id": "thehackernews",
@@ -193,11 +187,10 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://thehackernews.com/2026/11/switzerland-confirms-ai-assisted.html",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "The Hacker News · 2026-11-27 · 언론 보도(원문 확인 필요) — Switzerland Confirms AI-Assisted Cyberattacks Breached Critical Infrastructure Operators",
-   "summary_source": "extract",
-   "updated_at": "2026-11-27"
+   "summary_source": "extract"
   },
   {
    "source_id": "thehackernews",
@@ -210,11 +203,10 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://thehackernews.com/2026/11/suspected-vietnam-linked-hackers-target.html",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "The Hacker News · 2026-11-27 · 언론 보도(원문 확인 필요) — Suspected Vietnam-Linked Hackers Target Southeast Asia in South China Sea Espionage Campaign",
-   "summary_source": "extract",
-   "updated_at": "2026-11-27"
+   "summary_source": "extract"
   },
   {
    "source_id": "bleepingcomputer",
@@ -227,11 +219,10 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://www.bleepingcomputer.com/news/security/sap-confirms-security-incident-after-suspicious-github-activity/",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "BleepingComputer · 2026-11-27 · 언론 보도(원문 확인 필요) — SAP confirms security incident after suspicious GitHub activity",
-   "summary_source": "extract",
-   "updated_at": "2026-11-27"
+   "summary_source": "extract"
   },
   {
    "source_id": "bleepingcomputer",
@@ -244,26 +235,9 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://www.bleepingcomputer.com/news/security/new-boston-scientific-data-breach-exposes-personal-medical-info/",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
-   "summary": "BleepingComputer · 2026-11-27 · 언론 보도(원문 확인 필요) — New Boston Scientific data breach exposes personal, medical info",
-   "summary_source": "extract",
-   "updated_at": "2026-11-27"
-  },
-  {
-   "source_id": "darkreading",
-   "source_label": "Dark Reading",
-   "kind": "news",
-   "title": "Matters.AI Lands India’s Largest Cybersecurity Pre-Series A Round to Fight AI Data Risks",
-   "url": "https://www.darkreading.com/cyber-risk/matters-india-cybersecurity-pre-series-ai-data-risks",
-   "published_at": "2026-11-27",
-   "published_precision": "day",
-   "body_stored": false,
-   "reuse_allowed": false,
-   "case_key": "url:https://www.darkreading.com/cyber-risk/matters-india-cybersecurity-pre-series-ai-data-risks",
-   "first_seen_at": "2026-11-29 12:02:33 KST",
+   "first_seen_at": "2026-11-29 12:21:02 KST",
    "updates": 0,
-   "summary": "Dark Reading · 2026-11-27 · 언론 보도(원문 확인 필요) — Matters.AI Lands India’s Largest Cybersecurity Pre-Series A Round to Fight AI Data Risks",
+   "summary": "BleepingComputer · 2026-11-27 · 언론 보도(원문 확인 필요) — New Boston Scientific data breach exposes personal, medical info",
    "summary_source": "extract"
   },
   {
@@ -277,11 +251,10 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://thehackernews.com/2026/11/hackers-trojanize-official-q-dir-and.html",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "The Hacker News · 2026-11-27 · 언론 보도(원문 확인 필요) — Hackers Trojanize Official Q-Dir and DesktopOK Downloads to Deliver Remote Access Malware",
-   "summary_source": "extract",
-   "updated_at": "2026-11-27"
+   "summary_source": "extract"
   },
   {
    "source_id": "thehackernews",
@@ -294,11 +267,10 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://thehackernews.com/2026/11/most-wanted-phishing-kits-and.html",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "The Hacker News · 2026-11-26 · 언론 보도(원문 확인 필요) — Most Wanted: The Phishing Kits and Techniques Getting Past Security Controls",
-   "summary_source": "extract",
-   "updated_at": "2026-11-26"
+   "summary_source": "extract"
   },
   {
    "source_id": "darkreading",
@@ -311,7 +283,7 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://www.darkreading.com/cyberattacks-data-breaches/cyprus-espionage-target-iranian-hackers",
-   "first_seen_at": "2026-11-29 12:02:33 KST",
+   "first_seen_at": "2026-11-29 12:21:02 KST",
    "updates": 0,
    "summary": "Dark Reading · 2026-11-26 · 언론 보도(원문 확인 필요) — Cyprus Becomes Espionage Target for Iranian Hackers",
    "summary_source": "extract"
@@ -327,11 +299,10 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://thehackernews.com/2026/11/1password-hacked-customer-data-and.html",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "The Hacker News · 2026-11-26 · 언론 보도(원문 확인 필요) — 1Password Hacked, Customer Data and Source Code Stolen in GitHub Account Breach",
-   "summary_source": "extract",
-   "updated_at": "2026-11-26"
+   "summary_source": "extract"
   },
   {
    "source_id": "darkreading",
@@ -344,7 +315,7 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://www.darkreading.com/cyberattacks-data-breaches/latin-america-cyberattacks-ports-pipelines-manufacturing",
-   "first_seen_at": "2026-11-29 12:02:33 KST",
+   "first_seen_at": "2026-11-29 12:21:02 KST",
    "updates": 0,
    "summary": "Dark Reading · 2026-11-25 · 언론 보도(원문 확인 필요) — Latin America Sees Cyberattacks on Ports, Pipelines & Manufacturing",
    "summary_source": "extract"
@@ -360,7 +331,7 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://www.darkreading.com/cybersecurity-operations/cyber-insurers-see-new-ai-divide",
-   "first_seen_at": "2026-11-29 12:02:33 KST",
+   "first_seen_at": "2026-11-29 12:21:02 KST",
    "updates": 0,
    "summary": "Dark Reading · 2026-11-25 · 언론 보도(원문 확인 필요) — Cyber Insurers See New Divide: AI Defense 'Haves' & 'Have Nots'",
    "summary_source": "extract"
@@ -376,7 +347,7 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://www.darkreading.com/cyber-risk/ai-is-exposing-problems-security-has-lived-with-for-years",
-   "first_seen_at": "2026-11-29 12:02:33 KST",
+   "first_seen_at": "2026-11-29 12:21:02 KST",
    "updates": 0,
    "summary": "Dark Reading · 2026-11-25 · 언론 보도(원문 확인 필요) — AI Is Exposing Problems Security Has Lived With for Years",
    "summary_source": "extract"
@@ -392,9 +363,25 @@
    "body_stored": false,
    "reuse_allowed": false,
    "case_key": "url:https://www.darkreading.com/vulnerabilities-threats/chasing-holy-grail-hacking",
-   "first_seen_at": "2026-11-29 12:02:33 KST",
+   "first_seen_at": "2026-11-29 12:21:02 KST",
    "updates": 0,
    "summary": "Dark Reading · 2026-11-24 · 언론 보도(원문 확인 필요) — What Chasing the Holy Grail of Hacking Was Like",
+   "summary_source": "extract"
+  },
+  {
+   "source_id": "darkreading",
+   "source_label": "Dark Reading",
+   "kind": "news",
+   "title": "Satellites Have a Ground-Level Cybersecurity Problem",
+   "url": "https://www.darkreading.com/cyber-risk/satellites-ground-level-cybersecurity-problem",
+   "published_at": "2026-11-24",
+   "published_precision": "day",
+   "body_stored": false,
+   "reuse_allowed": false,
+   "case_key": "url:https://www.darkreading.com/cyber-risk/satellites-ground-level-cybersecurity-problem",
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
+   "summary": "Dark Reading · 2026-11-24 · 언론 보도(원문 확인 필요) — Satellites Have a Ground-Level Cybersecurity Problem",
    "summary_source": "extract"
   },
   {
@@ -406,11 +393,10 @@
    "published_at": "2026-11-23",
    "published_precision": "day",
    "case_key": "official:pipc:개인정보위, 한전 개인정보 유출사고 조사 착수",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "개인정보보호위원회가 한전 개인정보 유출사고 조사에 착수했다.",
-   "summary_source": "ai-cache",
-   "updated_at": "2026-11-23"
+   "summary_source": "ai-cache"
   },
   {
    "source_id": "edpb",
@@ -421,11 +407,10 @@
    "published_at": "2026-11-19",
    "published_precision": "day",
    "case_key": "official:edpb:the norwegian data protection authority fines social garden ",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
-   "summary": "유럽 개인정보보호위원회(EDPB) 뉴스 · 2026-11-19 · 공식 공시 — The Norwegian Data Protection Authority fines Social Garden AS for publishing personal data without a lawful basis",
-   "summary_source": "extract",
-   "updated_at": "2026-11-19"
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
+   "summary": "노르웨이 개인정보보호청이 법적 근거 없이 개인정보를 공개한 Social Garden AS에 과징금을 부과했다.",
+   "summary_source": "ai"
   },
   {
    "source_id": "edpb",
@@ -436,11 +421,10 @@
    "published_at": "2026-11-19",
    "published_precision": "day",
    "case_key": "official:edpb:norwegian dpa fines private individual for credit check and ",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "노르웨이 DPA가 적법 근거 없는 신용조회와 개인정보 공개로 개인에게 과징금을 부과했다.",
-   "summary_source": "ai",
-   "updated_at": "2026-11-19"
+   "summary_source": "ai-cache"
   },
   {
    "source_id": "edpb",
@@ -451,11 +435,10 @@
    "published_at": "2026-11-18",
    "published_precision": "day",
    "case_key": "official:edpb:italian dpa fines radiology centre and it provider a combine",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "이탈리아 DPA가 환자 건강 데이터 노출로 방사선 센터와 IT 제공업체에 총 2만8천 유로 벌금을 부과했다.",
-   "summary_source": "ai-cache",
-   "updated_at": "2026-11-18"
+   "summary_source": "ai-cache"
   },
   {
    "source_id": "edpb",
@@ -466,11 +449,10 @@
    "published_at": "2026-11-18",
    "published_precision": "day",
    "case_key": "official:edpb:italian dpa fines a company eur 25 500 over employee access ",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "이탈리아 개인정보보호감독기관이 직원 접근권과 회사 이메일 계정 문제로 기업에 2만5500유로를 과징금으로 부과했다.",
-   "summary_source": "ai-cache",
-   "updated_at": "2026-11-18"
+   "summary_source": "ai-cache"
   },
   {
    "source_id": "edpb",
@@ -481,11 +463,10 @@
    "published_at": "2026-11-18",
    "published_precision": "day",
    "case_key": "official:edpb:italian dpa fines meta eur 805 million for unlawful access t",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "이탈리아 DPA가 메타에 페이스북 사용자 사진 갤러리 불법 접근으로 8억500만 유로 과징금을 부과했다.",
-   "summary_source": "ai-cache",
-   "updated_at": "2026-11-18"
+   "summary_source": "ai-cache"
   },
   {
    "source_id": "edpb",
@@ -496,11 +477,10 @@
    "published_at": "2026-11-18",
    "published_precision": "day",
    "case_key": "official:edpb:italian dpa fines business school eur 8 000 for unlawful tel",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "이탈리아 DPA가 비즈니스 스쿨의 불법 텔레마케팅과 정보주체 요청 처리 실패로 8,000유로를 부과했다.",
-   "summary_source": "ai-cache",
-   "updated_at": "2026-11-18"
+   "summary_source": "ai-cache"
   },
   {
    "source_id": "edpb",
@@ -511,11 +491,10 @@
    "published_at": "2026-11-17",
    "published_precision": "day",
    "case_key": "official:edpb:irish data protection commission fines mtch eur 11 million f",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
-   "summary": "유럽 개인정보보호위원회(EDPB) 뉴스 · 2026-11-17 · 공식 공시 — Irish Data Protection Commission fines MTCH EUR 11 million following Inquiry into Tinder users’ personal data requests",
-   "summary_source": "extract",
-   "updated_at": "2026-11-17"
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
+   "summary": "아일랜드 데이터보호위원회가 틴더 이용자 개인정보 요청 조사 후 MTCH에 1,100만 유로 과징금을 부과했다.",
+   "summary_source": "ai"
   },
   {
    "source_id": "ftc",
@@ -526,11 +505,10 @@
    "published_at": "2026-11-10",
    "published_precision": "day",
    "case_key": "official:ftc:five states join ftc lawsuit alleging hims and hers engaged ",
-   "first_seen_at": "2026-11-29 11:36:44 KST",
-   "updates": 5,
+   "first_seen_at": "2026-11-29 12:21:02 KST",
+   "updates": 0,
    "summary": "미국 FTC 보도자료 · 2026-11-10 · 공식 공시 — Five States Join FTC Lawsuit Alleging Hims and Hers Engaged in Deceptive and Unlawful Privacy Practices",
-   "summary_source": "extract",
-   "updated_at": "2026-11-10"
+   "summary_source": "extract"
   }
  ]
 }
