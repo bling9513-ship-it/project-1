@@ -309,7 +309,7 @@ def render_detail(inc):
         ("처분 결정", e(fmt_date(inc.get("decision_date"), inc.get("decision_precision", "unknown")))),
         ("지역·업종", e("%s · %s" % (REGION_LABEL.get(inc["region"], inc["region"]), inc["industry"]))),
     ]
-    out = ['<article class="inc-detail" id="incident-%s" data-incident="%s">' % (e(inc["incident_id"]), e(inc["incident_id"]))]
+    out = ['<article class="inc-detail" id="incident-%s" data-incident="%s" hidden>' % (e(inc["incident_id"]), e(inc["incident_id"]))]
     out.append('<header class="inc-detail-head">')
     out.append('<p class="inc-detail-org">%s</p>' % e(inc["org"]))
     out.append('<h2 class="inc-detail-title">%s</h2>' % e(inc["headline"]))
@@ -893,6 +893,34 @@ CSS = """
 JS = """
 (function () {
   'use strict';
+
+  /* ---------- 테마(다른 페이지와 같은 secjobs-theme 키) ---------- */
+  (function initTheme() {
+    var toggle = document.getElementById('themeToggle');
+    var moon = document.getElementById('moonIcon');
+    var sun = document.getElementById('sunIcon');
+    function setTheme(dark) {
+      if (dark) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        if (moon) moon.style.display = 'none';
+        if (sun) sun.style.display = 'block';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        if (moon) moon.style.display = 'block';
+        if (sun) sun.style.display = 'none';
+      }
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('secjobs-theme'); } catch (e) {}
+    setTheme(saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches));
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        setTheme(!dark);
+        try { localStorage.setItem('secjobs-theme', dark ? 'light' : 'dark'); } catch (e) {}
+      });
+    }
+  })();
 
   var cards = Array.prototype.slice.call(document.querySelectorAll('.inc-card'));
   var years = Array.prototype.slice.call(document.querySelectorAll('.inc-year'));
