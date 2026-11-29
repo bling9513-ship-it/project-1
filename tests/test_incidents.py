@@ -98,6 +98,13 @@ def validate_incident(inc, meta):
           inc.get("incident_status"))
     check("%s 규제 상태" % iid, inc.get("regulatory_status") in set(meta["regulatory_statuses"]),
           inc.get("regulatory_status"))
+    evidence = inc.get("evidence_level") or "official"
+    check("%s 근거 수준 값" % iid, evidence in ("official", "press_unconfirmed"), evidence)
+    if evidence == "press_unconfirmed":
+        check("%s 확인 전 보도 설명" % iid, bool(str(inc.get("evidence_note") or "").strip()))
+        check("%s 확인 전 보도는 공식 근거 없음" % iid,
+              bool(inc.get("sources")) and all(s.get("kind") == "언론" for s in inc["sources"]),
+              [s.get("kind") for s in inc.get("sources") or []])
 
     now = datetime.now(KST).date()
     for field, precision_field in (("occurred_date", "occurred_precision"),
@@ -632,9 +639,8 @@ def check_page():
     categories = bih.categories_of(data["meta"])
     counts = bih.category_counts(incidents, categories)
     check("분류 지표(침해사고·규제 사례)",
-          '침해사고 <strong>%d</strong>건 · 규제·위반 사례 <strong>%d</strong>건'
-          % (counts["breach"], counts["regulatory"]) in src,
-            "%s / %s" % (counts.get("breach"), counts.get("regulatory")))
+          bih.category_stats_text(incidents) in src,
+          bih.category_stats_text(incidents))
     unknown_years = sum(1 for i in incidents if not (i.get("occurred_date") or ""))
     if unknown_years:
         check("연도 미확인 필터 칩", 'data-group="year" data-value="0000"' in src)
@@ -947,12 +953,126 @@ def check_expansion_1129():
           sum(1 for i in data["incidents"] if not i.get("occurred_date")))
 
 
+def check_evidence_levels():
+    """근거 수준 표기 회귀 검사(2026-11-29 ChatGPT 지적 2건).
+
+    ① 미 공군 Cloud One: 공식 확인 전인 언론 보도임을 카드·상세에 표시하고
+       상단의 확인된 침해 통계와 따로 센다.
+    ② 스위스 NCSC: 공지 원문에 없는 ‘5건’·‘핵심기반시설 3곳’ 수치를 공지 근거로 쓰지 않고
+       수치별 출처(공지 원문 / SRF 인터뷰를 인용한 THN 보도)를 문장에서 분리한다.
+    """
+    data = load("incidents_data.json")
+    by_id = {i["incident_id"]: i for i in data["incidents"]}
+    incidents = data["incidents"]
+
+    # ① Cloud One — 공식 확인 전 보도
+    cloud = by_id.get("usaf-cloud-one-2026")
+    check("Cloud One 수록", cloud is not None)
+    if cloud:
+        check("Cloud One 근거 수준 press_unconfirmed",
+              cloud.get("evidence_level") == "press_unconfirmed", cloud.get("evidence_level"))
+        note = cloud.get("evidence_note") or ""
+        check("Cloud One 확인 전 설명", "논평" in note and "공식 확인" in note, note)
+        check("Cloud One 공식 근거 없음",
+              all(s.get("kind") == "언론" for s in cloud.get("sources") or []),
+              [(s.get("kind"), s.get("label")) for s in cloud.get("sources") or []])
+        check("Cloud One 사고 상태 미확인", cloud.get("incident_status") == "미확인",
+              cloud.get("incident_status"))
+        check("Cloud One 요약이 보도 단계임을 밝힘", "공식 확인 전인 언론 보도 단계" in (cloud.get("summary") or ""),
+              (cloud.get("summary") or "")[-80:])
+        check("Cloud One 영향 블록 보도 기준",
+              (cloud.get("impact") or {}).get("label", "").startswith("언론 보도 기준"),
+              (cloud.get("impact") or {}).get("label"))
+
+    # 공식 원문 없이 보도만 있는 8건: 7건은 기관·기업 자체 공지·신고를 보도한 건이고
+    # Cloud One만 기관이 논평을 거부한 확인 전 단계다(24건 확충분 점검 결과).
+    press_only = {i["incident_id"] for i in incidents
+                  if i.get("sources") and all(s.get("kind") == "언론" for s in i["sources"])}
+    unconfirmed = {i["incident_id"] for i in incidents if bih.is_unconfirmed_report(i)}
+    check("확인 전 표기는 Cloud One 1건", unconfirmed == {"usaf-cloud-one-2026"}, unconfirmed)
+    check("보도만 있는 건 목록", press_only == {"samsung-securities-2026", "danawa-2026", "pcloud-pass-2026",
+                                                "usaf-cloud-one-2026", "coem-payments-2026", "yes24-2025",
+                                                "cdk-global-2024", "dell-2024"}, sorted(press_only))
+
+    # ② 스위스 NCSC — 공지 원문과 보도 수치의 분리
+    swiss = by_id.get("switzerland-agentic-2026")
+    check("스위스 NCSC 수록", swiss is not None)
+    if swiss:
+        summary = swiss.get("summary") or ""
+        check("스위스 요약은 공지 기준 최소 2개 분야", "최소 2개 분야" in summary, summary[:80])
+        check("스위스 요약 수치 출처 분리",
+              "언론 보도(The Hacker News, 2026-11-27)" in summary, summary[:200])
+        check("스위스 요약 5건은 보도 뒤에 나옴",
+              -1 < summary.find("언론 보도(The Hacker News, 2026-11-27)") < summary.find("5건"),
+              summary.find("5건"))
+        check("스위스 요약 건수 기준 차이 명시",
+              "건수 기준이 달라진 이유" in summary, summary[-120:])
+        impact = swiss.get("impact") or {}
+        check("스위스 영향 블록 보도 기준",
+              impact.get("label", "").startswith("언론 보도") and "thehackernews.com" in (impact.get("source_url") or ""),
+              (impact.get("label", "")[:40], impact.get("source_url")))
+        for st in swiss.get("stages") or []:
+            official = "bacs.admin.ch" in (st.get("source_url") or "")
+            check("스위스 공식 단계에 보도 수치 없음: %s" % st.get("label"),
+                  not (official and "5건" in (st.get("detail") or "")), st.get("detail"))
+        check("스위스 수치 출처 설명(SRF)", "SRF" in (swiss.get("source_note") or ""),
+              (swiss.get("source_note") or "")[:60])
+        check("스위스 5건 공지에 없음 설명", "공지 원문에 없는 값" in (swiss.get("source_note") or ""),
+              (swiss.get("source_note") or "")[:80])
+
+    # 페이지 반영
+    path = os.path.join(BASE_DIR, "incidents.html")
+    if not os.path.exists(path):
+        return
+    src = open(path, encoding="utf-8").read()
+    breach = sum(1 for i in incidents if bih.category_key(i) == "breach")
+    regulatory = sum(1 for i in incidents if bih.category_key(i) == "regulatory")
+    check("상단 요약에서 확인 전 보도 분리",
+          "<strong>%d</strong>건 · 언론 보도(공식 확인 전) <strong>1</strong>건 · 규제·위반 사례 <strong>%d</strong>건"
+          % (breach - 1, regulatory) in src,
+          bih.category_stats_text(incidents))
+    check("상단 요약 보충 설명", "분류 필터의 ‘침해사고’ 칩은 보도 단계 1건을 포함한 %d건" % breach in src,
+          "보충 설명 없음")
+    check("푸터 확인 전 분리", "공식 확인 침해사고 %d건 · 언론 보도(공식 확인 전) 1건 · 규제·위반 사례 %d건"
+          % (breach - 1, regulatory) in src)
+    check("확인 전 배지 스타일", ".inc-badge.is-ev-unconfirmed" in src)
+
+    card = re.search(r'<button type="button" class="inc-card" data-incident="usaf-cloud-one-2026".*?</button>',
+                     src, re.S)
+    card_html = card.group(0) if card else ""
+    check("Cloud One 카드 존재", bool(card_html))
+    check("Cloud One 카드 근거 속성", 'data-evidence="press_unconfirmed"' in card_html, card_html[:400])
+    check("Cloud One 카드 배지", "언론 보도 · 공식 확인 전" in card_html, card_html[:600])
+
+    detail = re.search(r'<article class="inc-detail" id="incident-usaf-cloud-one-2026".*?</article>', src, re.S)
+    detail_html = detail.group(0) if detail else ""
+    check("Cloud One 상세 존재", bool(detail_html))
+    check("Cloud One 상세 배지", "언론 보도 · 공식 확인 전" in detail_html)
+    check("Cloud One 상세 확인 전 설명", "공식 확인이 없는 보도 단계" in detail_html,
+          detail_html[:600])
+
+    other = re.search(r'<button type="button" class="inc-card" data-incident="switzerland-agentic-2026".*?</button>',
+                      src, re.S)
+    other_html = other.group(0) if other else ""
+    check("확인된 사건에는 확인 전 배지 없음", "언론 보도 · 공식 확인 전" not in other_html, other_html[:400])
+    check("확인 전 배지 수 1", src.count("언론 보도 · 공식 확인 전") == 2,
+          src.count("언론 보도 · 공식 확인 전"))
+
+    swiss_detail = re.search(r'<article class="inc-detail" id="incident-switzerland-agentic-2026".*?</article>',
+                             src, re.S)
+    swiss_html = swiss_detail.group(0) if swiss_detail else ""
+    check("스위스 상세 수치 출처 설명", "SRF" in swiss_html and "공지 원문에 없는 값" in swiss_html,
+          swiss_html[:300])
+    check("스위스 상세 5건 보도 표기", "The Hacker News" in swiss_html)
+
+
 def main():
     check_data()
     check_source_corrections()
     check_2026_additions()
     check_west_pharma_filing_date()
     check_expansion_1129()
+    check_evidence_levels()
     check_formatters()
     check_page()
     check_crawler()
