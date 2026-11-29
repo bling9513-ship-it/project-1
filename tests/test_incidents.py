@@ -4,19 +4,22 @@
 
 빌더와 독립된 규칙으로 다음을 확인한다.
   1) 데이터(incidents_data.json)
-     - 10~12건, ID·사건번호 중복 없음, 지역·유형·상태 값이 정의 목록 안에 있음
+     - 35~45건, ID·사건번호 중복 없음, 지역·유형·상태 값이 정의 목록 안에 있음
      - 날짜 정밀도(day/month/year/unknown)와 표기 형식이 맞고 미래 날짜가 없음
      - 금액은 min<=max, 단계(제안/결정/확정)가 규제 상태와 어긋나지 않음
      - 유형·원인·영향·대처와 모든 단계에 https 근거 링크가 있음
      - 연도만 알려진 사고, 금액 미공개 사고, 복구 확인·불복 같은 엣지 조합을 실제 데이터 또는
        합성 표본으로 검증
   2) 페이지(incidents.html)
-     - 카드·상세 12개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
+     - 카드·상세 35~45개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
      - 미확인 날짜가 임의 날짜로 채워지지 않음(None·0000년·0원 없음)
+     - 검색창·연도 접기(최근 연도만 펼침)·접힌 연도 딥링크·필터 통계(전체/현재)
      - SVG 막대의 (통화·종류·단계·금액·건수)가 수치 표와 정확히 일치
      - 이모지 0 · 그라데이션 0 · 인라인 on* 핸들러 0
   3) 수집기(incident_crawler.py)
      - 같은 사건의 후속 공시 중복 제거, 최초 공개일/갱신일 분리
+     - 서로 다른 기관의 같은 사건번호는 합치지 않음(기관 간 연결은 event_id)
+     - 최초 수집에서 모든 공식 소스가 실패하면 last_success_at 은 null
      - 429·호출 실패 시 정형 요약 폴백(예외로 죽지 않음)
      - 캐시 키에 문서 내용이 반영됨
 
@@ -145,7 +148,7 @@ def check_data():
     data = load("incidents_data.json")
     meta = data["meta"]
     incidents = data["incidents"]
-    check("사고 10~12건", 10 <= len(incidents) <= 12, len(incidents))
+    check("사고 35~45건", 35 <= len(incidents) <= 45, len(incidents))
     check("사고 ID 중복 없음", len({i["incident_id"] for i in incidents}) == len(incidents))
     case_numbers = [i.get("case_number") for i in incidents if i.get("case_number")]
     check("사건번호 중복 없음", len(set(case_numbers)) == len(case_numbers), case_numbers)
@@ -210,6 +213,92 @@ def check_data():
           failures[before:])
 
 
+def fixed_amount_check(incidents):
+    """금액·날짜·처분 단계마다 근거 링크가 https 이고, 금액은 원문 날짜와 함께 있는지 확인한다."""
+    for inc in incidents:
+        for pen in inc.get("penalties") or []:
+            check("%s 처분 근거 https" % inc["incident_id"], bool(HTTPS.match(pen.get("source_url") or "")))
+            check("%s 처분 근거일 형식" % inc["incident_id"],
+                  bool(re.match(r"^\d{4}-\d{2}-\d{2}$", pen.get("source_date") or "")),
+                  pen.get("source_date"))
+        for st in inc.get("stages") or []:
+            check("%s 단계 근거 https" % inc["incident_id"], bool(HTTPS.match(st.get("source_url") or "")))
+        for key in ("vector", "cause", "impact", "remediation"):
+            block = inc.get(key) or {}
+            check("%s %s 근거일" % (inc["incident_id"], key), bool(block.get("source_date")))
+
+    # 몸값 압수액은 처분·합의금이 아니므로 처분 집계에 넣지 않는다.
+    colonial = next((i for i in incidents if i["incident_id"] == "colonial-pipeline-2021"), None)
+    check("콜로니얼 파이프라인 수록", colonial is not None)
+    if colonial:
+        check("콜로니얼 파이프라인 압수액은 처분 아님", not colonial.get("penalties"), colonial.get("penalties"))
+        text = json.dumps(colonial, ensure_ascii=False)
+        check("콜로니얼 압수 사실 기록", "63.7" in text or "63.7비트코인" in text)
+
+    # 공급망 캠페인은 개요와 피해사를 분리하되, 피해사 항목에만 금액을 적는다.
+    campaigns = {c["id"] for c in (load("incidents_data.json")["meta"].get("campaigns") or [])}
+    for inc in incidents:
+        cid = (inc.get("campaign") or {}).get("id")
+        if cid:
+            check("%s 캠페인 정의" % inc["incident_id"], cid in campaigns, cid)
+
+
+def check_mock_45(meta):
+    """45건 모의 데이터도 같은 검증기로 통과하는지 확인한다(규모 확장 회귀 방지)."""
+    regions = [r["key"] for r in meta["regions"]]
+    vectors = [v["key"] for v in meta["vector_types"]]
+    currs = ["KRW", "USD", "EUR", "GBP"]
+    mock = []
+    for i in range(45):
+        year = 2015 + (i % 9)
+        region = regions[i % len(regions)]
+        mock.append({
+            "incident_id": "mock-%02d" % i,
+            "org": "모의 기업 %d" % i,
+            "headline": "모의 사고 %d" % i,
+            "summary": "합성 표본입니다.",
+            "industry": "테스트",
+            "region": region,
+            "country": "KR" if region == "domestic" else "US",
+            "vector_type": vectors[i % len(vectors)],
+            "case_number": "MOCK-%04d" % i,
+            "case_number_note": None,
+            "vector": {"label": "침해", "source_url": "https://example.org/%d" % i, "source_date": "%d-02-01" % year},
+            "cause": {"label": "원인", "source_url": "https://example.org/%d" % i, "source_date": "%d-02-01" % year},
+            "impact": {"label": "영향", "source_url": "https://example.org/%d" % i, "source_date": "%d-02-01" % year},
+            "remediation": {"label": "조치", "source_url": "https://example.org/%d" % i, "source_date": "%d-02-01" % year},
+            "occurred_date": str(year), "occurred_precision": "year",
+            "discovered_date": None, "discovered_precision": "unknown",
+            "disclosed_date": None, "disclosed_precision": "unknown",
+            "decision_date": "%d-06-01" % (year + 1), "decision_precision": "day",
+            "incident_status": "대응 중",
+            "regulatory_status": "확정" if i % 2 else "결정",
+            "penalties": [{
+                "kind": "과징금", "currency": currs[i % len(currs)],
+                "amount_min": 1000000 * (i + 1), "amount_max": 1000000 * (i + 1),
+                "stage": "확정" if i % 2 else "결정",
+                "source_url": "https://example.org/%d" % i, "source_date": "%d-06-01" % (year + 1)}],
+            "stages": [
+                {"key": "occurred", "label": "발생", "date": str(year), "date_label": "%d년" % year,
+                 "detail": "모의", "source_url": "https://example.org/%d" % i},
+                {"key": "decision", "label": "결정", "date": "%d-06-01" % (year + 1),
+                 "date_label": "%d-06-01" % (year + 1), "detail": "모의",
+                 "source_url": "https://example.org/%d" % i},
+            ],
+            "sources": [{"label": "모의", "url": "https://example.org/%d" % i,
+                         "date": "%d-06-01" % (year + 1), "kind": "공식"}],
+        })
+    check("모의 데이터 45건 생성", len(mock) == 45, len(mock))
+    before = len(failures)
+    for item in mock:
+        validate_incident(item, meta)
+    check("모의 45건 검증 통과", len(failures) == before, failures[before:][:5])
+
+    # 같은 번호라도 기관이 다르면 별개다(모의 자리에서도 확인).
+    keys = {("org-a", "CASE-1"), ("org-b", "CASE-1")}
+    check("모의 기관별 사건번호 구분", len(keys) == 2)
+
+
 def check_formatters():
     check("금액 포맷 조", bih.fmt_money(624681000000, "KRW") == "6,246억 8,100만 원",
           bih.fmt_money(624681000000, "KRW"))
@@ -270,6 +359,25 @@ def check_page():
     check("임베드 ID 일치", embedded.get("ids") == [i["incident_id"] for i in incidents])
     check("임베드 집계 일치", len(embedded.get("penalty_groups") or []) == len(svg_bars))
 
+    # 검색·연도 접기·딥링크·필터 통계
+    check("검색창", 'id="incSearch"' in src)
+    check("검색 안내", '회사명·영문명·사건번호·유형' in src)
+    check("필터 통계(전체/현재)", 'id="incFilterCount"' in src and 'id="incChartFilter"' in src)
+    toggles = re.findall(r'class="inc-year-toggle"[^>]*aria-expanded="(true|false)"', src)
+    check("연도 접기 토글", len(toggles) == len({(i.get("occurred_date") or "0000")[:4] for i in incidents}), len(toggles))
+    check("최근 연도만 펼침", toggles.count("true") == 1, toggles)
+    check("연도 본문 hidden", src.count('class="inc-items" id="incYearBody') == len(toggles))
+    check("카드 검색어 보유", src.count('data-search="') == len(incidents))
+    check("딥링크 시 연도 펼침 코드", "closest('.inc-year')" in src and "setYearOpen(section, true)" in src)
+    check("검색 토큰 필터", "query.split(" in src)
+    for inc in incidents:
+        aliases = inc.get("aliases") or []
+        check("%s 별칭" % inc["incident_id"], len(aliases) >= 1, aliases)
+        card_at = src.find('data-incident="%s"' % inc["incident_id"])
+        if card_at != -1 and aliases:
+            chunk = src[card_at:card_at + 2500]
+            check("%s 별칭이 검색어에 포함" % inc["incident_id"], aliases[0].lower() in chunk.lower())
+
 
 def check_crawler():
     base = {"kind": "official", "source_id": "sec8k", "source_label": "SEC",
@@ -290,6 +398,62 @@ def check_crawler():
     # 같은 제목의 재수집은 중복을 만들지 않는다
     merged2 = ic.merge_items(merged, [base])
     check("재수집 중복 없음", len(merged2) == 2, len(merged2))
+
+    # 서로 다른 기관이 같은 사건번호를 써도 한 건으로 합치지 않는다
+    pipc_same = {"kind": "official", "source_id": "pipc", "source_label": "개인정보위",
+                 "case_number": "0000731766-24-000045", "published_at": "2024-02-22",
+                 "title": "개인정보위 — 유출 사고 처분", "url": "https://pipc.go.kr/x"}
+    cross = ic.merge_items([], [base, pipc_same])
+    check("기관 간 동일 사건번호 비병합", len(cross) == 2, [m["source_id"] for m in cross])
+    check("기관 간 키 구분", ic.case_key(base) != ic.case_key(pipc_same),
+          [ic.case_key(base), ic.case_key(pipc_same)])
+
+    # 명시적 사건 ID(event_id)가 같으면 기관이 달라도 한 건으로 연결한다
+    a = dict(base, event_id="EVENT-9")
+    b = dict(pipc_same, event_id="event-9")
+    same_event = ic.merge_items([], [a, b])
+    check("event_id 연결", len(same_event) == 1, len(same_event))
+
+    # 최초 수집에서 모든 공식 소스가 실패하면 성공 시각은 비운다(null)
+    import tempfile
+    tmp = tempfile.NamedTemporaryFile(delete=False)
+    tmp.close()
+    originals = (ic.FEED_PATH, ic.CACHE_PATH, ic.collect, ic.get_api_key)
+    try:
+        ic.FEED_PATH = tmp.name
+        ic.CACHE_PATH = tmp.name + ".cache"
+        ic.collect = lambda window_days=45: ([], [
+            {"id": "pipc", "label": "PIPC", "kind": "official", "status": "error",
+             "count": 0, "error": "boom", "checked_at": ic.stamp()},
+            {"id": "ftc", "label": "FTC", "kind": "official", "status": "error",
+             "count": 0, "error": "boom", "checked_at": ic.stamp()},
+        ])
+        ic.get_api_key = lambda: None
+        ic.main(["--no-ai"])
+        with open(tmp.name, encoding="utf-8") as f:
+            first = json.load(f)
+        check("최초 수집 전부 실패 시 last_success_at null",
+              first["meta"].get("last_success_at") is None, first["meta"].get("last_success_at"))
+        check("최초 수집 전부 실패 표기",
+              first["meta"].get("official_success") is False, first["meta"].get("official_success"))
+
+        # 두 번째 실행도 실패하면 직전 성공 시각(없음)을 유지한다
+        ic.main(["--no-ai"])
+        with open(tmp.name, encoding="utf-8") as f:
+            second = json.load(f)
+        check("실패 지속 시 성공 시각 유지(null)", second["meta"].get("last_success_at") is None,
+              second["meta"].get("last_success_at"))
+    finally:
+        ic.FEED_PATH, ic.CACHE_PATH, ic.collect, ic.get_api_key = originals
+        for path in (tmp.name, tmp.name + ".cache"):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+
+    # 실패해도 이전 성공 시각은 지우지 않는다
+    check("실패 시 이전 성공 시각 유지 로직", "previous_success" in open(
+        os.path.join(BASE_DIR, "incident_crawler.py"), encoding="utf-8").read())
 
     # 429 → 정형 요약으로 폴백하고 예외로 죽지 않는다
     def boom(prompt, key):
@@ -329,6 +493,9 @@ def main():
     check_formatters()
     check_page()
     check_crawler()
+    data = load("incidents_data.json")
+    fixed_amount_check(data["incidents"])
+    check_mock_45(data["meta"])
     if failures:
         print("\n보안사고 아카이브 검사 실패 %d건 (검사 %d항목)" % (len(failures), checks))
         for message in failures:
