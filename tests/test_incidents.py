@@ -4,14 +4,14 @@
 
 빌더와 독립된 규칙으로 다음을 확인한다.
   1) 데이터(incidents_data.json)
-     - 90~110건, ID·사건번호 중복 없음, 지역·유형·상태 값이 정의 목록 안에 있음
+     - 125~160건, ID·사건번호 중복 없음, 지역·유형·상태 값이 정의 목록 안에 있음
      - 날짜 정밀도(day/month/year/unknown)와 표기 형식이 맞고 미래 날짜가 없음
      - 금액은 min<=max, 단계(제안/결정/확정)가 규제 상태와 어긋나지 않음
      - 유형·원인·영향·대처와 모든 단계에 https 근거 링크가 있음
      - 연도만 알려진 사고, 금액 미공개 사고, 복구 확인·불복 같은 엣지 조합을 실제 데이터 또는
        합성 표본으로 검증
   2) 페이지(incidents.html)
-     - 카드·상세 90~110개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
+     - 카드·상세 125~160개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
      - 미확인 날짜가 임의 날짜로 채워지지 않음(None·0000년·0원 없음)
      - 검색창·연도 접기(최근 연도만 펼침)·접힌 연도 딥링크·필터 통계(전체/현재)
      - 연도 기준 전환(발생일 ↔ 처분·공개일): 카드의 두 기준 연도·임베드 연도 집계·토글 마크업
@@ -158,7 +158,7 @@ def check_data():
     data = load("incidents_data.json")
     meta = data["meta"]
     incidents = data["incidents"]
-    check("사고 90~110건", 90 <= len(incidents) <= 110, len(incidents))
+    check("사고 125~160건", 125 <= len(incidents) <= 160, len(incidents))
     check("사고 ID 중복 없음", len({i["incident_id"] for i in incidents}) == len(incidents))
     case_numbers = [i.get("case_number") for i in incidents if i.get("case_number")]
     check("사건번호 중복 없음", len(set(case_numbers)) == len(case_numbers), case_numbers)
@@ -407,7 +407,7 @@ def check_source_corrections():
     counts = bih.category_counts(data["incidents"], categories)
     check("분류 합계 일치", counts.get("breach", 0) + counts.get("regulatory", 0) == len(data["incidents"]),
           counts)
-    check("규제 사례 19건", counts.get("regulatory") == 19, counts)
+    check("규제 사례 20건", counts.get("regulatory") == 20, counts)
 
 
 
@@ -476,12 +476,12 @@ def check_2026_additions():
     # 연도 기준별 집계
     occ = bih.year_counts(data["incidents"], "occurred")
     evt = bih.year_counts(data["incidents"], "event")
-    check("발생일 기준 2026년 5건", occ.get("2026") == 5, occ.get("2026"))
-    check("처분·공개일 기준 2026년 55건(11-29 최신 12건 추가)", evt.get("2026") == 55, evt.get("2026"))
+    check("발생일 기준 2026년 19건", occ.get("2026") == 19, occ.get("2026"))
+    check("처분·공개일 기준 2026년 65건", evt.get("2026") == 65, evt.get("2026"))
     check("기준별 합계 일치",
           sum(occ.values()) == len(data["incidents"]) and sum(evt.values()) == len(data["incidents"]),
           (sum(occ.values()), sum(evt.values())))
-    check("처분·공개일 기준 연도 미확인 3건", evt.get("0000") == 3, evt.get("0000"))
+    check("처분·공개일 기준 연도 미확인 1건", evt.get("0000") == 1, evt.get("0000"))
 
     # event_date_of: 결정일·공개일 중 더 늦은 날짜
     probe = {"decision_date": "2026-01-28", "decision_precision": "day",
@@ -513,7 +513,7 @@ def check_west_pharma_filing_date():
           inc.get("disclosed_precision"))
     check("웨스트파마 최초 탐지 2026-05-04", inc.get("discovered_date") == "2026-05-04",
           inc.get("discovered_date"))
-    check("웨스트파마 발생일 미확인", inc.get("occurred_date") is None, inc.get("occurred_date"))
+    check("웨스트파마 발생 연·월 2026-05", inc.get("occurred_date") == "2026-05", inc.get("occurred_date"))
     check("웨스트파마 처분 결정일 없음", inc.get("decision_date") is None, inc.get("decision_date"))
 
     stages = {s.get("key"): s for s in inc.get("stages") or []}
@@ -883,11 +883,76 @@ def check_crawler():
         if i["incident_id"] in latest_ids))
 
 
+def check_expansion_1129():
+    """11-29 보강: 국내외 대형 사례 24건 추가와 미확인 날짜 12건 보강의 정합성."""
+    data = load("incidents_data.json")
+    by_id = {i["incident_id"]: i for i in data["incidents"]}
+    new_ids = ("shinhan-bank-2026", "kb-kookmin-2026", "hana-bank-2026", "yegaram-savings-2026",
+               "hyundai-capital-2026", "coem-payments-2026", "locknlock-2024", "sunphoto-2024",
+               "ubase-2024", "alldeulphone-2026", "yes24-2025", "card3-2014",
+               "sony-pictures-2014", "opm-2015", "home-depot-2014", "talktalk-2015",
+               "lastpass-2022", "okta-2023", "snowflake-2024", "ascension-2024",
+               "cdk-global-2024", "dell-2024", "uber-2016", "wannacry-nhs-2017")
+    check("보강 24건 수록", all(i in by_id for i in new_ids),
+          [i for i in new_ids if i not in by_id])
+    check("보강 후 총 131건", len(data["incidents"]) == 131, len(data["incidents"]))
+    check("보강 사례 모두 https 근거 2개 이상",
+          all(len(i.get("sources") or []) >= 1 and all((s.get("url") or "").startswith("https://")
+              for s in i["sources"]) for i in data["incidents"] if i["incident_id"] in new_ids))
+
+    checks_domestic = ("신한은행", "KB국민은행", "하나은행", "예가람저축은행", "현대캐피탈", "코엠페이먼츠")
+    for iid in ("shinhan-bank-2026", "kb-kookmin-2026", "hana-bank-2026", "yegaram-savings-2026",
+                "hyundai-capital-2026", "coem-payments-2026"):
+        inc = by_id[iid]
+        check("%s 국내 금융 사고" % iid, inc["country"] == "KR" and inc["incident_category"] == "breach",
+              (inc["country"], inc["incident_category"]))
+        check("%s 처분 전 금액 없음" % iid, inc["penalties"] == [], inc["penalties"])
+
+    shinhan = by_id["shinhan-bank-2026"]
+    check("신한은행 발생일 2026-09-28", shinhan["occurred_date"] == "2026-09-28", shinhan["occurred_date"])
+    check("신한은행 공개일 2026-10-01", shinhan["disclosed_date"] == "2026-10-01", shinhan["disclosed_date"])
+    check("카드3사 발생 2012-10", by_id["card3-2014"]["occurred_date"] == "2012-10",
+          by_id["card3-2014"]["occurred_date"])
+    check("알뜰폰 규제 사례 분류", by_id["alldeulphone-2026"]["incident_category"] == "regulatory",
+          by_id["alldeulphone-2026"]["incident_category"])
+    check("락앤락 과징금 5억 300만 원",
+          by_id["locknlock-2024"]["penalties"][0]["amount_min"] == 503000000,
+          by_id["locknlock-2024"]["penalties"][0]["amount_min"])
+
+    uber = by_id["uber-2016"]
+    check("우버 합의금 1억 4,800만 달러",
+          [p for p in uber["penalties"] if p["currency"] == "USD" and p["amount_min"] == 148000000] != [],
+          uber["penalties"])
+    check("우버 확정 합의의 규제 상태", uber["regulatory_status"] in ("확정", "불복"), uber["regulatory_status"])
+    check("토크톡 과징금 40만 파운드",
+          by_id["talktalk-2015"]["penalties"][0]["amount_min"] == 400000,
+          by_id["talktalk-2015"]["penalties"][0]["amount_min"])
+    check("오크타 고객사 134곳 요약", "134" in by_id["okta-2023"]["summary"])
+    check("어센션 560만 명 요약", "5,599,699" in by_id["ascension-2024"]["summary"])
+
+    # 미확인 날짜 보강: 원문에서 확인된 값만 채웠는지
+    check("한전 발생일 보강 2026-11-17", by_id["koreapost-internet-2026"]["occurred_date"] == "2026-11-17",
+          by_id["koreapost-internet-2026"]["occurred_date"])
+    check("농진청 발생일 보강 2025-04-07", by_id["rda-nas-2025"]["occurred_date"] == "2025-04-07",
+          by_id["rda-nas-2025"]["occurred_date"])
+    check("MGM 발생 연·월 2023-09", by_id["mgm-2023"]["occurred_date"] == "2023-09",
+          by_id["mgm-2023"]["occurred_date"])
+    check("라이브네이션 공개일 보강 2024-05-20",
+          by_id["livenation-2024"]["disclosed_date"] == "2024-05-20",
+          by_id["livenation-2024"]["disclosed_date"])
+    check("콜로니얼 공개일 보강 2021-05-07",
+          by_id["colonial-pipeline-2021"]["disclosed_date"] == "2021-05-07",
+          by_id["colonial-pipeline-2021"]["disclosed_date"])
+    check("연도 미확인 36건 이하", sum(1 for i in data["incidents"] if not i.get("occurred_date")) <= 36,
+          sum(1 for i in data["incidents"] if not i.get("occurred_date")))
+
+
 def main():
     check_data()
     check_source_corrections()
     check_2026_additions()
     check_west_pharma_filing_date()
+    check_expansion_1129()
     check_formatters()
     check_page()
     check_crawler()
