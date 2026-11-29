@@ -56,6 +56,8 @@ NEWS_REUSE_ALLOWED = {
     "thehackernews": False,
     "bleepingcomputer": False,
     "darkreading": False,
+    "boannews": False,
+    "dailysecu": False,
 }
 
 SOURCES = [
@@ -68,6 +70,8 @@ SOURCES = [
     {"id": "thehackernews", "label": "The Hacker News", "kind": "news", "country": "US"},
     {"id": "bleepingcomputer", "label": "BleepingComputer", "kind": "news", "country": "US"},
     {"id": "darkreading", "label": "Dark Reading", "kind": "news", "country": "US"},
+    {"id": "boannews", "label": "보안뉴스", "kind": "news", "country": "KR"},
+    {"id": "dailysecu", "label": "데일리시큐", "kind": "news", "country": "KR"},
 ]
 
 SOURCE_LABEL = {s["id"]: s["label"] for s in SOURCES}
@@ -88,7 +92,10 @@ ADVISORY_PATTERN = re.compile(
     r"체계\s*가동|점검지원|실태점검\s*결과|워크숍|컨퍼런스|세미나|"
     r"series\s+[a-c]|pre-series|funding round|raises?\s+\$|appoints|partnership|"
     r"acquires?|acquisition|webinar|whitepaper|sponsored|모의훈련|훈련|대회|우승|"
-    r"주년|기념|개최|모집|참관)", re.I)
+    r"주년|기념|개최|모집|참관|"
+    # 국내 매체에 흔한 기획·행사·정책 기사는 사고가 아니다.
+    r"결산|칼럼|카드뉴스|인터뷰|특집|기획기사|리포트|신간|세미나|컨퍼런스|포럼|"
+    r"학술대회|발표회|워크숍|공모전|표창|협약|맞손|징계)", re.I)
 
 # 같은 사건의 후속 공시(정정·추가 공시)를 묶기 위한 표기 정규화
 FOLLOWUP_PATTERN = re.compile(r"(\s*[-–—:]\s*(?:update|정정|추가|후속|amendment).*)$", re.I)
@@ -415,6 +422,17 @@ ICO_CSV_CANDIDATES = [
 ]
 
 
+# 국내 보안 매체는 취약점·패치·제품·행사 기사가 많아, 사고와 무관한 제목을 한 번 더 거른다.
+DOMESTIC_NEWS_NOISE = re.compile(
+    r"(취약점|제로데이|패치|보안\s*업데이트|보안\s*권고|권고|악용\s*가능|"
+    r"일시\s*중단|체계\s*가동|점검\s*결과|실태\s*점검|인증\s*심사|"
+    r"출시|인증|지정|수상|개최|모집|채용|교육|캠페인|당부|예방|주의|사칭)", re.I)
+
+
+def is_domestic_noise(title):
+    return bool(DOMESTIC_NEWS_NOISE.search(title or ""))
+
+
 def collect_ico(limit=8, window_days=365):
     """ICO 는 과징금 목록을 CSV 로 공개한다(집행 목록). 목록 페이지는 스크립트로 그려져
     HTML 파싱이 불가능하므로, 공개된 CSV 중 응답되는 것을 쓴다. CSV 는 전체 이력이라
@@ -463,15 +481,23 @@ def collect_ico(limit=8, window_days=365):
 # ---------------------------------------------------------------------------
 # 수집기 — 언론(발견용, 제목·링크만)
 # ---------------------------------------------------------------------------
+# (소스 id, RSS 주소, 국가, 회차당 최대 건수)
 NEWS_FEEDS = [
-    ("thehackernews", "https://feeds.feedburner.com/TheHackersNews"),
-    ("bleepingcomputer", "https://www.bleepingcomputer.com/feed/"),
-    ("darkreading", "https://www.darkreading.com/rss.xml"),
+    ("thehackernews", "https://feeds.feedburner.com/TheHackersNews", "US", 6),
+    ("bleepingcomputer", "https://www.bleepingcomputer.com/feed/", "US", 6),
+    ("darkreading", "https://www.darkreading.com/rss.xml", "US", 6),
+    # 보안뉴스는 본사 RSS 주소가 CDN 으로 옮겨졌다(www 는 홈으로 리다이렉트).
+    ("boannews", "https://cdn.boannews.com/rss/gn_rss_allArticle.xml", "KR", 6),
+    ("dailysecu", "https://www.dailysecu.com/rss/allArticle.xml", "KR", 6),
 ]
 
 
 def collect_news(limit_each=6):
-    """언론 RSS 는 제목·링크·발행일만 모은다. 피드별 실패는 errors 로 돌려준다."""
+    """언론 RSS 는 제목·링크·발행일만 모은다. 피드별 실패는 errors 로 돌려준다.
+
+    국내 매체(보안뉴스·데일리시큐)는 기획·제품·취약점 기사가 많아 is_domestic_noise 로
+    한 번 더 거르고, 실제 침해사고·유출·랜섬웨어 보도만 남긴다.
+    """
     items = []
     errors = {}
     # 일부 언론사는 식별 UA 를 막아 두어, 뉴스 피드에만 브라우저 UA 를 쓴다(본문은 받지 않음).
@@ -480,7 +506,7 @@ def collect_news(limit_each=6):
                       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36",
         "Accept": "application/rss+xml,application/xml;q=0.9,*/*;q=0.8",
     }
-    for source_id, url in NEWS_FEEDS:
+    for source_id, url, country, per_feed in NEWS_FEEDS:
         try:
             text = read_text(url, headers=news_headers)
             root = ET.fromstring(text.encode("utf-8"))
@@ -494,10 +520,13 @@ def collect_news(limit_each=6):
             date = parse_date(node.findtext("pubDate"))
             if not title or not link or not is_incident(title):
                 continue
+            if country == "KR" and is_domestic_noise(title):
+                continue
             items.append({
                 "source_id": source_id,
                 "source_label": SOURCE_LABEL.get(source_id, source_id),
                 "kind": "news",
+                "country": country,
                 "title": title,
                 "url": link,
                 "published_at": date,
@@ -506,7 +535,7 @@ def collect_news(limit_each=6):
                 "reuse_allowed": NEWS_REUSE_ALLOWED.get(source_id, False),
             })
             count += 1
-            if count >= limit_each:
+            if count >= min(limit_each, per_feed):
                 break
     return items, errors
 
@@ -704,6 +733,8 @@ def main(argv=None):
 
     official_count = sum(1 for i in merged if i.get("kind") == "official")
     news_count = len(merged) - official_count
+    domestic_news = sum(1 for i in merged if i.get("kind") != "official" and i.get("country") == "KR")
+    overseas_news = news_count - domestic_news
     # 마지막 성공 시각: 공식 소스 중 하나라도 항목을 받아왔을 때만 갱신한다.
     # 최초 실행에서 모든 공식 소스가 실패했다면 성공 시각은 비운다(null) —
     # 한 번도 성공하지 않은 수집에 '성공 시각'을 적지 않는다.
@@ -720,11 +751,14 @@ def main(argv=None):
             "total": len(merged),
             "official": official_count,
             "news": news_count,
+            "news_domestic": domestic_news,
+            "news_overseas": overseas_news,
             "sources": statuses,
             "ai": ai_stats,
             "policy": {
                 "official_first": True,
                 "news_usage": "제목·링크·발행일만 저장(발견·원문 연결용)",
+                "domestic_news": "보안뉴스·데일리시큐 RSS에서 실제 침해사고·유출·랜섬웨어 보도만 수집(기획·제품·취약점 기사 제외)",
                 "excluded": "취약점·보안업데이트 경보, 벤더 패치 공지는 사고 목록에서 제외",
                 "dedupe": "(발급 기관, 사건번호) 쌍 또는 정규화한 공식 URL 기준 · 기관 간 연결은 event_id", 
             },
