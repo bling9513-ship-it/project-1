@@ -770,6 +770,11 @@ def check_incidents():
     bad_pen = [i.get("incident_id") for i in incidents for p in i.get("penalties") or []
                if not URL_RE.match(str(p.get("source_url") or ""))]
     check("incidents_data.json 처분 근거 URL", not bad_pen, bad_pen[:3])
+    cat_keys = {c.get("key") for c in (data.get("meta") or {}).get("incident_categories") or []}
+    check("incidents_data.json 분류 정의", cat_keys == {"breach", "regulatory"}, cat_keys)
+    uncategorized = [i.get("incident_id") for i in incidents
+                     if i.get("incident_category") not in cat_keys]
+    check("incidents_data.json 분류 누락", not uncategorized, uncategorized[:3])
 
     feed = load_json("incidents_feed.json")
     if isinstance(feed, dict):
@@ -805,6 +810,8 @@ def check_incidents():
         check("incidents.html 카드 수", src.count('class="inc-card"') == len(incidents),
               src.count('class="inc-card"'))
         check("incidents.html 갱신 표기", "일일 갱신 · 최신 원문 확인" in src)
+        check("incidents.html 분류 지표",
+              "침해사고 <strong>" in src and "규제·위반 사례 <strong>" in src, "분류 지표 없음")
 
 
 def check_security_reference():
