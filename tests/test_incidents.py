@@ -22,7 +22,8 @@
      - AT&T: 공개일·근거 날짜가 표지 기준일(2024-05-06)이 아닌 제출·공개일(2024-07-12)
      - Chegg: 연방관보 동의안(2022-11-14)과 최종 명령(2023-01-26)을 나누어 기록
      - 빗썸: 침해사고가 아닌 규제 사례로 분류, 근거는 개인정보위 보도자료(2026-06-25)
-     - Clorox: 최초 공시를 8-K 접수일(2023-08-14)로, 9/18·10/4 공시는 후속 공시로 구분
+     - Clorox: 10-Q 기준 무단 활동 2023-08-11 시작·같은 날 저녁 인지,
+       최초 공시는 8-K 접수일(2023-08-14), 9/18·10/4 공시는 후속 공시로 구분
      - Cathay Pacific: ICO 처분서 기준 2014-10-15 최초 무단 접근~2018-03-13 탐지,
        과징금 50만 파운드(2020-02-10)
   3) 수집기(incident_crawler.py)
@@ -593,6 +594,9 @@ def check_clorox_cathay_corrections():
     - Clorox: SEC EDGAR 8-K Accession 0001206774-23-000969 (Filing Date 2023-08-14, Item 8.01) —
       무단 활동 최초 공시. 2023-09-18 8-K(Item 8.01)는 업무·재무 영향, 2023-10-04 8-K(Item 2.02)·
       보도자료는 1분기 잠정 실적(순매출 23~28% 감소, 희석 EPS -0.75~-0.35달러).
+      발생·인지 시점은 Form 10-Q(2023-09-30 회계분기, Filing Date 2023-11-01, Accession
+      0000021076-23-000048) Note 2. Cyberattack — "That activity began on Friday, August 11,
+      2023 and after becoming aware of it that evening" 기준으로 2023-08-11.
     - Cathay Pacific: ICO Monetary Penalty Notice (2020-02-10, £500,000) — 시스템 최초 무단 접근
       2014-10-15, 개인정보 최초 무단 접근 2015-07-02, 의심 활동 인지 2018-03-13, 개인정보 무단 접근
       종료 2018-05-11. HKEX 내부정보 공시 2018-10-24.
@@ -601,7 +605,8 @@ def check_clorox_cathay_corrections():
     by_id = {i["incident_id"]: i for i in data["incidents"]}
     ico = "https://ico.org.uk/media2/migrated/2617314/cathay-pacific-mpn-20200210.pdf"
 
-    # 1) Clorox — 최초 공시는 2023-08-14(8-K 접수일), 9/18은 후속 공시
+    # 1) Clorox — 발생·인지는 2023-08-11(10-Q), 최초 공시는 2023-08-14(8-K 접수일), 9/18은 후속 공시
+    sec10q = "https://www.sec.gov/Archives/edgar/data/21076/000002107623000048/clx-20230930.htm"
     clx = by_id.get("clorox-2023")
     check("Clorox 수록", clx is not None)
     if clx:
@@ -609,13 +614,34 @@ def check_clorox_cathay_corrections():
         check("Clorox 공개일 정밀도 day", clx.get("disclosed_precision") == "day", clx.get("disclosed_precision"))
         check("Clorox 이전 공개일(2023-09-18)로 되돌아가지 않음", clx.get("disclosed_date") != "2023-09-18",
               clx.get("disclosed_date"))
-        check("Clorox 발생일 2023-08-14", clx.get("occurred_date") == "2023-08-14", clx.get("occurred_date"))
-        check("Clorox 발견일 2023-08-14", clx.get("discovered_date") == "2023-08-14", clx.get("discovered_date"))
+        check("Clorox 발생일 2023-08-11", clx.get("occurred_date") == "2023-08-11", clx.get("occurred_date"))
+        check("Clorox 발생일 정밀도 day", clx.get("occurred_precision") == "day", clx.get("occurred_precision"))
+        check("Clorox 인지일 2023-08-11", clx.get("discovered_date") == "2023-08-11", clx.get("discovered_date"))
+        check("Clorox 인지일 정밀도 day", clx.get("discovered_precision") == "day", clx.get("discovered_precision"))
+        check("Clorox 이전 발생·인지일(2023-08-14)로 되돌아가지 않음",
+              clx.get("occurred_date") != "2023-08-14" and clx.get("discovered_date") != "2023-08-14",
+              (clx.get("occurred_date"), clx.get("discovered_date")))
+        check("Clorox 발생일 ≤ 인지일 ≤ 공개일",
+              clx.get("occurred_date") <= clx.get("discovered_date") <= clx.get("disclosed_date"),
+              (clx.get("occurred_date"), clx.get("discovered_date"), clx.get("disclosed_date")))
         check("Clorox 처분 결정일 없음", clx.get("decision_date") is None, clx.get("decision_date"))
 
         stages = clx.get("stages") or []
         stage_dates = [s.get("date") for s in stages]
         check("Clorox 단계 시간순", stage_dates == sorted(stage_dates), stage_dates)
+        occurred = [s for s in stages if s.get("key") == "occurred"]
+        check("Clorox 첫 단계 2023-08-11 무단 활동 시작",
+              len(occurred) == 1 and occurred[0].get("date") == "2023-08-11",
+              [s.get("date") for s in occurred])
+        check("Clorox 첫 단계 = 발생일",
+              (occurred[0].get("date") if occurred else None) == clx.get("occurred_date"),
+              clx.get("occurred_date"))
+        check("Clorox 첫 단계에 같은 날 저녁 인지 명시",
+              bool(occurred) and "저녁 인지" in (occurred[0].get("detail") or ""),
+              [s.get("detail") for s in occurred])
+        check("Clorox 첫 단계 근거 10-Q",
+              bool(occurred) and (occurred[0].get("source_url") or "") == sec10q,
+              [s.get("source_url") for s in occurred])
         disclosed = [s for s in stages if s.get("key") == "disclosed"]
         check("Clorox 최초 공시 단계 2023-08-14",
               len(disclosed) == 1 and disclosed[0].get("date") == "2023-08-14",
@@ -639,6 +665,11 @@ def check_clorox_cathay_corrections():
         check("Clorox 최초 공시 본문 근거", any("clx4231381-8k.htm" in u for u in urls), urls)
         check("Clorox 후속 8-K 근거 유지", any("clx4242401-8k.htm" in u for u in urls), urls)
         check("Clorox 잠정 실적 근거", any("clx4249171-ex991.htm" in u for u in urls), urls)
+        check("Clorox 10-Q 원문 근거", any(u == sec10q for u in urls), urls)
+        check("Clorox 10-Q 근거일 2023-11-01",
+              any((s.get("url") or "") == sec10q and (s.get("date") or "") == "2023-11-01"
+                  for s in clx.get("sources") or []),
+              [(s.get("date"), s.get("url")) for s in clx.get("sources") or []])
         check("Clorox 근거일 2023-08-14 포함",
               any((s.get("date") or "") == "2023-08-14" for s in clx.get("sources") or []),
               [(s.get("date"), s.get("url")) for s in clx.get("sources") or []])
@@ -649,7 +680,9 @@ def check_clorox_cathay_corrections():
         check("Clorox 영향 근거일 2023-10-04", (clx.get("impact") or {}).get("source_date") == "2023-10-04",
               (clx.get("impact") or {}).get("source_date"))
         summary = clx.get("summary") or ""
-        check("Clorox 요약에 최초 공시 8월 14일", "2023년 8월 14일" in summary, summary[:80])
+        check("Clorox 요약에 8월 11일 무단 활동 시작", "2023년 8월 11일 무단 활동이 시작" in summary, summary[:120])
+        check("Clorox 요약에 같은 날 저녁 인지", "같은 날 저녁" in summary, summary[:160])
+        check("Clorox 요약에 최초 공시 8월 14일", "2023년 8월 14일" in summary, summary[:200])
         check("Clorox 요약에 9월 18일 후속 공시 구분", "9월 18일" in summary, summary[:120])
         check("Clorox 요약에 잠정 실적 수치", "23~28%" in summary, summary[-120:])
         check("Clorox 처분·공개일 대표일 2023-08-14", bih.event_date_of(clx)[0] == "2023-08-14",
