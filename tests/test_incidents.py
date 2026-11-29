@@ -476,8 +476,8 @@ def check_2026_additions():
     # 연도 기준별 집계
     occ = bih.year_counts(data["incidents"], "occurred")
     evt = bih.year_counts(data["incidents"], "event")
-    check("발생일 기준 2026년 2건", occ.get("2026") == 2, occ.get("2026"))
-    check("처분·공개일 기준 2026년 43건", evt.get("2026") == 43, evt.get("2026"))
+    check("발생일 기준 2026년 5건", occ.get("2026") == 5, occ.get("2026"))
+    check("처분·공개일 기준 2026년 55건(11-29 최신 12건 추가)", evt.get("2026") == 55, evt.get("2026"))
     check("기준별 합계 일치",
           sum(occ.values()) == len(data["incidents"]) and sum(evt.values()) == len(data["incidents"]),
           (sum(occ.values()), sum(evt.values())))
@@ -600,6 +600,19 @@ def check_page():
 
     check("페이지 카드 수", src.count('class="inc-card"') == len(incidents), src.count('class="inc-card"'))
     check("페이지 상세 수", src.count('class="inc-detail"') == len(incidents), src.count('class="inc-detail"'))
+    feed = load("incidents_feed.json")
+    feed_items = feed.get("items") or []
+    kr_news = [i for i in feed_items if i.get("kind") != "official" and i.get("country") == "KR"]
+    world_news = [i for i in feed_items if i.get("kind") != "official" and i.get("country") != "KR"]
+    check("피드 국내 언론 구역", "국내 언론 보도 — 원문 확인용" in src)
+    check("피드 해외 언론 구역", "해외 언론 보도 — 원문 확인용" in src)
+    check("피드 국내 배지", src.count('inc-feed-region is-kr') == min(len(kr_news), 8),
+          src.count('inc-feed-region is-kr'))
+    check("피드 해외 배지", src.count('inc-feed-region is-intl') == min(len(world_news), 10),
+          src.count('inc-feed-region is-intl'))
+    check("피드 머리말 국내·해외 구분",
+          "국내 언론 %d건 · 해외 언론 %d건" % (len(kr_news), len(world_news)) in src,
+          "%d / %d" % (len(kr_news), len(world_news)))
     check("페이지 연도 그룹", src.count('class="inc-year"') == len({(i.get("occurred_date") or "0000")[:4]
                                                                   for i in incidents}))
     check("일일 갱신 표기", "일일 갱신 · 최신 원문 확인" in src)
@@ -815,6 +828,59 @@ def check_crawler():
     check("보안업데이트 제외", not ic.is_incident("정기 보안업데이트 안내 (CVE-2026-12345)"))
     check("취약점 경보 제외", not ic.is_incident("긴급 취약점 경보 - Apache 패치 공지"))
     check("과징금 사고 포함", ic.is_incident("개인정보위, 개인정보 유출 사고 과징금 의결"))
+
+    # 국내 보안 매체(보안뉴스·데일리시큐) 소스 정의와 사고 기사 필터
+    check("보안뉴스 소스 정의", ic.SOURCE_LABEL.get("boannews") == "보안뉴스"
+          and ic.SOURCE_KIND.get("boannews") == "news", ic.SOURCE_LABEL.get("boannews"))
+    check("데일리시큐 소스 정의", ic.SOURCE_LABEL.get("dailysecu") == "데일리시큐"
+          and ic.SOURCE_KIND.get("dailysecu") == "news", ic.SOURCE_LABEL.get("dailysecu"))
+    feed_ids = {f[0]: f for f in ic.NEWS_FEEDS}
+    check("국내 RSS 주소", "boannews" in feed_ids and "cdn.boannews.com" in feed_ids["boannews"][1]
+          and feed_ids["boannews"][2] == "KR", feed_ids.get("boannews"))
+    check("국내 RSS 국가 표기", feed_ids["dailysecu"][2] == "KR", feed_ids.get("dailysecu"))
+    check("국내 취약점·패치 기사 제외", ic.is_domestic_noise("Cacti 제로데이 공개…패치 전 긴급 보안조치 필요"),
+          "Cacti")
+    check("국내 행사·기획 기사 사고 제외", not ic.is_incident("[2026 보안 이슈 결산-8] 올해 국내 랜섬웨어 공격 '역대 최다'"))
+    check("국내 유출 기사 유지", not ic.is_domestic_noise("다나와 해킹, 일부 회원 이름·아이디·전화번호 유출 확인"))
+
+    # collect_news 는 국내 RSS 항목에 국가를 붙이고 노이즈를 걸러낸다(네트워크 대신 고정 XML).
+    sample = ("<?xml version=\"1.0\" encoding=\"utf-8\"?><rss><channel>"
+              "<item><title>삼성증권 개인정보 유출 피해 확대</title>"
+              "<link>https://www.dailysecu.com/news/articleView.html?idxno=1</link>"
+              "<pubDate>Sun, 29 Nov 2026 10:00:00 +0900</pubDate></item>"
+              "<item><title>기업 웹사이트 관리하는 어도비 AEM 보안 패치</title>"
+              "<link>https://www.dailysecu.com/news/articleView.html?idxno=2</link>"
+              "<pubDate>Sun, 29 Nov 2026 09:00:00 +0900</pubDate></item>"
+              "<item><title>보안 컨퍼런스 개최…업계 관계자 모여</title>"
+              "<link>https://www.dailysecu.com/news/articleView.html?idxno=3</link>"
+              "<pubDate>Sun, 29 Nov 2026 08:00:00 +0900</pubDate></item>"
+              "</channel></rss>")
+    originals_news = (ic.NEWS_FEEDS, ic.read_text)
+    try:
+        ic.NEWS_FEEDS = [("dailysecu", "https://www.dailysecu.com/rss/allArticle.xml", "KR", 6)]
+        ic.read_text = lambda url, timeout=25, headers=None: sample
+        got, errs = ic.collect_news()
+        check("국내 피드 수집 오류 없음", not errs, errs)
+        check("국내 피드 사고 기사만", [g["title"] for g in got] == ["삼성증권 개인정보 유출 피해 확대"],
+              [g["title"] for g in got])
+        check("국내 피드 국가 표기", all(g.get("country") == "KR" for g in got), [g.get("country") for g in got])
+        check("국내 피드 본문 미저장", all(g.get("body_stored") is False for g in got))
+    finally:
+        ic.NEWS_FEEDS, ic.read_text = originals_news
+
+    # 11-29에 원문을 확인해 추가한 최신 사례 12건
+    latest_ids = ("koreapost-internet-2026", "samsung-securities-2026", "danawa-2026",
+                  "douzone-apo-2026", "sema-2026", "pyungkang-church-2026",
+                  "pcloud-pass-2026", "college-board-2026", "softwareok-qdir-2026",
+                  "usaf-cloud-one-2026", "switzerland-agentic-2026", "1password-2026")
+    data_ids = {i["incident_id"] for i in load("incidents_data.json")["incidents"]}
+    check("최신 12건 수록", set(latest_ids) <= data_ids, sorted(set(latest_ids) - data_ids))
+    check("최신 12건 공식·언론 근거", all(
+        any(s.get("kind") in ("공식", "언론") for s in i.get("sources") or [])
+        for i in load("incidents_data.json")["incidents"] if i["incident_id"] in latest_ids))
+    check("최신 12건 처분 전 금액 없음", all(
+        not i.get("penalties") for i in load("incidents_data.json")["incidents"]
+        if i["incident_id"] in latest_ids))
 
 
 def main():
