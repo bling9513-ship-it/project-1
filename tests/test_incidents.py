@@ -4,16 +4,17 @@
 
 빌더와 독립된 규칙으로 다음을 확인한다.
   1) 데이터(incidents_data.json)
-     - 75~90건, ID·사건번호 중복 없음, 지역·유형·상태 값이 정의 목록 안에 있음
+     - 90~110건, ID·사건번호 중복 없음, 지역·유형·상태 값이 정의 목록 안에 있음
      - 날짜 정밀도(day/month/year/unknown)와 표기 형식이 맞고 미래 날짜가 없음
      - 금액은 min<=max, 단계(제안/결정/확정)가 규제 상태와 어긋나지 않음
      - 유형·원인·영향·대처와 모든 단계에 https 근거 링크가 있음
      - 연도만 알려진 사고, 금액 미공개 사고, 복구 확인·불복 같은 엣지 조합을 실제 데이터 또는
        합성 표본으로 검증
   2) 페이지(incidents.html)
-     - 카드·상세 75~90개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
+     - 카드·상세 90~110개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
      - 미확인 날짜가 임의 날짜로 채워지지 않음(None·0000년·0원 없음)
      - 검색창·연도 접기(최근 연도만 펼침)·접힌 연도 딥링크·필터 통계(전체/현재)
+     - 연도 기준 전환(발생일 ↔ 처분·공개일): 카드의 두 기준 연도·임베드 연도 집계·토글 마크업
      - 침해사고와 규제·위반 사례를 나눈 분류 지표·필터·차트 캡션
      - SVG 막대의 (통화·종류·단계·금액·건수)가 수치 표와 정확히 일치
      - 이모지 0 · 그라데이션 0 · 인라인 on* 핸들러 0
@@ -157,7 +158,7 @@ def check_data():
     data = load("incidents_data.json")
     meta = data["meta"]
     incidents = data["incidents"]
-    check("사고 75~90건", 75 <= len(incidents) <= 90, len(incidents))
+    check("사고 90~110건", 90 <= len(incidents) <= 110, len(incidents))
     check("사고 ID 중복 없음", len({i["incident_id"] for i in incidents}) == len(incidents))
     case_numbers = [i.get("case_number") for i in incidents if i.get("case_number")]
     check("사건번호 중복 없음", len(set(case_numbers)) == len(case_numbers), case_numbers)
@@ -406,8 +407,91 @@ def check_source_corrections():
     counts = bih.category_counts(data["incidents"], categories)
     check("분류 합계 일치", counts.get("breach", 0) + counts.get("regulatory", 0) == len(data["incidents"]),
           counts)
-    check("규제 사례 18건", counts.get("regulatory") == 18, counts)
+    check("규제 사례 19건", counts.get("regulatory") == 19, counts)
 
+
+
+def check_2026_additions():
+    """2026년 발생·조사·공시 사례와 연도 기준 전환(발생일 ↔ 처분·공개일)의 정합성."""
+    data = load("incidents_data.json")
+    by_id = {i["incident_id"]: i for i in data["incidents"]}
+    expected = ["tving-2026", "kepco-2026", "kyowon-2026", "ttareungyi-2026",
+                "google-digital-crime-2026", "amgen-2026", "boston-scientific-2026",
+                "stryker-2026", "navient-2026", "west-pharma-2026", "eightbyeight-2026",
+                "reddit-ico-2026", "south-staffordshire-2026"]
+    check("2026년 사례 13건 수록", all(i in by_id for i in expected),
+          [i for i in expected if i not in by_id])
+
+    # 아직 처분 전인 국내 사건: 규제 상태 '조사', 처분 없음, 사고 상태 대응 중/미확인
+    for iid in ("tving-2026", "kepco-2026", "kyowon-2026", "ttareungyi-2026", "google-digital-crime-2026"):
+        inc = by_id.get(iid)
+        if not inc:
+            continue
+        check("%s 조사 상태" % iid, inc["regulatory_status"] == "조사", inc["regulatory_status"])
+        check("%s 처분 없음" % iid, inc["penalties"] == [], inc["penalties"])
+        check("%s 사고 상태" % iid, inc["incident_status"] in ("대응 중", "미확인"), inc["incident_status"])
+        check("%s 결정일 없음" % iid, not inc.get("decision_date"), inc.get("decision_date"))
+        for key in ("vector", "cause", "impact", "remediation"):
+            check("%s %s 개인정보위 근거" % (iid, key), "pipc.go.kr" in (inc[key]["source_url"] or ""),
+                  inc[key]["source_url"])
+
+    # 공시된 해외 사건: 근거가 SEC EDGAR 원문
+    for iid in ("amgen-2026", "boston-scientific-2026", "stryker-2026", "navient-2026",
+                "west-pharma-2026", "eightbyeight-2026"):
+        inc = by_id.get(iid)
+        if not inc:
+            continue
+        check("%s SEC 근거" % iid, any("sec.gov/Archives" in s["url"] for s in inc["sources"]),
+              [s["url"] for s in inc["sources"]])
+        check("%s 2026 공개" % iid, (inc.get("disclosed_date") or "").startswith("2026"),
+              inc.get("disclosed_date"))
+    for iid in ("reddit-ico-2026", "south-staffordshire-2026"):
+        inc = by_id.get(iid)
+        if not inc:
+            continue
+        check("%s ICO 근거" % iid, any("ico.org.uk" in s["url"] for s in inc["sources"]),
+              [s["url"] for s in inc["sources"]])
+        check("%s 2026 처분" % iid, (inc.get("decision_date") or "").startswith("2026"),
+              inc.get("decision_date"))
+
+    # 원문에서 확인된 대표 날짜만 넣었는지
+    tv = by_id.get("tving-2026") or {}
+    check("티빙 발생일 2026-06-02", tv.get("occurred_date") == "2026-06-02", tv.get("occurred_date"))
+    check("티빙 공개일 2026-06-04", tv.get("disclosed_date") == "2026-06-04", tv.get("disclosed_date"))
+    kepco = by_id.get("kepco-2026") or {}
+    check("한전 발생일 미확인", kepco.get("occurred_date") is None, kepco.get("occurred_date"))
+    check("한전 공개일 2026-11-23", kepco.get("disclosed_date") == "2026-11-23", kepco.get("disclosed_date"))
+    ss = by_id.get("south-staffordshire-2026") or {}
+    check("사우스스태퍼드셔 발생 2022-05", ss.get("occurred_date") == "2022-05", ss.get("occurred_date"))
+    check("사우스스태퍼드셔 처분 2026-05-07", ss.get("decision_date") == "2026-05-07", ss.get("decision_date"))
+    check("사우스스태퍼드셔 과징금 963,900 GBP",
+          [p for p in ss.get("penalties") or []
+           if p["currency"] == "GBP" and p["amount_min"] == 963900] != [], ss.get("penalties"))
+    reddit = by_id.get("reddit-ico-2026") or {}
+    check("레딧 과징금 14,472,500 GBP",
+          [p for p in reddit.get("penalties") or []
+           if p["currency"] == "GBP" and p["amount_min"] == 14472500] != [], reddit.get("penalties"))
+    check("레딧 불복 상태", reddit.get("regulatory_status") == "불복", reddit.get("regulatory_status"))
+
+    # 연도 기준별 집계
+    occ = bih.year_counts(data["incidents"], "occurred")
+    evt = bih.year_counts(data["incidents"], "event")
+    check("발생일 기준 2026년 2건", occ.get("2026") == 2, occ.get("2026"))
+    check("처분·공개일 기준 2026년 43건", evt.get("2026") == 43, evt.get("2026"))
+    check("기준별 합계 일치",
+          sum(occ.values()) == len(data["incidents"]) and sum(evt.values()) == len(data["incidents"]),
+          (sum(occ.values()), sum(evt.values())))
+    check("처분·공개일 기준 연도 미확인 3건", evt.get("0000") == 3, evt.get("0000"))
+
+    # event_date_of: 결정일·공개일 중 더 늦은 날짜
+    probe = {"decision_date": "2026-01-28", "decision_precision": "day",
+             "disclosed_date": "2026-11-23", "disclosed_precision": "day"}
+    check("대표일은 더 늦은 공개일", bih.event_date_of(probe)[0] == "2026-11-23", bih.event_date_of(probe))
+    probe2 = {"decision_date": "2026-05-07", "decision_precision": "day",
+              "disclosed_date": None, "disclosed_precision": "unknown"}
+    check("공개일 없으면 결정일", bih.event_date_of(probe2)[0] == "2026-05-07", bih.event_date_of(probe2))
+    check("둘 다 없으면 미확인", bih.event_date_of({}) == (None, "unknown", None), bih.event_date_of({}))
+    check("대표일 표기", bih.event_date_label(probe) == "공개 2026-11-23", bih.event_date_label(probe))
 
 
 def check_formatters():
@@ -443,7 +527,7 @@ def check_page():
     check("인라인 이벤트 핸들러 0", not re.search(r"\son[a-z]+\s*=", src, re.I))
     check("CSP 메타 1개", src.count("Content-Security-Policy") == 1)
     # 연도 접기 클릭 핸들러가 정의되지 않은 변수(year)를 쓰면 클릭 시 예외로 접기가 죽는다.
-    check("연도 접기 핸들러 지역 변수", "expanded[sectionYear] = open" in src)
+    check("연도 접기 핸들러 지역 변수", "expandedFor()[section.getAttribute('data-year')] = open" in src)
     check("연도 접기 미정의 변수 없음", "expanded[year] = open" not in src)
     check("상세 열 때 제목 가림 방지",
           "panelCard.scrollTop = 0" in src and "preventScroll: true" in src
@@ -495,6 +579,32 @@ def check_page():
     check("임베드 ID 일치", embedded.get("ids") == [i["incident_id"] for i in incidents])
     check("임베드 집계 일치", len(embedded.get("penalty_groups") or []) == len(svg_bars))
     check("임베드 분류 집계", embedded.get("categories") == counts, embedded.get("categories"))
+
+    # 연도 기준 전환(발생일 ↔ 처분·공개일)
+    check("연도 기준 토글 마크업",
+          'data-basis="occurred" aria-pressed="true"' in src and 'data-basis="event" aria-pressed="false"' in src)
+    check("연도 기준 현재 상태 표기", 'id="incBasisNote"' in src and "타임라인·연도 필터: 발생일 기준" in src)
+    check("연도 그룹은 발생일 기준",
+          src.count('class="inc-year" data-year="') == len({(i.get("occurred_date") or "0000")[:4]
+                                                             for i in incidents}),
+          src.count('class="inc-year" data-year="'))
+    check("카드 대표일 연도 속성", src.count('data-year-event="') == len(incidents), src.count('data-year-event="'))
+    check("카드 대표일 문구", src.count('inc-card-date-event') >= len(incidents), src.count('inc-card-date-event'))
+    check("임베드 연도 집계(발생일)",
+          embedded.get("year_counts", {}).get("occurred") == bih.year_counts(incidents, "occurred"),
+          embedded.get("year_counts", {}).get("occurred"))
+    check("임베드 연도 집계(처분·공개일)",
+          embedded.get("year_counts", {}).get("event") == bih.year_counts(incidents, "event"),
+          embedded.get("year_counts", {}).get("event"))
+    check("기본 연도 기준", embedded.get("year_basis_default") == "occurred", embedded.get("year_basis_default"))
+    # 카드마다 대표 연도가 빌더 계산값과 같은지(재구성 시 그룹이 어긋나지 않게)
+    event_year_mismatch = []
+    for inc in incidents:
+        needle = 'data-incident="%s" data-year="%s" data-year-event="%s"' % (
+            inc["incident_id"], (inc.get("occurred_date") or "0000")[:4], bih.event_year_of(inc))
+        if needle not in src:
+            event_year_mismatch.append(inc["incident_id"])
+    check("카드별 두 기준 연도", not event_year_mismatch, event_year_mismatch[:3])
 
     # 검색·연도 접기·딥링크·필터 통계
     check("검색창", 'id="incSearch"' in src)
@@ -628,6 +738,7 @@ def check_crawler():
 def main():
     check_data()
     check_source_corrections()
+    check_2026_additions()
     check_formatters()
     check_page()
     check_crawler()
