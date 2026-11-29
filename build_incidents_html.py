@@ -1278,7 +1278,11 @@ JS = """
     panel.hidden = false;
     document.documentElement.classList.add('inc-panel-open');
     refreshFocusables();
-    (closeBtn || detail).focus();
+    // 상세로 포커스를 옮길 때 스크롤이 따라 움직이면 제목이 잘리므로, 스크롤 없이 초점만 준다.
+    try { (closeBtn || detail).focus({ preventScroll: true }); }
+    catch (err) { (closeBtn || detail).focus(); }
+    var panelCard = panel.querySelector('.inc-panel-card');
+    if (panelCard) panelCard.scrollTop = 0;
     if (push) {
       try { history.pushState({ incident: id }, '', '#incident-' + id); } catch (err) { /* 해시만 바꾼다 */ }
     }

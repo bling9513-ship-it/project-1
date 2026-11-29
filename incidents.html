@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-IDyCk1mbr2vZEFv4J8dq3V31zYeayKUqqIninyE1gLI=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-dK61Mi5WasWoqkSwm8RKIi6d5uDRkZB4LRqch08mu7Q=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Infosec Archive · 보안사고 아카이브</title>
   <meta name="description" content="공식 처분·공시 문서로 확인된 국내외 개인정보·보안사고 81건을 검색·연도·지역·유형·상태로 살펴보고, 사고 흐름과 과징금·합의금 규모, 최근 공식 공시를 한 페이지에서 확인합니다.">
@@ -4737,7 +4737,11 @@
     panel.hidden = false;
     document.documentElement.classList.add('inc-panel-open');
     refreshFocusables();
-    (closeBtn || detail).focus();
+    // 상세로 포커스를 옮길 때 스크롤이 따라 움직이면 제목이 잘리므로, 스크롤 없이 초점만 준다.
+    try { (closeBtn || detail).focus({ preventScroll: true }); }
+    catch (err) { (closeBtn || detail).focus(); }
+    var panelCard = panel.querySelector('.inc-panel-card');
+    if (panelCard) panelCard.scrollTop = 0;
     if (push) {
       try { history.pushState({ incident: id }, '', '#incident-' + id); } catch (err) { /* 해시만 바꾼다 */ }
     }
