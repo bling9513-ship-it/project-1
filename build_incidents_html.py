@@ -46,6 +46,8 @@ INCIDENT_CLASS = {"복구 확인": "is-recovered", "대응 중": "is-ongoing", "
 # 근거 수준: 기관·기업의 공식 원문이나 당사자 확인이 없는 보도 단계는 확인된 침해와 따로 센다.
 EVIDENCE_UNCONFIRMED = "press_unconfirmed"
 EVIDENCE_LABEL = "언론 보도 · 공식 확인 전"
+# 유형 분포 차트·표에서 확인된 막대와 구분해 쓰는 별도 범주 이름.
+UNCONFIRMED_SERIES = "언론 보도(공식 확인 전)"
 
 
 def e(value):
@@ -181,9 +183,13 @@ def evidence_stat_text(incidents):
             '<strong>%d</strong>건</span>' % unconfirmed)
 
 
-def vector_counts(incidents, vector_types):
+def vector_counts(incidents, vector_types, include_unconfirmed=True):
+    """유형별 건수. 차트·표는 확인된 건만 세고(include_unconfirmed=False),
+    상단 유형 필터 칩은 카드와 같은 모수(확인 전 보도 포함)를 쓴다."""
     counts = {v["key"]: 0 for v in vector_types}
     for inc in incidents:
+        if not include_unconfirmed and is_unconfirmed_report(inc):
+            continue
         if inc["vector_type"] in counts:
             counts[inc["vector_type"]] += 1
     return counts
@@ -583,24 +589,34 @@ def render_detail(inc):
     return "\n".join(out)
 
 
-def render_vector_chart(counts, vector_types):
-    rows = [(v["key"], v["label"], counts.get(v["key"], 0)) for v in vector_types]
-    max_n = max([n for _k, _l, n in rows] + [1])
-    width, row_h = 560, 34
+def render_vector_chart(counts, vector_types, extra_rows=None):
+    """유형별 막대. extra_rows 는 분모에서 뺀 별도 범주(확인 전 보도)로,
+    점선·앰버 막대와 ‘분모 제외’ 값 표기로 확인된 막대와 구별한다."""
+    rows = [(v["key"], v["label"], counts.get(v["key"], 0), False) for v in vector_types]
+    for row in extra_rows or []:
+        rows.append((row["key"], row["label"], row["count"], True))
+    max_n = max([n for _k, _l, n, _x in rows] + [1])
+    width, row_h, label_w = 560, 34, 140
+    track_w = width - label_w - 100
     height = len(rows) * row_h + 12
     out = ['<svg class="inc-chart inc-vector-chart" viewBox="0 0 %d %d" role="img" '
-           'aria-label="유형별 사고 건수">' % (width, height)]
-    for i, (key, label, n) in enumerate(rows):
+           'aria-label="유형별 사고 건수(확인된 건 기준, 확인 전 보도는 별도)">' % (width, height)]
+    for i, (key, label, n, excluded) in enumerate(rows):
         y = 6 + i * row_h
-        bar_w = int((width - 230) * (n / max_n)) if n else 0
-        out.append('<g class="inc-vrow">')
-        out.append('<text class="inc-vlabel" x="0" y="%d">%s</text>' % (y + 19, e(label)))
-        out.append('<rect class="inc-vtrack" x="130" y="%d" width="%d" height="16" rx="6"></rect>'
-                   % (y + 5, width - 230))
-        out.append('<rect class="inc-vfill" x="130" y="%d" width="%d" height="16" rx="6" '
-                   'data-vector="%s" data-label="%s" data-count="%d"></rect>'
-                   % (y + 5, bar_w, e(key), e(label), n))
-        out.append('<text class="inc-vvalue" x="%d" y="%d">%d건</text>' % (width - 92, y + 19, n))
+        bar_w = int(track_w * (n / max_n)) if n else 0
+        out.append('<g class="inc-vrow%s">' % (" is-excluded" if excluded else ""))
+        out.append('<text class="inc-vlabel%s" x="0" y="%d">%s</text>'
+                   % (" is-excluded" if excluded else "", y + 19, e(label)))
+        out.append('<rect class="inc-vtrack" x="%d" y="%d" width="%d" height="16" rx="6"></rect>'
+                   % (label_w, y + 5, track_w))
+        out.append('<rect class="inc-vfill%s" x="%d" y="%d" width="%d" height="16" rx="6" '
+                   'data-vector="%s" data-label="%s" data-count="%d"%s></rect>'
+                   % (" is-unconfirmed" if excluded else "", label_w, y + 5, bar_w, e(key), e(label), n,
+                      ' data-excluded="true"' if excluded else ""))
+        value = ("%d건 · 분모 제외" % n) if excluded else ("%d건" % n)
+        out.append('<text class="inc-vvalue%s" x="%d" y="%d">%s</text>'
+                   % (" is-unconfirmed" if excluded else "", width - 122 if excluded else width - 92,
+                      y + 19, value))
         out.append('</g>')
     out.append('</svg>')
     return "".join(out)
@@ -1005,6 +1021,12 @@ CSS = """
     .inc-vvalue, .inc-pvalue { fill: var(--text-primary); font-size: 12px; font-weight: 700; font-family: var(--font-sans); }
     .inc-vtrack, .inc-ptrack { fill: var(--bg-subtle); }
     .inc-vfill { fill: var(--accent-primary); }
+    /* 공식 확인 전 보도는 분모에서 빠진 별도 범주임을 점선·앰버로 구분한다. */
+    .inc-vfill.is-unconfirmed { fill: var(--warn-bg); stroke: var(--warn-border); stroke-width: 1.5;
+      stroke-dasharray: 4 3; }
+    .inc-vvalue.is-unconfirmed, .inc-vlabel.is-excluded { fill: var(--warn-text); }
+    .inc-table tr.is-unconfirmed td { color: var(--warn-text); background: var(--warn-bg); }
+    .inc-chart-note { margin-top: 8px; font-size: 11.5px; color: var(--text-muted); }
     .inc-pfill.inc-c-krw { fill: var(--inc-c-krw); }
     .inc-pfill.inc-c-usd { fill: var(--inc-c-usd); }
     .inc-pfill.inc-c-eur { fill: var(--inc-c-eur); }
@@ -1325,9 +1347,13 @@ JS = """
     if (countEl) countEl.textContent = filtered ? (visible + '건 / 전체 ' + total + '건') : (visible + '건');
     if (filterCountEl) filterCountEl.textContent = String(visible);
     if (chartFilterEl) {
+      var chartBasis = embedded.chart_basis || total;
+      var chartUnconfirmed = embedded.chart_unconfirmed || 0;
+      var basisText = '확인된 ' + chartBasis + '건 기준'
+        + (chartUnconfirmed ? ' · 확인 전 보도 ' + chartUnconfirmed + '건 별도' : '');
       chartFilterEl.textContent = filtered
-        ? ('현재 필터 ' + visible + '건 / 전체 ' + total + '건 — 아래 차트·표는 전체 ' + total + '건 기준입니다')
-        : ('전체 ' + total + '건 기준');
+        ? ('현재 필터 ' + visible + '건 / 전체 ' + total + '건 — 아래 차트·표는 ' + basisText)
+        : basisText;
     }
     if (emptyEl) emptyEl.hidden = visible !== 0;
     document.documentElement.setAttribute('data-inc-filtered', filtered ? 'true' : 'false');
@@ -1765,7 +1791,7 @@ __TIMELINE__
     </div>
 
     <h2 class="inc-section-title">유형 분포와 처분 규모</h2>
-    <p class="inc-section-sub">사고 유형 분포와, 공개된 처분 금액을 통화·종류·단계별로 나눈 합계입니다. 서로 다른 통화는 환산하지 않고 통화 안에서만 비교합니다. <span id="incChartFilter">전체 __TOTAL__건 기준</span></p>
+    <p class="inc-section-sub">사고 유형 분포와, 공개된 처분 금액을 통화·종류·단계별로 나눈 합계입니다. 서로 다른 통화는 환산하지 않고 통화 안에서만 비교합니다. <span id="incChartFilter">__CHART_BASIS_LABEL__</span></p>
     <div class="inc-charts">
       <div class="inc-chart-card">
         <h3>사고 유형 분포</h3>
@@ -1851,19 +1877,42 @@ def build():
                      % (unconfirmed_breach, unconfirmed_breach, breach_count))
     groups = penalty_groups(incidents)
     pen_chart, _ = render_penalty_chart(groups)
-    vcounts = vector_counts(incidents, meta["vector_types"])
-    vector_chart = render_vector_chart(vcounts, meta["vector_types"])
-    vector_cap = ("침해사고 %d건과 규제·위반 사례 %d건을 합친 %d건입니다. 유형 분포의 '규제·이전 위반'(%d건)은 "
+    # 차트·표는 상단 요약과 같은 근거 기준(확인된 침해사고 + 규제·위반)으로 센다.
+    # 공식 확인 전 언론 보도는 분모(130건)에서 빼고 별도 범주로 보여 준다.
+    vcounts = vector_counts(incidents, meta["vector_types"], include_unconfirmed=False)
+    chart_basis = len(incidents) - unconfirmed_breach
+    chart_basis_label = "확인된 %d건 기준" % chart_basis
+    if unconfirmed_breach:
+        chart_basis_label += " · 확인 전 보도 %d건 별도" % unconfirmed_breach
+    vector_chart = render_vector_chart(
+        vcounts, meta["vector_types"],
+        [{"key": "unconfirmed", "label": UNCONFIRMED_SERIES, "count": unconfirmed_breach}]
+        if unconfirmed_breach else None)
+    vector_cap = ("침해사고 %d건과 규제·위반 사례 %d건을 합친 확인된 %d건 기준입니다. 유형 분포의 '규제·이전 위반'(%d건)은 "
                   "유출·시스템 침해 없이 법령상 의무 위반으로 처분된 건이라 침해사고 건수와 따로 봅니다."
-                  % (breach_count, regulatory_count, len(incidents),
+                  % (breach_confirmed, regulatory_count, chart_basis,
                      vcounts.get("regulatory", 0)))
+    if unconfirmed_breach:
+        vector_cap += (" 공식 확인 전인 언론 보도 %d건은 확인된 %d건에 넣지 않고 점선 막대와 "
+                       "표 마지막 줄('분모 제외')로 따로 표시했습니다. 상단 분류 필터의 '침해사고' 칩(%d건)은 "
+                       "이 보도 단계 %d건을 포함한 수입니다."
+                       % (unconfirmed_breach, chart_basis, breach_count, unconfirmed_breach))
     vector_table = ('<div class="inc-table-wrap"><table class="inc-table"><thead><tr>'
                     '<th scope="col">유형</th><th scope="col">건수</th><th scope="col">비중</th></tr></thead><tbody>'
                     + "".join('<tr><td>%s</td><td class="inc-num">%d</td><td class="inc-num">%d%%</td></tr>'
                               % (e(v["label"]), vcounts[v["key"]],
-                                 round(vcounts[v["key"]] * 100 / max(1, len(incidents))))
-                              for v in meta["vector_types"])
-                    + '</tbody></table></div>')
+                                 round(vcounts[v["key"]] * 100 / max(1, chart_basis)))
+                              for v in meta["vector_types"]))
+    if unconfirmed_breach:
+        vector_table += ('<tr class="is-unconfirmed"><td>%s</td><td class="inc-num">%d</td>'
+                         '<td class="inc-num">분모 제외</td></tr>'
+                         % (e(UNCONFIRMED_SERIES), unconfirmed_breach))
+    vector_table += ('</tbody></table></div>'
+                     '<p class="inc-chart-note">건수·비중은 확인된 %d건(침해사고 %d건 + 규제·위반 %d건) 기준입니다.'
+                     '%s</p>'
+                     % (chart_basis, breach_confirmed, regulatory_count,
+                        (" 공식 확인 전 언론 보도 %d건은 분모에서 빼고 앰버 점선 막대와 마지막 줄로 표시했습니다."
+                         % unconfirmed_breach) if unconfirmed_breach else ""))
 
     embedded = {
         "total": len(incidents),
@@ -1873,6 +1922,8 @@ def build():
                         "event": year_counts(incidents, "event")},
         "year_basis_default": "occurred",
         "categories": ccounts,
+        "chart_basis": chart_basis,
+        "chart_unconfirmed": unconfirmed_breach,
         "penalty_groups": [{k: g[k] for k in ("currency", "kind", "stage", "count", "sum_min", "sum_max")}
                            for g in groups],
     }
@@ -1901,6 +1952,7 @@ def build():
             .replace("__FILTER_ROWS__", render_filter_rows(data, incidents))
             .replace("__TIMELINE__", render_timeline(incidents, meta))
             .replace("__VECTOR_CHART__", vector_chart)
+            .replace("__CHART_BASIS_LABEL__", e(chart_basis_label))
             .replace("__VECTOR_CAP__", e(vector_cap))
             .replace("__VECTOR_TABLE__", vector_table)
             .replace("__PEN_CHART__", pen_chart)
