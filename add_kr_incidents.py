@@ -42,7 +42,7 @@ def add(**kw):
 
 
 # ── 2026 의결 ────────────────────────────────────────────────────────────
-add(id="tmoney-2025", org="㈜티머니", org_en="Tmony Co., Ltd.", industry="교통카드·간편결제",
+add(id="tmoney-2025", org="㈜티머니", org_en="Tmoney", industry="교통카드·간편결제",
     vt="credential", cat="breach", nid="11777", dec="2026-01-28",
     occ="2025-03-13", op="day", disc="2025-04-11", discp="day",
     headline="크리덴셜 스터핑으로 회원 5만 1,691명 정보 유출, 과징금 5억 3,400만 원",
@@ -129,7 +129,7 @@ add(id="christies-2024", org="Cristie, Manson & Woods, Ltd.", org_en="Christie's
             ("decision", "제6회 전체회의 의결", "2026-04-08", "과징금 2억 8,000만 원·과태료·공표 의결")],
     alias=["크리스티스", "Christie's"])
 
-add(id="boram-sangjo-2024", org="보람상조개발㈜ 등 보람상조 7개 사업자", org_en="Boram Sangjo", industry="상조",
+add(id="boram-sangjo-2024", org="보람상조개발㈜ 등 보람상조 7개 사업자", org_en=None, industry="상조",
     vt="web", cat="breach", nid="12066", dec="2026-05-13",
     occ=None, op="unknown", disc="2024-05-28", discp="day",
     headline="계열사 CRM 통합 DB에 SQL 인젝션, 수탁자 감독 소홀까지 과징금 5억 4,250만 원",
@@ -186,7 +186,7 @@ add(id="daekyo-2024", org="㈜대교", org_en="Daekyo Co., Ltd.", industry="교�
             ("decision", "제21회 전체회의 의결", "2026-10-28", "과징금 32억 5,500만 원·시정·공표명령 의결")],
     alias=["대교", "마카다미아", "Daekyo"])
 
-add(id="yunghoon-hospital-2024", org="의료법인 영훈의료재단(대전선병원·유성선병원)", org_en="Yunghoon Medical Foundation", industry="의료",
+add(id="yunghoon-hospital-2024", org="의료법인 영훈의료재단(대전선병원·유성선병원)", org_en=None, industry="의료",
     vt="web", cat="breach", nid="12600", dec="2026-10-28",
     occ="2024-03", op="month", disc=None, discp="unknown",
     headline="병원 홈페이지 SQL 인젝션으로 회원 18만 8,481명 유출, 과징금 6억 3,000만 원",
@@ -245,7 +245,7 @@ add(id="logos-lawfirm-2024", org="법무법인(유) 로고스", org_en="Logos La
             ("decision", "제23회 전체회의 의결", "2025-11-20", "과징금 5억 2,300만 원·과태료·시정·공표 의결")],
     alias=["로고스", "법무법인 로고스"])
 
-add(id="sectanine-2022", org="㈜섹타나인", org_en="SPC Sectanine", industry="멤버십·외식",
+add(id="sectanine-2022", org="㈜섹타나인", org_en=None, industry="멤버십·외식",
     vt="credential", cat="breach", nid="10999", dec="2025-02-12",
     occ="2022-10-05", op="day", disc=None, discp="unknown",
     headline="해피포인트 크리덴셜 스터핑 두 차례 유출, 과징금 14억 7,700만 원",
@@ -319,7 +319,7 @@ add(id="byn-blackyak-2025", org="㈜비와이엔블랙야크", org_en="BYN Black
             ("decision", "제15회 전체회의 의결", "2025-07-09", "과징금 13억 9,100만 원·공표명령 의결")],
     alias=["블랙야크", "비와이엔블랙야크"])
 
-add(id="korea-topic-edu-2024", org="㈜한국토픽교육센터", org_en="Korea Topic Education Center", industry="온라인 교육",
+add(id="korea-topic-edu-2024", org="㈜한국토픽교육센터", org_en=None, industry="온라인 교육",
     vt="web", cat="breach", nid="11343", dec="2025-07-09",
     occ="2024-03-12", op="day", disc=None, discp="unknown",
     headline="SQL 인젝션으로 84,085명 정보 텔레그램 유출, 과징금 2,300만 원",
