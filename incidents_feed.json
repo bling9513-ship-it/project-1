@@ -1,12 +1,14 @@
 {
  "meta": {
-  "collected_at": "2026-11-29 12:34:00 KST",
-  "last_success_at": "2026-11-29 12:34:00 KST",
+  "collected_at": "2026-11-29 19:09:37 KST",
+  "last_success_at": "2026-11-29 19:09:37 KST",
   "official_success": true,
   "window_days": 45,
-  "total": 27,
+  "total": 39,
   "official": 9,
-  "news": 18,
+  "news": 30,
+  "news_domestic": 12,
+  "news_overseas": 18,
   "sources": [
    {
     "id": "pipc",
@@ -15,7 +17,7 @@
     "status": "ok",
     "count": 1,
     "error": null,
-    "checked_at": "2026-11-29 12:33:55 KST"
+    "checked_at": "2026-11-29 19:09:27 KST"
    },
    {
     "id": "kisa",
@@ -24,7 +26,7 @@
     "status": "empty",
     "count": 0,
     "error": null,
-    "checked_at": "2026-11-29 12:33:57 KST"
+    "checked_at": "2026-11-29 19:09:29 KST"
    },
    {
     "id": "ftc",
@@ -33,7 +35,7 @@
     "status": "ok",
     "count": 1,
     "error": null,
-    "checked_at": "2026-11-29 12:33:58 KST"
+    "checked_at": "2026-11-29 19:09:30 KST"
    },
    {
     "id": "sec8k",
@@ -42,7 +44,7 @@
     "status": "empty",
     "count": 0,
     "error": null,
-    "checked_at": "2026-11-29 12:33:58 KST"
+    "checked_at": "2026-11-29 19:09:30 KST"
    },
    {
     "id": "edpb",
@@ -51,7 +53,7 @@
     "status": "ok",
     "count": 7,
     "error": null,
-    "checked_at": "2026-11-29 12:33:59 KST"
+    "checked_at": "2026-11-29 19:09:30 KST"
    },
    {
     "id": "ico",
@@ -60,7 +62,7 @@
     "status": "empty",
     "count": 0,
     "error": null,
-    "checked_at": "2026-11-29 12:33:59 KST"
+    "checked_at": "2026-11-29 19:09:31 KST"
    },
    {
     "id": "thehackernews",
@@ -69,7 +71,7 @@
     "status": "ok",
     "count": 6,
     "error": null,
-    "checked_at": "2026-11-29 12:33:59 KST"
+    "checked_at": "2026-11-29 19:09:32 KST"
    },
    {
     "id": "bleepingcomputer",
@@ -78,7 +80,7 @@
     "status": "ok",
     "count": 6,
     "error": null,
-    "checked_at": "2026-11-29 12:34:00 KST"
+    "checked_at": "2026-11-29 19:09:37 KST"
    },
    {
     "id": "darkreading",
@@ -87,7 +89,25 @@
     "status": "ok",
     "count": 6,
     "error": null,
-    "checked_at": "2026-11-29 12:34:00 KST"
+    "checked_at": "2026-11-29 19:09:37 KST"
+   },
+   {
+    "id": "boannews",
+    "label": "보안뉴스",
+    "kind": "news",
+    "status": "ok",
+    "count": 6,
+    "error": null,
+    "checked_at": "2026-11-29 19:09:37 KST"
+   },
+   {
+    "id": "dailysecu",
+    "label": "데일리시큐",
+    "kind": "news",
+    "status": "ok",
+    "count": 6,
+    "error": null,
+    "checked_at": "2026-11-29 19:09:37 KST"
    }
   ],
   "ai": {
@@ -100,11 +120,165 @@
   "policy": {
    "official_first": true,
    "news_usage": "제목·링크·발행일만 저장(발견·원문 연결용)",
+   "domestic_news": "보안뉴스·데일리시큐 RSS에서 실제 침해사고·유출·랜섬웨어 보도만 수집(기획·제품·취약점 기사 제외)",
    "excluded": "취약점·보안업데이트 경보, 벤더 패치 공지는 사고 목록에서 제외",
-   "dedupe": "사건번호 또는 정규화한 공식 URL 기준"
+   "dedupe": "(발급 기관, 사건번호) 쌍 또는 정규화한 공식 URL 기준 · 기관 간 연결은 event_id"
   }
  },
  "items": [
+  {
+   "source_id": "boannews",
+   "source_label": "보안뉴스",
+   "kind": "news",
+   "country": "KR",
+   "title": "파악한 사례 모두 시스템 장악으로 끝났다... 스위스, AI 에이전트 해킹 첫 확인",
+   "url": "https://www.boannews.com/news/articleView.html?idxno=147550",
+   "published_at": "2026-11-29",
+   "published_precision": "day",
+   "body_stored": false,
+   "reuse_allowed": false,
+   "case_key": "url:https://www.boannews.com/news/articleView.html?idxno=147550",
+   "first_seen_at": "2026-11-29 19:09:37 KST",
+   "updates": 0,
+   "summary": "보안뉴스 · 2026-11-29 · 언론 보도(원문 확인 필요) — 파악한 사례 모두 시스템 장악으로 끝났다... 스위스, AI 에이전트 해킹 첫 확인",
+   "summary_source": "extract"
+  },
+  {
+   "source_id": "dailysecu",
+   "source_label": "데일리시큐",
+   "kind": "news",
+   "country": "KR",
+   "title": "순창군립도서관 해킹…개인정보 7,000여 건 유출, ‘회수·삭제’ 검증은 어떻게?",
+   "url": "https://www.dailysecu.com/news/articleView.html?idxno=209831",
+   "published_at": "2026-11-29",
+   "published_precision": "day",
+   "body_stored": false,
+   "reuse_allowed": false,
+   "case_key": "url:https://www.dailysecu.com/news/articleView.html?idxno=209831",
+   "first_seen_at": "2026-11-29 19:09:37 KST",
+   "updates": 0,
+   "summary": "데일리시큐 · 2026-11-29 · 언론 보도(원문 확인 필요) — 순창군립도서관 해킹…개인정보 7,000여 건 유출, ‘회수·삭제’ 검증은 어떻게?",
+   "summary_source": "extract"
+  },
+  {
+   "source_id": "dailysecu",
+   "source_label": "데일리시큐",
+   "kind": "news",
+   "country": "KR",
+   "title": "다나와 해킹, 일부 회원 이름·아이디·전화번호 유출 확인",
+   "url": "https://www.dailysecu.com/news/articleView.html?idxno=209832",
+   "published_at": "2026-11-29",
+   "published_precision": "day",
+   "body_stored": false,
+   "reuse_allowed": false,
+   "case_key": "url:https://www.dailysecu.com/news/articleView.html?idxno=209832",
+   "first_seen_at": "2026-11-29 19:09:37 KST",
+   "updates": 0,
+   "summary": "데일리시큐 · 2026-11-29 · 언론 보도(원문 확인 필요) — 다나와 해킹, 일부 회원 이름·아이디·전화번호 유출 확인",
+   "summary_source": "extract"
+  },
+  {
+   "source_id": "dailysecu",
+   "source_label": "데일리시큐",
+   "kind": "news",
+   "country": "KR",
+   "title": "[단독] 한국도서관협회 홈페이지 해킹 정황…회원 개인정보 3,283건 유출 추정, CI까지 포함",
+   "url": "https://www.dailysecu.com/news/articleView.html?idxno=209827",
+   "published_at": "2026-11-29",
+   "published_precision": "day",
+   "body_stored": false,
+   "reuse_allowed": false,
+   "case_key": "url:https://www.dailysecu.com/news/articleView.html?idxno=209827",
+   "first_seen_at": "2026-11-29 19:09:37 KST",
+   "updates": 0,
+   "summary": "데일리시큐 · 2026-11-29 · 언론 보도(원문 확인 필요) — [단독] 한국도서관협회 홈페이지 해킹 정황…회원 개인정보 3,283건 유출 추정, CI까지 포함",
+   "summary_source": "extract"
+  },
+  {
+   "source_id": "dailysecu",
+   "source_label": "데일리시큐",
+   "kind": "news",
+   "country": "KR",
+   "title": "[단독] 어린이 화상영어 나오나우 해킹…해커, 수업 예약 무단 취소하고 잔여 수업 횟수도 변경",
+   "url": "https://www.dailysecu.com/news/articleView.html?idxno=209829",
+   "published_at": "2026-11-29",
+   "published_precision": "day",
+   "body_stored": false,
+   "reuse_allowed": false,
+   "case_key": "url:https://www.dailysecu.com/news/articleView.html?idxno=209829",
+   "first_seen_at": "2026-11-29 19:09:37 KST",
+   "updates": 0,
+   "summary": "데일리시큐 · 2026-11-29 · 언론 보도(원문 확인 필요) — [단독] 어린이 화상영어 나오나우 해킹…해커, 수업 예약 무단 취소하고 잔여 수업 횟수도 변경",
+   "summary_source": "extract"
+  },
+  {
+   "source_id": "dailysecu",
+   "source_label": "데일리시큐",
+   "kind": "news",
+   "country": "KR",
+   "title": "[단독] 삼프로TV 운영사, 석 달 만에 또 개인정보 유출…무단 접근 보름 뒤 확인",
+   "url": "https://www.dailysecu.com/news/articleView.html?idxno=209826",
+   "published_at": "2026-11-29",
+   "published_precision": "day",
+   "body_stored": false,
+   "reuse_allowed": false,
+   "case_key": "url:https://www.dailysecu.com/news/articleView.html?idxno=209826",
+   "first_seen_at": "2026-11-29 19:09:37 KST",
+   "updates": 0,
+   "summary": "데일리시큐 · 2026-11-29 · 언론 보도(원문 확인 필요) — [단독] 삼프로TV 운영사, 석 달 만에 또 개인정보 유출…무단 접근 보름 뒤 확인",
+   "summary_source": "extract"
+  },
+  {
+   "source_id": "dailysecu",
+   "source_label": "데일리시큐",
+   "kind": "news",
+   "country": "KR",
+   "title": "[단독] 교인 7만 명 규모 평강제일교회 해킹…개인정보·신앙·건강 민감정보까지 유출",
+   "url": "https://www.dailysecu.com/news/articleView.html?idxno=209828",
+   "published_at": "2026-11-29",
+   "published_precision": "day",
+   "body_stored": false,
+   "reuse_allowed": false,
+   "case_key": "url:https://www.dailysecu.com/news/articleView.html?idxno=209828",
+   "first_seen_at": "2026-11-29 19:09:37 KST",
+   "updates": 0,
+   "summary": "데일리시큐 · 2026-11-29 · 언론 보도(원문 확인 필요) — [단독] 교인 7만 명 규모 평강제일교회 해킹…개인정보·신앙·건강 민감정보까지 유출",
+   "summary_source": "extract"
+  },
+  {
+   "source_id": "boannews",
+   "source_label": "보안뉴스",
+   "kind": "news",
+   "country": "KR",
+   "title": "인터넷우체국 해킹에 11만4000명 개인정보 유출",
+   "url": "https://www.boannews.com/news/articleView.html?idxno=147603",
+   "published_at": "2026-11-28",
+   "published_precision": "day",
+   "body_stored": false,
+   "reuse_allowed": false,
+   "case_key": "url:https://www.boannews.com/news/articleView.html?idxno=147603",
+   "first_seen_at": "2026-11-29 19:09:37 KST",
+   "updates": 0,
+   "summary": "보안뉴스 · 2026-11-28 · 언론 보도(원문 확인 필요) — 인터넷우체국 해킹에 11만4000명 개인정보 유출",
+   "summary_source": "extract"
+  },
+  {
+   "source_id": "boannews",
+   "source_label": "보안뉴스",
+   "kind": "news",
+   "country": "KR",
+   "title": "삼성증권 개인정보 유출, 8241명→1만2168명 확대",
+   "url": "https://www.boannews.com/news/articleView.html?idxno=147605",
+   "published_at": "2026-11-28",
+   "published_precision": "day",
+   "body_stored": false,
+   "reuse_allowed": false,
+   "case_key": "url:https://www.boannews.com/news/articleView.html?idxno=147605",
+   "first_seen_at": "2026-11-29 19:09:37 KST",
+   "updates": 0,
+   "summary": "보안뉴스 · 2026-11-28 · 언론 보도(원문 확인 필요) — 삼성증권 개인정보 유출, 8241명→1만2168명 확대",
+   "summary_source": "extract"
+  },
   {
    "source_id": "thehackernews",
    "source_label": "The Hacker News",
@@ -119,6 +293,23 @@
    "first_seen_at": "2026-11-29 12:34:00 KST",
    "updates": 0,
    "summary": "The Hacker News · 2026-11-28 · 언론 보도(원문 확인 필요) — pCloud Password Manager Hit by Cyber Attack Involving Email Address Exposure and Login Attempts",
+   "summary_source": "extract"
+  },
+  {
+   "source_id": "boannews",
+   "source_label": "보안뉴스",
+   "kind": "news",
+   "country": "KR",
+   "title": "[더존비즈온 사태] 11월28일 현황... 서울시공익활동지원센터 유출 가능성",
+   "url": "https://www.boannews.com/news/articleView.html?idxno=147607",
+   "published_at": "2026-11-28",
+   "published_precision": "day",
+   "body_stored": false,
+   "reuse_allowed": false,
+   "case_key": "url:https://www.boannews.com/news/articleView.html?idxno=147607",
+   "first_seen_at": "2026-11-29 19:09:37 KST",
+   "updates": 0,
+   "summary": "보안뉴스 · 2026-11-28 · 언론 보도(원문 확인 필요) — [더존비즈온 사태] 11월28일 현황... 서울시공익활동지원센터 유출 가능성",
    "summary_source": "extract"
   },
   {
@@ -218,6 +409,23 @@
    "summary_source": "extract"
   },
   {
+   "source_id": "boannews",
+   "source_label": "보안뉴스",
+   "kind": "news",
+   "country": "KR",
+   "title": "Sh수협은행 고객 개인정보 54건 유출... 등록급 수납 관리시스템 해킹 원인",
+   "url": "https://www.boannews.com/news/articleView.html?idxno=147600",
+   "published_at": "2026-11-27",
+   "published_precision": "day",
+   "body_stored": false,
+   "reuse_allowed": false,
+   "case_key": "url:https://www.boannews.com/news/articleView.html?idxno=147600",
+   "first_seen_at": "2026-11-29 19:09:37 KST",
+   "updates": 0,
+   "summary": "보안뉴스 · 2026-11-27 · 언론 보도(원문 확인 필요) — Sh수협은행 고객 개인정보 54건 유출... 등록급 수납 관리시스템 해킹 원인",
+   "summary_source": "extract"
+  },
+  {
    "source_id": "bleepingcomputer",
    "source_label": "BleepingComputer",
    "kind": "news",
@@ -263,6 +471,23 @@
    "first_seen_at": "2026-11-29 12:34:00 KST",
    "updates": 0,
    "summary": "The Hacker News · 2026-11-27 · 언론 보도(원문 확인 필요) — Hackers Trojanize Official Q-Dir and DesktopOK Downloads to Deliver Remote Access Malware",
+   "summary_source": "extract"
+  },
+  {
+   "source_id": "boannews",
+   "source_label": "보안뉴스",
+   "kind": "news",
+   "country": "KR",
+   "title": "국내 소규모 웹사이트 20여곳 털었던 해커, 또 해킹했다",
+   "url": "https://www.boannews.com/news/articleView.html?idxno=147581",
+   "published_at": "2026-11-26",
+   "published_precision": "day",
+   "body_stored": false,
+   "reuse_allowed": false,
+   "case_key": "url:https://www.boannews.com/news/articleView.html?idxno=147581",
+   "first_seen_at": "2026-11-29 19:09:37 KST",
+   "updates": 0,
+   "summary": "보안뉴스 · 2026-11-26 · 언론 보도(원문 확인 필요) — 국내 소규모 웹사이트 20여곳 털었던 해커, 또 해킹했다",
    "summary_source": "extract"
   },
   {
