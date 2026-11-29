@@ -1712,6 +1712,10 @@ def generate_html(jobs, update_time_str):
             _c["url"] = safe_url(_c.get("url"))
             _jobs_for_embed.append(_c)
     jobs_json_str = safe_json_for_script(json.dumps(_jobs_for_embed, ensure_ascii=False))
+
+    # 빌드 기준일(KST) — 화면 JS가 'D-Day (오늘 마감)' 같은 날짜 없는 상대 표기의 유효일을 판단한다.
+    _build_date_m = re.match(r"(\d{4}-\d{2}-\d{2})", str(update_time_str or ""))
+    build_kst_date = _build_date_m.group(1) if _build_date_m else ""
     
     kw_counts = {}
     for kw in KEYWORDS:
@@ -3324,7 +3328,7 @@ def generate_html(jobs, update_time_str):
     <section class="xp-summary" aria-label="경력 현황">
       <div class="xp-head">
         <strong class="xp-title">경력 현황</strong>
-        <span class="xp-note">{_xp_note}</span>
+        <span class="xp-note" id="xpNote">{_xp_note}</span>
       </div>
       <div class="xp-bar" role="img" aria-label="경력 분포">{_xp_bar_html}</div>
       <div class="xp-legend">{_xp_legend_html}</div>
@@ -3494,6 +3498,8 @@ def generate_html(jobs, update_time_str):
 
   <script>
     const JOBS = {jobs_json_str};
+    // 빌드 기준일(KST). 날짜 없이 'D-Day (오늘 마감)'처럼 적힌 상대 표기는 이 날짜에만 유효하다.
+    const BUILD_KST_DATE = '{build_kst_date}';
 
     let selectedKeyword = 'all';
     let selectedPlatform = 'all';
@@ -3572,6 +3578,25 @@ def generate_html(jobs, update_time_str):
       return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
     }}
 
+    // 마감 판정 기준일들: 수집일(last_seen_at)과 빌드 기준일(BUILD_KST_DATE).
+    // 날짜 없이 적힌 상대 표기('D-Day (오늘 마감)')는 그 표기가 만들어진 날에만 유효하므로
+    // 둘 중 하나라도 오늘(KST)보다 과거면 이미 마감된 공고로 본다.
+    function deadlineRefDatesC(lastSeen, buildDateStr) {{
+      const refs = [];
+      const seen = parseSeenDateC(lastSeen);
+      if (seen) refs.push(seen);
+      const build = parseSeenDateC(buildDateStr === undefined ? BUILD_KST_DATE : buildDateStr);
+      if (build) refs.push(build);
+      return refs;
+    }}
+
+    function anyRefBeforeTodayC(refs, now) {{
+      for (let i = 0; i < refs.length; i += 1) {{
+        if (dayDiff(refs[i], now) > 0) return true;
+      }}
+      return false;
+    }}
+
     // 표기에 함께 적힌 날짜(MM/DD)를 Date로. 없거나 달력에 없으면 null.
     function parseExplicitDateC(dl, now) {{
       const m = dl.match(/(\\d{{1,2}})\\s*\\/\\s*(\\d{{1,2}})/);
@@ -3597,13 +3622,40 @@ def generate_html(jobs, update_time_str):
       return null;
     }}
 
-    function getDeadlineMeta(rawDl, lastSeen, labelText) {{
+    // 표시용 마감 라벨을 '지금'(KST) 기준으로 다시 쓴다.
+    // 빌드 시점 라벨은 자정이 지나면 하루 어긋난다(예: 어제 빌드의 'D-1 (내일 마감)' = 실제로는 오늘 마감).
+    function formatDeadlineLabelC(meta, dl, labelText) {{
+      const base = String(labelText || dl || '').trim();
+      if (!meta.hasDeadline || meta.isAlways || meta.isTimeOnly) return base || dl;
+      const tailM = base.match(/(\\d{{1,2}}\\s*(?::\\s*\\d{{1,2}})?\\s*시?\\s*마감)\\s*$/);
+      const tail = tailM ? ' ' + tailM[1].trim() : '';
+      const core = tailM ? base.slice(0, tailM.index).trim() : base;
+      const token = meta.daysLeft === 0 ? 'D-Day' : 'D-' + meta.daysLeft;
+      let text;
+      if (/\\d{{1,2}}\\s*\\/\\s*\\d{{1,2}}/.test(core)) {{
+        if (/^(D-Day|D-\\d+)/.test(core)) text = core.replace(/^(D-Day|D-\\d+)/, token);
+        else if (/^마감/.test(core)) text = token + ' ' + core.replace(/^마감\\s*/, '');
+        else text = token + ' (' + core + ')';
+      }} else if (meta.daysLeft === 0) {{
+        text = 'D-Day (오늘 마감)';
+      }} else if (meta.daysLeft === 1) {{
+        text = 'D-1 (내일 마감)';
+      }} else {{
+        text = token;
+      }}
+      return core ? text + tail : base;
+    }}
+
+    // nowOverride·buildDateOverride 는 회귀 테스트가 고정 시각으로 검증할 때만 쓴다.
+    function getDeadlineMeta(rawDl, lastSeen, labelText, nowOverride, buildDateOverride) {{
       const dl = cleanDeadline(rawDl);
-      const now = getKstNow();
+      const now = nowOverride instanceof Date ? nowOverride : getKstNow();
+      const buildDate = (buildDateOverride === undefined || buildDateOverride === null) ? BUILD_KST_DATE : buildDateOverride;
       const clock = parseDeadlineClockC(dl);
       const isTimeOnly = /^\\d\\d?(:\\d\\d)?\\s*시?\\s*마감$/.test(dl);
       const clockPassed = clock ? ((now.getHours() * 60 + now.getMinutes()) >= (clock[0] >= 24 ? 24 * 60 : clock[0] * 60 + clock[1])) : false;
-      const seen = parseSeenDateC(lastSeen);
+      const refs = deadlineRefDatesC(lastSeen, buildDate);
+      const seen = refs.length ? refs[0] : null;
       const explicit = parseExplicitDateC(dl, now);
 
       let badgeClass = 'badge-dl-normal';
@@ -3626,7 +3678,7 @@ def generate_html(jobs, update_time_str):
         else if (daysLeft === 0 && clockPassed) expired = true;
       }} else if (dl.includes('D-Day') || dl.includes('오늘')) {{
         daysLeft = 0;
-        if (seen && dayDiff(seen, now) > 0) expired = true;
+        if (anyRefBeforeTodayC(refs, now)) expired = true;
         else if (clockPassed) expired = true;
       }} else if (dl.includes('내일')) {{
         daysLeft = seen ? (1 - dayDiff(seen, now)) : 1;
@@ -3634,7 +3686,7 @@ def generate_html(jobs, update_time_str):
         else if (daysLeft === 0 && clockPassed) expired = true;
       }} else if (isTimeOnly) {{
         daysLeft = 0;
-        if (seen && dayDiff(seen, now) > 0) expired = true;
+        if (anyRefBeforeTodayC(refs, now)) expired = true;
         else if (clockPassed) expired = true;
       }} else if (dl.includes('상시') || dl.includes('채용시')) {{
         badgeClass = 'badge-dl-always';
@@ -3653,8 +3705,11 @@ def generate_html(jobs, update_time_str):
         isUrgent = true;
       }}
 
-      // 표시 라벨은 빌드 시점에 오늘 기준으로 보정한 deadline_label을 우선한다.
-      return {{ label: labelText || dl, badgeClass, isUrgent: isUrgent && !expired, isAlways, daysLeft, expired }};
+      // 표시 라벨: 빌드 라벨(deadline_label)의 D-N·오늘/내일 표기를 지금 기준으로 다시 쓴다.
+      const normalized = formatDeadlineLabelC(
+        {{ hasDeadline: hasDeadline, isAlways: isAlways, isTimeOnly: isTimeOnly, daysLeft: daysLeft }}, dl, labelText
+      );
+      return {{ label: normalized, badgeClass, isUrgent: isUrgent && !expired, isAlways, daysLeft, expired, hasDeadline }};
     }}
 
     // 현재 시각 기준 살아 있는 공고 (마감된 공고 제외)
@@ -3690,6 +3745,22 @@ def generate_html(jobs, update_time_str):
         if (countEl) countEl.textContent = kw === 'all' ? live.length : (kwCounts[kw] || 0);
       }});
 
+      // 지역 필터 칩 건수도 실시간 마감 반영값으로 맞추고, 0건 그룹은 숨긴다.
+      const regionCounts = {{}};
+      live.forEach(job => {{
+        const group = locGroup(job.location);
+        regionCounts[group] = (regionCounts[group] || 0) + 1;
+      }});
+      document.querySelectorAll('.filter-pill[data-filter="region"]').forEach(btn => {{
+        const val = btn.getAttribute('data-val');
+        if (val === 'all') return;
+        const count = regionCounts[val] || 0;
+        const countEl = btn.querySelector('.filter-pill-count');
+        if (countEl) countEl.textContent = count;
+        const isActive = selectedRegion === val || btn.classList.contains('active');
+        btn.hidden = count === 0 && !isActive;
+      }});
+
       // 경력 칩 건수·비율을 실시간 마감 반영값으로 맞추고, 0건 그룹은 숨긴다.
       const xpCounts = {{}};
       live.forEach(job => {{
@@ -3707,6 +3778,16 @@ def generate_html(jobs, update_time_str):
         const isActive = selectedExperience === val || btn.classList.contains('active');
         btn.hidden = count === 0 && !isActive;
       }});
+
+      // 경력 현황 상단 문구(전체 N건)도 실시간 마감 반영값으로 맞춘다.
+      const xpNoteEl = document.getElementById('xpNote');
+      if (xpNoteEl) {{
+        let note = '전체 ' + live.length + '건';
+        const missingXp = xpCounts['미표기'] || 0;
+        if (missingXp) note += ' · 경력 미표기 ' + missingXp + '건';
+        note += ' · 칩을 누르면 해당 경력만 보입니다';
+        xpNoteEl.textContent = note;
+      }}
     }}
 
     // 근무지 → 지역 필터 그룹 (파이썬 location_group() 과 동일한 규칙)
@@ -4052,7 +4133,8 @@ def generate_html(jobs, update_time_str):
     let liveSignature = '';
     setInterval(() => {{
       const live = getLiveJobs();
-      const signature = live.length + '|' + JOBS.length;
+      // KST 날짜가 바뀌면(자정 경과) 마감 공고·라벨이 달라지므로 날짜도 서명에 포함한다.
+      const signature = live.length + '|' + JOBS.length + '|' + getKstNow().toDateString();
       if (signature !== liveSignature) {{
         liveSignature = signature;
         renderFeed();
