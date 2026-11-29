@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""보안사고 아카이브(incidents.html) 데이터·페이지·수집기 검증.
+
+빌더와 독립된 규칙으로 다음을 확인한다.
+  1) 데이터(incidents_data.json)
+     - 10~12건, ID·사건번호 중복 없음, 지역·유형·상태 값이 정의 목록 안에 있음
+     - 날짜 정밀도(day/month/year/unknown)와 표기 형식이 맞고 미래 날짜가 없음
+     - 금액은 min<=max, 단계(제안/결정/확정)가 규제 상태와 어긋나지 않음
+     - 유형·원인·영향·대처와 모든 단계에 https 근거 링크가 있음
+     - 연도만 알려진 사고, 금액 미공개 사고, 복구 확인·불복 같은 엣지 조합을 실제 데이터 또는
+       합성 표본으로 검증
+  2) 페이지(incidents.html)
+     - 카드·상세 12개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
+     - 미확인 날짜가 임의 날짜로 채워지지 않음(None·0000년·0원 없음)
+     - SVG 막대의 (통화·종류·단계·금액·건수)가 수치 표와 정확히 일치
+     - 이모지 0 · 그라데이션 0 · 인라인 on* 핸들러 0
+  3) 수집기(incident_crawler.py)
+     - 같은 사건의 후속 공시 중복 제거, 최초 공개일/갱신일 분리
+     - 429·호출 실패 시 정형 요약 폴백(예외로 죽지 않음)
+     - 캐시 키에 문서 내용이 반영됨
+
+실행: python3 tests/test_incidents.py
+"""
+import json
+import os
+import re
+import sys
+import urllib.error
+from datetime import datetime, timedelta, timezone
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BASE_DIR)
+
+import build_incidents_html as bih  # noqa: E402
+import incident_crawler as ic  # noqa: E402
+
+KST = timezone(timedelta(hours=9))
+DATE_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DATE_MONTH = re.compile(r"^\d{4}-\d{2}$")
+DATE_YEAR = re.compile(r"^\d{4}$")
+HTTPS = re.compile(r"^https://[^\s\"'<>]+$")
+
+failures = []
+checks = 0
+
+
+def check(name, cond, detail=""):
+    global checks
+    checks += 1
+    if not cond:
+        failures.append("%s — %s" % (name, detail) if detail else name)
+
+
+def load(name):
+    with open(os.path.join(BASE_DIR, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def parse_partial(value, precision):
+    if precision == "unknown":
+        return value is None
+    if not value:
+        return False
+    try:
+        datetime.strptime(value, "%Y-%m-%d") if precision == "day" else \
+            (datetime.strptime(value + "-01", "%Y-%m-%d") if precision == "month"
+             else datetime.strptime(value + "-01-01", "%Y-%m-%d"))
+        return True
+    except ValueError:
+        return False
+
+
+def validate_incident(inc, meta):
+    """합성 표본에도 쓸 수 있는 사고 1건 검증기."""
+    iid = inc.get("incident_id")
+    check("incident_id %s" % iid, bool(iid) and re.match(r"^[a-z0-9][a-z0-9-]{2,}$", iid or ""), iid)
+    for key in ("org", "headline", "summary", "industry", "vector_type", "region",
+                "incident_status", "regulatory_status", "stages", "sources", "penalties"):
+        check("%s 필수 필드 %s" % (iid, key), key in inc, key)
+    check("%s 지역 값" % iid, inc.get("region") in {r["key"] for r in meta["regions"]}, inc.get("region"))
+    check("%s 유형 값" % iid, inc.get("vector_type") in {v["key"] for v in meta["vector_types"]},
+          inc.get("vector_type"))
+    check("%s 사고 상태" % iid, inc.get("incident_status") in set(meta["incident_statuses"]),
+          inc.get("incident_status"))
+    check("%s 규제 상태" % iid, inc.get("regulatory_status") in set(meta["regulatory_statuses"]),
+          inc.get("regulatory_status"))
+
+    now = datetime.now(KST).date()
+    for field, precision_field in (("occurred_date", "occurred_precision"),
+                                   ("discovered_date", "discovered_precision"),
+                                   ("disclosed_date", "disclosed_precision"),
+                                   ("decision_date", "decision_precision")):
+        precision = inc.get(precision_field, "unknown")
+        check("%s %s 정밀도 값" % (iid, precision_field), precision in ("day", "month", "year", "unknown"),
+              precision)
+        value = inc.get(field)
+        check("%s %s 표기" % (iid, field), parse_partial(value, precision), "%s/%s" % (value, precision))
+        if value and precision != "unknown":
+            probe = value if precision == "day" else (value + "-01" if precision == "month" else value + "-01-01")
+            check("%s %s 미래 날짜" % (iid, field),
+                  datetime.strptime(probe, "%Y-%m-%d").date() <= now, value)
+
+    if inc.get("occurred_date") and inc.get("decision_date"):
+        check("%s 결정일이 발생일보다 앞섬" % iid, inc["decision_date"] >= inc["occurred_date"],
+              "%s < %s" % (inc["decision_date"], inc["occurred_date"]))
+
+    for key in ("vector", "cause", "impact", "remediation"):
+        block = inc.get(key) or {}
+        check("%s %s 근거 링크" % (iid, key), bool(HTTPS.match(str(block.get("source_url") or ""))),
+              block.get("source_url"))
+        check("%s %s 설명" % (iid, key), bool(str(block.get("label") or "").strip()))
+
+    for pen in inc.get("penalties") or []:
+        check("%s 처분 종류" % iid, pen.get("kind") in ("과징금", "합의금", "피해구제기금"), pen.get("kind"))
+        check("%s 처분 통화" % iid, pen.get("currency") in ("KRW", "USD", "EUR", "GBP"), pen.get("currency"))
+        check("%s 처분 단계" % iid, pen.get("stage") in ("제안", "결정", "확정"), pen.get("stage"))
+        check("%s 처분 근거" % iid, bool(HTTPS.match(str(pen.get("source_url") or ""))), pen.get("source_url"))
+        check("%s 처분 근거일" % iid, bool(pen.get("source_date")), pen.get("source_date"))
+        lo, hi = pen.get("amount_min"), pen.get("amount_max")
+        if lo is None and hi is None:
+            check("%s 미공개 금액은 둘 다 null" % iid, True)
+            continue
+        check("%s 금액 정수" % iid, isinstance(lo, int) and isinstance(hi, int), "%s/%s" % (lo, hi))
+        check("%s 금액 범위" % iid, lo is not None and hi is not None and 0 < lo <= hi, "%s/%s" % (lo, hi))
+        if pen.get("stage") == "확정":
+            check("%s 확정 처분의 규제 상태" % iid, inc.get("regulatory_status") in ("확정", "불복"),
+                  inc.get("regulatory_status"))
+
+    stages = inc.get("stages") or []
+    check("%s 단계 1개 이상" % iid, len(stages) >= 1, len(stages))
+    dates = [s.get("date") for s in stages if s.get("date")]
+    check("%s 단계 시간순" % iid, dates == sorted(dates), dates)
+    for st in stages:
+        check("%s 단계 근거" % iid, bool(HTTPS.match(str(st.get("source_url") or ""))), st.get("label"))
+        check("%s 단계 표기" % iid, bool(st.get("label")) and bool(st.get("detail")), st.get("label"))
+
+    check("%s 공식 근거 1개 이상" % iid, len(inc.get("sources") or []) >= 1)
+    for src in inc.get("sources") or []:
+        check("%s 근거 URL" % iid, bool(HTTPS.match(str(src.get("url") or ""))), src.get("url"))
+        check("%s 근거 구분" % iid, src.get("kind") in ("공식", "언론"), src.get("kind"))
+
+
+def check_data():
+    data = load("incidents_data.json")
+    meta = data["meta"]
+    incidents = data["incidents"]
+    check("사고 10~12건", 10 <= len(incidents) <= 12, len(incidents))
+    check("사고 ID 중복 없음", len({i["incident_id"] for i in incidents}) == len(incidents))
+    case_numbers = [i.get("case_number") for i in incidents if i.get("case_number")]
+    check("사건번호 중복 없음", len(set(case_numbers)) == len(case_numbers), case_numbers)
+    ids = {i["incident_id"] for i in incidents}
+    for inc in incidents:
+        validate_incident(inc, meta)
+
+    check("국내 사고 3건 이상", sum(1 for i in incidents if i["region"] == "domestic") >= 3)
+    check("해외 사고 3건 이상", sum(1 for i in incidents if i["region"] == "overseas") >= 3)
+    check("금액 미공개 사고 포함", any(not i["penalties"] for i in incidents))
+    check("연도만 알려진 사고 포함", any(i.get("occurred_precision") == "year" for i in incidents))
+    check("금액 범위(감액·범위) 사고 포함",
+          any(p["amount_min"] != p["amount_max"] for i in incidents for p in i["penalties"]))
+    check("복구 확인 사고 포함", any(i["incident_status"] == "복구 확인" for i in incidents))
+    check("대응 중 사고 포함", any(i["incident_status"] == "대응 중" for i in incidents))
+    check("결정·확정 상태 모두 포함",
+          {i["regulatory_status"] for i in incidents} >= {"결정", "확정"})
+    check("통화 4종 모두 포함",
+          {p["currency"] for i in incidents for p in i["penalties"]} == {"KRW", "USD", "EUR", "GBP"})
+
+    # 원문에서 확인되지 않은 값은 비운다: 사건번호가 없으면 설명이 있어야 한다.
+    for inc in incidents:
+        if not inc.get("case_number"):
+            check("%s 사건번호 없음 설명" % inc["incident_id"], bool(inc.get("case_number_note")))
+
+    # 합성 표본: 복구 완료 뒤 소송(불복)이 진행 중인 사고도 같은 검증기를 통과해야 한다.
+    synthetic = {
+        "incident_id": "synthetic-recovered-appeal",
+        "org": "예시 주식회사",
+        "headline": "복구를 마친 뒤 처분에 불복해 소송이 진행 중인 사고",
+        "summary": "합성 표본입니다.",
+        "industry": "테스트",
+        "region": "domestic",
+        "country": "KR",
+        "vector_type": "system",
+        "case_number": None,
+        "case_number_note": "합성 표본",
+        "vector": {"label": "시스템 침해", "source_url": "https://example.org/a", "source_date": "2026-01-01"},
+        "cause": {"label": "미확인", "source_url": "https://example.org/a", "source_date": "2026-01-01"},
+        "impact": {"label": "미확인", "source_url": "https://example.org/a", "source_date": "2026-01-01"},
+        "remediation": {"label": "복구 완료", "source_url": "https://example.org/a", "source_date": "2026-01-01"},
+        "occurred_date": "2025",
+        "occurred_precision": "year",
+        "discovered_date": None,
+        "discovered_precision": "unknown",
+        "disclosed_date": "2025-06",
+        "disclosed_precision": "month",
+        "decision_date": "2026-02-01",
+        "decision_precision": "day",
+        "incident_status": "복구 확인",
+        "regulatory_status": "불복",
+        "penalties": [{"kind": "과징금", "currency": "KRW", "amount_min": 1000000000,
+                       "amount_max": 1000000000, "stage": "결정",
+                       "source_url": "https://example.org/a", "source_date": "2026-02-01"}],
+        "stages": [{"key": "recovered", "label": "복구", "date": "2025-06", "date_label": "2025년 6월",
+                    "detail": "서비스 정상화", "source_url": "https://example.org/a"}],
+        "sources": [{"label": "합성", "url": "https://example.org/a", "date": "2026-02-01", "kind": "공식"}],
+    }
+    before = len(failures)
+    validate_incident(synthetic, meta)
+    check("합성 표본(복구 확인·불복) 통과", len(failures) == before,
+          failures[before:])
+
+
+def check_formatters():
+    check("금액 포맷 조", bih.fmt_money(624681000000, "KRW") == "6,246억 8,100만 원",
+          bih.fmt_money(624681000000, "KRW"))
+    check("금액 포맷 억", bih.fmt_money(345000000, "EUR") == "3억 4,500만 유로",
+          bih.fmt_money(345000000, "EUR"))
+    check("금액 포맷 만", bih.fmt_money(35000000, "USD") == "3,500만 달러",
+          bih.fmt_money(35000000, "USD"))
+    check("금액 미공개", bih.fmt_money(None, "KRW") == "미공개")
+    check("연도 정밀도 표기", bih.fmt_date("2014", "year") == "2014년", bih.fmt_date("2014", "year"))
+    check("월 정밀도 표기", bih.fmt_date("2023-11", "month") == "2023년 11월")
+    check("미확인 표기", bih.fmt_date(None, "unknown") == "미확인")
+
+
+def check_page():
+    path = os.path.join(BASE_DIR, "incidents.html")
+    if not os.path.exists(path):
+        check("incidents.html 존재", False)
+        return
+    src = open(path, encoding="utf-8").read()
+    data = load("incidents_data.json")
+    incidents = data["incidents"]
+
+    check("페이지 카드 수", src.count('class="inc-card"') == len(incidents), src.count('class="inc-card"'))
+    check("페이지 상세 수", src.count('class="inc-detail"') == len(incidents), src.count('class="inc-detail"'))
+    check("페이지 연도 그룹", src.count('class="inc-year"') == len({(i.get("occurred_date") or "0000")[:4]
+                                                                  for i in incidents}))
+    check("일일 갱신 표기", "일일 갱신 · 최신 원문 확인" in src)
+    check("실시간 표기 없음", "실시간" not in src)
+    check("이모지 0", not re.search(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", src))
+    check("그라데이션 0", "gradient" not in src.lower())
+    check("인라인 이벤트 핸들러 0", not re.search(r"\son[a-z]+\s*=", src, re.I))
+    check("CSP 메타 1개", src.count("Content-Security-Policy") == 1)
+    check("딥링크 앵커", all('id="incident-%s"' % i["incident_id"] in src for i in incidents))
+    check("채용·CVE 연결", 'href="index.html"' in src and 'href="cve.html"' in src)
+    check("None 누출 없음", ">None<" not in src and "None년" not in src)
+    check("0원 표기 없음", "0 원" not in src)
+
+    # 미확인이어도 날짜를 지어내지 않는다
+    for inc in incidents:
+        if inc.get("occurred_precision") == "unknown":
+            block = src[src.find('id="incident-%s"' % inc["incident_id"]):]
+            block = block[:block.find("</article>")]
+            check("%s 발생 미확인 표기" % inc["incident_id"], "발생</dt><dd>미확인" in block)
+
+    # SVG 막대와 수치 표의 집계 일치
+    svg_bars = re.findall(
+        r'<rect class="inc-pfill[^"]*"[^>]*data-currency="([A-Z]{3})" data-kind="([^"]+)" data-stage="([^"]+)" data-amount="(\d+)" data-count="(\d+)"',
+        src)
+    table_rows = re.findall(
+        r'<tr data-currency="([A-Z]{3})" data-kind="([^"]+)" data-stage="([^"]+)" data-amount="(\d+)" data-count="(\d+)">',
+        src)
+    check("SVG 막대 존재", len(svg_bars) > 0, len(svg_bars))
+    check("SVG·표 집계 일치", sorted(svg_bars) == sorted(table_rows),
+          "%d vs %d" % (len(svg_bars), len(table_rows)))
+
+    embedded = json.loads(re.search(r'id="incData">(.*?)</script>', src, re.S).group(1))
+    check("임베드 사고 수", embedded.get("total") == len(incidents))
+    check("임베드 ID 일치", embedded.get("ids") == [i["incident_id"] for i in incidents])
+    check("임베드 집계 일치", len(embedded.get("penalty_groups") or []) == len(svg_bars))
+
+
+def check_crawler():
+    base = {"kind": "official", "source_id": "sec8k", "source_label": "SEC",
+            "case_number": "0000731766-24-000045", "published_at": "2024-02-22",
+            "title": "UnitedHealth — 8-K Item 1.05", "url": "https://www.sec.gov/a", "first_seen_at": "2024-02-23 08:00:00 KST"}
+    follow = dict(base, published_at="2024-03-08", url="https://www.sec.gov/b",
+                  title="UnitedHealth — 8-K Item 1.05 (정정)")
+    other = dict(base, case_number="0001111111-24-000001", url="https://www.sec.gov/c",
+                 title="Other Co — 8-K Item 1.05", published_at="2024-02-22")
+
+    merged = ic.merge_items([], [base, follow, other])
+    check("후속 공시 중복 제거", len(merged) == 2, [m["title"] for m in merged])
+    uh = next(m for m in merged if "UnitedHealth" in m["title"])
+    check("최초 공개일 유지", uh["first_seen_at"] == "2024-02-23 08:00:00 KST", uh["first_seen_at"])
+    check("갱신일 기록", uh.get("updated_at") == "2024-03-08", uh.get("updated_at"))
+    check("갱신 횟수", uh.get("updates") == 1, uh.get("updates"))
+
+    # 같은 제목의 재수집은 중복을 만들지 않는다
+    merged2 = ic.merge_items(merged, [base])
+    check("재수집 중복 없음", len(merged2) == 2, len(merged2))
+
+    # 429 → 정형 요약으로 폴백하고 예외로 죽지 않는다
+    def boom(prompt, key):
+        raise urllib.error.HTTPError("https://api.exaone.ai", 429, "Too Many Requests", None, None)
+
+    items = [dict(base, summary=None), dict(other, summary=None)]
+    stats = ic.ai_polish(items, api_key="test-key", max_calls=5, cache={}, caller=boom, sleep_s=0)
+    check("429 중단 표시", stats.get("stopped") == "HTTP 429", stats.get("stopped"))
+    check("429 폴백 요약", all(i.get("summary_source") == "extract" for i in items))
+    check("429 호출 0", stats.get("calls") == 0, stats.get("calls"))
+
+    # 캐시 키는 문서 내용(제목·URL)이 바뀌면 달라진다
+    k1 = ic.cache_key(base)
+    k2 = ic.cache_key(dict(base, title="UnitedHealth — 8-K Item 1.05 (정정)"))
+    k3 = ic.cache_key(dict(base, url="https://www.sec.gov/z"))
+    check("캐시 키 내용 반영", len({k1, k2, k3}) == 3, [k1, k2, k3])
+
+    # 캐시 적중 시 호출하지 않는다
+    cached = {k1: "캐시된 요약"}
+    hit = [dict(base, summary=None)]
+    stats2 = ic.ai_polish(hit, api_key="test-key", max_calls=1, cache=cached, caller=boom, sleep_s=0)
+    check("캐시 적중", hit[0]["summary"] == "캐시된 요약" and stats2["calls"] == 0, stats2)
+
+    # 정형 요약은 주어진 사실만 담는다
+    text = ic.fallback_summary(base)
+    check("정형 요약 근거 유지", "2024-02-22" in text and "UnitedHealth" in text, text)
+    check("정형 요약에 없는 금액 없음", "억" not in text and "달러" not in text, text)
+
+    # 사고가 아닌 공지(취약점·보안업데이트 경보)는 걸러진다
+    check("보안업데이트 제외", not ic.is_incident("정기 보안업데이트 안내 (CVE-2026-12345)"))
+    check("취약점 경보 제외", not ic.is_incident("긴급 취약점 경보 - Apache 패치 공지"))
+    check("과징금 사고 포함", ic.is_incident("개인정보위, 개인정보 유출 사고 과징금 의결"))
+
+
+def main():
+    check_data()
+    check_formatters()
+    check_page()
+    check_crawler()
+    if failures:
+        print("\n보안사고 아카이브 검사 실패 %d건 (검사 %d항목)" % (len(failures), checks))
+        for message in failures:
+            print("  [실패] %s" % message)
+        return 1
+    print("보안사고 아카이브 검사 통과: %d항목" % checks)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
