@@ -7,6 +7,9 @@
   · KST 날짜로 정해지는 오늘의 미션(목표 예산 ± 허용 오차 · 최소 품목 수 · 분류 조건 2가지)에 맞춰
     8품목의 수량(0~3)을 담고 제출하면, 예산 정확도(60점) + 조건 충족(각 20점)으로 점수를 매기고
     S/A/B/C 등급을 낸다.
+  · 미션은 KST 날짜만으로 정해진다(화면 JS 도 같은 식). 다만 그날 시세로 100점(S) 조합이 나오지 않는 날
+    (예: 사과 10개처럼 비싼 품목이 낀 날)에는 목록 안에서 목표 예산을 가까운 값으로 올려 만점이 나오게 하고,
+    올린 사유는 화면과 데이터에 함께 적는다(budgetAdjustedFrom).
   · 미션·등급 규칙은 파이썬(build)과 화면 JS가 같은 식으로 계산한다. 날짜만 같으면 두 곳의 결과가 같다
     (tests/test_basket_mission.py 가 두 식을 대조한다).
   · 연속 참여 스트릭·최고 등급 localStorage 저장(`secjobs-basket-v1`), 결과 한 줄 복사,
@@ -93,7 +96,8 @@ def seed_for(day):
     return (day - EPOCH).days
 
 
-def mission_for(day):
+def _mission_base(day):
+    """날짜만으로 정해지는 기본 미션(화면 JS 의 missionOf 와 같은 식)."""
     seed = seed_for(day)
     budget = BUDGETS[seed % len(BUDGETS)]
     min_items = MIN_ITEMS_CHOICES[(seed // len(BUDGETS)) % len(MIN_ITEMS_CHOICES)]
@@ -111,6 +115,88 @@ def mission_for(day):
             {"id": second[0], "label": second[1]},
         ],
     }
+
+
+# 조건 id → 비트. 조합 표에서 조건 충족 여부를 빠르게 보기 위한 것
+CONDITION_BITS = {cid: 1 << idx for idx, (cid, _) in enumerate(CONDITIONS)}
+_COMBO_TABLE = {}
+
+
+def _condition_mask(kinds, item_ids):
+    mask = 0
+    if "잎채소" in kinds:
+        mask |= CONDITION_BITS["leaf"]
+    if "과일" in kinds:
+        mask |= CONDITION_BITS["fruit"]
+    if len(kinds) >= 3:
+        mask |= CONDITION_BITS["kinds3"]
+    if "egg" in item_ids:
+        mask |= CONDITION_BITS["egg"]
+    if "뿌리채소" in kinds:
+        mask |= CONDITION_BITS["root"]
+    return mask
+
+
+def combo_table(data):
+    """담을 수 있는 조합(품목별 0~3)의 합계·품목 수·조건 비트 — 시세별로 한 번만 계산한다."""
+    key = tuple((item["id"], price_of(data, item["id"])) for item in data["items"])
+    table = _COMBO_TABLE.get(key)
+    if table is not None:
+        return table
+    ids = [item["id"] for item in data["items"]]
+    prices = [price_of(data, item["id"]) for item in data["items"]]
+    cats = [CATEGORY[item["id"]] for item in data["items"]]
+    table = []
+    for combo in itertools.product(range(MAX_QTY + 1), repeat=len(ids)):
+        total = 0
+        count = 0
+        kinds = set()
+        chosen = []
+        for idx, qty in enumerate(combo):
+            if not qty:
+                continue
+            total += prices[idx] * qty
+            count += 1
+            kinds.add(cats[idx])
+            chosen.append(ids[idx])
+        if count:
+            table.append((total, count, _condition_mask(kinds, chosen)))
+    _COMBO_TABLE[key] = table
+    return table
+
+
+def is_winnable(mission, data):
+    """이 미션에서 예산·최소 품목·조건을 모두 만족하는 조합이 있는지(=100점 가능)."""
+    need = 0
+    for condition in mission["conditions"]:
+        need |= CONDITION_BITS[condition["id"]]
+    low = mission["budget"] - mission["tolerance"]
+    high = mission["budget"] + mission["tolerance"]
+    for total, count, mask in combo_table(data):
+        if low <= total <= high and count >= mission["minItems"] and (mask & need) == need:
+            return True
+    return False
+
+
+def mission_for(day, data=None):
+    """오늘의 미션 — 날짜 식이 기본이고, 그날 시세로 만점 조합이 없으면 예산만 목록 안에서 올린다."""
+    mission = _mission_base(day)
+    if data is None:
+        try:
+            data = load_data()
+        except (OSError, SystemExit):
+            return mission
+    if is_winnable(mission, data):
+        return mission
+    for budget in sorted(BUDGETS, key=lambda value: (abs(value - mission["budget"]), value)):
+        if budget == mission["budget"]:
+            continue
+        candidate = dict(mission)
+        candidate["budget"] = budget
+        if is_winnable(candidate, data):
+            candidate["budgetAdjustedFrom"] = mission["budget"]
+            return candidate
+    return mission
 
 
 def condition_met(condition_id, picks, items_by_id):
@@ -206,7 +292,7 @@ def build(out_path=None, today=None):
     data = load_data()
     today = today or datetime.now(KST).date()
     region = data["regionList"][0]
-    mission = mission_for(today)
+    mission = mission_for(today, data)
     best = best_combination(mission, data)
 
     items = []
@@ -257,6 +343,10 @@ def build(out_path=None, today=None):
             .replace("__MINITEMS__", str(mission["minItems"]))
             .replace("__CONDITIONS__", "".join(
                 '<li>%s</li>' % condition["label"] for condition in mission["conditions"]))
+            .replace("__BUDGET_NOTE__", (
+                '<p class="bk-note">오늘 시세로 100점 조합이 나오도록 목표 예산을 %s원 → %s원으로 올렸습니다.</p>'
+                % (format(mission["budgetAdjustedFrom"], ","), format(mission["budget"], ","))
+                if mission.get("budgetAdjustedFrom") else ""))
             .replace("__BEST__", best_text(best, items))
             .replace("__DATA_JSON__", safe_json_for_script(json.dumps(payload, ensure_ascii=False,
                                                                       separators=(",", ":"))))
@@ -343,6 +433,7 @@ CSS = """
       color: var(--text-secondary); word-break: keep-all; }
     .bk-mission-conds li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 6px; height: 6px;
       border-radius: 50%; background: var(--text-muted); }
+    .bk-note { margin: 8px 0 0; font-size: 11px; line-height: 1.5; color: var(--text-muted); }
 
     .bk-gauge-card { margin-top: 12px; }
     .bk-gauge-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
@@ -567,6 +658,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div class="bk-mission-row"><span>최소 품목</span><b>__MINITEMS__가지</b></div>
           </div>
           <ul class="bk-mission-conds">__CONDITIONS__</ul>
+          __BUDGET_NOTE__
 
           <div class="bk-gauge-card">
             <div class="bk-gauge-head">
