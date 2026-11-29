@@ -88,6 +88,8 @@
       background: var(--bg-surface); font-size: 12.5px; color: var(--text-secondary);
     }
     .inc-stat strong { color: var(--text-primary); font-weight: 700; }
+    .inc-stat-evidence { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .inc-stat-evidence strong { color: var(--warn-text); }
 
     .inc-notice {
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
@@ -925,7 +927,8 @@
       <h1 class="inc-title" id="incTitle">보안사고 아카이브</h1>
       <p class="inc-lead">기관·기업 공지와 공시, 언론 보도로 확인한 국내외 침해사고와 규제·위반 사례를 한곳에 모았습니다. 기관·기업의 공식 확인 전인 보도 단계 사건은 카드와 상세에 따로 표시하고, 사고 흐름·처분 금액·근거 링크를 함께 봅니다. 2026년에 조사가 시작돼 아직 처분 전인 사건도 넣었고, 연도는 발생일과 처분·공개일 중 골라서 묶을 수 있습니다.</p>
       <div class="inc-stats">
-        <span class="inc-stat">침해사고 <strong>110</strong>건 · 언론 보도(공식 확인 전) <strong>1</strong>건 · 규제·위반 사례 <strong>20</strong>건</span>
+        <span class="inc-stat">침해사고 <strong>110</strong>건 · 규제·위반 사례 <strong>20</strong>건</span>
+        <span class="inc-stat inc-stat-evidence">언론 보도(공식 확인 전) <strong>1</strong>건</span>
         <span class="inc-stat">국내 <strong>85</strong> · 해외 <strong>46</strong></span>
         <span class="inc-stat">규제 확정 <strong>12</strong>건</span>
         <span class="inc-stat">공식 근거 링크 <strong>180</strong>개</span>

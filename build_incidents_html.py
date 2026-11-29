@@ -164,15 +164,21 @@ def unconfirmed_breach_count(incidents):
 
 
 def category_stats_text(incidents):
-    """상단 요약의 분류별 건수. 확인 전 언론 보도는 확인된 침해사고와 따로 센다."""
+    """상단 요약의 분류별 건수. 확인 전 언론 보도는 별도 지표(evidence_stat_text)로 빠진다."""
     breach = sum(1 for i in incidents if category_key(i) == "breach")
     regulatory = sum(1 for i in incidents if category_key(i) == "regulatory")
     unconfirmed = unconfirmed_breach_count(incidents)
-    text = "침해사고 <strong>%d</strong>건" % (breach - unconfirmed)
-    if unconfirmed:
-        text += " · 언론 보도(공식 확인 전) <strong>%d</strong>건" % unconfirmed
-    text += " · 규제·위반 사례 <strong>%d</strong>건" % regulatory
-    return text
+    return ("침해사고 <strong>%d</strong>건 · 규제·위반 사례 <strong>%d</strong>건"
+            % (breach - unconfirmed, regulatory))
+
+
+def evidence_stat_text(incidents):
+    """상단 요약에서 확인된 침해 통계와 따로 세는 확인 전 언론 보도 건수."""
+    unconfirmed = unconfirmed_breach_count(incidents)
+    if not unconfirmed:
+        return ""
+    return ('<span class="inc-stat inc-stat-evidence">언론 보도(공식 확인 전) '
+            '<strong>%d</strong>건</span>' % unconfirmed)
 
 
 def vector_counts(incidents, vector_types):
@@ -814,6 +820,8 @@ CSS = """
       background: var(--bg-surface); font-size: 12.5px; color: var(--text-secondary);
     }
     .inc-stat strong { color: var(--text-primary); font-weight: 700; }
+    .inc-stat-evidence { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .inc-stat-evidence strong { color: var(--warn-text); }
 
     .inc-notice {
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
@@ -1712,6 +1720,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       <p class="inc-lead">기관·기업 공지와 공시, 언론 보도로 확인한 국내외 침해사고와 규제·위반 사례를 한곳에 모았습니다. 기관·기업의 공식 확인 전인 보도 단계 사건은 카드와 상세에 따로 표시하고, 사고 흐름·처분 금액·근거 링크를 함께 봅니다. 2026년에 조사가 시작돼 아직 처분 전인 사건도 넣었고, 연도는 발생일과 처분·공개일 중 골라서 묶을 수 있습니다.</p>
       <div class="inc-stats">
         <span class="inc-stat">__CATEGORY_STATS__</span>
+        __EVIDENCE_STAT__
         <span class="inc-stat">국내 <strong>__DOMESTIC__</strong> · 해외 <strong>__OVERSEAS__</strong></span>
         <span class="inc-stat">규제 확정 <strong>__FINAL__</strong>건</span>
         <span class="inc-stat">공식 근거 링크 <strong>__SOURCES__</strong>개</span>
@@ -1833,6 +1842,7 @@ def build():
     unconfirmed_breach = unconfirmed_breach_count(incidents)
     breach_confirmed = breach_count - unconfirmed_breach
     category_stats = category_stats_text(incidents)
+    evidence_stat = evidence_stat_text(incidents)
     stat_note = ""
     if unconfirmed_breach:
         stat_note = ('<p class="inc-stat-note">침해사고 수는 기관·기업의 공식 원문이나 당사자 확인이 있는 건만 세고, '
@@ -1873,6 +1883,7 @@ def build():
             .replace("__META__", "일일 갱신 · 원문 확인")
             .replace("__TOTAL__", str(len(incidents)))
             .replace("__CATEGORY_STATS__", category_stats)
+            .replace("__EVIDENCE_STAT__", evidence_stat)
             .replace("__STAT_NOTE__", stat_note)
             .replace("__BREACH_CONFIRMED__", str(breach_confirmed))
             .replace("__UNCONFIRMED_BREACH__", str(unconfirmed_breach))
