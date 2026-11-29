@@ -1216,10 +1216,11 @@ JS = """
   years.forEach(function (section) {
     var toggle = section.querySelector('[data-year-toggle]');
     if (!toggle) return;
+    var sectionYear = section.getAttribute('data-year');
     toggle.addEventListener('click', function () {
       var body = section.querySelector('.inc-items');
       var open = body ? body.hidden : true;
-      expanded[year] = open;
+      expanded[sectionYear] = open;
       setYearOpen(section, open);
     });
   });

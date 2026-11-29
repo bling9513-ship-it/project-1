@@ -442,6 +442,9 @@ def check_page():
     check("그라데이션 0", "gradient" not in src.lower())
     check("인라인 이벤트 핸들러 0", not re.search(r"\son[a-z]+\s*=", src, re.I))
     check("CSP 메타 1개", src.count("Content-Security-Policy") == 1)
+    # 연도 접기 클릭 핸들러가 정의되지 않은 변수(year)를 쓰면 클릭 시 예외로 접기가 죽는다.
+    check("연도 접기 핸들러 지역 변수", "expanded[sectionYear] = open" in src)
+    check("연도 접기 미정의 변수 없음", "expanded[year] = open" not in src)
     check("딥링크 앵커", all('id="incident-%s"' % i["incident_id"] in src for i in incidents))
     check("페이지 카드 분류 속성", src.count('data-category="') == len(incidents), src.count('data-category="'))
     categories = bih.categories_of(data["meta"])
