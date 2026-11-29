@@ -12,7 +12,8 @@ AI 기술·트렌드 브리핑(ai.html, ai_data.json), CVE 취약점 리포트(c
 실시간 월급·퇴근 미터(paymeter.html), 오늘의 지하철역 맞히기(subway.html), 오늘의 장바구니 리그(basket.html),
 90초 생활 추리(mystery90.html), 자취방 입주 점검 카드(movein.html), 우리 동네 지금 갈 곳(nearby.html),
 국내·해외 증시 이슈 요약(market.html, market_data.json),
-보안 취약점 점검 도구 백과사전(security-reference.html, security_reference_data.json)을
+보안 취약점 점검 도구 백과사전(security-reference.html, security_reference_data.json)과
+보안사고 아카이브(incidents.html, incidents_data.json · incidents_feed.json)를
 일괄 생성하고 동기화하는 마스터 빌드 스크립트.
 
 ※ AI 자료 수집·분석은 ai_news_crawler.py 가, CVE 수집·분석은 cve_crawler.py 가 담당한다(별도 실행).
@@ -198,6 +199,10 @@ def build_all():
     from build_security_reference_html import build as build_reference
     reference_total = build_reference()
 
+    # 36. incidents.html 재생성 (보안사고 아카이브: 검증 12건 · 일일 공시 · 처분 규모 집계)
+    from build_incidents_html import build as build_incidents
+    incidents_total = build_incidents()
+
     print(f"\n[빌드 완결] SQLite DB 기반 전체 동기화 성공!")
     print(f"📊 최종 상태:")
     print(f"  - 활성 보안 공고: {stats['active_jobs']}건 (마감 보관 {stats['expired_jobs']}건)")
@@ -236,6 +241,9 @@ def build_all():
           f"· AI {'사용' if market_total['ai'] else '폴백'})")
     print(f"  - 점검 백과사전: 분야 {reference_total['categories']} · 항목 {reference_total['items']}개 "
           f"· 대표 명령 {reference_total['commands']}개")
+    print(f"  - 보안사고 아카이브: 사고 {incidents_total['incidents']}건(국내 {incidents_total['domestic']}·해외 {incidents_total['overseas']})"
+          f" · 규제 확정 {incidents_total['final']}건 · 공식 근거 {incidents_total['sources']}개"
+          f" · 최근 공시 공식 {incidents_total['feed_official']}건(수집 {incidents_total['last_success']})")
     print(f"  - 오늘 허브: 마감 {today_total['jobs']}건 · KEV {today_total['kev']}건 · AI {today_total['ai']}건 "
           f"(날씨 {'정상' if today_total['weather'] else '실패'} · 게임 {'정상' if today_total['wargame'] or today_total['clue'] else '없음'})")
 
