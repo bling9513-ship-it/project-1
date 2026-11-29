@@ -1066,6 +1066,112 @@ def check_evidence_levels():
     check("스위스 상세 5건 보도 표기", "The Hacker News" in swiss_html)
 
 
+def check_vector_basis_alignment():
+    """‘사고 유형 분포’ 차트·표·캡션이 상단 요약과 같은 근거 기준을 쓰는지(2026-11-29 ChatGPT 지적 3).
+
+    상단 요약은 확인된 침해사고 110건 + 규제·위반 20건 + 확인 전 보도 1건으로 나뉘는데,
+    아래 유형 분포가 확인 전 보도(Cloud One)를 침해사고 막대(22건)와 분모(131건)에 섞어
+    캡션(‘침해사고 111건’)과 어긋난 적이 있다. 차트·표는 확인된 130건만 세고,
+    확인 전 보도는 점선 막대와 ‘분모 제외’ 줄로 따로 표시해야 한다.
+    """
+    data = load("incidents_data.json")
+    incidents = data["incidents"]
+    vectors = data["meta"]["vector_types"]
+    unconfirmed = [i for i in incidents if bih.is_unconfirmed_report(i)]
+    confirmed = [i for i in incidents if not bih.is_unconfirmed_report(i)]
+    breach_confirmed = sum(1 for i in confirmed if bih.category_key(i) == "breach")
+    regulatory = sum(1 for i in confirmed if bih.category_key(i) == "regulatory")
+    basis = len(confirmed)
+
+    check("유형 집계는 확인된 건 기준",
+          all(bih.vector_counts([i], vectors, include_unconfirmed=False).get(v["key"], 0) == 0
+              for i in unconfirmed for v in vectors if i["vector_type"] == v["key"]),
+          [i["incident_id"] for i in unconfirmed])
+    confirmed_counts = bih.vector_counts(confirmed, vectors, include_unconfirmed=False)
+    all_counts = bih.vector_counts(incidents, vectors)
+    check("확인된 유형 합계 = 130", sum(confirmed_counts.values()) == basis,
+          (sum(confirmed_counts.values()), basis))
+    check("확인 전 포함 집계 = 전체", sum(all_counts.values()) == len(incidents),
+          (sum(all_counts.values()), len(incidents)))
+    check("확인 전 보도 1건이 분모에서 빠짐", basis == len(incidents) - len(unconfirmed) and len(unconfirmed) == 1,
+          (basis, len(incidents), len(unconfirmed)))
+
+    path = os.path.join(BASE_DIR, "incidents.html")
+    if not os.path.exists(path):
+        return
+    src = open(path, encoding="utf-8").read()
+
+    # 1) 차트 막대
+    bars = re.findall(r'<rect class="inc-vfill([^"]*)" x="\d+" y="\d+" width="(\d+)" height="16" rx="6" '
+                      r'data-vector="([^"]+)" data-label="([^"]*)" data-count="(\d+)"( data-excluded="true")?>',
+                      src)
+    check("유형 차트 막대 수", len(bars) == len(vectors) + len(unconfirmed), len(bars))
+    normal = [b for b in bars if "data-excluded" not in (b[5] or "")]
+    excluded = [b for b in bars if "data-excluded" in (b[5] or "")]
+    check("확인된 막대 수", len(normal) == len(vectors), len(normal))
+    for _cls, _w, key, label, count, _ex in normal:
+        check("차트 %s 확인된 건수" % key, int(count) == confirmed_counts.get(key),
+              (count, confirmed_counts.get(key)))
+        check("차트 %s 확인 전 미포함" % key, int(count) <= all_counts.get(key, 0), count)
+    check("차트 확인된 막대 합계", sum(int(b[4]) for b in normal) == basis, sum(int(b[4]) for b in normal))
+    check("차트 침해사고(원인 미확인) 21건",
+          any(b[2] == "system" and b[4] == str(confirmed_counts["system"]) for b in normal)
+          and confirmed_counts["system"] == all_counts["system"] - len(unconfirmed),
+          (confirmed_counts["system"], all_counts["system"]))
+    check("차트 확인 전 별도 막대 1개", len(excluded) == 1, len(excluded))
+    if excluded:
+        _cls, width, key, label, count, _ex = excluded[0]
+        check("확인 전 막대 건수", int(count) == len(unconfirmed), count)
+        check("확인 전 막대는 확인된 유형이 아님", key not in {v["key"] for v in vectors}, key)
+        check("확인 전 막대 점선·강조 표시", "is-unconfirmed" in _cls, _cls)
+        check("확인 전 막대는 제로폭·과대폭이 아님", 0 < int(width) < 40, width)
+    check("분모 제외 표기", "분모 제외" in src)
+
+    # 2) 캡션 — 상단 요약과 같은 숫자·같은 분모
+    cap_at = src.find('id="incVectorCap"')
+    cap = src[cap_at:src.find("</p>", cap_at)] if cap_at != -1 else ""
+    check("유형 캡션 존재", bool(cap))
+    check("캡션 확인된 분모", "확인된 %d건" % basis in cap, cap[:160])
+    check("캡션 확인 전 건수 분리", "언론 보도 %d건" % len(unconfirmed) in cap and "분모 제외" in cap, cap[-240:])
+    check("캡션 침해사고 확인 건수", "침해사고 %d건" % breach_confirmed in cap, cap[:80])
+    check("캡션 규제 건수", "규제·위반 사례 %d건" % regulatory in cap, cap[:80])
+    check("캡션에 보도 포함 수치 없음",
+          "침해사고 %d건과 규제·위반 사례 %d건을 합친 %d건" % (breach_confirmed + len(unconfirmed), regulatory,
+                                                              len(incidents)) not in cap, cap[:120])
+    check("캡션 칩 혼동 설명", "필터의 &#x27;침해사고&#x27; 칩(%d건)" % (breach_confirmed + len(unconfirmed)) in cap
+          or "필터의 '침해사고' 칩(%d건)" % (breach_confirmed + len(unconfirmed)) in cap, cap[-160:])
+
+    # 3) 표 — 확인된 막대와 같은 건수·같은 분모 비중, 마지막 줄은 분모 제외
+    table_at = src.find('<table class="inc-table">', cap_at)
+    table = src[table_at:src.find("</table>", table_at)] if table_at != -1 else ""
+    rows = re.findall(r'<tr( class="is-unconfirmed")?><td>([^<]+)</td><td class="inc-num">(\d+)</td>'
+                      r'<td class="inc-num">(분모 제외|\d+%)</td></tr>', table)
+    check("유형 표 줄 수", len(rows) == len(vectors) + len(unconfirmed), len(rows))
+    normal_rows = [r for r in rows if not r[0]]
+    excluded_rows = [r for r in rows if r[0]]
+    check("유형 표 확인된 줄 수", len(normal_rows) == len(vectors), len(normal_rows))
+    for _cls, label, count, pct in normal_rows:
+        check("표 %s 건수" % label, pct == "%d%%" % round(int(count) * 100 / max(1, basis)), (count, pct))
+    check("표 확인된 건수 합계", sum(int(r[2]) for r in normal_rows) == basis,
+          sum(int(r[2]) for r in normal_rows))
+    check("표 확인 전 줄 1개·분모 제외", len(excluded_rows) == 1 and excluded_rows[0][3] == "분모 제외"
+          and int(excluded_rows[0][2]) == len(unconfirmed), excluded_rows)
+    check("표 확인 전 줄이 마지막", rows and rows[-1][0] == " class=\"is-unconfirmed\"", rows[-1] if rows else None)
+
+    # 4) 필터 칩·임베드 값 — 카드 모수(131건)와 차트 모수(130건)를 각각 밝힌다
+    chip = re.search(r'data-group="vector" data-value="system"[^>]*>([^<]*)<span class="inc-chip-count">(\d+)</span>',
+                     src)
+    check("유형 칩은 카드 모수 유지", chip is not None and int(chip.group(2)) == all_counts["system"],
+          chip.group(2) if chip else None)
+    embedded = json.loads(re.search(r'id="incData">(.*?)</script>', src, re.S).group(1))
+    check("임베드 차트 분모", embedded.get("chart_basis") == basis, embedded.get("chart_basis"))
+    check("임베드 확인 전 건수", embedded.get("chart_unconfirmed") == len(unconfirmed),
+          embedded.get("chart_unconfirmed"))
+    check("차트 기준 문구", "확인된 %d건 기준" % basis in src.split('id="incChartFilter"')[1][:120],
+          src.split('id="incChartFilter"')[1][:80])
+    check("필터 시 차트 기준 안내", "아래 차트·표는 ' + basisText" in src)
+
+
 def main():
     check_data()
     check_source_corrections()
@@ -1073,6 +1179,7 @@ def main():
     check_west_pharma_filing_date()
     check_expansion_1129()
     check_evidence_levels()
+    check_vector_basis_alignment()
     check_formatters()
     check_page()
     check_crawler()
