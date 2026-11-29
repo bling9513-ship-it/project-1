@@ -2,12 +2,13 @@
 """보안사고 아카이브(incidents.html) 빌더.
 
 데이터는 두 파일만 읽는다.
-  - incidents_data.json : 공식 원문으로 검증한 사고 12건(단일 소스, 사람이 관리)
+  - incidents_data.json : 공식 원문으로 검증한 사고(단일 소스, 사람이 관리)
   - incidents_feed.json : incident_crawler.py 가 매일 갱신하는 최근 공시 목록
 
 화면 구성
-  상단  '일일 갱신 · 최신 원문 확인' 표기(실시간 아님) + 마지막 수집 성공 시각 + 요약 지표
-  가운데 연도·지역·유형·사고 상태·규제 상태 필터 + 연도별 타임라인 카드
+  상단  '일일 갱신 · 최신 원문 확인' 표기(실시간 아님) + 마지막 수집 성공 시각 + 요약 지표(전체 기준·현재 필터 기준)
+  가운데 검색(회사명·별칭·사건번호·유형) + 연도·지역·유형·사고 상태·규제 상태 필터 + 연도별 타임라인 카드
+         최근 연도만 펼치고 이전 연도는 접어 둔다(검색·필터 시 일치 그룹 자동 펼침, 딥링크도 펼침)
          카드 → 상세 패널(딥링크 #incident-{id}) : 확인된 단계만 잇는 사고 흐름 SVG + 근거 링크
   하단  유형 분포와 통화별·종류·확정 단계별 처분 규모 인라인 SVG 차트 + 수치 표
         최근 공시(공식 우선, 언론은 원문 연결용)
@@ -171,6 +172,8 @@ def render_filters(data, incidents):
                 'aria-pressed="%s">%s%s</button>'
                 % (" is-active" if active else "", group, e(value), pressed, e(label), cnt))
 
+    rows.append(render_search())
+
     rows.append('<div class="inc-filter-row" role="group" aria-label="연도 필터">'
                 '<span class="inc-filter-label" id="incYearLabel">연도</span>'
                 '<div class="inc-chips" role="group" aria-labelledby="incYearLabel">')
@@ -215,6 +218,16 @@ def render_filters(data, incidents):
     return "".join(rows)
 
 
+def search_text(inc):
+    """검색창이 찾을 수 있는 문구를 한 문자열로 모은다(회사명·영문명·별칭·사건번호·유형·업종·제목)."""
+    parts = [inc.get("org"), inc.get("org_en"), inc.get("headline"), inc.get("industry"),
+             inc.get("case_number"), (inc.get("vector") or {}).get("label")]
+    parts.extend(inc.get("aliases") or [])
+    for v in inc.get("sources") or []:
+        parts.append(v.get("label"))
+    return " ".join(str(p).lower() for p in parts if p)
+
+
 def render_card(inc):
     year = (inc.get("occurred_date") or "0000")[:4]
     region = REGION_LABEL.get(inc["region"], inc["region"])
@@ -231,7 +244,7 @@ def render_card(inc):
     return (
         '<button type="button" class="inc-card" data-incident="{id}" data-year="{year}" '
         'data-region="{region_key}" data-vector="{vector}" data-incident-status="{istatus}" '
-        'data-regulatory-status="{rstatus}" aria-haspopup="dialog" '
+        'data-regulatory-status="{rstatus}" data-search="{search}" aria-haspopup="dialog" '
         'aria-label="{org} 사고 상세 열기">'
         '<span class="inc-card-top"><span class="inc-card-org">{org}</span>'
         '<span class="inc-card-region">{region}</span></span>'
@@ -244,6 +257,7 @@ def render_card(inc):
     ).format(
         id=e(inc["incident_id"]), year=e(year), region_key=e(inc["region"]), vector=e(inc["vector_type"]),
         istatus=e(inc["incident_status"]), rstatus=e(inc["regulatory_status"]),
+        search=e(search_text(inc)),
         org=e(inc["org"]), region=e(region), headline=e(inc["headline"]),
         date=e(fmt_date(inc.get("occurred_date"), inc.get("occurred_precision", "unknown"))),
         ibadge=badge(inc["incident_status"], "st " + INCIDENT_CLASS.get(inc["incident_status"], "is-unknown")),
@@ -258,18 +272,46 @@ def render_timeline(incidents):
         year = (inc.get("occurred_date") or "0000")[:4]
         by_year.setdefault(year, []).append(inc)
     out = []
-    for year in sorted(by_year, key=lambda y: (y != "0000", y), reverse=True):
+    years = sorted(by_year, key=lambda y: (y != "0000", y), reverse=True)
+    for idx, year in enumerate(years):
         items = sorted(by_year[year], key=lambda i: (i.get("occurred_date") or ""), reverse=True)
         label = "%s년" % year if year != "0000" else "연도 미확인"
-        out.append('<section class="inc-year" data-year="%s" aria-labelledby="incYear%s">' % (e(year), e(year)))
-        out.append('  <h2 class="inc-year-title" id="incYear%s">%s <span class="inc-year-count">%d건</span></h2>'
-                   % (e(year), e(label), len(items)))
-        out.append('  <div class="inc-items">')
+        # 최근 연도만 처음부터 펼쳐 두고, 나머지는 접어 둔다.
+        expanded = idx == 0
+        out.append('<section class="inc-year" data-year="%s">' % e(year))
+        out.append('  <h2 class="inc-year-head">')
+        out.append('    <button type="button" class="inc-year-toggle" data-year-toggle="%s" '
+                   'aria-expanded="%s" aria-controls="incYearBody%s">' % (e(year), "true" if expanded else "false", e(year)))
+        out.append('      <span class="inc-year-label">%s</span>' % e(label))
+        out.append('      <span class="inc-year-count">%d건</span>' % len(items))
+        out.append('      <span class="inc-year-hint">%s</span>' % ("접기" if expanded else "펼치기"))
+        out.append('      <svg class="inc-year-chevron" viewBox="0 0 20 20" aria-hidden="true">'
+                   '<path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" '
+                   'stroke-linecap="round" stroke-linejoin="round"></path></svg>')
+        out.append('    </button>')
+        out.append('  </h2>')
+        out.append('  <div class="inc-items" id="incYearBody%s"%s>' % (e(year), "" if expanded else " hidden"))
         for inc in items:
             out.append(render_card(inc))
         out.append('  </div>')
         out.append('</section>')
     return "\n".join(out)
+
+
+def render_search():
+    return ('<div class="inc-filter-row inc-search-row">'
+            '<label class="inc-filter-label" for="incSearch">검색</label>'
+            '<div class="inc-search-field">'
+            '<svg class="inc-search-icon" viewBox="0 0 20 20" aria-hidden="true">'
+            '<circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle>'
+            '<path d="M13 13l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>'
+            '</svg>'
+            '<input type="search" id="incSearch" class="inc-search-input" autocomplete="off" '
+            'placeholder="회사명·영문명·사건번호·유형 검색" aria-describedby="incSearchHint">'
+            '<button type="button" class="inc-search-clear" id="incSearchClear" hidden>지우기</button>'
+            '</div>'
+            '<span class="inc-search-hint" id="incSearchHint">예: 쿠팡, Coupang, GS25, 과징금</span>'
+            '</div>')
 
 
 def render_flow_svg(inc):
@@ -637,6 +679,31 @@ CSS = """
     .inc-chip-count { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
     .inc-chip.is-active .inc-chip-count { color: var(--accent-primary); }
 
+    .inc-search-row { align-items: center; }
+    .inc-search-field {
+      position: relative; display: flex; align-items: center; gap: 6px;
+      flex: 1 1 260px; max-width: 430px;
+      border: 1px solid var(--border-default); border-radius: 999px;
+      background: var(--bg-surface); padding: 0 12px;
+      transition: border-color 140ms ease;
+    }
+    .inc-search-field:focus-within { border-color: var(--accent-primary); }
+    .inc-search-icon { width: 15px; height: 15px; flex: 0 0 auto; color: var(--text-muted); }
+    .inc-search-input {
+      flex: 1 1 auto; min-width: 0; border: 0; background: none; padding: 8px 0;
+      font-family: inherit; font-size: 13px; color: var(--text-primary); outline: none;
+    }
+    .inc-search-input::-webkit-search-cancel-button { display: none; }
+    .inc-search-clear {
+      border: 0; background: var(--bg-subtle); color: var(--text-secondary);
+      font-family: inherit; font-size: 11px; font-weight: 700; padding: 3px 8px;
+      border-radius: 999px; cursor: pointer;
+    }
+    .inc-search-clear:hover { color: var(--text-primary); }
+    .inc-search-hint { font-size: 11px; color: var(--text-muted); }
+    .inc-stat-filter { border-color: var(--accent-primary); color: var(--accent-primary); }
+    .inc-stat-filter strong { color: inherit; }
+
     .inc-result { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 4px; }
     .inc-count { font-size: 12.5px; color: var(--text-secondary); }
     .inc-reset {
@@ -655,15 +722,28 @@ CSS = """
       content: ""; position: absolute; left: 5px; top: 34px; bottom: 6px; width: 2px;
       background: var(--border-default); border-radius: 2px;
     }
-    .inc-year-title {
-      position: relative; font-size: 16px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px;
-    }
-    .inc-year-title::before {
-      content: ""; position: absolute; left: -21px; top: 6px; width: 10px; height: 10px;
+    .inc-year-head { position: relative; font-size: 16px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px; }
+    .inc-year-head::before {
+      content: ""; position: absolute; left: -21px; top: 9px; width: 10px; height: 10px;
       border-radius: 50%; background: var(--accent-primary); border: 2px solid var(--bg-page);
     }
-    .inc-year-count { margin-left: 6px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .inc-year-toggle {
+      display: inline-flex; align-items: center; gap: 7px; padding: 2px 4px 2px 0;
+      border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+      border-radius: 8px;
+    }
+    .inc-year-toggle:hover .inc-year-label { color: var(--accent-primary); }
+    .inc-year-toggle:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 3px; }
+    .inc-year-label { transition: color 140ms ease; }
+    .inc-year-count { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .inc-year-hint { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .inc-year-chevron {
+      width: 17px; height: 17px; color: var(--text-muted);
+      transition: transform 160ms ease;
+    }
+    .inc-year-toggle[aria-expanded="false"] .inc-year-chevron { transform: rotate(-90deg); }
     .inc-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .inc-items[hidden] { display: none; }
 
     .inc-card {
       display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left;
@@ -866,7 +946,7 @@ CSS = """
       .inc-chip { flex: 0 0 auto; }
       .inc-year { padding-left: 18px; }
       .inc-year::before { left: 3px; }
-      .inc-year-title::before { left: -18px; }
+      .inc-year-head::before { left: -18px; }
       .inc-card { padding: 14px 14px; border-radius: 14px; }
       .inc-card-title { font-size: 14.5px; }
       .inc-panel-card { padding: 6px 14px 26px; border-radius: 18px 18px 0 0; max-height: 92vh; }
@@ -926,20 +1006,54 @@ JS = """
   var years = Array.prototype.slice.call(document.querySelectorAll('.inc-year'));
   var chips = Array.prototype.slice.call(document.querySelectorAll('.inc-chip'));
   var countEl = document.getElementById('incCount');
+  var filterCountEl = document.getElementById('incFilterCount');
+  var chartFilterEl = document.getElementById('incChartFilter');
   var emptyEl = document.getElementById('incEmpty');
   var resetBtn = document.getElementById('incReset');
+  var searchEl = document.getElementById('incSearch');
+  var searchClear = document.getElementById('incSearchClear');
   var panel = document.getElementById('incPanel');
   var panelBody = panel ? panel.querySelector('.inc-panel-body') : null;
   var closeBtn = document.getElementById('incPanelClose');
   var lastOpener = null;
+  var total = cards.length;
   var state = { year: 'all', region: 'all', vector: 'all', incident: 'all', regulatory: 'all' };
+  var query = '';
+  var expanded = {};
+
+  /* 최근 연도만 기본으로 펼친다. */
+  function defaultExpanded() {
+    var next = {};
+    years.forEach(function (section) {
+      next[section.getAttribute('data-year')] = section === years[0];
+    });
+    return next;
+  }
 
   function matches(card) {
-    return (state.year === 'all' || card.getAttribute('data-year') === state.year)
+    var ok = (state.year === 'all' || card.getAttribute('data-year') === state.year)
       && (state.region === 'all' || card.getAttribute('data-region') === state.region)
       && (state.vector === 'all' || card.getAttribute('data-vector') === state.vector)
       && (state.incident === 'all' || card.getAttribute('data-incident-status') === state.incident)
       && (state.regulatory === 'all' || card.getAttribute('data-regulatory-status') === state.regulatory);
+    if (!ok || !query) return ok;
+    var hay = (card.getAttribute('data-search') || '') + ' ' + (card.textContent || '').toLowerCase();
+    return query.split(/\\s+/).every(function (token) { return hay.indexOf(token) !== -1; });
+  }
+
+  function isFiltered() {
+    return query !== '' || Object.keys(state).some(function (k) { return state[k] !== 'all'; });
+  }
+
+  function setYearOpen(section, open) {
+    var body = section.querySelector('.inc-items');
+    var toggle = section.querySelector('[data-year-toggle]');
+    if (body) body.hidden = !open;
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var hint = toggle.querySelector('.inc-year-hint');
+      if (hint) hint.textContent = open ? '접기' : '펼치기';
+    }
   }
 
   function apply() {
@@ -953,25 +1067,42 @@ JS = """
         perYear[card.getAttribute('data-year')] = (perYear[card.getAttribute('data-year')] || 0) + 1;
       }
     });
+    var filtered = isFiltered();
     years.forEach(function (section) {
       var year = section.getAttribute('data-year');
-      section.hidden = !perYear[year];
+      var has = !!perYear[year];
+      section.hidden = !has;
+      if (filtered) {
+        // 검색·필터가 걸리면 일치하는 연도는 자동으로 펼친다.
+        setYearOpen(section, has);
+      } else {
+        setYearOpen(section, expanded[year] !== false);
+      }
     });
-    if (countEl) countEl.textContent = visible + '건';
+    if (countEl) countEl.textContent = filtered ? (visible + '건 / 전체 ' + total + '건') : (visible + '건');
+    if (filterCountEl) filterCountEl.textContent = String(visible);
+    if (chartFilterEl) {
+      chartFilterEl.textContent = filtered
+        ? ('현재 필터 ' + visible + '건 / 전체 ' + total + '건 — 아래 차트·표는 전체 ' + total + '건 기준입니다')
+        : ('전체 ' + total + '건 기준');
+    }
     if (emptyEl) emptyEl.hidden = visible !== 0;
-    document.documentElement.setAttribute('data-inc-filtered', visible === cards.length ? 'false' : 'true');
+    document.documentElement.setAttribute('data-inc-filtered', filtered ? 'true' : 'false');
+  }
+
+  function refreshChips(group) {
+    chips.filter(function (c) { return c.getAttribute('data-group') === group; }).forEach(function (c) {
+      var on = c.getAttribute('data-value') === state[group];
+      c.classList.toggle('is-active', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
 
   chips.forEach(function (chip) {
     chip.addEventListener('click', function () {
       var group = chip.getAttribute('data-group');
-      var value = chip.getAttribute('data-value');
-      state[group] = value;
-      chips.filter(function (c) { return c.getAttribute('data-group') === group; }).forEach(function (c) {
-        var on = c === chip;
-        c.classList.toggle('is-active', on);
-        c.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
+      state[group] = chip.getAttribute('data-value');
+      refreshChips(group);
       apply();
     });
   });
@@ -979,14 +1110,52 @@ JS = """
   if (resetBtn) {
     resetBtn.addEventListener('click', function () {
       state = { year: 'all', region: 'all', vector: 'all', incident: 'all', regulatory: 'all' };
-      chips.forEach(function (c) {
-        var on = c.getAttribute('data-value') === 'all';
-        c.classList.toggle('is-active', on);
-        c.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
+      query = '';
+      if (searchEl) searchEl.value = '';
+      if (searchClear) searchClear.hidden = true;
+      Object.keys(state).forEach(refreshChips);
+      expanded = defaultExpanded();
       apply();
     });
   }
+
+  if (searchEl) {
+    searchEl.addEventListener('input', function () {
+      query = (searchEl.value || '').trim().toLowerCase();
+      if (searchClear) searchClear.hidden = query === '';
+      apply();
+    });
+    searchEl.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && searchEl.value) {
+        event.preventDefault();
+        event.stopPropagation();
+        searchEl.value = '';
+        query = '';
+        if (searchClear) searchClear.hidden = true;
+        apply();
+      }
+    });
+  }
+  if (searchClear) {
+    searchClear.addEventListener('click', function () {
+      if (searchEl) searchEl.value = '';
+      query = '';
+      searchClear.hidden = true;
+      if (searchEl) searchEl.focus();
+      apply();
+    });
+  }
+
+  years.forEach(function (section) {
+    var toggle = section.querySelector('[data-year-toggle]');
+    if (!toggle) return;
+    toggle.addEventListener('click', function () {
+      var body = section.querySelector('.inc-items');
+      var open = body ? body.hidden : true;
+      expanded[year] = open;
+      setYearOpen(section, open);
+    });
+  });
 
   /* ---------- 상세 패널 ---------- */
   var focusables = [];
@@ -1000,6 +1169,13 @@ JS = """
     if (!panel || !panelBody) return;
     var detail = document.getElementById('incident-' + id);
     if (!detail) return;
+    // 접혀 있는 연도 안의 사고도 딥링크로 오면 그 연도를 펼쳐 둔다.
+    var card = document.querySelector('.inc-card[data-incident="' + id + '"]');
+    var section = card && card.closest ? card.closest('.inc-year') : null;
+    if (section) {
+      expanded[section.getAttribute('data-year')] = true;
+      setYearOpen(section, true);
+    }
     Array.prototype.slice.call(panelBody.querySelectorAll('.inc-detail')).forEach(function (el) {
       el.hidden = el !== detail;
     });
@@ -1065,6 +1241,7 @@ JS = """
 
   window.addEventListener('hashchange', openFromHash);
   window.addEventListener('popstate', openFromHash);
+  expanded = defaultExpanded();
   openFromHash();
   apply();
 })();
@@ -1077,7 +1254,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Infosec Archive · 보안사고 아카이브</title>
-  <meta name="description" content="공식 처분·공시 문서로 확인된 국내외 개인정보·보안사고 12건을 연도·지역·유형·상태로 살펴보고, 사고 흐름과 과징금·합의금 규모, 최근 공식 공시를 한 페이지에서 확인합니다.">
+  <meta name="description" content="공식 처분·공시 문서로 확인된 국내외 개인정보·보안사고 __TOTAL__건을 검색·연도·지역·유형·상태로 살펴보고, 사고 흐름과 과징금·합의금 규모, 최근 공식 공시를 한 페이지에서 확인합니다.">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
@@ -1144,6 +1321,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <span class="inc-stat">국내 <strong>__DOMESTIC__</strong> · 해외 <strong>__OVERSEAS__</strong></span>
         <span class="inc-stat">규제 확정 <strong>__FINAL__</strong>건</span>
         <span class="inc-stat">공식 근거 링크 <strong>__SOURCES__</strong>개</span>
+        <span class="inc-stat inc-stat-filter">현재 필터 <strong id="incFilterCount">__TOTAL__</strong>건 · 전체 <strong>__TOTAL__</strong>건</span>
       </div>
     </section>
 
@@ -1171,7 +1349,7 @@ __TIMELINE__
     </div>
 
     <h2 class="inc-section-title">유형 분포와 처분 규모</h2>
-    <p class="inc-section-sub">사고 유형 분포와, 공개된 처분 금액을 통화·종류·단계별로 나눈 합계입니다. 서로 다른 통화는 환산하지 않고 통화 안에서만 비교합니다.</p>
+    <p class="inc-section-sub">사고 유형 분포와, 공개된 처분 금액을 통화·종류·단계별로 나눈 합계입니다. 서로 다른 통화는 환산하지 않고 통화 안에서만 비교합니다. <span id="incChartFilter">전체 __TOTAL__건 기준</span></p>
     <div class="inc-charts">
       <div class="inc-chart-card">
         <h3>사고 유형 분포</h3>
@@ -1189,7 +1367,7 @@ __TIMELINE__
     __FEED__
 
     <footer class="inc-footer">
-      <p>수록 사고 12건은 2026-11-29에 기관 원문을 직접 열람해 확인했습니다. 원문에서 확인되지 않은 날짜·금액은 비웠다거나 '미확인'으로 적었습니다.</p>
+      <p>수록 사고 __TOTAL__건은 2026-11-29에 기관 원문을 직접 열람해 확인했습니다. 원문에서 확인되지 않은 날짜·금액은 비웠다거나 '미확인'으로 적었습니다.</p>
       <p>최근 공시는 개인정보보호위원회, 미국 FTC, SEC EDGAR 8-K(Item 1.05), EDPB, 영국 ICO 공개 자료에서 매일 수집합니다. 언론 보도는 사건 발견과 원문 연결에만 쓰고 본문을 저장하지 않습니다. 취약점·보안업데이트 경보는 사고가 아니므로 넣지 않습니다.</p>
       <p><a href="cve.html">CVE 리포트</a> · <a href="security-reference.html">점검 백과사전</a> · <a href="index.html">채용공고</a></p>
     </footer>

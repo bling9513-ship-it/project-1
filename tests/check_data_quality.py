@@ -15,7 +15,7 @@
        · tests/test_experience_normalize.py (경력 정규화·현황 바·경력 필터)
        · tests/test_chart_synthetic.py (차트 추리실 합성 OHLCV·정답·해설 무결성)
        · tests/test_security_reference.py (점검 백과사전 22항목·오픈소스 툴 7·판별 패턴 3·샘플 위생·tools 상호 링크)
-       · tests/test_incidents.py (보안사고 12건 근거·날짜 정밀도·처분 단계·수집기 폴백·SVG/표 집계)
+       · tests/test_incidents.py (보안사고 42건 근거·날짜 정밀도·처분 단계·검색/연도 접기·수집기 폴백·SVG/표 집계)
   2) 커밋된 수집 결과(JSON) 무결성
        - 파싱 실패·필수 필드 누락·ID 중복·날짜 형식 오류·미래 시각
        - meta.total 과 실제 건수 불일치
@@ -760,7 +760,7 @@ def check_incidents():
     if not isinstance(data, dict):
         return
     incidents = data.get("incidents") or []
-    check("incidents_data.json 사고 10~12건", 10 <= len(incidents) <= 12, len(incidents))
+    check("incidents_data.json 사고 35~45건", 35 <= len(incidents) <= 45, len(incidents))
     ids = [i.get("incident_id") for i in incidents]
     check("incidents_data.json ID 중복", len(ids) == len(set(ids)), len(ids) - len(set(ids)))
     bad_url = [i.get("incident_id") for i in incidents

@@ -7022,29 +7022,48 @@ async function checkIncidents(page, width, base) {
     ].join('|')).sort(),
   }));
 
-  const baseState = await page.evaluate(() => ({
-    cards: document.querySelectorAll('.inc-card').length,
-    years: document.querySelectorAll('.inc-year').length,
-    details: document.querySelectorAll('.inc-detail').length,
-    hiddenDetails: Array.from(document.querySelectorAll('.inc-detail')).filter((el) => el.hidden).length,
-    count: document.getElementById('incCount').textContent.trim(),
-    panelHidden: document.getElementById('incPanel').hidden,
-    notice: document.querySelector('.inc-notice').textContent,
-  }));
-  assert.equal(baseState.cards, 12, `${tag}: cards ${baseState.cards}`);
-  assert.equal(baseState.details, 12, `${tag}: details ${baseState.details}`);
-  assert.equal(baseState.hiddenDetails, 12, `${tag}: detail must start hidden`);
+  const baseState = await page.evaluate(() => {
+    const embedded = JSON.parse(document.getElementById('incData').textContent);
+    const cards = Array.from(document.querySelectorAll('.inc-card'));
+    return {
+      total: embedded.total,
+      cards: cards.length,
+      years: document.querySelectorAll('.inc-year').length,
+      details: document.querySelectorAll('.inc-detail').length,
+      hiddenDetails: Array.from(document.querySelectorAll('.inc-detail')).filter((el) => el.hidden).length,
+      count: document.getElementById('incCount').textContent.trim(),
+      panelHidden: document.getElementById('incPanel').hidden,
+      notice: document.querySelector('.inc-notice').textContent,
+      search: !!document.getElementById('incSearch'),
+      filterCount: document.getElementById('incFilterCount').textContent.trim(),
+      toggles: Array.from(document.querySelectorAll('.inc-year-toggle'))
+        .map((t) => t.getAttribute('aria-expanded')),
+      collapsedCards: cards.filter((c) => c.closest('.inc-items').hidden).length,
+      domestic: cards.filter((c) => c.dataset.region === 'domestic').length,
+    };
+  });
+  assert.ok(baseState.total >= 35 && baseState.total <= 45, `${tag}: total ${baseState.total}`);
+  assert.equal(baseState.cards, baseState.total, `${tag}: cards ${baseState.cards}`);
+  assert.equal(baseState.details, baseState.total, `${tag}: details ${baseState.details}`);
+  assert.equal(baseState.hiddenDetails, baseState.total, `${tag}: detail must start hidden`);
   assert.ok(baseState.years >= 5, `${tag}: year groups ${baseState.years}`);
-  assert.equal(baseState.count, '12건', `${tag}: count ${baseState.count}`);
+  assert.equal(baseState.count, `${baseState.total}건`, `${tag}: count ${baseState.count}`);
+  assert.equal(baseState.filterCount, String(baseState.total), `${tag}: filter count ${baseState.filterCount}`);
   assert.equal(baseState.panelHidden, true, `${tag}: panel must start closed`);
   assert.ok(baseState.notice.includes('일일 갱신 · 최신 원문 확인'), `${tag}: notice text`);
   assert.ok(!baseState.notice.includes('실시간'), `${tag}: notice must not say realtime`);
+
+  // 검색창과 연도 접기: 최근 연도만 펼쳐지고 이전 연도 카드는 접혀 있다
+  assert.equal(baseState.search, true, `${tag}: search box missing`);
+  assert.equal(baseState.toggles.length, baseState.years, `${tag}: year toggles ${baseState.toggles.length}`);
+  assert.equal(baseState.toggles.filter((v) => v === 'true').length, 1, `${tag}: expanded years ${baseState.toggles}`);
+  assert.ok(baseState.collapsedCards > 0, `${tag}: no collapsed cards`);
 
   const bars = await readBars();
   assert.ok(bars.bars.length > 0, `${tag}: no chart bars`);
   assert.deepEqual(bars.bars, bars.rows, `${tag}: SVG bars and table rows disagree`);
 
-  // 키보드로 지역 필터(국내) 선택
+  // 키보드로 지역 필터(국내) 선택 — 일치하는 연도 그룹은 자동으로 펼쳐진다
   await page.focus('.inc-chip[data-group="region"][data-value="domestic"]');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(150);
@@ -7056,25 +7075,57 @@ async function checkIncidents(page, width, base) {
     hiddenYears: Array.from(document.querySelectorAll('.inc-year')).filter((y) => y.hidden).length,
     domesticOnly: Array.from(document.querySelectorAll('.inc-card')).filter((c) => !c.hidden)
       .every((c) => c.dataset.region === 'domestic'),
+    openMatchingYears: Array.from(document.querySelectorAll('.inc-year')).filter((y) => !y.hidden)
+      .every((y) => !y.querySelector('.inc-items').hidden),
+    filterCount: document.getElementById('incFilterCount').textContent.trim(),
   }));
-  assert.equal(filtered.visible, 4, `${tag}: domestic cards ${filtered.visible}`);
-  assert.equal(filtered.count, '4건', `${tag}: filtered count ${filtered.count}`);
+  assert.equal(filtered.visible, baseState.domestic, `${tag}: domestic cards ${filtered.visible}`);
+  assert.equal(filtered.count, `${baseState.domestic}건 / 전체 ${baseState.total}건`, `${tag}: filtered count ${filtered.count}`);
+  assert.equal(filtered.filterCount, String(baseState.domestic), `${tag}: filter count ${filtered.filterCount}`);
   assert.equal(filtered.pressed, 'true', `${tag}: aria-pressed`);
   assert.equal(filtered.domesticOnly, true, `${tag}: non-domestic card visible`);
   assert.ok(filtered.hiddenYears >= 1, `${tag}: empty year groups must hide`);
+  assert.equal(filtered.openMatchingYears, true, `${tag}: matching year groups must expand`);
 
-  await page.click('#incReset');
+  // 검색창: 회사 별칭으로 좁히고, 지우면 원래대로 돌아온다
+  await page.fill('#incSearch', '쿠팡');
+  await page.waitForTimeout(150);
+  const searched = await page.evaluate(() => ({
+    visible: Array.from(document.querySelectorAll('.inc-card')).filter((c) => !c.hidden).length,
+    ids: Array.from(document.querySelectorAll('.inc-card')).filter((c) => !c.hidden).map((c) => c.dataset.incident),
+    count: document.getElementById('incCount').textContent.trim(),
+    empty: document.getElementById('incEmpty').hidden,
+  }));
+  assert.equal(searched.visible, 1, `${tag}: search hits ${searched.ids}`);
+  assert.equal(searched.ids[0], 'coupang-2025', `${tag}: search hit ${searched.ids[0]}`);
+  assert.equal(searched.empty, true, `${tag}: empty hint shown`);
+  assert.ok(searched.count.endsWith(`전체 ${baseState.total}건`), `${tag}: search count ${searched.count}`);
+
+  await page.fill('#incSearch', '없는회사이름');
   await page.waitForTimeout(120);
+  const noHit = await page.evaluate(() => ({
+    visible: Array.from(document.querySelectorAll('.inc-card')).filter((c) => !c.hidden).length,
+    empty: document.getElementById('incEmpty').hidden,
+  }));
+  assert.equal(noHit.visible, 0, `${tag}: no-hit visible ${noHit.visible}`);
+  assert.equal(noHit.empty, false, `${tag}: empty state must show`);
+
+  await page.click('#incSearchClear');
+  await page.click('#incReset');
+  await page.waitForTimeout(150);
   const reset = await page.evaluate(() => ({
     visible: Array.from(document.querySelectorAll('.inc-card')).filter((c) => !c.hidden).length,
     count: document.getElementById('incCount').textContent.trim(),
+    value: document.getElementById('incSearch').value,
   }));
-  assert.equal(reset.visible, 12, `${tag}: reset visible ${reset.visible}`);
-  assert.equal(reset.count, '12건', `${tag}: reset count ${reset.count}`);
+  assert.equal(reset.visible, baseState.total, `${tag}: reset visible ${reset.visible}`);
+  assert.equal(reset.count, `${baseState.total}건`, `${tag}: reset count ${reset.count}`);
+  assert.equal(reset.value, '', `${tag}: search not cleared`);
 
-  // 딥링크: #incident-{id} 로 바로 열린다
+  // 딥링크: 접힌 연도 안의 사고도 그 연도를 펼치고 패널을 연다
   const target = await page.evaluate(() => {
-    const card = document.querySelector('.inc-card');
+    const card = Array.from(document.querySelectorAll('.inc-card'))
+      .find((c) => c.closest('.inc-items').hidden);
     return { id: card.dataset.incident, title: card.querySelector('.inc-card-title').textContent.trim() };
   });
   await page.goto(`${base}/incidents.html#incident-${target.id}`, { waitUntil: 'load' });
@@ -7087,6 +7138,10 @@ async function checkIncidents(page, width, base) {
     links: document.querySelectorAll('.inc-detail:not([hidden]) a.inc-src[href^="https://"]').length,
     hash: location.hash,
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    cardVisible: (() => {
+      const card = document.querySelector(`.inc-card[data-incident="${location.hash.replace('#incident-', '')}"]`);
+      return !!card && !card.hidden && !card.closest('.inc-items').hidden;
+    })(),
   }));
   assert.equal(panel.hidden, false, `${tag}: deep link panel closed`);
   assert.equal(panel.shown, 1, `${tag}: shown details ${panel.shown}`);
@@ -7094,6 +7149,7 @@ async function checkIncidents(page, width, base) {
   assert.ok(panel.steps >= 1, `${tag}: flow steps ${panel.steps}`);
   assert.ok(panel.links >= 4, `${tag}: evidence links ${panel.links}`);
   assert.equal(panel.hash, '#incident-' + target.id, `${tag}: hash ${panel.hash}`);
+  assert.equal(panel.cardVisible, true, `${tag}: deep-linked card stays collapsed`);
   assert.equal(panel.overflow, 0, `${tag}: overflow with panel open ${panel.overflow}px`);
 
   await page.keyboard.press('Escape');
@@ -7110,16 +7166,19 @@ async function checkIncidents(page, width, base) {
 async function checkIncidentsLayout(page, width) {
   const tag = `incidents layout ${width}px`;
   const state = await page.evaluate(() => ({
+    total: JSON.parse(document.getElementById('incData').textContent).total,
     cards: document.querySelectorAll('.inc-card').length,
     visible: Array.from(document.querySelectorAll('.inc-card')).filter((c) => !c.hidden).length,
+    shown: Array.from(document.querySelectorAll('.inc-card')).filter((c) => !c.hidden && !c.closest('.inc-items').hidden).length,
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     chartWidth: (document.querySelector('.inc-chart') || {}).getBoundingClientRect
       ? document.querySelector('.inc-chart').getBoundingClientRect().width : 0,
     boxWidth: (document.querySelector('.inc-chart-card') || {}).getBoundingClientRect
       ? document.querySelector('.inc-chart-card').getBoundingClientRect().width : 0,
   }));
-  assert.equal(state.cards, 12, `${tag}: cards ${state.cards}`);
-  assert.equal(state.visible, 12, `${tag}: visible ${state.visible}`);
+  assert.equal(state.cards, state.total, `${tag}: cards ${state.cards}`);
+  assert.equal(state.visible, state.total, `${tag}: visible ${state.visible}`);
+  assert.ok(state.shown > 0 && state.shown < state.total, `${tag}: shown ${state.shown}`);
   assert.equal(state.overflow, 0, `${tag}: overflow ${state.overflow}px`);
   assert.ok(state.chartWidth <= state.boxWidth, `${tag}: chart wider than card`);
   console.log(`${tag} passed`);
