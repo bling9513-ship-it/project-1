@@ -161,6 +161,14 @@ def source_link(label, url, date=None, extra_class=""):
 
 
 def render_filters(data, incidents):
+    """검색창만 먼저 감싼다(칩 필터는 render_filter_rows)."""
+    return render_search()
+    rows.append(render_search())
+    return "".join(rows)
+
+
+def render_filter_rows(data, incidents):
+    """검색창 아래 칩 필터(연도·지역·유형·상태). 모바일에서는 접었다 펼친다."""
     m = data["meta"]
     years = years_of(incidents)
     rows = []
@@ -171,8 +179,6 @@ def render_filters(data, incidents):
         return ('<button type="button" class="inc-chip%s" data-group="%s" data-value="%s" '
                 'aria-pressed="%s">%s%s</button>'
                 % (" is-active" if active else "", group, e(value), pressed, e(label), cnt))
-
-    rows.append(render_search())
 
     rows.append('<div class="inc-filter-row" role="group" aria-label="연도 필터">'
                 '<span class="inc-filter-label" id="incYearLabel">연도</span>'
@@ -701,6 +707,8 @@ CSS = """
     }
     .inc-search-clear:hover { color: var(--text-primary); }
     .inc-search-hint { font-size: 11px; color: var(--text-muted); }
+    .inc-filter-toggle { display: none; }
+    .inc-filter-body[hidden] { display: none; }
     .inc-stat-filter { border-color: var(--accent-primary); color: var(--accent-primary); }
     .inc-stat-filter strong { color: inherit; }
 
@@ -944,6 +952,17 @@ CSS = """
       .inc-filter-label { flex: none; padding-top: 0; }
       .inc-search-field { flex: none; width: 100%; max-width: none; }
       .inc-search-hint { display: block; }
+      .inc-filter-toggle {
+        display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+        margin: 6px 0 2px; padding: 7px 13px;
+        border: 1px solid var(--border-default); border-radius: 999px;
+        background: var(--bg-surface); color: var(--text-secondary);
+        font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      }
+      .inc-filter-toggle:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+      .inc-filter-toggle-hint { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+      .inc-filter-toggle-chevron { width: 15px; height: 15px; transition: transform 160ms ease; }
+      .inc-filter-toggle[aria-expanded="true"] .inc-filter-toggle-chevron { transform: rotate(180deg); }
       .inc-chips { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
       .inc-chip { flex: 0 0 auto; }
       .inc-year { padding-left: 18px; }
@@ -1159,6 +1178,30 @@ JS = """
     });
   });
 
+  var filterToggle = document.getElementById('incFilterToggle');
+  var filterBody = document.getElementById('incFilterBody');
+  var filtersMq = window.matchMedia('(max-width: 768px)');
+
+  function setFilterOpen(open) {
+    if (filterBody) filterBody.hidden = !open;
+    if (filterToggle) {
+      filterToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var hint = filterToggle.querySelector('.inc-filter-toggle-hint');
+      if (hint) hint.textContent = open ? '접기' : '더보기';
+    }
+  }
+
+  /* 모바일에서는 칩 필터를 접어 사고 카드가 첫 화면에 보이게 한다. */
+  setFilterOpen(!filtersMq.matches);
+  if (filterToggle) {
+    filterToggle.addEventListener('click', function () {
+      setFilterOpen(filterBody ? filterBody.hidden : false);
+    });
+  }
+  if (filtersMq.addEventListener) {
+    filtersMq.addEventListener('change', function (event) { setFilterOpen(!event.matches); });
+  }
+
   /* ---------- 상세 패널 ---------- */
   var focusables = [];
   function refreshFocusables() {
@@ -1337,6 +1380,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     <section class="inc-filters" aria-label="사고 필터">
       __FILTERS__
+      <button type="button" class="inc-filter-toggle" id="incFilterToggle" aria-expanded="true" aria-controls="incFilterBody">
+        <span class="inc-filter-toggle-label">필터</span>
+        <span class="inc-filter-toggle-hint">접기</span>
+        <svg class="inc-filter-toggle-chevron" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+      <div class="inc-filter-body" id="incFilterBody">
+      __FILTER_ROWS__
+      </div>
     </section>
 
     <div class="inc-result">
@@ -1454,6 +1508,7 @@ def build():
             .replace("__FEED_CLASS__", "inc-feed-state" if feed_ok else "inc-notice-warn")
             .replace("__FEED_NOTE__", e(feed_note))
             .replace("__FILTERS__", render_filters(data, incidents))
+            .replace("__FILTER_ROWS__", render_filter_rows(data, incidents))
             .replace("__TIMELINE__", render_timeline(incidents))
             .replace("__VECTOR_CHART__", vector_chart)
             .replace("__VECTOR_TABLE__", vector_table)
