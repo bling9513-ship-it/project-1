@@ -760,7 +760,7 @@ def check_incidents():
     if not isinstance(data, dict):
         return
     incidents = data.get("incidents") or []
-    check("incidents_data.json 사고 125~160건", 125 <= len(incidents) <= 160, len(incidents))
+    check("incidents_data.json 사고 160~200건", 160 <= len(incidents) <= 200, len(incidents))
     ids = [i.get("incident_id") for i in incidents]
     check("incidents_data.json ID 중복", len(ids) == len(set(ids)), len(ids) - len(set(ids)))
     bad_url = [i.get("incident_id") for i in incidents
