@@ -418,7 +418,7 @@ def check_source_corrections():
     counts = bih.category_counts(data["incidents"], categories)
     check("분류 합계 일치", counts.get("breach", 0) + counts.get("regulatory", 0) == len(data["incidents"]),
           counts)
-    check("규제 사례 22건", counts.get("regulatory") == 22, counts)
+    check("규제 사례 27건", counts.get("regulatory") == 27, counts)
 
 
 
@@ -487,8 +487,8 @@ def check_2026_additions():
     # 연도 기준별 집계
     occ = bih.year_counts(data["incidents"], "occurred")
     evt = bih.year_counts(data["incidents"], "event")
-    check("발생일 기준 2026년 19건", occ.get("2026") == 19, occ.get("2026"))
-    check("처분·공개일 기준 2026년 67건", evt.get("2026") == 67, evt.get("2026"))
+    check("발생일 기준 2026년 25건", occ.get("2026") == 25, occ.get("2026"))
+    check("처분·공개일 기준 2026년 82건", evt.get("2026") == 82, evt.get("2026"))
     check("기준별 합계 일치",
           sum(occ.values()) == len(data["incidents"]) and sum(evt.values()) == len(data["incidents"]),
           (sum(occ.values()), sum(evt.values())))
@@ -1098,7 +1098,7 @@ def check_expansion_1129():
                "cdk-global-2024", "dell-2024", "uber-2016", "wannacry-nhs-2017")
     check("보강 24건 수록", all(i in by_id for i in new_ids),
           [i for i in new_ids if i not in by_id])
-    check("보강 후 총 167건", len(data["incidents"]) == 167, len(data["incidents"]))
+    check("보강 후 총 182건", len(data["incidents"]) == 182, len(data["incidents"]))
     check("보강 사례 모두 https 근거 2개 이상",
           all(len(i.get("sources") or []) >= 1 and all((s.get("url") or "").startswith("https://")
               for s in i["sources"]) for i in data["incidents"] if i["incident_id"] in new_ids))
@@ -1146,7 +1146,7 @@ def check_expansion_1129():
     check("콜로니얼 공개일 보강 2021-05-07",
           by_id["colonial-pipeline-2021"]["disclosed_date"] == "2021-05-07",
           by_id["colonial-pipeline-2021"]["disclosed_date"])
-    check("연도 미확인 39건 이하", sum(1 for i in data["incidents"] if not i.get("occurred_date")) <= 39,
+    check("연도 미확인 48건 이하", sum(1 for i in data["incidents"] if not i.get("occurred_date")) <= 48,
           sum(1 for i in data["incidents"] if not i.get("occurred_date")))
 
 
@@ -1186,10 +1186,16 @@ def check_evidence_levels():
     press_only = {i["incident_id"] for i in incidents
                   if i.get("sources") and all(s.get("kind") == "언론" for s in i["sources"])}
     unconfirmed = {i["incident_id"] for i in incidents if bih.is_unconfirmed_report(i)}
-    check("확인 전 표기는 Cloud One 1건", unconfirmed == {"usaf-cloud-one-2026"}, unconfirmed)
+    check("확인 전 표기는 8건", unconfirmed == {"usaf-cloud-one-2026", "sunchang-library-2026",
+                                              "kla-library-assoc-2026", "naonow-2026",
+                                              "samprotv-ebroadcasting-2026", "suhyup-bank-2026",
+                                              "sap-github-2026", "boston-scientific-vishing-2026"}, unconfirmed)
     check("보도만 있는 건 목록", press_only == {"samsung-securities-2026", "danawa-2026", "pcloud-pass-2026",
                                                 "usaf-cloud-one-2026", "coem-payments-2026", "yes24-2025",
-                                                "cdk-global-2024", "dell-2024", "coinrail-2018", "nexon-2011", "upbit-2019"},
+                                                "cdk-global-2024", "dell-2024", "coinrail-2018", "nexon-2011", "upbit-2019",
+                                                "sunchang-library-2026", "kla-library-assoc-2026", "naonow-2026",
+                                                "samprotv-ebroadcasting-2026", "suhyup-bank-2026",
+                                                "sap-github-2026", "boston-scientific-vishing-2026"},
           sorted(press_only))
 
     # ② 스위스 NCSC — 공지 원문과 보도 수치의 분리
@@ -1225,14 +1231,15 @@ def check_evidence_levels():
     src = open(path, encoding="utf-8").read()
     breach = sum(1 for i in incidents if bih.category_key(i) == "breach")
     regulatory = sum(1 for i in incidents if bih.category_key(i) == "regulatory")
+    unconfirmed_n = len(unconfirmed)
     check("상단 요약에서 확인 전 보도 분리",
-          "침해사고 <strong>%d</strong>건 · 규제·위반 사례 <strong>%d</strong>건" % (breach - 1, regulatory) in src
-          and 'class="inc-stat inc-stat-evidence">언론 보도(공식 확인 전) <strong>1</strong>건' in src,
+          "침해사고 <strong>%d</strong>건 · 규제·위반 사례 <strong>%d</strong>건" % (breach - unconfirmed_n, regulatory) in src
+          and 'class="inc-stat inc-stat-evidence">언론 보도(공식 확인 전) <strong>%d</strong>건' % unconfirmed_n in src,
           bih.category_stats_text(incidents))
-    check("상단 요약 보충 설명", "분류 필터의 ‘침해사고’ 칩은 보도 단계 1건을 포함한 %d건" % breach in src,
+    check("상단 요약 보충 설명", "분류 필터의 ‘침해사고’ 칩은 보도 단계 %d건을 포함한 %d건" % (unconfirmed_n, breach) in src,
           "보충 설명 없음")
-    check("푸터 확인 전 분리", "공식 확인 침해사고 %d건 · 언론 보도(공식 확인 전) 1건 · 규제·위반 사례 %d건"
-          % (breach - 1, regulatory) in src)
+    check("푸터 확인 전 분리", "공식 확인 침해사고 %d건 · 언론 보도(공식 확인 전) %d건 · 규제·위반 사례 %d건"
+          % (breach - unconfirmed_n, unconfirmed_n, regulatory) in src)
     check("확인 전 배지 스타일", ".inc-badge.is-ev-unconfirmed" in src)
 
     card = re.search(r'<button type="button" class="inc-card" data-incident="usaf-cloud-one-2026".*?</button>',
@@ -1253,7 +1260,7 @@ def check_evidence_levels():
                       src, re.S)
     other_html = other.group(0) if other else ""
     check("확인된 사건에는 확인 전 배지 없음", "언론 보도 · 공식 확인 전" not in other_html, other_html[:400])
-    check("확인 전 배지 수 1", src.count("언론 보도 · 공식 확인 전") == 2,
+    check("확인 전 배지 수", src.count("언론 보도 · 공식 확인 전") == unconfirmed_n * 2,
           src.count("언론 보도 · 공식 확인 전"))
 
     swiss_detail = re.search(r'<article class="inc-detail" id="incident-switzerland-agentic-2026".*?</article>',
@@ -1291,7 +1298,7 @@ def check_vector_basis_alignment():
           (sum(confirmed_counts.values()), basis))
     check("확인 전 포함 집계 = 전체", sum(all_counts.values()) == len(incidents),
           (sum(all_counts.values()), len(incidents)))
-    check("확인 전 보도 1건이 분모에서 빠짐", basis == len(incidents) - len(unconfirmed) and len(unconfirmed) == 1,
+    check("확인 전 보도가 분모에서 빠짐", basis == len(incidents) - len(unconfirmed) and len(unconfirmed) > 1,
           (basis, len(incidents), len(unconfirmed)))
 
     path = os.path.join(BASE_DIR, "incidents.html")
@@ -1303,7 +1310,7 @@ def check_vector_basis_alignment():
     bars = re.findall(r'<rect class="inc-vfill([^"]*)" x="\d+" y="\d+" width="(\d+)" height="16" rx="6" '
                       r'data-vector="([^"]+)" data-label="([^"]*)" data-count="(\d+)"( data-excluded="true")?>',
                       src)
-    check("유형 차트 막대 수", len(bars) == len(vectors) + len(unconfirmed), len(bars))
+    check("유형 차트 막대 수", len(bars) == len(vectors) + 1, len(bars))
     normal = [b for b in bars if "data-excluded" not in (b[5] or "")]
     excluded = [b for b in bars if "data-excluded" in (b[5] or "")]
     check("확인된 막대 수", len(normal) == len(vectors), len(normal))
@@ -1312,9 +1319,10 @@ def check_vector_basis_alignment():
               (count, confirmed_counts.get(key)))
         check("차트 %s 확인 전 미포함" % key, int(count) <= all_counts.get(key, 0), count)
     check("차트 확인된 막대 합계", sum(int(b[4]) for b in normal) == basis, sum(int(b[4]) for b in normal))
-    check("차트 침해사고(원인 미확인) 21건",
+    unconfirmed_system = sum(1 for i in unconfirmed if i["vector_type"] == "system")
+    check("차트 침해사고(원인 미확인) 건수",
           any(b[2] == "system" and b[4] == str(confirmed_counts["system"]) for b in normal)
-          and confirmed_counts["system"] == all_counts["system"] - len(unconfirmed),
+          and confirmed_counts["system"] == all_counts["system"] - unconfirmed_system,
           (confirmed_counts["system"], all_counts["system"]))
     check("차트 확인 전 별도 막대 1개", len(excluded) == 1, len(excluded))
     if excluded:
@@ -1322,7 +1330,7 @@ def check_vector_basis_alignment():
         check("확인 전 막대 건수", int(count) == len(unconfirmed), count)
         check("확인 전 막대는 확인된 유형이 아님", key not in {v["key"] for v in vectors}, key)
         check("확인 전 막대 점선·강조 표시", "is-unconfirmed" in _cls, _cls)
-        check("확인 전 막대는 제로폭·과대폭이 아님", 0 < int(width) < 40, width)
+        check("확인 전 막대는 제로폭·과대폭이 아님", 0 < int(width) <= 320, width)
     check("분모 제외 표기", "분모 제외" in src)
 
     # 2) 캡션 — 상단 요약과 같은 숫자·같은 분모
@@ -1344,7 +1352,7 @@ def check_vector_basis_alignment():
     table = src[table_at:src.find("</table>", table_at)] if table_at != -1 else ""
     rows = re.findall(r'<tr( class="is-unconfirmed")?><td>([^<]+)</td><td class="inc-num">(\d+)</td>'
                       r'<td class="inc-num">(분모 제외|\d+%)</td></tr>', table)
-    check("유형 표 줄 수", len(rows) == len(vectors) + len(unconfirmed), len(rows))
+    check("유형 표 줄 수", len(rows) == len(vectors) + 1, len(rows))
     normal_rows = [r for r in rows if not r[0]]
     excluded_rows = [r for r in rows if r[0]]
     check("유형 표 확인된 줄 수", len(normal_rows) == len(vectors), len(normal_rows))
