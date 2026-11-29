@@ -1598,7 +1598,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Infosec Archive · 보안사고 아카이브</title>
-  <meta name="description" content="공식 처분·공시 문서로 확인된 국내외 개인정보·보안사고 __TOTAL__건을 검색·연도·지역·유형·상태로 살펴보고, 사고 흐름과 과징금·합의금 규모, 최근 공식 공시를 한 페이지에서 확인합니다.">
+  <meta name="description" content="기관·기업 원문과 교차 확인한 보도로 확인된 국내외 개인정보·보안사고 __TOTAL__건을 검색·연도·지역·유형·상태로 살펴보고, 사고 흐름과 과징금·합의금 규모, 최근 공시·보도를 한 페이지에서 확인합니다.">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
@@ -1659,7 +1659,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <section class="inc-hero" aria-labelledby="incTitle">
       <span class="inc-eyebrow">SECURITY INCIDENT ARCHIVE</span>
       <h1 class="inc-title" id="incTitle">보안사고 아카이브</h1>
-      <p class="inc-lead">기관 처분 고지서와 공시 원문으로 확인된 국내외 침해사고와 규제·위반 사례를 한곳에 모았습니다. 사고 흐름, 처분 금액과 단계, 확인된 근거 링크를 함께 봅니다. 2026년에 조사가 시작돼 아직 처분 전인 사건도 넣었고, 연도는 발생일과 처분·공개일 중 골라서 묶을 수 있습니다.</p>
+      <p class="inc-lead">기관·기업 공지와 공시, 교차 확인한 보도로 확인된 국내외 침해사고와 규제·위반 사례를 한곳에 모았습니다. 사고 흐름, 처분 금액과 단계, 확인된 근거 링크를 함께 봅니다. 2026년에 조사가 시작돼 아직 처분 전인 사건도 넣었고, 연도는 발생일과 처분·공개일 중 골라서 묶을 수 있습니다.</p>
       <div class="inc-stats">
         <span class="inc-stat">침해사고 <strong>__BREACH__</strong>건 · 규제·위반 사례 <strong>__REGULATORY__</strong>건</span>
         <span class="inc-stat">국내 <strong>__DOMESTIC__</strong> · 해외 <strong>__OVERSEAS__</strong></span>
