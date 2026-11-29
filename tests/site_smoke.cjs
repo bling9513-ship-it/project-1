@@ -7064,6 +7064,8 @@ async function checkIncidents(page, width, base) {
   assert.deepEqual(bars.bars, bars.rows, `${tag}: SVG bars and table rows disagree`);
 
   // 키보드로 지역 필터(국내) 선택 — 일치하는 연도 그룹은 자동으로 펼쳐진다
+  const filterToggle = page.locator('#incFilterToggle');
+  if (await filterToggle.isVisible()) await filterToggle.click();
   await page.focus('.inc-chip[data-group="region"][data-value="domestic"]');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(150);
@@ -7180,6 +7182,8 @@ async function checkIncidentsLayout(page, width) {
     searchFieldW: (document.querySelector('.inc-search-field') || {}).getBoundingClientRect
       ? document.querySelector('.inc-search-field').getBoundingClientRect().width : 0,
     containerW: document.querySelector('.container').getBoundingClientRect().width,
+    toggleDisplay: getComputedStyle(document.getElementById('incFilterToggle')).display,
+    filterBodyHidden: document.getElementById('incFilterBody').hidden,
   }));
   assert.equal(state.cards, state.total, `${tag}: cards ${state.cards}`);
   assert.equal(state.visible, state.total, `${tag}: visible ${state.visible}`);
@@ -7188,6 +7192,13 @@ async function checkIncidentsLayout(page, width) {
   assert.ok(state.chartWidth <= state.boxWidth, `${tag}: chart wider than card`);
   assert.ok(state.searchH > 0 && state.searchH < 60, `${tag}: search field height ${state.searchH}`);
   assert.ok(state.searchFieldW <= state.containerW, `${tag}: search field wider than page`);
+  if (width <= 768) {
+    assert.notEqual(state.toggleDisplay, 'none', `${tag}: filter toggle hidden on mobile`);
+    assert.equal(state.filterBodyHidden, true, `${tag}: chip filters must start collapsed on mobile`);
+  } else {
+    assert.equal(state.toggleDisplay, 'none', `${tag}: filter toggle shown on desktop`);
+    assert.equal(state.filterBodyHidden, false, `${tag}: chip filters must be visible on desktop`);
+  }
   console.log(`${tag} passed`);
 }
 
