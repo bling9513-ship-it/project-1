@@ -1028,8 +1028,8 @@ def check_evidence_levels():
     breach = sum(1 for i in incidents if bih.category_key(i) == "breach")
     regulatory = sum(1 for i in incidents if bih.category_key(i) == "regulatory")
     check("상단 요약에서 확인 전 보도 분리",
-          "<strong>%d</strong>건 · 언론 보도(공식 확인 전) <strong>1</strong>건 · 규제·위반 사례 <strong>%d</strong>건"
-          % (breach - 1, regulatory) in src,
+          "침해사고 <strong>%d</strong>건 · 규제·위반 사례 <strong>%d</strong>건" % (breach - 1, regulatory) in src
+          and 'class="inc-stat inc-stat-evidence">언론 보도(공식 확인 전) <strong>1</strong>건' in src,
           bih.category_stats_text(incidents))
     check("상단 요약 보충 설명", "분류 필터의 ‘침해사고’ 칩은 보도 단계 1건을 포함한 %d건" % breach in src,
           "보충 설명 없음")
