@@ -1,9 +1,9 @@
 {
  "meta": {
   "title": "보안사고 아카이브",
-  "description": "공식 처분·공시 문서로 확인된 국내외 개인정보·보안사고 42건과 일일 공시 수집 결과를 함께 보는 아카이브.",
+  "description": "공식 처분·공시 문서로 확인된 국내외 침해사고 38건과 규제·이전 위반 사례 4건(합계 42건), 그리고 일일 공시 수집 결과를 함께 보는 아카이브.",
   "curated_checked_on": "2026-11-29",
-  "curated_note": "수록 42건은 2026-11-29에 기관 원문(보도자료·처분 고지서·8-K·감독기관 결정문)을 직접 열람해 확인했습니다. 원문에서 확인되지 않은 날짜·금액은 비워 두고 '미확인'으로 표시합니다.",
+  "curated_note": "수록 42건은 2026-11-29에 기관 원문(보도자료·처분 고지서·8-K·감독기관 결정문)을 직접 열람해 확인했습니다. 원문에서 확인되지 않은 날짜·금액은 비워 두고 '미확인'으로 표시합니다. 규제·이전 위반 사례 4건은 유출·침해 없이 법령상 의무 위반으로 처분된 건으로, 침해사고 집계와 나누어 표시합니다.",
   "source_policy": "기관·규제기관의 처분 문서와 공시를 1차 근거로 씁니다. 언론 보도는 사건 발견과 원문 연결에만 쓰고 본문을 저장하지 않습니다.",
   "regions": [
    {
@@ -86,7 +86,18 @@
     "label": "MOVEit Transfer 제로데이",
     "note": "제품 취약점 개요와 피해 조직별 공시를 분리해 수록합니다."
    }
-  ]
+  ],
+  "incident_categories": [
+   {
+    "key": "breach",
+    "label": "침해사고"
+   },
+   {
+    "key": "regulatory",
+    "label": "규제·위반 사례"
+   }
+  ],
+  "incident_category_note": "규제·위반 사례는 개인정보 유출·시스템 침해 없이 법령상 의무 위반(국외이전 요건 등)으로 처분만 받은 건입니다. 침해사고 건수와 나누어 셉니다."
  },
  "incidents": [
   {
@@ -206,7 +217,8 @@
     "쿠팡",
     "Coupang",
     "쿠팡 주식회사"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "golfzon-2023",
@@ -302,7 +314,8 @@
    "aliases": [
     "골프존",
     "Golfzon"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "kakao-2023",
@@ -391,7 +404,8 @@
     "카카오",
     "Kakao",
     "카카오톡"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "aliexpress-2024",
@@ -481,7 +495,8 @@
     "AliExpress",
     "알리",
     "Alibaba"
-   ]
+   ],
+   "incident_category": "regulatory"
   },
   {
    "incident_id": "equifax-2017",
@@ -591,7 +606,8 @@
    "aliases": [
     "에퀴팩스",
     "Equifax"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "yahoo-2014",
@@ -702,7 +718,8 @@
     "야후",
     "Yahoo",
     "Altaba"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "marriott-2018",
@@ -808,7 +825,8 @@
     "Marriott",
     "스타우드",
     "Starwood"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "british-airways-2018",
@@ -921,7 +939,8 @@
     "영국항공",
     "British Airways",
     "BA"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "meta-2023",
@@ -1019,7 +1038,8 @@
     "Facebook",
     "인스타그램",
     "Instagram"
-   ]
+   ],
+   "incident_category": "regulatory"
   },
   {
    "incident_id": "tiktok-2023",
@@ -1123,7 +1143,8 @@
     "TikTok",
     "바이트댄스",
     "ByteDance"
-   ]
+   ],
+   "incident_category": "regulatory"
   },
   {
    "incident_id": "mgm-2023",
@@ -1208,7 +1229,8 @@
     "엠지엠",
     "MGM Resorts",
     "MGM리조트"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "change-healthcare-2024",
@@ -1301,7 +1323,8 @@
     "Change Healthcare",
     "유나이티드헬스",
     "UnitedHealth"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "lguplus-2023",
@@ -1400,7 +1423,8 @@
     "LG U+",
     "LGU+",
     "유플러스"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "skt-2025",
@@ -1522,7 +1546,8 @@
     "SKT",
     "SK Telecom",
     "에스케이텔레콤"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "kt-2026-femtocell",
@@ -1618,7 +1643,8 @@
     "KT",
     "케이티",
     "Korea Telecom"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "kt-2024-malware",
@@ -1704,7 +1730,8 @@
     "KT",
     "케이티",
     "Korea Telecom"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "lguplus-2026",
@@ -1792,7 +1819,8 @@
     "LG U+",
     "LGU+",
     "유플러스"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "gsretail-2026",
@@ -1908,7 +1936,8 @@
     "GS SHOP",
     "GS샵",
     "지에스리테일"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "enrise-2026",
@@ -1996,7 +2025,8 @@
    "aliases": [
     "엔라이즈",
     "Enrise"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "skt-ifland-2026",
@@ -2076,7 +2106,8 @@
     "이프랜드",
     "ifland",
     "에이토즈"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "modetour-2025",
@@ -2181,7 +2212,8 @@
     "모두투어",
     "Modetour",
     "모두투어네트워크"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "ksjob-2026",
@@ -2278,7 +2310,8 @@
     "KS한국고용",
     "케이에스한국고용정보",
     "한국고용정보"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "duoinfo-2026",
@@ -2367,7 +2400,8 @@
     "듀오정보",
     "듀오",
     "Duo"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "geumneung-2026",
@@ -2455,7 +2489,8 @@
     "금릉공원묘원",
     "금릉",
     "공원묘원"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "louisvuitton-2026",
@@ -2552,7 +2587,8 @@
     "Louis Vuitton",
     "LV",
     "루이비통코리아"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "dior-2026",
@@ -2658,7 +2694,8 @@
     "Dior",
     "크리스챤디올",
     "디올코리아"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "tiffany-2026",
@@ -2763,7 +2800,8 @@
     "티파니",
     "Tiffany",
     "티파니코리아"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "bithumb-2026",
@@ -2773,29 +2811,29 @@
    "country": "KR",
    "industry": "가상자산 거래소",
    "case_number": null,
-   "case_number_note": "기관이 공개한 사건번호가 확인되지 않습니다.",
+   "case_number_note": "기관이 공개한 사건번호가 확인되지 않습니다. 개인정보위는 2026-06-24 제12회 전체회의 의결 결과를 사건번호 없이 보도자료(2026-06-25)로 공개했습니다.",
    "vector_type": "regulatory",
    "headline": "오더북 공유·가상자산 이전 과정에서 동의 없는 개인정보 국외이전",
-   "summary": "개인정보위는 2026년 6월 24일 전체회의에서 빗썸에 과징금 2억 1,000만 원을 부과하고 적법한 국외이전 요건을 갖추도록 시정명령을 의결했습니다. 오더북 공유와 가상자산 이전 과정에서 정보주체의 별도 동의 없이 개인정보를 국외로 이전한 사실이 확인됐습니다.",
+   "summary": "개인정보위는 2026년 6월 24일 제12회 전체회의에서 빗썸에 과징금 2억 1,000만 원을 부과하고 적법한 국외이전 요건을 갖추도록 시정명령을 의결했습니다. 빗썸은 2025년 9~11월 테더(USDT) 마켓에서 해외 거래소와 오더북을 공유하면서 정보주체에게는 스텔라 거래소로 이전한다고 동의를 받았으나 실제로는 다른 거래소가 운영하는 시스템(bingx.com)으로 회원번호·주문정보를 국외이전했고, 가상자산을 13개 해외 거래소로 이전할 때도 송금인·수취인 개인정보를 별도 동의 없이 제공했습니다. 개인정보 유출·시스템 침해가 아닌 국외이전 요건 위반으로 처분된 규제 사례입니다.",
    "vector": {
     "label": "해외 거래소와 오더북(호가창)을 공유하고 가상자산 이전을 중계하는 과정에서 개인정보를 국외로 이전",
-    "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS211&mCode=C040020000&nttId=12207",
-    "source_date": "2026-06-26"
+    "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=B030020000&nttId=12196",
+    "source_date": "2026-06-25"
    },
    "cause": {
     "label": "개인정보 국외이전 시 요구되는 정보주체의 별도 동의 등 보호법상 요건을 갖추지 않았고, 처리방침에 명확히 안내하지 않았습니다",
-    "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS211&mCode=C040020000&nttId=12207",
-    "source_date": "2026-06-26"
+    "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=B030020000&nttId=12196",
+    "source_date": "2026-06-25"
    },
    "impact": {
-    "label": "오더북 공유·가상자산 이전에 수반된 회원번호·주문정보 등(원문에 총 건수 기재 없음)",
-    "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS211&mCode=C040020000&nttId=12207",
-    "source_date": "2026-06-26"
+    "label": "오더북 공유로 회원번호·주문정보가 동의한 수령자(스텔라 거래소)가 아닌 bingx.com 운영 시스템으로 이전, 가상자산 이전 시 13개 해외 거래소로 송금인·수취인 이름·지갑주소(생년월일은 1개 거래소에만) 제공. 원문에 총 정보주체 수는 기재 없음",
+    "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=B030020000&nttId=12196",
+    "source_date": "2026-06-25"
    },
    "remediation": {
-    "label": "과징금 2억 1,000만 원, 적법한 국외이전 요건 구비와 처리방침 명확화 시정명령. 블록체인 서비스 개인정보 보호 가이드라인 발표",
-    "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS211&mCode=C040020000&nttId=12207",
-    "source_date": "2026-06-26"
+    "label": "과징금 2억 1,000만 원(오더북 공유·가상자산 이전 위반 합산)과 별도 동의 등 적법한 국외이전 요건 구비·처리방침 명확화 시정명령. 같은 날 「블록체인 서비스 개인정보 보호 가이드라인」도 발표",
+    "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=B030020000&nttId=12196",
+    "source_date": "2026-06-25"
    },
    "occurred_date": "2025-09",
    "occurred_precision": "month",
@@ -2805,11 +2843,11 @@
    "disclosed_precision": "unknown",
    "decision_date": "2026-06-24",
    "decision_precision": "day",
-   "incident_status": "대응 중",
-   "incident_status_source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS211&mCode=C040020000&nttId=12207",
+   "incident_status": "미확인",
+   "incident_status_source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=B030020000&nttId=12196",
    "incident_status_checked_on": "2026-11-29",
    "regulatory_status": "결정",
-   "regulatory_status_source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS211&mCode=C040020000&nttId=12207",
+   "regulatory_status_source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=B030020000&nttId=12196",
    "penalties": [
     {
      "kind": "과징금",
@@ -2817,19 +2855,19 @@
      "amount_min": 210000000,
      "amount_max": 210000000,
      "stage": "결정",
-     "note": "원문은 오더북 공유 위반과 가상자산 이전 위반을 합산한 2억 1,000만 원만 공개",
-     "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS211&mCode=C040020000&nttId=12207",
-     "source_date": "2026-06-26"
+     "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=B030020000&nttId=12196",
+     "source_date": "2026-06-25",
+     "note": "오더북 공유 위반과 가상자산 이전 위반을 합산한 2억 1,000만 원. 원문은 위반별 금액을 나누어 공개하지 않음"
     }
    ],
    "stages": [
     {
      "key": "occurred",
-     "label": "국외이전",
+     "label": "국외이전(2025년 9~11월)",
      "date": "2025-09",
-     "date_label": "2025년 9월",
-     "detail": "오더북 공유·가상자산 이전 과정의 개인정보 국외이전",
-     "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS211&mCode=C040020000&nttId=12207"
+     "date_label": "2025-09 ~ 2025-11",
+     "detail": "테더(USDT) 마켓에서 해외 거래소와 오더북 공유·가상자산 이전 과정에서 개인정보 국외이전",
+     "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=B030020000&nttId=12196"
     },
     {
      "key": "decision",
@@ -2837,14 +2875,22 @@
      "date": "2026-06-24",
      "date_label": "2026-06-24",
      "detail": "제12회 전체회의에서 과징금 2억 1,000만 원과 시정명령 의결",
-     "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS211&mCode=C040020000&nttId=12207"
+     "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=B030020000&nttId=12196"
+    },
+    {
+     "key": "disclosed",
+     "label": "보도자료 공표",
+     "date": "2026-06-25",
+     "date_label": "2026-06-25",
+     "detail": "개인정보위 보도자료로 처분 내용과 「블록체인 서비스 개인정보 보호 가이드라인」 함께 발표",
+     "source_url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=B030020000&nttId=12196"
     }
    ],
    "sources": [
     {
-     "label": "개인정보위 — 빗썸 개인정보 국외이전 위반 제재",
-     "url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS211&mCode=C040020000&nttId=12207",
-     "date": "2026-06-26",
+     "label": "개인정보위 보도자료 — 개인정보 국외이전 위반 '빗썸' 제재",
+     "url": "https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=B030020000&nttId=12196",
+     "date": "2026-06-25",
      "kind": "공식"
     }
    ],
@@ -2852,7 +2898,8 @@
     "빗썸",
     "Bithumb",
     "가상자산거래소"
-   ]
+   ],
+   "incident_category": "regulatory"
   },
   {
    "incident_id": "incruit-2023",
@@ -2940,7 +2987,8 @@
    "aliases": [
     "인크루트",
     "Incruit"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "busan-finance-2025",
@@ -3037,7 +3085,8 @@
     "부산국제금융진흥원",
     "부산금융진흥원",
     "Busan Finance"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "target-2013",
@@ -3132,7 +3181,8 @@
     "타깃",
     "Target",
     "타겟"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "capital-one-2019",
@@ -3243,7 +3293,8 @@
     "캐피털원",
     "Capital One",
     "캐피톨원"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "tmobile-2021",
@@ -3341,7 +3392,8 @@
     "T-Mobile",
     "T Mobile",
     "티모바일US"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "chegg-2017",
@@ -3350,30 +3402,30 @@
    "region": "overseas",
    "country": "US",
    "industry": "교육 플랫폼",
-   "case_number": "FTC File No. 202 3151",
-   "case_number_note": "미 FTC 사건번호 202 3151. 2022-11-14 연방관보(87 FR 68157)에 화해동의안이 공고되었고 최종 승인 전 공람 기간이 있었습니다.",
+   "case_number": "FTC File No. 2023151 / Docket No. C-4782",
+   "case_number_note": "미 FTC 사건번호 2023151, 최종 명령 Docket No. C-4782. 2022-11-14 연방관보(87 FR 68157)는 의견수렴용 동의안(Analysis of Proposed Consent Order) 공고이고, 최종 명령(Decision and Order)은 2023-01-26 FTC 사건 페이지에 게시됐습니다(위원회 4-0 의결, 보도자료 2023-01-27). FTC 사건 페이지는 20년 시정명령 이행 감독 때문에 Case Status를 Pending으로 표시하며, 별도 불복·항소 기록은 확인되지 않습니다.",
    "vector_type": "credential",
    "headline": "수년간 반복된 침해로 학생·직원 정보 노출, FTC 시정명령",
-   "summary": "미 FTC는 2022년 11월 14일 연방관보에 Chegg 화해동의안을 공고했습니다. Chegg는 여러 해에 걸쳐 네트워크가 침해되어 수백만 이용자의 이메일·이름·비밀번호와 장학검색 서비스의 종교·인종·성적지향·장애 등 민감 정보가 노출됐습니다.",
+   "summary": "미 FTC는 2022년 10월 31일 Chegg에 대한 complaint와 동의명령안을 공개하고, 같은 해 11월 14일 연방관보에 의견수렴용 화해동의안을 공고했으며, 2023년 1월 26일 위원회 4-0 의결로 최종 명령(Decision and Order)을 확정했습니다. Chegg는 2017년 이후 네 차례 네트워크 침해로 약 4,000만 명 이용자·직원의 이메일·이름·비밀번호와 장학검색 서비스의 종교·인종·성적지향·장애 등 민감 정보가 노출됐습니다.",
    "vector": {
     "label": "해커가 여러 차례 Chegg 네트워크에 침입해 이용자·직원 개인정보에 접근",
-    "source_url": "https://www.federalregister.gov/documents/2022/11/14/2022-24690/chegg-inc-analysis-of-proposed-consent-order-to-aid-public-comment",
-    "source_date": "2022-11-14"
+    "source_url": "https://www.ftc.gov/legal-library/browse/cases-proceedings/chegg",
+    "source_date": "2023-01-26"
    },
    "cause": {
     "label": "DB 접근키를 관리자 권한 하나로 공유하고 업무별 접근 제한·MFA·키 교체를 하지 않았으며, 개인정보를 평문 저장하고 취약한 해시로 비밀번호를 보호. 보안 정책·교육·파기 절차·유출 모니터링 부재",
-    "source_url": "https://www.federalregister.gov/documents/2022/11/14/2022-24690/chegg-inc-analysis-of-proposed-consent-order-to-aid-public-comment",
-    "source_date": "2022-11-14"
+    "source_url": "https://www.ftc.gov/system/files/ftc_gov/pdf/Chegg-DecisionandOrder.pdf",
+    "source_date": "2023-01-26"
    },
    "impact": {
     "label": "수천만 명 이용자의 이메일·이름·비밀번호, 장학검색 이용자의 종교·출신·생년월일·부모 소득 구간·성적지향·장애 여부, 직원의 사회보장번호·계좌 정보 등",
-    "source_url": "https://www.federalregister.gov/documents/2022/11/14/2022-24690/chegg-inc-analysis-of-proposed-consent-order-to-aid-public-comment",
-    "source_date": "2022-11-14"
+    "source_url": "https://www.ftc.gov/system/files/ftc_gov/pdf/Chegg-DecisionandOrder.pdf",
+    "source_date": "2023-01-26"
    },
    "remediation": {
     "label": "과징금 없이 20년 시정명령: 데이터 수집·보유 제한과 삭제 요청권, 이용자 MFA 제공, 침해 통지, 정보보호 프로그램 구축, 2년마다 독립 평가, 연례 준법 인증",
-    "source_url": "https://www.federalregister.gov/documents/2022/11/14/2022-24690/chegg-inc-analysis-of-proposed-consent-order-to-aid-public-comment",
-    "source_date": "2022-11-14"
+    "source_url": "https://www.ftc.gov/system/files/ftc_gov/pdf/Chegg-DecisionandOrder.pdf",
+    "source_date": "2023-01-26"
    },
    "occurred_date": "2017",
    "occurred_precision": "year",
@@ -3381,13 +3433,13 @@
    "discovered_precision": "unknown",
    "disclosed_date": null,
    "disclosed_precision": "unknown",
-   "decision_date": "2022-11-14",
+   "decision_date": "2023-01-26",
    "decision_precision": "day",
    "incident_status": "대응 중",
-   "incident_status_source_url": "https://www.federalregister.gov/documents/2022/11/14/2022-24690/chegg-inc-analysis-of-proposed-consent-order-to-aid-public-comment",
+   "incident_status_source_url": "https://www.ftc.gov/legal-library/browse/cases-proceedings/chegg",
    "incident_status_checked_on": "2026-11-29",
-   "regulatory_status": "결정",
-   "regulatory_status_source_url": "https://www.federalregister.gov/documents/2022/11/14/2022-24690/chegg-inc-analysis-of-proposed-consent-order-to-aid-public-comment",
+   "regulatory_status": "확정",
+   "regulatory_status_source_url": "https://www.ftc.gov/legal-library/browse/cases-proceedings/chegg",
    "penalties": [],
    "stages": [
     {
@@ -3399,17 +3451,43 @@
      "source_url": "https://www.federalregister.gov/documents/2022/11/14/2022-24690/chegg-inc-analysis-of-proposed-consent-order-to-aid-public-comment"
     },
     {
-     "key": "decision",
+     "key": "proposed",
      "label": "화해동의안 공고",
      "date": "2022-11-14",
      "date_label": "2022-11-14",
-     "detail": "FTC 화해동의안이 연방관보에 공고(의견 수렴 30일)",
+     "detail": "의견수렴용 동의안(proposed consent agreement)이 연방관보(87 FR 68157)에 공고, 30일 의견 수렴",
      "source_url": "https://www.federalregister.gov/documents/2022/11/14/2022-24690/chegg-inc-analysis-of-proposed-consent-order-to-aid-public-comment"
+    },
+    {
+     "key": "decision",
+     "label": "최종 명령 발령",
+     "date": "2023-01-26",
+     "date_label": "2023-01-26",
+     "detail": "위원회 4-0 의결로 최종 명령(Decision and Order) 확정, 다음 날 보도자료 공표",
+     "source_url": "https://www.ftc.gov/system/files/ftc_gov/pdf/Chegg-DecisionandOrder.pdf"
     }
    ],
    "sources": [
     {
-     "label": "미 연방관보 — Chegg 화해동의안 분석",
+     "label": "FTC 사건 페이지 — In the Matter of Chegg, Inc.(최종 Decision and Order 게시)",
+     "url": "https://www.ftc.gov/legal-library/browse/cases-proceedings/chegg",
+     "date": "2023-01-26",
+     "kind": "공식"
+    },
+    {
+     "label": "FTC 최종 명령(Decision and Order) — Docket No. C-4782",
+     "url": "https://www.ftc.gov/system/files/ftc_gov/pdf/Chegg-DecisionandOrder.pdf",
+     "date": "2023-01-26",
+     "kind": "공식"
+    },
+    {
+     "label": "FTC 보도자료 — 최종 명령 확정(4-0 의결)",
+     "url": "https://www.ftc.gov/news-events/news/press-releases/2023/01/ftc-finalizes-order-ed-tech-provider-chegg-lax-security-exposed-student-data",
+     "date": "2023-01-27",
+     "kind": "공식"
+    },
+    {
+     "label": "미 연방관보 — Chegg 화해동의안 분석(의견수렴용, 87 FR 68157)",
      "url": "https://www.federalregister.gov/documents/2022/11/14/2022-24690/chegg-inc-analysis-of-proposed-consent-order-to-aid-public-comment",
      "date": "2022-11-14",
      "kind": "공식"
@@ -3419,7 +3497,8 @@
     "첵",
     "Chegg",
     "체그"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "23andme-2023",
@@ -3507,7 +3586,8 @@
     "23앤드미",
     "23andMe",
     "23andme"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "booking-2018",
@@ -3619,7 +3699,8 @@
     "부킹닷컴",
     "Booking.com",
     "Booking"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "att-2024",
@@ -3629,35 +3710,35 @@
    "country": "US",
    "industry": "이동통신",
    "case_number": null,
-   "case_number_note": "감독기관 공개 문서에 사건번호가 기재되지 않았습니다.",
+   "case_number_note": "감독기관 공개 문서에 사건번호가 없습니다. SEC 접수번호 0000732717-24-000046 · 제출일 2024-07-12 · 보고 기간(Period of Report) 2024-05-06. 8-K 표지의 'Date of earliest event reported'가 2024-05-06이고, 문서 서명·제출·공개일은 2024-07-12입니다.",
    "vector_type": "credential",
    "headline": "제3자 클라우드 작업공간 침해로 통화·문자 기록 대량 유출",
-   "summary": "AT&T는 2024년 5월 6일 SEC 8-K로 중대 사이버 사고를 공시했습니다. 위협 행위자가 제3자 클라우드 플랫폼의 AT&T 작업공간에 무단 접근해 2024년 4월 14~25일 사이 거의 모든 무선 가입자의 통화·문자 상호작용 기록을 유출했습니다.",
+   "summary": "AT&T는 2024년 7월 12일 SEC 8-K(Item 1.05)에 서명해 중대 사이버 사고를 공시했습니다. 표지의 'Date of earliest event reported'는 2024년 5월 6일이고, 법무부가 2024년 5월 9일과 6월 5일 두 차례 공시 연기를 승인해 제출이 7월 12일로 미뤄졌습니다. 위협 행위자가 제3자 클라우드 플랫폼의 AT&T 작업공간에 무단 접근해 2024년 4월 14~25일 사이 거의 모든 무선 가입자의 통화·문자 상호작용 기록을 유출했습니다.",
    "vector": {
     "label": "제3자 클라우드 플랫폼의 AT&T 작업공간에 대한 위협 행위자의 무단 접근·유출",
     "source_url": "https://www.sec.gov/Archives/edgar/data/732717/000073271724000046/t-20240506.htm",
-    "source_date": "2024-05-06"
+    "source_date": "2024-07-12"
    },
    "cause": {
-    "label": "제3자 클라우드 환경의 접근 통제 미비(원문에 상세 원인은 기재되지 않음). 법무부는 2024년 5월 9일·6월 5일 두 차례 공시 연기를 승인",
+    "label": "제3자 클라우드 환경의 접근 통제 미비(원문에 상세 원인은 기재되지 않음)",
     "source_url": "https://www.sec.gov/Archives/edgar/data/732717/000073271724000046/t-20240506.htm",
-    "source_date": "2024-05-06"
+    "source_date": "2024-07-12"
    },
    "impact": {
     "label": "무선 고객과 MVNO 이용자 거의 전원의 통화·문자 기록(2022년 5월 1일~10월 31일, 2023년 1월 2일). 통화·문자 내용과 사회보장번호·생년월일 등은 미포함. 일부 기록에는 기지국 식별번호 포함",
     "source_url": "https://www.sec.gov/Archives/edgar/data/732717/000073271724000046/t-20240506.htm",
-    "source_date": "2024-05-06"
+    "source_date": "2024-07-12"
    },
    "remediation": {
     "label": "불법 접근 경로 차단 등 추가 보안 조치, 현·과거 피해 고객 통지, 수사기관 협력. 공시 시점 기준 운영·재무에 중대한 영향 없음",
     "source_url": "https://www.sec.gov/Archives/edgar/data/732717/000073271724000046/t-20240506.htm",
-    "source_date": "2024-05-06"
+    "source_date": "2024-07-12"
    },
    "occurred_date": "2024-04-14",
    "occurred_precision": "day",
    "discovered_date": "2024-04-19",
    "discovered_precision": "day",
-   "disclosed_date": "2024-05-06",
+   "disclosed_date": "2024-07-12",
    "disclosed_precision": "day",
    "decision_date": null,
    "decision_precision": "unknown",
@@ -3685,19 +3766,33 @@
      "source_url": "https://www.sec.gov/Archives/edgar/data/732717/000073271724000046/t-20240506.htm"
     },
     {
+     "key": "delay",
+     "label": "공시 연기 승인",
+     "date": "2024-05-09",
+     "date_label": "2024-05-09 · 06-05",
+     "detail": "법무부가 Form 8-K Item 1.05(c)에 따라 공개 지연을 승인하고 6월 5일 다시 승인",
+     "source_url": "https://www.sec.gov/Archives/edgar/data/732717/000073271724000046/t-20240506.htm"
+    },
+    {
      "key": "disclosed",
-     "label": "8-K 공시",
-     "date": "2024-05-06",
-     "date_label": "2024-05-06",
-     "detail": "법무부 공시 연기 승인 후 8-K로 중대 사이버 사고 공시",
+     "label": "8-K 제출·공시",
+     "date": "2024-07-12",
+     "date_label": "2024-07-12",
+     "detail": "연기 승인이 끝난 뒤 8-K(Item 1.05)에 서명해 제출. 표지 기준일은 2024-05-06",
      "source_url": "https://www.sec.gov/Archives/edgar/data/732717/000073271724000046/t-20240506.htm"
     }
    ],
    "sources": [
     {
-     "label": "AT&T 8-K(Item 1.05) — 중대 사이버 사고",
+     "label": "AT&T 8-K(Item 1.05) — 중대 사이버 사고(2024-07-12 서명·제출)",
      "url": "https://www.sec.gov/Archives/edgar/data/732717/000073271724000046/t-20240506.htm",
-     "date": "2024-05-06",
+     "date": "2024-07-12",
+     "kind": "공식"
+    },
+    {
+     "label": "SEC EDGAR 접수 상세 — Filing Date 2024-07-12 · Period of Report 2024-05-06",
+     "url": "https://www.sec.gov/Archives/edgar/data/732717/000073271724000046/0000732717-24-000046-index.htm",
+     "date": "2024-07-12",
      "kind": "공식"
     }
    ],
@@ -3705,7 +3800,8 @@
     "에이티앤티",
     "AT&T",
     "AT and T"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "livenation-2024",
@@ -3784,7 +3880,8 @@
     "Live Nation",
     "티켓마스터",
     "Ticketmaster"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "colonial-pipeline-2021",
@@ -3870,7 +3967,8 @@
     "콜로니얼파이프라인",
     "Colonial Pipeline",
     "콜로니얼"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "anthem-2014",
@@ -3973,7 +4071,8 @@
     "앤섬",
     "Anthem",
     "Elevance"
-   ]
+   ],
+   "incident_category": "breach"
   },
   {
    "incident_id": "solarwinds-2020",
@@ -4070,7 +4169,8 @@
    "campaign": {
     "id": "solarwinds-orion",
     "label": "SolarWinds Orion 공급망 침해"
-   }
+   },
+   "incident_category": "breach"
   },
   {
    "incident_id": "moveit-2023",
@@ -4161,7 +4261,8 @@
    "campaign": {
     "id": "moveit-transfer",
     "label": "MOVEit Transfer 제로데이"
-   }
+   },
+   "incident_category": "breach"
   }
  ]
 }
