@@ -2,7 +2,7 @@
 """보안사고 최근 공시 일일 수집기(incident_crawler.py).
 
 수집 원칙
-  1) 기관·규제기관의 공식 공시를 1차 근거로 삼는다(개인정보위 보도자료, FTC 보도자료,
+  1) 기관·규제기관의 공식 공시를 1차 근거로 삼는다(개인정보위·KISA 보도자료, FTC 보도자료,
      SEC EDGAR 8-K 중대 사이버 사고(Item 1.05), EDPB 뉴스, ICO 집행 목록).
   2) 언론 RSS(The Hacker News·BleepingComputer·Dark Reading)는 '발견'과 '원문 링크 연결'
      용도로만 쓴다. 본문을 저장하거나 화면에 옮기지 않고 제목·링크·발행일만 남긴다.
@@ -60,6 +60,7 @@ NEWS_REUSE_ALLOWED = {
 
 SOURCES = [
     {"id": "pipc", "label": "개인정보보호위원회 보도자료", "kind": "official", "country": "KR"},
+    {"id": "kisa", "label": "한국인터넷진흥원(KISA) 보도자료", "kind": "official", "country": "KR"},
     {"id": "ftc", "label": "미국 FTC 보도자료", "kind": "official", "country": "US"},
     {"id": "sec8k", "label": "SEC EDGAR 8-K 중대 사이버 사고", "kind": "official", "country": "US"},
     {"id": "edpb", "label": "유럽 개인정보보호위원회(EDPB) 뉴스", "kind": "official", "country": "EU"},
@@ -86,7 +87,8 @@ ADVISORY_PATTERN = re.compile(
     r"사칭|주의\s*안내|당부|예방조치|캠페인|교육|공모|포럼|간담회|협약|MOU|"
     r"체계\s*가동|점검지원|실태점검\s*결과|워크숍|컨퍼런스|세미나|"
     r"series\s+[a-c]|pre-series|funding round|raises?\s+\$|appoints|partnership|"
-    r"acquires?|acquisition|webinar|whitepaper|sponsored)", re.I)
+    r"acquires?|acquisition|webinar|whitepaper|sponsored|모의훈련|훈련|대회|우승|"
+    r"주년|기념|개최|모집|참관)", re.I)
 
 # 같은 사건의 후속 공시(정정·추가 공시)를 묶기 위한 표기 정규화
 FOLLOWUP_PATTERN = re.compile(r"(\s*[-–—:]\s*(?:update|정정|추가|후속|amendment).*)$", re.I)
@@ -171,6 +173,7 @@ def is_incident(text):
 
 # 소스별 추가 조건: 정책 동향·일반 소비자 집행을 사고 목록에서 걸러낸다.
 SOURCE_FILTERS = {
+    "kisa": re.compile(r"(유출|침해사고|랜섬|과징금|제재|피해\s*신고|해킹\s*피해)", re.I),
     "edpb": re.compile(r"(fines?|penalt|breach|hack|unlawful access|expos|security incident)", re.I),
     "ftc": re.compile(r"(breach|hack|cyber|data security|privacy|personal information)", re.I),
 }
@@ -258,6 +261,34 @@ def collect_pipc(limit=10):
             "url": urllib.parse.urljoin("https://pipc.go.kr", html.unescape(link.group(1))),
             "published_at": date.group(1) if date else None,
             "published_precision": "day" if date else "unknown",
+        })
+        if len(items) >= limit:
+            break
+    return items
+
+
+def collect_kisa(limit=6):
+    """KISA 보도자료(/402)만 본다. 보안공지·취약점·보안업데이트 경보(/401 자료실 포함)는
+    '사고'가 아니므로 수집 대상에서 제외한다."""
+    text = read_text("https://www.kisa.or.kr/402")
+    rows = re.findall(
+        r'<td class="sbj[^"]*">\s*<a href="([^"]+)">(.*?)</a>.*?<td class="date">(\d{4}-\d{2}-\d{2})</td>',
+        text, re.S)
+    items = []
+    for href, title, date in rows:
+        title = clean_title(title)
+        if not title or not is_incident(title):
+            continue
+        if not passes_source_filter("kisa", title):
+            continue
+        items.append({
+            "source_id": "kisa",
+            "source_label": SOURCE_LABEL["kisa"],
+            "kind": "official",
+            "title": title,
+            "url": urllib.parse.urljoin("https://www.kisa.or.kr", html.unescape(href)),
+            "published_at": date,
+            "published_precision": "day",
         })
         if len(items) >= limit:
             break
@@ -580,6 +611,7 @@ def ai_polish(items, api_key=None, max_calls=4, cache=None, caller=call_exaone, 
 # ---------------------------------------------------------------------------
 COLLECTORS = {
     "pipc": collect_pipc,
+    "kisa": collect_kisa,
     "ftc": collect_ftc,
     "sec8k": collect_sec_8k,
     "edpb": collect_edpb,
