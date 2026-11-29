@@ -4,14 +4,14 @@
 
 빌더와 독립된 규칙으로 다음을 확인한다.
   1) 데이터(incidents_data.json)
-     - 35~45건, ID·사건번호 중복 없음, 지역·유형·상태 값이 정의 목록 안에 있음
+     - 75~90건, ID·사건번호 중복 없음, 지역·유형·상태 값이 정의 목록 안에 있음
      - 날짜 정밀도(day/month/year/unknown)와 표기 형식이 맞고 미래 날짜가 없음
      - 금액은 min<=max, 단계(제안/결정/확정)가 규제 상태와 어긋나지 않음
      - 유형·원인·영향·대처와 모든 단계에 https 근거 링크가 있음
      - 연도만 알려진 사고, 금액 미공개 사고, 복구 확인·불복 같은 엣지 조합을 실제 데이터 또는
        합성 표본으로 검증
   2) 페이지(incidents.html)
-     - 카드·상세 35~45개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
+     - 카드·상세 75~90개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
      - 미확인 날짜가 임의 날짜로 채워지지 않음(None·0000년·0원 없음)
      - 검색창·연도 접기(최근 연도만 펼침)·접힌 연도 딥링크·필터 통계(전체/현재)
      - 침해사고와 규제·위반 사례를 나눈 분류 지표·필터·차트 캡션
@@ -157,7 +157,7 @@ def check_data():
     data = load("incidents_data.json")
     meta = data["meta"]
     incidents = data["incidents"]
-    check("사고 35~45건", 35 <= len(incidents) <= 45, len(incidents))
+    check("사고 75~90건", 75 <= len(incidents) <= 90, len(incidents))
     check("사고 ID 중복 없음", len({i["incident_id"] for i in incidents}) == len(incidents))
     case_numbers = [i.get("case_number") for i in incidents if i.get("case_number")]
     check("사건번호 중복 없음", len(set(case_numbers)) == len(case_numbers), case_numbers)
@@ -406,7 +406,7 @@ def check_source_corrections():
     counts = bih.category_counts(data["incidents"], categories)
     check("분류 합계 일치", counts.get("breach", 0) + counts.get("regulatory", 0) == len(data["incidents"]),
           counts)
-    check("규제 사례 4건", counts.get("regulatory") == 4, counts)
+    check("규제 사례 17건", counts.get("regulatory") == 17, counts)
 
 
 
