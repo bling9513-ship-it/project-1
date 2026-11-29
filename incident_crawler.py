@@ -184,10 +184,25 @@ def passes_source_filter(source_id, text):
     return True if rule is None else bool(rule.search(text or ""))
 
 
+def source_org(item):
+    """사건번호를 발급한 기관(수집 소스) 표기. 같은 번호라도 기관이 다르면 다른 사건이다."""
+    return (item.get("source_org") or item.get("source_id") or "unknown").strip().lower()
+
+
 def case_key(item):
-    """사건번호가 있으면 그것을, 없으면 정규화한 공식 URL 을 중복 판정 키로 쓴다."""
+    """중복 판정 키.
+
+    1) 여러 기관에 걸친 같은 사건은 명시적 사건 ID(event_id)로만 묶는다.
+    2) 사건번호는 (발급 기관, 사건번호) 쌍으로 본다 — 서로 다른 기관이 같은 번호를
+       쓰더라도 한 건으로 합쳐지지 않는다.
+    3) 사건번호가 없으면 정규화한 공식 URL(공식 공시는 출처+제목 앞부분)을 쓴다.
+    """
+    event = (item.get("event_id") or "").strip()
+    if event:
+        return "event:%s" % re.sub(r"\s+", "", event.upper())
     if item.get("case_number"):
-        return "case:%s" % re.sub(r"\s+", "", str(item["case_number"]).upper())
+        return "case:%s:%s" % (source_org(item),
+                               re.sub(r"\s+", "", str(item["case_number"]).upper()))
     title = FOLLOWUP_PATTERN.sub("", item.get("title") or "").strip().lower()
     if item.get("kind") == "official" and title:
         # 정정·추가 공시는 같은 제목 앞부분을 공유하는 경우가 많다.
@@ -690,10 +705,11 @@ def main(argv=None):
     official_count = sum(1 for i in merged if i.get("kind") == "official")
     news_count = len(merged) - official_count
     # 마지막 성공 시각: 공식 소스 중 하나라도 항목을 받아왔을 때만 갱신한다.
+    # 최초 실행에서 모든 공식 소스가 실패했다면 성공 시각은 비운다(null) —
+    # 한 번도 성공하지 않은 수집에 '성공 시각'을 적지 않는다.
     official_ok = any(s["status"] == "ok" and s["count"] > 0 and s["kind"] == "official" for s in statuses)
-    last_success = previous.get("meta", {}).get("last_success_at")
-    if official_ok or not last_success:
-        last_success = stamp() if official_ok else (last_success or stamp())
+    previous_success = previous.get("meta", {}).get("last_success_at")
+    last_success = stamp() if official_ok else previous_success
 
     feed = {
         "meta": {
@@ -710,7 +726,7 @@ def main(argv=None):
                 "official_first": True,
                 "news_usage": "제목·링크·발행일만 저장(발견·원문 연결용)",
                 "excluded": "취약점·보안업데이트 경보, 벤더 패치 공지는 사고 목록에서 제외",
-                "dedupe": "사건번호 또는 정규화한 공식 URL 기준",
+                "dedupe": "(발급 기관, 사건번호) 쌍 또는 정규화한 공식 URL 기준 · 기관 간 연결은 event_id", 
             },
         },
         "items": merged,
