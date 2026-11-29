@@ -406,7 +406,7 @@ def check_source_corrections():
     counts = bih.category_counts(data["incidents"], categories)
     check("분류 합계 일치", counts.get("breach", 0) + counts.get("regulatory", 0) == len(data["incidents"]),
           counts)
-    check("규제 사례 17건", counts.get("regulatory") == 17, counts)
+    check("규제 사례 18건", counts.get("regulatory") == 18, counts)
 
 
 
