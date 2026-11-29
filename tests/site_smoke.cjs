@@ -2221,6 +2221,134 @@ async function checkIndexWatchlist(page, width) {
   console.log(`index watchlist ${width}px passed`);
 }
 
+// ---- 채용공고: 필터 중복 선택(같은 그룹 OR · 그룹 사이 AND · 전체 복귀 · 초기화) ----
+async function checkIndexMultiSelect(page, width) {
+  const tag = `index multiselect ${width}px`;
+  const count = async () => parseInt((await page.textContent('#matchCount')).trim(), 10);
+  const state = () => page.evaluate(() => ({
+    activeRegions: Array.from(document.querySelectorAll('.filter-pill[data-filter="region"].active')).map((el) => el.dataset.val),
+    activePlatforms: Array.from(document.querySelectorAll('.filter-pill[data-filter="platform"].active')).map((el) => el.dataset.val),
+    activeXp: Array.from(document.querySelectorAll('#filterRail .filter-pill[data-filter="experience"].active')).map((el) => el.dataset.val),
+    activeXpChips: Array.from(document.querySelectorAll('.xp-summary .xp-chip.active')).map((el) => el.dataset.val),
+    activeKeywords: Array.from(document.querySelectorAll('#keywordNav .segment-btn.active')).map((el) => el.dataset.kw),
+    badge: document.getElementById('filterBadge').textContent.trim(),
+    resetHidden: document.getElementById('filterResetBtn').hidden,
+  }));
+  const regionSelector = (val) => `#filterRail .filter-pill[data-filter="region"][data-val="${val}"]`;
+
+  await page.reload({ waitUntil: 'load' });
+  await page.locator('#jobsContainer .job-card').first().waitFor({ state: 'attached' });
+  await openIndexRail(page, width);
+
+  const base = await count();
+  const regions = await page.evaluate(() => Array.from(document.querySelectorAll('#filterRail .filter-pill[data-filter="region"]'))
+    .filter((el) => el.dataset.val !== 'all' && !el.hidden).slice(0, 2).map((el) => el.dataset.val));
+  assert.equal(regions.length, 2, `${tag}: two visible region chips are required, found ${regions.length}`);
+
+  // 1) 같은 그룹에서 두 개를 함께 고르면 OR 로 넓어진다
+  for (const region of regions) {
+    await page.click(regionSelector(region));
+    await page.waitForTimeout(120);
+  }
+  const multi = await state();
+  const expectedOr = await page.evaluate((picked) => getLiveJobs()
+    .filter((job) => picked.includes(locGroup(job.location))).length, regions);
+  assert.deepEqual(multi.activeRegions.slice().sort(), regions.slice().sort(),
+    `${tag}: region multi-select state ${multi.activeRegions}`);
+  assert.equal(multi.activeRegions.includes('all'), false, `${tag}: 전체 stayed active with chips selected`);
+  assert.equal(await count(), expectedOr, `${tag}: OR result ${await count()} != ${expectedOr}`);
+  const visibleGroups = await page.evaluate(() => Array.from(document.querySelectorAll('#jobsContainer .job-card .job-loc span'))
+    .map((el) => locGroup(el.textContent.trim())));
+  assert.ok(visibleGroups.length > 0 && visibleGroups.every((group) => regions.includes(group)),
+    `${tag}: region OR leaks other groups (${Array.from(new Set(visibleGroups)).join(',')})`);
+  assert.equal(multi.badge, '2', `${tag}: badge after two chips ${multi.badge}`);
+  assert.equal(multi.resetHidden, false, `${tag}: reset button not shown while filtered`);
+
+  // 2) '전체'를 누르면 그룹이 비워지고 목록이 돌아온다
+  await page.click(regionSelector('all'));
+  await page.waitForTimeout(120);
+  assert.deepEqual((await state()).activeRegions, ['all'], `${tag}: 전체 did not clear the region group`);
+  assert.equal(await count(), base, `${tag}: 전체 did not restore the feed`);
+
+  // 3) 개별 칩을 다시 누르면(토글) 해제되고, 0개가 되면 '전체'가 자동으로 켜진다
+  await page.click(regionSelector(regions[0]));
+  await page.waitForTimeout(120);
+  assert.ok((await count()) < base, `${tag}: single chip did not narrow the feed`);
+  await page.click(regionSelector(regions[0]));
+  await page.waitForTimeout(120);
+  const toggled = await state();
+  assert.deepEqual(toggled.activeRegions, ['all'], `${tag}: deselecting all chips did not restore 전체`);
+  assert.equal(await count(), base, `${tag}: deselect did not restore the feed`);
+
+  // 4) 다른 그룹은 AND 로 교집합, 같은 그룹 두 개는 OR 로 합친다
+  for (const region of regions) {
+    await page.click(regionSelector(region));
+    await page.waitForTimeout(100);
+  }
+  const platform = await page.evaluate(() => {
+    const chips = Array.from(document.querySelectorAll('#filterRail .filter-pill[data-filter="platform"]'))
+      .filter((el) => el.dataset.val !== 'all');
+    return chips.length ? chips[0].dataset.val : null;
+  });
+  assert.ok(platform, `${tag}: platform chip missing`);
+  await page.click(`#filterRail .filter-pill[data-filter="platform"][data-val="${platform}"]`);
+  await page.waitForTimeout(150);
+  const expectedAnd = await page.evaluate(([picked, one]) => getLiveJobs()
+    .filter((job) => picked.includes(locGroup(job.location)) && (job.platforms || []).includes(one)).length, [regions, platform]);
+  const andState = await state();
+  assert.equal(await count(), expectedAnd, `${tag}: cross-group AND ${await count()} != ${expectedAnd}`);
+  assert.deepEqual(andState.activePlatforms, [platform], `${tag}: platform state ${andState.activePlatforms}`);
+  assert.equal(andState.badge, '3', `${tag}: badge after AND ${andState.badge}`);
+
+  // 5) 필터 초기화 버튼 한 번으로 모든 그룹이 비워진다
+  await page.click('#filterResetBtn');
+  await page.waitForTimeout(150);
+  const afterReset = await state();
+  assert.deepEqual(afterReset.activeRegions, ['all'], `${tag}: reset left region state ${afterReset.activeRegions}`);
+  assert.deepEqual(afterReset.activePlatforms, ['all'], `${tag}: reset left platform state ${afterReset.activePlatforms}`);
+  assert.equal(afterReset.badge, '0', `${tag}: badge after reset ${afterReset.badge}`);
+  assert.equal(afterReset.resetHidden, true, `${tag}: reset button still visible after reset`);
+  assert.equal(await count(), base, `${tag}: reset did not restore the feed`);
+
+  // 6) 경력 레일 칩과 경력 현황 바 칩은 같은 상태를 공유한다
+  const xp = await page.evaluate(() => Array.from(document.querySelectorAll('#filterRail .filter-pill[data-filter="experience"]'))
+    .filter((el) => el.dataset.val !== 'all' && !el.hidden).slice(0, 2).map((el) => el.dataset.val));
+  if (xp.length === 2) {
+    for (const label of xp) {
+      await page.click(`#filterRail .filter-pill[data-filter="experience"][data-val="${label}"]`);
+      await page.waitForTimeout(110);
+    }
+    const xpState = await state();
+    assert.deepEqual(xpState.activeXp.slice().sort(), xp.slice().sort(), `${tag}: experience state ${xpState.activeXp}`);
+    assert.deepEqual(xpState.activeXpChips.slice().sort(), xp.slice().sort(), `${tag}: summary chips ${xpState.activeXpChips}`);
+    await page.click('#filterResetBtn');
+    await page.waitForTimeout(120);
+  }
+
+  // 7) 키워드도 두 개를 함께 고를 수 있다(OR)
+  const keywords = ['정보보안', '모의해킹'];
+  for (const keyword of keywords) {
+    const exists = await page.locator(`#keywordNav .segment-btn[data-kw="${keyword}"]`).count();
+    if (!exists) continue;
+    await page.click(`#keywordNav .segment-btn[data-kw="${keyword}"]`);
+    await page.waitForTimeout(110);
+  }
+  const keywordState = await state();
+  const expectedKeywords = await page.evaluate((picked) => getLiveJobs()
+    .filter((job) => (job.keywords || []).some((keyword) => picked.includes(keyword))).length, keywords);
+  assert.deepEqual(keywordState.activeKeywords.slice().sort(), keywords.slice().sort(), `${tag}: keyword state ${keywordState.activeKeywords}`);
+  assert.equal(await count(), expectedKeywords, `${tag}: keyword OR ${await count()} != ${expectedKeywords}`);
+  await page.click('#filterResetBtn');
+  await page.waitForTimeout(120);
+
+  // 8) 다중 선택 상태에서도 가로 넘침은 없다
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.equal(overflow, 0, `${tag}: horizontal overflow ${overflow}px`);
+
+  await closeIndexRail(page, width);
+  console.log(`${tag} passed`);
+}
+
 // ---- AI·CVE 저장(북마크) · 읽음 표시 · 내 목록 필터 · 새로고침 복원 ----
 async function pickCollectionChip(page, width, filterButton, kind) {
   if (width >= 1024) {
@@ -6921,6 +7049,7 @@ async function checkPage(context, base, name, width) {  const page = await conte
     await checkShellLayout(page, width, name);
     if (name === 'index') await checkIndexLayout(page, width, `index ${width}px`);
     if (name === 'index' && (width === 390 || width === 1280)) await checkIndexWatchlist(page, width);
+    if (name === 'index' && (width === 390 || width === 1280)) await checkIndexMultiSelect(page, width);
     if (name === 'ai' && width <= 768) await checkMobileSheet(page, width, `sheet ai ${width}px`);
     if (name === 'ai' && width <= 768) await checkSheetFastToggle(page, width, `sheet fast ai ${width}px`);
 
