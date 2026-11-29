@@ -15,6 +15,7 @@
        · tests/test_experience_normalize.py (경력 정규화·현황 바·경력 필터)
        · tests/test_chart_synthetic.py (차트 추리실 합성 OHLCV·정답·해설 무결성)
        · tests/test_security_reference.py (점검 백과사전 22항목·오픈소스 툴 7·판별 패턴 3·샘플 위생·tools 상호 링크)
+       · tests/test_incidents.py (보안사고 12건 근거·날짜 정밀도·처분 단계·수집기 폴백·SVG/표 집계)
   2) 커밋된 수집 결과(JSON) 무결성
        - 파싱 실패·필수 필드 누락·ID 중복·날짜 형식 오류·미래 시각
        - meta.total 과 실제 건수 불일치
@@ -176,6 +177,7 @@ def run_unit_tests():
                "tests/test_job_dedup.py", "tests/test_job_dedup_active.py",
                "tests/test_location_normalize.py", "tests/test_experience_normalize.py",
                "tests/test_chart_synthetic.py",
+               "tests/test_incidents.py",
                "tests/test_outfit_band.py",
                "tests/test_security_reference.py"]
     for script in scripts:
@@ -752,6 +754,59 @@ def check_db():
         conn.close()
 
 
+def check_incidents():
+    """보안사고 아카이브: 검증 데이터와 일일 수집본, 페이지 임베드가 같은지 본다."""
+    data = load_json("incidents_data.json")
+    if not isinstance(data, dict):
+        return
+    incidents = data.get("incidents") or []
+    check("incidents_data.json 사고 10~12건", 10 <= len(incidents) <= 12, len(incidents))
+    ids = [i.get("incident_id") for i in incidents]
+    check("incidents_data.json ID 중복", len(ids) == len(set(ids)), len(ids) - len(set(ids)))
+    bad_url = [i.get("incident_id") for i in incidents
+               for key in ("vector", "cause", "impact", "remediation")
+               if not URL_RE.match(str((i.get(key) or {}).get("source_url") or ""))]
+    check("incidents_data.json 근거 URL", not bad_url, bad_url[:3])
+    bad_pen = [i.get("incident_id") for i in incidents for p in i.get("penalties") or []
+               if not URL_RE.match(str(p.get("source_url") or ""))]
+    check("incidents_data.json 처분 근거 URL", not bad_pen, bad_pen[:3])
+
+    feed = load_json("incidents_feed.json")
+    if isinstance(feed, dict):
+        meta = feed.get("meta") or {}
+        items = feed.get("items") or []
+        check("incidents_feed.json 총계", meta.get("total") == len(items),
+              "%s vs %d" % (meta.get("total"), len(items)))
+        check("incidents_feed.json 구분", meta.get("official", 0) + meta.get("news", 0) == len(items),
+              "공식 %s + 언론 %s" % (meta.get("official"), meta.get("news")))
+        check("incidents_feed.json 항목 URL",
+              all(URL_RE.match(str(i.get("url") or "")) for i in items),
+              [i.get("title") for i in items if not URL_RE.match(str(i.get("url") or ""))][:3])
+        check("incidents_feed.json 항목 구분",
+              all(i.get("kind") in ("official", "news") for i in items))
+        collected = parse_stamp(meta.get("collected_at"))
+        check("incidents_feed.json 수집 시각", collected is not None, meta.get("collected_at"))
+        if collected:
+            check("incidents_feed.json 미래 수집 시각", not_future(collected), meta.get("collected_at"))
+            stale_note("incidents_feed.json 수집", collected)
+
+    embedded = embedded_json("incidents.html", 'id="incData">')
+    if isinstance(embedded, dict):
+        check("incidents.html 사고 수", embedded.get("total") == len(incidents),
+              "%s vs %d" % (embedded.get("total"), len(incidents)))
+        check("incidents.html ID 일치", embedded.get("ids") == ids, "ID 순서·집합 불일치")
+    else:
+        check("incidents.html 데이터 블록", False, "id=incData 파싱 실패")
+
+    path = os.path.join(BASE_DIR, "incidents.html")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            src = f.read()
+        check("incidents.html 카드 수", src.count('class="inc-card"') == len(incidents),
+              src.count('class="inc-card"'))
+        check("incidents.html 갱신 표기", "일일 갱신 · 최신 원문 확인" in src)
+
+
 def check_security_reference():
     """점검 백과사전의 분야·항목 구성이 데이터 정의와 같은지 한 번 더 확인한다."""
     data = load_json("security_reference_data.json")
@@ -798,6 +853,7 @@ def main(argv=None):
     print("[3/4] HTML ↔ 데이터 정합성(빌드 누락)")
     check_pages()
     check_security_reference()
+    check_incidents()
 
     check_today()
 

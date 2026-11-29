@@ -4,10 +4,10 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
 
-const pages = ['today', 'index', 'study', 'ai', 'cve', 'market', 'wargame', 'tools', 'security-reference', 'radar', 'outfit', 'pick', 'clue', 'mission', 'chart', 'ops', 'seat', 'load', 'arcade', 'hangul', 'cards', 'wash', 'recycle', 'food', 'grocery', 'paymeter', 'subway', 'basket', 'mystery90', 'movein', 'nearby'];
+const pages = ['today', 'index', 'study', 'ai', 'cve', 'incidents', 'market', 'wargame', 'tools', 'security-reference', 'radar', 'outfit', 'pick', 'clue', 'mission', 'chart', 'ops', 'seat', 'load', 'arcade', 'hangul', 'cards', 'wash', 'recycle', 'food', 'grocery', 'paymeter', 'subway', 'basket', 'mystery90', 'movein', 'nearby'];
 const root = path.join(__dirname, '..');
 
-const SHELL_HREFS = ['today.html', 'index.html', 'study.html', 'ai.html', 'cve.html', 'market.html', 'tools.html', 'security-reference.html', 'radar.html',
+const SHELL_HREFS = ['today.html', 'index.html', 'study.html', 'ai.html', 'cve.html', 'incidents.html', 'market.html', 'tools.html', 'security-reference.html', 'radar.html',
   'outfit.html', 'pick.html', 'wargame.html', 'clue.html', 'mission.html', 'chart.html', 'ops.html',
   'seat.html', 'load.html', 'arcade.html', 'hangul.html', 'cards.html', 'wash.html', 'recycle.html', 'food.html', 'grocery.html',
   'paymeter.html', 'subway.html', 'basket.html',
@@ -6985,6 +6985,7 @@ async function checkPage(context, base, name, width) {  const page = await conte
     if (name === 'outfit') await checkOutfit(page, width);
     if (name === 'pick') await checkPick(page, width);
     if (name === 'security-reference') await checkSecurityReference(page, width);
+    if (name === 'incidents') await checkIncidents(page, width, base);
     if (name === 'today') await checkToday(page, width, `today ${width}px`);
     if (name === 'today' && (width === 390 || width === 1280)) await checkTodayStudyQueue(page, `today queue ${width}px`);
 
@@ -7008,6 +7009,121 @@ async function checkPage(context, base, name, width) {  const page = await conte
   }
 }
 
+
+// ---- 보안사고 아카이브: 필터(키보드)·딥링크·SVG/표 집계 ----
+async function checkIncidents(page, width, base) {
+  const tag = `incidents ${width}px`;
+  const readBars = () => page.evaluate(() => ({
+    bars: Array.from(document.querySelectorAll('.inc-pfill')).map((el) => [
+      el.dataset.currency, el.dataset.kind, el.dataset.stage, el.dataset.amount, el.dataset.count,
+    ].join('|')).sort(),
+    rows: Array.from(document.querySelectorAll('tr[data-currency]')).map((el) => [
+      el.dataset.currency, el.dataset.kind, el.dataset.stage, el.dataset.amount, el.dataset.count,
+    ].join('|')).sort(),
+  }));
+
+  const baseState = await page.evaluate(() => ({
+    cards: document.querySelectorAll('.inc-card').length,
+    years: document.querySelectorAll('.inc-year').length,
+    details: document.querySelectorAll('.inc-detail').length,
+    hiddenDetails: Array.from(document.querySelectorAll('.inc-detail')).filter((el) => el.hidden).length,
+    count: document.getElementById('incCount').textContent.trim(),
+    panelHidden: document.getElementById('incPanel').hidden,
+    notice: document.querySelector('.inc-notice').textContent,
+  }));
+  assert.equal(baseState.cards, 12, `${tag}: cards ${baseState.cards}`);
+  assert.equal(baseState.details, 12, `${tag}: details ${baseState.details}`);
+  assert.equal(baseState.hiddenDetails, 12, `${tag}: detail must start hidden`);
+  assert.ok(baseState.years >= 5, `${tag}: year groups ${baseState.years}`);
+  assert.equal(baseState.count, '12건', `${tag}: count ${baseState.count}`);
+  assert.equal(baseState.panelHidden, true, `${tag}: panel must start closed`);
+  assert.ok(baseState.notice.includes('일일 갱신 · 최신 원문 확인'), `${tag}: notice text`);
+  assert.ok(!baseState.notice.includes('실시간'), `${tag}: notice must not say realtime`);
+
+  const bars = await readBars();
+  assert.ok(bars.bars.length > 0, `${tag}: no chart bars`);
+  assert.deepEqual(bars.bars, bars.rows, `${tag}: SVG bars and table rows disagree`);
+
+  // 키보드로 지역 필터(국내) 선택
+  await page.focus('.inc-chip[data-group="region"][data-value="domestic"]');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(150);
+  const filtered = await page.evaluate(() => ({
+    visible: Array.from(document.querySelectorAll('.inc-card')).filter((c) => !c.hidden).length,
+    count: document.getElementById('incCount').textContent.trim(),
+    pressed: document.querySelector('.inc-chip[data-group="region"][data-value="domestic"]')
+      .getAttribute('aria-pressed'),
+    hiddenYears: Array.from(document.querySelectorAll('.inc-year')).filter((y) => y.hidden).length,
+    domesticOnly: Array.from(document.querySelectorAll('.inc-card')).filter((c) => !c.hidden)
+      .every((c) => c.dataset.region === 'domestic'),
+  }));
+  assert.equal(filtered.visible, 4, `${tag}: domestic cards ${filtered.visible}`);
+  assert.equal(filtered.count, '4건', `${tag}: filtered count ${filtered.count}`);
+  assert.equal(filtered.pressed, 'true', `${tag}: aria-pressed`);
+  assert.equal(filtered.domesticOnly, true, `${tag}: non-domestic card visible`);
+  assert.ok(filtered.hiddenYears >= 1, `${tag}: empty year groups must hide`);
+
+  await page.click('#incReset');
+  await page.waitForTimeout(120);
+  const reset = await page.evaluate(() => ({
+    visible: Array.from(document.querySelectorAll('.inc-card')).filter((c) => !c.hidden).length,
+    count: document.getElementById('incCount').textContent.trim(),
+  }));
+  assert.equal(reset.visible, 12, `${tag}: reset visible ${reset.visible}`);
+  assert.equal(reset.count, '12건', `${tag}: reset count ${reset.count}`);
+
+  // 딥링크: #incident-{id} 로 바로 열린다
+  const target = await page.evaluate(() => {
+    const card = document.querySelector('.inc-card');
+    return { id: card.dataset.incident, title: card.querySelector('.inc-card-title').textContent.trim() };
+  });
+  await page.goto(`${base}/incidents.html#incident-${target.id}`, { waitUntil: 'load' });
+  await page.waitForFunction(() => !document.getElementById('incPanel').hidden, null, { timeout: 5000 });
+  const panel = await page.evaluate(() => ({
+    hidden: document.getElementById('incPanel').hidden,
+    shown: Array.from(document.querySelectorAll('.inc-detail')).filter((el) => !el.hidden).length,
+    title: (document.querySelector('.inc-detail:not([hidden]) .inc-detail-title') || {}).textContent,
+    steps: document.querySelectorAll('.inc-detail:not([hidden]) .inc-flow-step').length,
+    links: document.querySelectorAll('.inc-detail:not([hidden]) a.inc-src[href^="https://"]').length,
+    hash: location.hash,
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  }));
+  assert.equal(panel.hidden, false, `${tag}: deep link panel closed`);
+  assert.equal(panel.shown, 1, `${tag}: shown details ${panel.shown}`);
+  assert.equal(panel.title, target.title, `${tag}: wrong detail ${panel.title}`);
+  assert.ok(panel.steps >= 1, `${tag}: flow steps ${panel.steps}`);
+  assert.ok(panel.links >= 4, `${tag}: evidence links ${panel.links}`);
+  assert.equal(panel.hash, '#incident-' + target.id, `${tag}: hash ${panel.hash}`);
+  assert.equal(panel.overflow, 0, `${tag}: overflow with panel open ${panel.overflow}px`);
+
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
+  const closed = await page.evaluate(() => ({
+    hidden: document.getElementById('incPanel').hidden,
+    hash: location.hash,
+  }));
+  assert.equal(closed.hidden, true, `${tag}: Escape did not close panel`);
+  assert.equal(closed.hash, '', `${tag}: hash not cleared (${closed.hash})`);
+  console.log(`incidents ${width}px passed`);
+}
+
+async function checkIncidentsLayout(page, width) {
+  const tag = `incidents layout ${width}px`;
+  const state = await page.evaluate(() => ({
+    cards: document.querySelectorAll('.inc-card').length,
+    visible: Array.from(document.querySelectorAll('.inc-card')).filter((c) => !c.hidden).length,
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    chartWidth: (document.querySelector('.inc-chart') || {}).getBoundingClientRect
+      ? document.querySelector('.inc-chart').getBoundingClientRect().width : 0,
+    boxWidth: (document.querySelector('.inc-chart-card') || {}).getBoundingClientRect
+      ? document.querySelector('.inc-chart-card').getBoundingClientRect().width : 0,
+  }));
+  assert.equal(state.cards, 12, `${tag}: cards ${state.cards}`);
+  assert.equal(state.visible, 12, `${tag}: visible ${state.visible}`);
+  assert.equal(state.overflow, 0, `${tag}: overflow ${state.overflow}px`);
+  assert.ok(state.chartWidth <= state.boxWidth, `${tag}: chart wider than card`);
+  console.log(`${tag} passed`);
+}
 
 // ---- 점검 백과사전: 좌측 레일(PC) / 검색·분야 칩(모바일) · 딥링크 · 복사 ----
 async function checkSecurityReference(page, width) {
@@ -7820,6 +7936,7 @@ async function main() {
           if (name === 'recycle') await checkRecycleLayout(page, width);
           if (name === 'food') await checkFoodLayout(page, width);
           if (name === 'security-reference') await checkSecurityReference(page, width);
+          if (name === 'incidents') await checkIncidentsLayout(page, width);
         } finally {
           await page.close();
         }
