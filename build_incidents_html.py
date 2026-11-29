@@ -618,10 +618,13 @@ def render_feed(feed):
     items = feed.get("items") or []
     official = [i for i in items if i.get("kind") == "official"]
     news = [i for i in items if i.get("kind") != "official"]
+    domestic_news = [i for i in news if i.get("country") == "KR"]
+    overseas_news = [i for i in news if i.get("country") != "KR"]
     out = ['<section class="inc-feed" aria-labelledby="incFeedTitle">']
-    out.append('<div class="inc-feed-head"><h2 id="incFeedTitle">최근 공시</h2>'
-               '<p class="inc-feed-meta">마지막 수집 성공 <strong>%s</strong> · 공식 %d건 · 언론 %d건</p></div>'
-               % (e(meta.get("last_success_at") or "미확인"), len(official), len(news)))
+    out.append('<div class="inc-feed-head"><h2 id="incFeedTitle">최근 공시·보도</h2>'
+               '<p class="inc-feed-meta">마지막 수집 성공 <strong>%s</strong> · 공식 %d건 · 국내 언론 %d건 · 해외 언론 %d건</p></div>'
+               % (e(meta.get("last_success_at") or "미확인"), len(official),
+                  len(domestic_news), len(overseas_news)))
     out.append('<p class="inc-sub">공식 기관 공시를 먼저 싣습니다. 언론 보도는 사건 발견과 원문 연결에만 쓰고 본문은 저장·게시하지 않습니다.</p>')
     out.append('<div class="inc-source-status" role="list" aria-label="수집 소스 상태">')
     for s in meta.get("sources") or []:
@@ -636,6 +639,11 @@ def render_feed(feed):
     def row(item):
         kind = "공식" if item.get("kind") == "official" else "언론"
         cls = "is-official" if item.get("kind") == "official" else "is-news"
+        region = ""
+        if item.get("kind") != "official":
+            is_kr = item.get("country") == "KR"
+            region = ('<span class="inc-feed-region %s">%s</span>'
+                      % ("is-kr" if is_kr else "is-intl", "국내" if is_kr else "해외"))
         # 정형 요약은 제목·출처·날짜를 그대로 잇는 문장이라, 제목을 이미 보여 준 줄에서는 반복하지 않는다.
         summary = "" if item.get("summary_source") in ("extract", None) else (item.get("summary") or "")
         note = ""
@@ -646,12 +654,12 @@ def render_feed(feed):
         upd = ('<span class="inc-feed-upd">갱신 %s</span>' % e(item.get("updated_at"))) \
             if item.get("updated_at") else ""
         return ('<li class="inc-feed-item %s"><div class="inc-feed-row">'
-                '<span class="inc-feed-kind">%s</span>'
+                '<span class="inc-feed-kind">%s</span>%s'
                 '<span class="inc-feed-date">%s</span>'
                 '<a class="inc-feed-link" href="%s" target="_blank" rel="noopener noreferrer">%s</a>%s'
                 '</div>%s'
                 '<p class="inc-feed-by">%s %s</p></li>'
-                % (cls, e(kind), e(item.get("published_at") or "날짜 미확인"),
+                % (cls, e(kind), region, e(item.get("published_at") or "날짜 미확인"),
                    e(safe_url(item.get("url"))), e(item.get("title") or "(제목 없음)"), upd,
                    sum_html, e(item.get("source_label") or ""), note))
 
@@ -659,9 +667,14 @@ def render_feed(feed):
     for item in official[:16]:
         out.append(row(item))
     out.append('</ul>')
-    if news:
-        out.append('<h3 class="inc-h3">언론 보도 — 원문 확인용</h3><ul class="inc-feed-list is-news-list">')
-        for item in news[:10]:
+    if domestic_news:
+        out.append('<h3 class="inc-h3">국내 언론 보도 — 원문 확인용</h3><ul class="inc-feed-list is-news-list">')
+        for item in domestic_news[:8]:
+            out.append(row(item))
+        out.append('</ul>')
+    if overseas_news:
+        out.append('<h3 class="inc-h3">해외 언론 보도 — 원문 확인용</h3><ul class="inc-feed-list is-news-list">')
+        for item in overseas_news[:10]:
             out.append(row(item))
         out.append('</ul>')
     ai = meta.get("ai") or {}
@@ -983,6 +996,12 @@ CSS = """
       background: var(--bg-subtle); color: var(--text-secondary);
     }
     .inc-feed-item.is-official .inc-feed-kind { background: var(--accent-subtle); color: var(--accent-primary); }
+    .inc-feed-region {
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+      border: 1px solid var(--border-default); color: var(--text-secondary);
+    }
+    .inc-feed-region.is-kr { border-color: #bfdbfe; color: #1d4ed8; background: #eff6ff; }
+    .inc-feed-region.is-intl { color: var(--text-muted); }
     .inc-feed-date { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
     .inc-feed-link { font-size: 13.5px; font-weight: 600; color: var(--text-primary); text-decoration: none; }
     .inc-feed-link:hover { text-decoration: underline; text-underline-offset: 3px; }
