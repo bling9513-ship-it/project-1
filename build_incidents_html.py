@@ -309,7 +309,7 @@ def render_detail(inc):
         ("처분 결정", e(fmt_date(inc.get("decision_date"), inc.get("decision_precision", "unknown")))),
         ("지역·업종", e("%s · %s" % (REGION_LABEL.get(inc["region"], inc["region"]), inc["industry"]))),
     ]
-    out = ['<article class="inc-detail" id="incident-%s" data-incident="%s">' % (e(inc["incident_id"]), e(inc["incident_id"]))]
+    out = ['<article class="inc-detail" id="incident-%s" data-incident="%s" hidden>' % (e(inc["incident_id"]), e(inc["incident_id"]))]
     out.append('<header class="inc-detail-head">')
     out.append('<p class="inc-detail-org">%s</p>' % e(inc["org"]))
     out.append('<h2 class="inc-detail-title">%s</h2>' % e(inc["headline"]))
