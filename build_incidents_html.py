@@ -226,6 +226,10 @@ def render_filter_rows(data, incidents):
     for y in years:
         n = sum(1 for i in incidents if (i.get("occurred_date") or "").startswith(str(y)))
         rows.append(chip("year", str(y), str(y), False, n))
+    # 발생 연도를 확인하지 못한 사고도 연도 필터로 닿을 수 있게 별도 칩을 둔다.
+    unknown_years = sum(1 for i in incidents if not (i.get("occurred_date") or ""))
+    if unknown_years:
+        rows.append(chip("year", "0000", "연도 미확인", False, unknown_years))
     rows.append('</div></div>')
 
     region_counts = {"all": len(incidents), "domestic": 0, "overseas": 0}

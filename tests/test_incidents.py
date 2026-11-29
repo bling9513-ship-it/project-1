@@ -453,6 +453,11 @@ def check_page():
           '침해사고 <strong>%d</strong>건 · 규제·위반 사례 <strong>%d</strong>건'
           % (counts["breach"], counts["regulatory"]) in src,
             "%s / %s" % (counts.get("breach"), counts.get("regulatory")))
+    unknown_years = sum(1 for i in incidents if not (i.get("occurred_date") or ""))
+    if unknown_years:
+        check("연도 미확인 필터 칩", 'data-group="year" data-value="0000"' in src)
+        check("연도 미확인 칩 건수", ('연도 미확인<span class="inc-chip-count">%d</span>' % unknown_years) in src,
+              unknown_years)
     check("분류 필터 칩", 'data-group="category" data-value="regulatory"' in src)
     caption_at = src.find('id="incVectorCap"')
     check("유형 차트 캡션", caption_at != -1 and "규제·이전 위반" in src[caption_at:caption_at + 400],
