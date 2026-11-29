@@ -942,6 +942,8 @@ CSS = """
       .inc-notice { font-size: 11.5px; padding: 10px 12px; }
       .inc-filter-row { flex-direction: column; gap: 5px; align-items: stretch; }
       .inc-filter-label { flex: none; padding-top: 0; }
+      .inc-search-field { flex: none; width: 100%; max-width: none; }
+      .inc-search-hint { display: block; }
       .inc-chips { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
       .inc-chip { flex: 0 0 auto; }
       .inc-year { padding-left: 18px; }
