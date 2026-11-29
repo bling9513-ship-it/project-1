@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5qehTPUeGAaXwxJSjIp7Y5Kr4TBoVb8eR9GenIdzOu4=' 'sha256-OOKQqLyhmd58n7GWMXNP/gBs2122fnCGyjN1pfX3p+w=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5qehTPUeGAaXwxJSjIp7Y5Kr4TBoVb8eR9GenIdzOu4=' 'sha256-gM9LP2XHnm6tkErX/wTiS9rVX8MrAZTQeClF1Tf3tQI=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Infosec Archive · 정보보안 포지션 아카이브</title>
   <meta name="description" content="원티드 · 점핏 · 사람인 · 리멤버 · 잡코리아 · 인크루트의 보안 포지션을 직무 검증을 거쳐 선별하고 중복 없이 아카이빙하는 정보공유 플랫폼입니다.">
@@ -1287,6 +1287,23 @@
     .ia-rail-head { display: none; }
     .ia-rail-section { display: flex; flex-direction: column; gap: 8px; }
     .ia-rail-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.01em; }
+    /* 다중 선택 안내 + 필터 초기화 (필터가 걸렸을 때만 보인다) */
+    .ia-rail-multi { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .ia-rail-hint { font-size: 11px; line-height: 1.4; color: var(--text-muted); }
+    .ia-rail-reset {
+      padding: 5px 10px;
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .ia-rail-reset:hover { color: var(--text-primary); border-color: var(--border-strong); }
+    .ia-rail-reset[hidden] { display: none; }
     .ia-rail .search-input { padding: 9px 32px 9px 34px; font-size: 13px; }
     .ia-rail .search-icon { left: 11px; }
     .ia-rail .clear-search-btn { right: 8px; }
@@ -2037,7 +2054,7 @@
 <body data-page="index">
 
   <!-- Global Nav -->
-  <header class="ia-header"><div class="ia-header-inner"><a class="ia-brand" href="index.html" aria-label="Infosec Archive 홈"><img src="logo.png" alt="Infosec Archive 로고" class="ia-brand-img"><span class="ia-brand-name">Infosec Archive</span></a><span class="ia-current">채용공고</span><nav class="ia-menu" aria-label="주요 메뉴"><a class="ia-menu-link is-active" href="index.html" aria-current="page">채용공고</a><a class="ia-menu-link" href="study.html">시험 공부</a><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">브리핑·트렌드<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link" role="menuitem" href="today.html">오늘</a><a class="ia-drop-link" role="menuitem" href="market.html">증시 이슈</a><a class="ia-drop-link" role="menuitem" href="ai.html">AI 트렌드</a><a class="ia-drop-link" role="menuitem" href="cve.html">CVE 리포트</a><a class="ia-drop-link" role="menuitem" href="incidents.html">보안사고 아카이브</a><a class="ia-drop-link" role="menuitem" href="tools.html">실무 유틸</a><a class="ia-drop-link" role="menuitem" href="security-reference.html">점검 백과사전</a><a class="ia-drop-link" role="menuitem" href="radar.html">피싱 레이더</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">데일리·생활<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link" role="menuitem" href="outfit.html">옷차림</a><a class="ia-drop-link" role="menuitem" href="pick.html">오늘 뭐 먹지</a><a class="ia-drop-link" role="menuitem" href="grocery.html">장보기 타이밍</a><a class="ia-drop-link" role="menuitem" href="basket.html">장바구니 리그</a><a class="ia-drop-link" role="menuitem" href="paymeter.html">월급 미터</a><a class="ia-drop-link" role="menuitem" href="movein.html">입주 점검</a><a class="ia-drop-link" role="menuitem" href="nearby.html">지금 갈 곳</a><a class="ia-drop-link" role="menuitem" href="cards.html">오늘의 카드</a><a class="ia-drop-link" role="menuitem" href="wash.html">세탁 라벨 읽기</a><a class="ia-drop-link" role="menuitem" href="recycle.html">분리배출 읽기</a><a class="ia-drop-link" role="menuitem" href="food.html">식품 라벨 읽기</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">게임<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><p class="ia-drop-label">챌린지</p><a class="ia-drop-link" role="menuitem" href="wargame.html">워게임</a><a class="ia-drop-link" role="menuitem" href="clue.html">3단서 추리</a><a class="ia-drop-link" role="menuitem" href="mystery90.html">90초 추리</a><a class="ia-drop-link" role="menuitem" href="mission.html">퇴근길 미션</a><a class="ia-drop-link" role="menuitem" href="chart.html">차트 추리실</a><a class="ia-drop-link" role="menuitem" href="subway.html">지하철역 맞히기</a><div class="ia-drop-sep" aria-hidden="true"></div><p class="ia-drop-label">미니게임</p><a class="ia-drop-link" role="menuitem" href="arcade.html">아케이드</a><a class="ia-drop-link" role="menuitem" href="ops.html">60초 관제실</a><a class="ia-drop-link" role="menuitem" href="seat.html">막차 자리 배치</a><a class="ia-drop-link" role="menuitem" href="load.html">한 번 더 싣기</a><a class="ia-drop-link" role="menuitem" href="hangul.html">한글 한 칸</a></div></div></nav><div class="ia-actions"><span class="ia-meta">2026-11-30 00:13:16 KST 기준</span><button type="button" class="ia-icon-btn" id="themeToggle" title="화면 테마 변경" aria-label="화면 테마 변경"><svg id="moonIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg id="sunIcon" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4"></circle><path d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"></path></svg></button><a class="ia-icon-link" href="https://github.com/bling9513-ship-it/project-1" target="_blank" rel="noopener noreferrer" aria-label="GitHub 저장소 바로가기" title="GitHub 저장소 바로가기"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.3371.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg></a></div></div></header>
+  <header class="ia-header"><div class="ia-header-inner"><a class="ia-brand" href="index.html" aria-label="Infosec Archive 홈"><img src="logo.png" alt="Infosec Archive 로고" class="ia-brand-img"><span class="ia-brand-name">Infosec Archive</span></a><span class="ia-current">채용공고</span><nav class="ia-menu" aria-label="주요 메뉴"><a class="ia-menu-link is-active" href="index.html" aria-current="page">채용공고</a><a class="ia-menu-link" href="study.html">시험 공부</a><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">브리핑·트렌드<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link" role="menuitem" href="today.html">오늘</a><a class="ia-drop-link" role="menuitem" href="market.html">증시 이슈</a><a class="ia-drop-link" role="menuitem" href="ai.html">AI 트렌드</a><a class="ia-drop-link" role="menuitem" href="cve.html">CVE 리포트</a><a class="ia-drop-link" role="menuitem" href="incidents.html">보안사고 아카이브</a><a class="ia-drop-link" role="menuitem" href="tools.html">실무 유틸</a><a class="ia-drop-link" role="menuitem" href="security-reference.html">점검 백과사전</a><a class="ia-drop-link" role="menuitem" href="radar.html">피싱 레이더</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">데일리·생활<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link" role="menuitem" href="outfit.html">옷차림</a><a class="ia-drop-link" role="menuitem" href="pick.html">오늘 뭐 먹지</a><a class="ia-drop-link" role="menuitem" href="grocery.html">장보기 타이밍</a><a class="ia-drop-link" role="menuitem" href="basket.html">장바구니 리그</a><a class="ia-drop-link" role="menuitem" href="paymeter.html">월급 미터</a><a class="ia-drop-link" role="menuitem" href="movein.html">입주 점검</a><a class="ia-drop-link" role="menuitem" href="nearby.html">지금 갈 곳</a><a class="ia-drop-link" role="menuitem" href="cards.html">오늘의 카드</a><a class="ia-drop-link" role="menuitem" href="wash.html">세탁 라벨 읽기</a><a class="ia-drop-link" role="menuitem" href="recycle.html">분리배출 읽기</a><a class="ia-drop-link" role="menuitem" href="food.html">식품 라벨 읽기</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">게임<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><p class="ia-drop-label">챌린지</p><a class="ia-drop-link" role="menuitem" href="wargame.html">워게임</a><a class="ia-drop-link" role="menuitem" href="clue.html">3단서 추리</a><a class="ia-drop-link" role="menuitem" href="mystery90.html">90초 추리</a><a class="ia-drop-link" role="menuitem" href="mission.html">퇴근길 미션</a><a class="ia-drop-link" role="menuitem" href="chart.html">차트 추리실</a><a class="ia-drop-link" role="menuitem" href="subway.html">지하철역 맞히기</a><div class="ia-drop-sep" aria-hidden="true"></div><p class="ia-drop-label">미니게임</p><a class="ia-drop-link" role="menuitem" href="arcade.html">아케이드</a><a class="ia-drop-link" role="menuitem" href="ops.html">60초 관제실</a><a class="ia-drop-link" role="menuitem" href="seat.html">막차 자리 배치</a><a class="ia-drop-link" role="menuitem" href="load.html">한 번 더 싣기</a><a class="ia-drop-link" role="menuitem" href="hangul.html">한글 한 칸</a></div></div></nav><div class="ia-actions"><span class="ia-meta">2026-11-30 00:34:06 KST 기준</span><button type="button" class="ia-icon-btn" id="themeToggle" title="화면 테마 변경" aria-label="화면 테마 변경"><svg id="moonIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg id="sunIcon" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4"></circle><path d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"></path></svg></button><a class="ia-icon-link" href="https://github.com/bling9513-ship-it/project-1" target="_blank" rel="noopener noreferrer" aria-label="GitHub 저장소 바로가기" title="GitHub 저장소 바로가기"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.3371.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg></a></div></div></header>
 
   <script>
     // 좁은 화면에서 현재 페이지 탭이 가려지지 않도록 탭 영역만 살짝 스크롤한다.
@@ -2110,6 +2127,11 @@
           <button type="button" class="ia-rail-close" id="filterCloseBtn" aria-label="필터 닫기">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
           </button>
+        </div>
+
+        <div class="ia-rail-multi">
+          <p class="ia-rail-hint">같은 항목은 여러 개 함께 선택할 수 있어요.</p>
+          <button type="button" class="ia-rail-reset" id="filterResetBtn" hidden>필터 초기화</button>
         </div>
 
         <div class="ia-rail-section">
@@ -2269,12 +2291,37 @@
     // 빌드 기준일(KST). 날짜 없이 'D-Day (오늘 마감)'처럼 적힌 상대 표기는 이 날짜에만 유효하다.
     const BUILD_KST_DATE = '2026-11-30';
 
-    let selectedKeyword = 'all';
-    let selectedPlatform = 'all';
-    let selectedRegion = 'all';
-    let selectedExperience = 'all';
-    let selectedDeadline = 'all';
-    let selectedWatch = 'all';
+    // 다중 선택(중복 선택) 필터 — 그룹 안에서는 OR, 그룹 사이는 AND.
+    // 각 그룹은 '선택된 값의 배열'이고, 빈 배열이면 '전체'와 같은 뜻이다.
+    const FILTER_GROUPS = ['keyword', 'platform', 'region', 'experience', 'deadline', 'watch'];
+    const selectedFilters = { keyword: [], platform: [], region: [], experience: [], deadline: [], watch: [] };
+
+    function filterIsAll(group) {
+      return !selectedFilters[group] || selectedFilters[group].length === 0;
+    }
+
+    function filterSelected(group, value) {
+      return !!(selectedFilters[group] && selectedFilters[group].indexOf(value) >= 0);
+    }
+
+    function filterClear(group) {
+      selectedFilters[group] = [];
+    }
+
+    // '전체'를 누르면 그룹을 비우고, 개별 칩은 누를 때마다 켜짐/꺼짐이 토글된다.
+    // (개별 칩을 모두 꺼서 0개가 되면 '전체'가 자동으로 켜진 상태와 같다)
+    function filterToggle(group, value) {
+      if (!selectedFilters[group]) selectedFilters[group] = [];
+      if (value === 'all') { selectedFilters[group] = []; return; }
+      const at = selectedFilters[group].indexOf(value);
+      if (at >= 0) selectedFilters[group].splice(at, 1);
+      else selectedFilters[group].push(value);
+    }
+
+    function filterList(group) {
+      return selectedFilters[group] ? selectedFilters[group].slice() : [];
+    }
+
     let sortBy = 'deadline';
     let searchTerm = '';
     let currentView = 'grid';
@@ -2525,7 +2572,7 @@
         const count = regionCounts[val] || 0;
         const countEl = btn.querySelector('.filter-pill-count');
         if (countEl) countEl.textContent = count;
-        const isActive = selectedRegion === val || btn.classList.contains('active');
+        const isActive = filterSelected('region', val);
         btn.hidden = count === 0 && !isActive;
       });
 
@@ -2543,7 +2590,7 @@
         if (countEl) countEl.textContent = count;
         const pctEl = btn.querySelector('.xp-chip-pct');
         if (pctEl) pctEl.textContent = Math.round(count * 100 / Math.max(1, live.length)) + '%';
-        const isActive = selectedExperience === val || btn.classList.contains('active');
+        const isActive = filterSelected('experience', val);
         btn.hidden = count === 0 && !isActive;
       });
 
@@ -2639,25 +2686,28 @@
       updateLiveCounts();
       updateFilterBadge();
 
-      // 1. Filter
+      // 1. Filter — 같은 그룹에서 고른 값은 OR, 서로 다른 그룹 사이는 AND.
       let filtered = JOBS.filter(job => {
-        if (selectedKeyword !== 'all' && (!job.keywords || !job.keywords.includes(selectedKeyword))) {
+        if (!filterIsAll('keyword') && !(job.keywords || []).some(k => filterSelected('keyword', k))) {
           return false;
         }
-        if (selectedPlatform !== 'all' && (!job.platforms || !job.platforms.includes(selectedPlatform))) {
+        if (!filterIsAll('platform') && !(job.platforms || []).some(p => filterSelected('platform', p))) {
           return false;
         }
-        if (selectedRegion !== 'all' && locGroup(job.location) !== selectedRegion) {
+        if (!filterIsAll('region') && !filterSelected('region', locGroup(job.location))) {
           return false;
         }
-        if (selectedExperience !== 'all' && xpGroup(job.experience) !== selectedExperience) {
+        if (!filterIsAll('experience') && !filterSelected('experience', xpGroup(job.experience))) {
           return false;
         }
         const dlMeta = getDeadlineMeta(job.deadline, job.last_seen_at, job.deadline_label);
         if (dlMeta.expired) return false;   // 현재 KST 시각 기준 이미 마감된 공고는 숨김
-        if (selectedDeadline === 'urgent' && !dlMeta.isUrgent) return false;
-        if (selectedDeadline === 'always' && !dlMeta.isAlways) return false;
-        if (selectedWatch === 'watch' && !watchlist[job.job_key]) return false;
+        if (!filterIsAll('deadline')
+          && !(filterSelected('deadline', 'urgent') && dlMeta.isUrgent)
+          && !(filterSelected('deadline', 'always') && dlMeta.isAlways)) {
+          return false;
+        }
+        if (filterSelected('watch', 'watch') && !watchlist[job.job_key]) return false;
 
         if (searchTerm) {
           const term = searchTerm.toLowerCase();
@@ -2792,51 +2842,33 @@
     }
 
     function resetFilters() {
-      selectedKeyword = 'all';
-      selectedPlatform = 'all';
-      selectedRegion = 'all';
-      selectedExperience = 'all';
-      selectedDeadline = 'all';
-      selectedWatch = 'all';
+      FILTER_GROUPS.forEach(group => filterClear(group));
       searchTerm = '';
       searchInput.value = '';
       clearSearchBtn.style.display = 'none';
-
-      document.querySelectorAll('#keywordNav .segment-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-kw') === 'all'));
-      document.querySelectorAll('.filter-pill[data-filter="platform"]').forEach(b => b.classList.toggle('active', b.getAttribute('data-val') === 'all'));
-      document.querySelectorAll('.filter-pill[data-filter="region"]').forEach(b => b.classList.toggle('active', b.getAttribute('data-val') === 'all'));
-      document.querySelectorAll('.filter-pill[data-filter="experience"]').forEach(b => b.classList.toggle('active', b.getAttribute('data-val') === 'all'));
-      document.querySelectorAll('.filter-pill[data-filter="deadline"]').forEach(b => b.classList.toggle('active', b.getAttribute('data-val') === 'all'));
-      document.querySelectorAll('.filter-pill[data-filter="watch"]').forEach(b => b.classList.toggle('active', b.getAttribute('data-val') === 'all'));
-
+      syncFilterButtons();
       renderFeed();
     }
 
     // Event Listeners
+    // 키워드 칩 — 같은 그룹에서 여러 개를 함께 고를 수 있다(OR).
     document.querySelectorAll('#keywordNav .segment-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#keywordNav .segment-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        selectedKeyword = btn.getAttribute('data-kw');
+        filterToggle('keyword', btn.getAttribute('data-kw'));
+        syncFilterButtons();
         renderFeed();
       });
     });
 
+    // 지역·경력·플랫폼·마감·관심 칩 — 누를 때마다 선택/해제가 토글된다.
+    // 경력 현황 바의 경력 칩(.xp-chip)과 모바일 필터 시트의 같은 칩도 한 상태를 공유한다.
     document.querySelectorAll('.filter-pill').forEach(pill => {
       pill.addEventListener('click', () => {
         const filterType = pill.getAttribute('data-filter');
-        const val = pill.getAttribute('data-val');
-        document.querySelectorAll(`.filter-pill[data-filter="${filterType}"]`).forEach(p => p.classList.remove('active'));
-        pill.classList.add('active');
-
-        if (filterType === 'platform') selectedPlatform = val;
-        if (filterType === 'region') selectedRegion = val;
-        if (filterType === 'experience') selectedExperience = val;
-        if (filterType === 'deadline') selectedDeadline = val;
-        if (filterType === 'watch') selectedWatch = val;
-        renderFeed();
-        // 현황 바 요약 칩과 좌측 레일 칩이 같은 필터 상태를 함께 보여 주도록 맞춘다.
+        if (!selectedFilters[filterType]) return;
+        filterToggle(filterType, pill.getAttribute('data-val'));
         syncFilterButtons();
+        renderFeed();
       });
     });
 
@@ -2915,18 +2947,23 @@
     const filterOpenBtn = document.getElementById('filterOpenBtn');
     const filterCloseBtn = document.getElementById('filterCloseBtn');
     const filterApplyBtn = document.getElementById('filterApplyBtn');
+    const filterResetBtn = document.getElementById('filterResetBtn');
     const sortSelectMobile = document.getElementById('sortSelectMobile');
 
+    // 필터 배지는 '선택한 조건의 개수'다(한 그룹에서 둘을 고르면 2).
     function activeFilterCount() {
       let n = 0;
-      if (selectedPlatform !== 'all') n += 1;
-      if (selectedRegion !== 'all') n += 1;
-      if (selectedExperience !== 'all') n += 1;
-      if (selectedDeadline !== 'all') n += 1;
-      if (selectedKeyword !== 'all') n += 1;
-      if (selectedWatch === 'watch') n += 1;
+      FILTER_GROUPS.forEach(group => { n += selectedFilters[group] ? selectedFilters[group].length : 0; });
       if (searchTerm) n += 1;
       return n;
+    }
+
+    // 필터가 하나라도 걸렸을 때만 '필터 초기화' 버튼을 보여 준다.
+    function updateFilterResetButton() {
+      const btn = document.getElementById('filterResetBtn');
+      if (!btn) return;
+      const n = activeFilterCount();
+      btn.hidden = n === 0;
     }
 
     function updateFilterBadge() {
@@ -2936,6 +2973,7 @@
         badge.textContent = n;
         badge.classList.toggle('is-zero', n === 0);
       }
+      updateFilterResetButton();
       const applyCount = document.getElementById('filterApplyCount');
       if (applyCount) {
         const el = document.getElementById('matchCount');
@@ -2977,6 +3015,7 @@
     }
     if (filterCloseBtn) filterCloseBtn.addEventListener('click', closeFilterSheet);
     if (filterApplyBtn) filterApplyBtn.addEventListener('click', closeFilterSheet);
+    if (filterResetBtn) filterResetBtn.addEventListener('click', resetFilters);
     if (filterBackdrop) filterBackdrop.addEventListener('click', closeFilterSheet);
 
     if (sortSelectMobile) {
@@ -3326,29 +3365,33 @@
     }
 
     // ---- 저장 검색 ----
+    // 저장 형식: 각 그룹은 선택값 배열. 예전에 저장된 문자열('all'/'원티드')도 그대로 읽는다.
     function currentSearchState() {
       return {
         query: searchTerm,
-        keyword: selectedKeyword,
-        platform: selectedPlatform,
-        region: selectedRegion,
-        experience: selectedExperience,
-        deadline: selectedDeadline,
+        keyword: filterList('keyword'),
+        platform: filterList('platform'),
+        region: filterList('region'),
+        experience: filterList('experience'),
+        deadline: filterList('deadline'),
         sort: sortBy,
-        watch: selectedWatch
+        watch: filterList('watch')
       };
     }
 
     function searchLabel(state) {
       var parts = [];
       if (state.query) parts.push('"' + state.query + '"');
-      if (state.keyword && state.keyword !== 'all') parts.push(state.keyword);
-      if (state.platform && state.platform !== 'all') parts.push(state.platform);
-      if (state.region && state.region !== 'all') parts.push(state.region);
-      if (state.experience && state.experience !== 'all') parts.push(state.experience);
-      if (state.deadline === 'urgent') parts.push('마감임박');
-      else if (state.deadline === 'always') parts.push('상시');
-      if (state.watch === 'watch') parts.push('관심만');
+      var pushValues = function (value, rename) {
+        var list = Array.isArray(value) ? value : (typeof value === 'string' && value && value !== 'all' ? [value] : []);
+        list.forEach(function (item) { parts.push(rename ? rename(item) : item); });
+      };
+      pushValues(state.keyword);
+      pushValues(state.platform);
+      pushValues(state.region);
+      pushValues(state.experience);
+      pushValues(state.deadline, function (v) { return v === 'urgent' ? '마감임박' : (v === 'always' ? '상시' : v); });
+      pushValues(state.watch, function () { return '관심만'; });
       var label = parts.length ? parts.join(' · ') : '전체 조건';
       if (state.sort === 'company') label += ' · 회사명순';
       else if (state.sort === 'default') label += ' · 등록순';
@@ -3427,17 +3470,20 @@
 
     function syncFilterButtons() {
       document.querySelectorAll('#keywordNav .segment-btn').forEach(function (btn) {
-        btn.classList.toggle('active', btn.getAttribute('data-kw') === selectedKeyword);
+        var kwVal = btn.getAttribute('data-kw');
+        var kwOn = kwVal === 'all' ? filterIsAll('keyword') : filterSelected('keyword', kwVal);
+        btn.classList.toggle('active', kwOn);
+        btn.setAttribute('aria-pressed', kwOn ? 'true' : 'false');
       });
       document.querySelectorAll('.filter-pill').forEach(function (pill) {
         var type = pill.getAttribute('data-filter');
+        if (!selectedFilters[type]) return;
         var value = pill.getAttribute('data-val');
-        if (type === 'platform') pill.classList.toggle('active', value === selectedPlatform);
-        else if (type === 'region') pill.classList.toggle('active', value === selectedRegion);
-        else if (type === 'experience') pill.classList.toggle('active', value === selectedExperience);
-        else if (type === 'deadline') pill.classList.toggle('active', value === selectedDeadline);
-        else if (type === 'watch') pill.classList.toggle('active', value === selectedWatch);
+        var on = value === 'all' ? filterIsAll(type) : filterSelected(type, value);
+        pill.classList.toggle('active', on);
+        pill.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      updateFilterResetButton();
     }
 
     function applySearchState(state) {
@@ -3445,12 +3491,16 @@
       searchTerm = typeof state.query === 'string' ? state.query : '';
       searchInput.value = searchTerm;
       clearSearchBtn.style.display = searchTerm ? 'block' : 'none';
-      selectedKeyword = typeof state.keyword === 'string' ? state.keyword : 'all';
-      selectedPlatform = typeof state.platform === 'string' ? state.platform : 'all';
-      selectedRegion = typeof state.region === 'string' ? state.region : 'all';
-      selectedExperience = typeof state.experience === 'string' ? state.experience : 'all';
-      selectedDeadline = typeof state.deadline === 'string' ? state.deadline : 'all';
-      selectedWatch = state.watch === 'watch' ? 'watch' : 'all';
+      var restoreGroup = function (group, value) {
+        var list = Array.isArray(value) ? value : (typeof value === 'string' && value && value !== 'all' ? [value] : []);
+        selectedFilters[group] = list.filter(function (item) { return typeof item === 'string' && item && item !== 'all'; });
+      };
+      restoreGroup('keyword', state.keyword);
+      restoreGroup('platform', state.platform);
+      restoreGroup('region', state.region);
+      restoreGroup('experience', state.experience);
+      restoreGroup('deadline', state.deadline);
+      restoreGroup('watch', state.watch);
       sortBy = typeof state.sort === 'string' ? state.sort : 'deadline';
       if (sortSelect) sortSelect.value = sortBy;
       if (sortSelectMobile) sortSelectMobile.value = sortBy;
@@ -3513,6 +3563,7 @@
       if (saveBtn) saveBtn.addEventListener('click', saveCurrentSearch);
       renderSavedSearches();
       updateWatchCounts();
+      syncFilterButtons();
       renderFeed();
     }
 
