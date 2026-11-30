@@ -159,10 +159,20 @@ def check_quizzes(data):
     check("울 니트 정답 상온 손세탁", "상온" in knit_answer and "20~30℃" in knit_answer, knit_answer)
 
 
+def _page_only(src):
+    """공통 셸의 '내 기록' 모달(백업 코드 입력)은 모든 페이지에 붙는 셸 자산이므로,
+    페이지 자체에 입력 필드가 없는지 보는 검사에서는 그 구간만 빼고 본다."""
+    start = src.find('<div class="ia-lp-backdrop"')
+    if start < 0:
+        return src
+    end = src.find('<script id="ia-local-profile-script">', start)
+    return src[:start] + (src[end:] if end > start else "")
+
+
 def check_html(src, data):
     check("이모지 0개", not EMOJI_RE.search(src))
     check("그라데이션 0개", "gradient" not in src.lower())
-    check("입력 필드 없음", "<input" not in src.lower() and "<textarea" not in src.lower())
+    check("입력 필드 없음", "<input" not in _page_only(src).lower() and "<textarea" not in _page_only(src).lower())
     check("인라인 이벤트 핸들러 없음", not re.search(r"<[^>]+[\s\"']on[a-z]+\s*=", src, re.I))
     check("공통 셸 하단 탭 바", src.count('class="ia-tabbar"') == 1, src.count('class="ia-tabbar"'))
     sheet_links = src.count('class="ia-sheet-link') - src.count('class="ia-sheet-links"')
