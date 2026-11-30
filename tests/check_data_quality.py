@@ -17,6 +17,7 @@
        · tests/test_chart_synthetic.py (차트 추리실 합성 OHLCV·정답·해설 무결성)
        · tests/test_security_reference.py (점검 백과사전 22항목·오픈소스 툴 7·판별 패턴 3·샘플 위생·tools 상호 링크)
        · tests/test_incidents.py (보안사고 42건 근거·날짜 정밀도·처분 단계·검색/연도 접기·수집기 폴백·SVG/표 집계)
+       · tests/test_local_profile.py (무서버 내 기록: 키 화이트리스트·백업 코드·오염 차단·32페이지 주입)
   2) 커밋된 수집 결과(JSON) 무결성
        - 파싱 실패·필수 필드 누락·ID 중복·날짜 형식 오류·미래 시각
        - meta.total 과 실제 건수 불일치
@@ -180,6 +181,7 @@ def run_unit_tests():
                "tests/test_deadline_expiry.py",
                "tests/test_chart_synthetic.py",
                "tests/test_incidents.py",
+               "tests/test_local_profile.py",
                "tests/test_outfit_band.py",
                "tests/test_security_reference.py"]
     for script in scripts:

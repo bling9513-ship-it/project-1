@@ -8217,8 +8217,271 @@ async function checkIndexDeadlineExpiry(browser, base) {
   }
 }
 
+// ---- 무서버 '내 기록': 현황 · 백업(JSON·코드) · 복원(미리보기·병합/덮어쓰기) · 2단계 초기화 ----
+const PROFILE_SEED = {
+  'secjobs-watchlist-v1': JSON.stringify({
+    'job-1': { key: 'job-1', company: '가나', title: '보안 담당', status: '관심' },
+    'job-2': { key: 'job-2', company: '라마바', title: '관제', status: '지원예정' },
+    'job-3': { key: 'job-3', company: '사아자', title: '진단', status: '면접' },
+  }),
+  'secjobs-saved-searches-v1': JSON.stringify([{ id: 'ss1', label: '서울 신입', state: {} }]),
+  'study_user_answers_v4': JSON.stringify({ q1: { choice: 1 }, q2: { choice: 3 } }),
+  'study_bookmarks_v1': JSON.stringify({ q5: true }),
+  'study_review_queue_v1': JSON.stringify({ items: { q1: { due: 1 } }, dismissed: {} }),
+  'secjobs-wargame-v1': JSON.stringify({
+    w1: { solved: true, attempts: 1, correct: 1, revealed: false },
+    w2: { solved: false, attempts: 0, correct: 0, revealed: false },
+  }),
+  'secjobs-movein-v1': JSON.stringify({
+    address: '서울시 구로구', date: '2026-12-01', states: { a: 'ok', b: 'issue' }, notes: { b: '수압' }, updated: '',
+  }),
+  'secjobs-pick-v1': JSON.stringify({ fav: ['m1', 'm2'], recent: [{ id: 'm3' }] }),
+  'secjobs-grocery-saved-v1': JSON.stringify(['apple', 'egg']),
+  'daily_cards_saved_v1': JSON.stringify(['c1']),
+  'daily_cards_done_v1': JSON.stringify({ date: '2026-12-01', ids: ['c1', 'c2'] }),
+  'arcade_ranking_v1': JSON.stringify({ version: 1, boards: { brick_normal: [{ name: '나', score: 10 }] } }),
+  'secjobs-theme': 'dark',
+  'arcade_guide_seen_v1': '1',
+};
+const PROFILE_SEED_KEYS = Object.keys(PROFILE_SEED).length;   // 14
+
+async function checkLocalProfile(browser, base, width) {
+  const tag = `local profile ${width}px`;
+  const context = await browser.newContext({ viewport: { width, height: 900 } });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    window.__profileCsp = [];
+    document.addEventListener('securitypolicyviolation', (event) => window.__profileCsp.push(event.effectiveDirective));
+  });
+  const readPanel = () => page.evaluate(() => {
+    const panel = document.getElementById('iaLpSheet');
+    const box = panel.getBoundingClientRect();
+    return {
+      hidden: panel.hidden,
+      open: panel.classList.contains('is-open'),
+      locked: document.body.classList.contains('ia-lp-locked'),
+      focusInside: panel.contains(document.activeElement),
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      top: box.top, bottom: box.bottom, left: box.left, right: box.right,
+      vw: window.innerWidth, vh: window.innerHeight,
+      total: document.getElementById('iaLpTotal').textContent,
+      empty: !document.getElementById('iaLpEmpty').hidden,
+      cats: Array.from(document.querySelectorAll('.ia-lp-cat')).map((el) => el.textContent),
+    };
+  });
+
+  try {
+    await page.goto(`${base}/cards.html`, { waitUntil: 'load' });
+    assert.equal(await page.locator('#iaLpOpen').count(), 1, `${tag}: header button missing`);
+
+    await page.click('#iaLpOpen');
+    await page.waitForTimeout(320);
+    const opened = await readPanel();
+    assert.equal(opened.hidden, false, `${tag}: panel did not open`);
+    assert.equal(opened.open, true, `${tag}: panel has no open state`);
+    assert.equal(opened.locked, true, `${tag}: background scroll not locked`);
+    assert.equal(opened.focusInside, true, `${tag}: focus did not move into the panel`);
+    assert.equal(opened.overflow, 0, `${tag}: horizontal overflow ${opened.overflow}px`);
+    assert.ok(opened.top >= 0 && opened.bottom <= opened.vh + 1, `${tag}: panel off-screen ${opened.top}~${opened.bottom}`);
+    assert.ok(opened.left >= 0 && opened.right <= opened.vw + 1, `${tag}: panel too wide`);
+    assert.equal(opened.total, '0', `${tag}: empty total ${opened.total}`);
+    assert.equal(opened.empty, true, `${tag}: empty state missing`);
+    assert.equal(opened.cats.length, 4, `${tag}: category tiles ${opened.cats.length}`);
+
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(260);
+    const closed = await page.evaluate(() => ({
+      hidden: document.getElementById('iaLpSheet').hidden,
+      locked: document.body.classList.contains('ia-lp-locked'),
+      focus: document.activeElement ? document.activeElement.id : null,
+    }));
+    assert.equal(closed.hidden, true, `${tag}: Escape did not close`);
+    assert.equal(closed.locked, false, `${tag}: scroll lock kept after close`);
+    assert.equal(closed.focus, 'iaLpOpen', `${tag}: focus not restored`);
+
+    // 기록을 심고 현황 집계(합계 20)
+    await page.evaluate((seed) => { Object.keys(seed).forEach((key) => localStorage.setItem(key, seed[key])); }, PROFILE_SEED);
+    await page.reload({ waitUntil: 'load' });
+    await page.click('#iaLpOpen');
+    await page.waitForTimeout(320);
+    const summary = await readPanel();
+    assert.equal(summary.total, '20', `${tag}: summary total ${summary.total}`);
+    assert.ok(summary.cats.join(' ').includes('채용') && summary.cats.join(' ').includes('생활'), `${tag}: category summary`);
+    await page.click('#iaLpDetailToggle');
+    const rows = await page.evaluate(() => document.querySelectorAll('#iaLpRows .ia-lp-row').length);
+    assert.equal(rows, PROFILE_SEED_KEYS, `${tag}: detail rows ${rows}`);
+
+    // JSON 파일 저장
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#iaLpDownload')]);
+    assert.match(download.suggestedFilename(), /^infosec-archive-backup-\d{4}-\d{2}-\d{2}\.json$/, `${tag}: backup file name`);
+    const payload = JSON.parse(fs.readFileSync(await download.path(), 'utf-8'));
+    assert.equal(payload.app, 'infosec-archive', `${tag}: backup app id`);
+    assert.equal(payload.kind, 'local-profile', `${tag}: backup kind`);
+    assert.equal(payload.version, 1, `${tag}: backup version`);
+    assert.equal(Object.keys(payload.keys).length, PROFILE_SEED_KEYS, `${tag}: backup keys`);
+    assert.equal(payload.keys['secjobs-movein-v1'], PROFILE_SEED['secjobs-movein-v1'], `${tag}: backup keeps raw value`);
+
+    // 백업 코드 복사(압축 Base64)
+    await page.click('#iaLpCopy');
+    await page.waitForTimeout(500);
+    const code = await page.evaluate(() => navigator.clipboard.readText());
+    assert.match(code, /^IAB[Z]?1:/, `${tag}: backup code prefix`);
+    assert.ok(code.length > 100, `${tag}: backup code too short`);
+
+    // 복원: 미리보기 → 병합 적용
+    await page.evaluate(() => localStorage.clear());
+    await page.reload({ waitUntil: 'load' });
+    await page.click('#iaLpOpen');
+    await page.waitForTimeout(300);
+    await page.fill('#iaLpCodeIn', code);
+    await page.click('#iaLpPreview');
+    await page.waitForTimeout(350);
+    const preview = await page.evaluate(() => ({
+      hidden: document.getElementById('iaLpPreviewBox').hidden,
+      title: document.getElementById('iaLpPreviewTitle').textContent,
+      applied: !document.getElementById('iaLpApply').disabled,
+    }));
+    assert.equal(preview.hidden, false, `${tag}: preview hidden`);
+    assert.equal(preview.applied, true, `${tag}: apply button disabled`);
+    assert.ok(preview.title.includes(`${PROFILE_SEED_KEYS}개 항목`) && preview.title.includes('20개 기록'), `${tag}: preview title ${preview.title}`);
+    await page.click('#iaLpApply');
+    await page.waitForTimeout(350);
+    const applied = await page.evaluate(() => ({
+      total: document.getElementById('iaLpTotal').textContent,
+      status: document.getElementById('iaLpRestoreStatus').textContent,
+      reloadShown: !document.getElementById('iaLpReload').hidden,
+      watch: JSON.parse(localStorage.getItem('secjobs-watchlist-v1') || '{}'),
+    }));
+    assert.equal(applied.total, '20', `${tag}: total after restore ${applied.total}`);
+    assert.ok(applied.status.includes('복원했습니다'), `${tag}: restore status ${applied.status}`);
+    assert.equal(applied.reloadShown, true, `${tag}: reload hint missing`);
+    assert.equal(Object.keys(applied.watch).length, 3, `${tag}: restored watchlist`);
+
+    // 병합은 기존 키를 살리고, 덮어쓰기는 교체한다
+    await page.evaluate(() => localStorage.setItem('secjobs-watchlist-v1', JSON.stringify({ 'job-9': { key: 'job-9', company: '기존', title: '기존 공고', status: '관심' } })));
+    await page.fill('#iaLpCodeIn', code);
+    await page.click('#iaLpPreview');
+    await page.waitForTimeout(250);
+    await page.click('#iaLpApply');
+    await page.waitForTimeout(250);
+    const merged = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('secjobs-watchlist-v1'))).sort());
+    assert.deepEqual(merged, ['job-1', 'job-2', 'job-3', 'job-9'], `${tag}: merge keeps existing`);
+    await page.fill('#iaLpCodeIn', code);
+    await page.click('#iaLpPreview');
+    await page.waitForTimeout(250);
+    await page.check('input[name=iaLpMode][value=replace]');
+    await page.click('#iaLpApply');
+    await page.waitForTimeout(250);
+    const replaced = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('secjobs-watchlist-v1'))).sort());
+    assert.deepEqual(replaced, ['job-1', 'job-2', 'job-3'], `${tag}: replace clears old`);
+
+    // 보안: 프로토타입 오염 차단 · 화이트리스트 밖 키 제외 · 다른 사이트 백업 거부
+    const poisoned = { app: 'infosec-archive', kind: 'local-profile', version: 1,
+      keys: { 'secjobs-watchlist-v1': '{"__proto__":{"polluted":1}}' } };
+    await page.fill('#iaLpCodeIn', JSON.stringify(poisoned));
+    await page.click('#iaLpPreview');
+    await page.waitForTimeout(300);
+    const blocked = await page.evaluate(() => ({
+      status: document.getElementById('iaLpRestoreStatus').textContent,
+      error: document.getElementById('iaLpRestoreStatus').classList.contains('is-error'),
+      preview: document.getElementById('iaLpPreviewBox').hidden,
+      apply: document.getElementById('iaLpApply').disabled,
+      polluted: ({}).polluted,
+    }));
+    assert.equal(blocked.error, true, `${tag}: __proto__ not blocked`);
+    assert.equal(blocked.preview, true, `${tag}: poisoned preview shown`);
+    assert.equal(blocked.apply, true, `${tag}: poisoned apply enabled`);
+    assert.equal(blocked.polluted, undefined, `${tag}: prototype polluted`);
+
+    const mixed = JSON.stringify({ app: 'infosec-archive', kind: 'local-profile', version: 1,
+      keys: { 'secjobs-watchlist-v1': PROFILE_SEED['secjobs-watchlist-v1'], 'other-site-key': '{}' } });
+    await page.fill('#iaLpCodeIn', mixed);
+    await page.click('#iaLpPreview');
+    await page.waitForTimeout(250);
+    const skipped = await page.evaluate(() => document.getElementById('iaLpPreviewTitle').textContent);
+    assert.ok(skipped.includes('제외'), `${tag}: allowlist skip not reported`);
+
+    const wrongApp = JSON.stringify({ app: 'other-app', kind: 'local-profile', version: 1, keys: {} });
+    await page.fill('#iaLpCodeIn', wrongApp);
+    await page.click('#iaLpPreview');
+    await page.waitForTimeout(250);
+    const wrongStatus = await page.evaluate(() => document.getElementById('iaLpRestoreStatus').textContent);
+    assert.ok(wrongStatus.includes('아닙니다'), `${tag}: foreign backup accepted`);
+
+    // 초기화: 2단계 확인 + 선택 범위
+    await page.reload({ waitUntil: 'load' });
+    await page.click('#iaLpOpen');
+    await page.waitForTimeout(300);
+    await page.uncheck("input[data-ia-lp-reset='jobs']");
+    await page.click('#iaLpResetSelected');
+    await page.waitForTimeout(120);
+    const armed = await page.evaluate(() => ({
+      armed: document.getElementById('iaLpResetSelected').getAttribute('data-armed'),
+      kept: localStorage.getItem('secjobs-watchlist-v1') !== null,
+    }));
+    assert.equal(armed.armed, '1', `${tag}: reset not armed`);
+    assert.equal(armed.kept, true, `${tag}: first click already deleted`);
+    await page.click('#iaLpResetSelected');
+    await page.waitForTimeout(300);
+    const reset = await page.evaluate(() => ({
+      watch: localStorage.getItem('secjobs-watchlist-v1') !== null,
+      wargame: localStorage.getItem('secjobs-wargame-v1'),
+      arcade: localStorage.getItem('arcade_ranking_v1'),
+      total: document.getElementById('iaLpTotal').textContent,
+    }));
+    assert.equal(reset.watch, true, `${tag}: unselected category deleted`);
+    assert.equal(reset.wargame, null, `${tag}: game record kept`);
+    assert.equal(reset.arcade, null, `${tag}: arcade ranking kept`);
+    assert.equal(reset.total, '4', `${tag}: total after reset ${reset.total}`);
+
+    await page.click('#iaLpResetAll');
+    await page.waitForTimeout(120);
+    await page.click('#iaLpResetAll');
+    await page.waitForTimeout(300);
+    const cleared = await page.evaluate(() => ({ left: localStorage.length, total: document.getElementById('iaLpTotal').textContent }));
+    assert.equal(cleared.left, 0, `${tag}: reset all left ${cleared.left} keys`);
+    assert.equal(cleared.total, '0', `${tag}: total after reset all`);
+
+    // 모바일: 전체 메뉴 → 내 기록
+    if (width <= 768) {
+      await page.evaluate((seed) => { Object.keys(seed).forEach((key) => localStorage.setItem(key, seed[key])); }, PROFILE_SEED);
+      await page.reload({ waitUntil: 'load' });
+      await page.click('#iaAllBtn');
+      await page.waitForTimeout(320);
+      await page.click('#iaLpOpenSheet');
+      await page.waitForTimeout(400);
+      const viaSheet = await page.evaluate(() => ({
+        menuHidden: document.getElementById('iaSheet').hidden,
+        open: document.getElementById('iaLpSheet').classList.contains('is-open'),
+        focusInside: document.getElementById('iaLpSheet').contains(document.activeElement),
+        menuLock: document.body.classList.contains('ia-sheet-open'),
+      }));
+      assert.equal(viaSheet.menuHidden, true, `${tag}: menu sheet stayed open`);
+      assert.equal(viaSheet.open, true, `${tag}: panel not opened from sheet`);
+      assert.equal(viaSheet.focusInside, true, `${tag}: focus not moved from sheet`);
+      assert.equal(viaSheet.menuLock, false, `${tag}: menu scroll lock kept`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(260);
+      assert.equal(await page.evaluate(() => document.activeElement ? document.activeElement.id : null), 'iaAllBtn',
+        `${tag}: focus not returned to 전체 button`);
+    }
+
+    const csp = await page.evaluate(() => window.__profileCsp || []);
+    assert.deepEqual(csp, [], `${tag}: CSP violations`);
+    assert.deepEqual(errors, [], `${tag}: browser errors`);
+    console.log(`${tag} passed`);
+  } finally {
+    await context.close();
+  }
+}
+
 async function runExtras(browser, base) {
     await checkIndexDeadlineExpiry(browser, base);
+    await checkLocalProfile(browser, base, 390);
+    await checkLocalProfile(browser, base, 1280);
     await checkMissionMobile(browser, base);
     await checkReducedMotion(browser, base);
     const timelineContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -8280,6 +8543,12 @@ async function main() {
       // 개발 중 빠른 확인용: 미리보기 검사(승계값 화면·제휴 카드)만 돈다.
       await checkGroceryStale(browser, base);
       await checkMonetization(browser, base);
+      return;
+    }
+    if (process.env.SMOKE_ONLY === 'profile') {
+      // 개발 중 빠른 확인용: 무서버 '내 기록' 검사만 돈다.
+      await checkLocalProfile(browser, base, 390);
+      await checkLocalProfile(browser, base, 1280);
       return;
     }
     for (const width of [390, 1280]) {

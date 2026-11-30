@@ -14,6 +14,7 @@
 """
 import re
 
+import local_profile
 import monetization
 
 # key, 파일, 표시 이름, 짧은 이름(모바일 헤더)
@@ -290,6 +291,7 @@ def _sheet(current):
         '<button type="button" class="ia-sheet-close" id="iaSheetClose" '
         'aria-label="전체 메뉴 닫기">' + _CLOSE + "</button></div>",
         '<div class="ia-sheet-body">',
+        local_profile.SHEET_BUTTON,
     ]
     def _sheet_link(key):
         cls = "ia-sheet-link"
@@ -338,6 +340,18 @@ def _sheet(current):
 
 def render_header(current, meta_text=""):
     """페이지 상단 헤더(데스크톱 메뉴 + 모바일 헤더) HTML."""
+    actions = "".join([
+        '<div class="ia-actions">',
+        '<span class="ia-meta">' + meta_text + '</span>',
+        # 무서버 '내 기록'(현황·백업·복원·초기화) — 모바일에서는 아이콘만 남는다.
+        local_profile.HEADER_BUTTON,
+        '<button type="button" class="ia-icon-btn" id="themeToggle" title="화면 테마 변경" '
+        'aria-label="화면 테마 변경">' + _MOON + _SUN + '</button>',
+        '<a class="ia-icon-link" href="https://github.com/bling9513-ship-it/project-1" '
+        'target="_blank" rel="noopener noreferrer" aria-label="GitHub 저장소 바로가기" '
+        'title="GitHub 저장소 바로가기">' + _GITHUB + '</a>',
+        '</div></div></header>',
+    ])
     return (
         '<header class="ia-header">'
         '<div class="ia-header-inner">'
@@ -346,14 +360,7 @@ def render_header(current, meta_text=""):
         '<span class="ia-brand-name">Infosec Archive</span></a>'
         '<span class="ia-current">{short}</span>'.format(short=PAGE_SHORT.get(current, ""))
         + _desktop_menu(current)
-        + '<div class="ia-actions">'
-        '<span class="ia-meta">{meta}</span>'
-        '<button type="button" class="ia-icon-btn" id="themeToggle" title="화면 테마 변경" '
-        'aria-label="화면 테마 변경">'.format(meta=meta_text) + _MOON + _SUN + "</button>"
-        '<a class="ia-icon-link" href="https://github.com/bling9513-ship-it/project-1" '
-        'target="_blank" rel="noopener noreferrer" aria-label="GitHub 저장소 바로가기" '
-        'title="GitHub 저장소 바로가기">' + _GITHUB + "</a>"
-        "</div></div></header>"
+        + actions
     )
 
 
@@ -1062,4 +1069,5 @@ def apply(html, current):
         raise ValueError("</body> 를 찾지 못했습니다: " + str(current))
 
     html = re.sub(r"<body(\s[^>]*)?>", lambda m: "<body" + (m.group(1) or "") + ' data-page="%s">' % current, html, count=1)
-    return html
+    # '내 기록' 모달·스타일·스크립트 주입(모든 페이지 공통).
+    return local_profile.inject(html)

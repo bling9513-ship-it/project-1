@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-5qehTPUeGAaXwxJSjIp7Y5Kr4TBoVb8eR9GenIdzOu4=' 'sha256-mi/uyNiYtXECHkYDP/zDAgX/b8FKEV9PYNhlOVeRrM0=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-5qehTPUeGAaXwxJSjIp7Y5Kr4TBoVb8eR9GenIdzOu4=' 'sha256-1D5TaOvZewOGseSNSsff/XQC7ZKCgpUeqPmUxlnixdM=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-Lzz3OucaI4oXklZZqpqiBg6GayeARXhVrTJPutJxrKk='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Infosec Archive · 계절별 옷차림</title>
   <meta name="description" content="서울의 오늘·내일 날씨와 기온 구간별로 아우터·상의·하의·신발·소품 조합을 정리한 옷차림 가이드. 기온 슬라이더와 계절·스타일 필터로 지금 입을 옷을 바로 고릅니다.">
@@ -1429,6 +1429,372 @@
     .ia-chevron { transition: none !important; }
   }
 </style>
+<style id="ia-local-profile-style">
+  /* ===== 내 기록 (local_profile.py) ===== */
+  .ia-lp-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 11px;
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--ia-press), color var(--ia-press), transform var(--ia-press);
+  }
+  .ia-lp-open svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .ia-lp-open:hover { background: var(--bg-subtle); color: var(--text-primary); border-color: var(--border-strong); }
+  .ia-lp-open:active { transform: scale(0.96); }
+
+  .ia-lp-sheet-open {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    margin: 10px 0 2px;
+    padding: 12px 13px;
+    border: 1px solid var(--accent-subtle);
+    border-radius: 12px;
+    background: var(--accent-subtle);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform var(--ia-press), background-color var(--ia-press);
+  }
+  .ia-lp-sheet-open:active { transform: scale(0.99); }
+  .ia-lp-sheet-label { font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--accent-primary); }
+  .ia-lp-sheet-sub { font-size: 11px; font-weight: 500; color: var(--text-secondary); }
+
+  /* 배경(딤) 겸 중앙 정렬용 래퍼 — 모달은 이 안에 들어간다. */
+  .ia-lp-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 94;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.46);
+    opacity: 0;
+    transition: opacity 200ms var(--ia-ease);
+  }
+  .ia-lp-backdrop.is-open { opacity: 1; }
+  .ia-lp-backdrop[hidden] { display: none; }
+
+  .ia-lp {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: min(560px, 100%);
+    max-height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border-radius: 18px;
+    box-shadow: 0 26px 60px -28px rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    transition: opacity 180ms var(--ia-ease);
+  }
+  .ia-lp.is-open { opacity: 1; }
+  .ia-lp[hidden] { display: none; }
+
+  .ia-lp-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px 12px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .ia-lp-titles { min-width: 0; }
+  .ia-lp-title { font-size: 17px; font-weight: 700; letter-spacing: -0.03em; }
+  .ia-lp-sub {
+    margin-top: 3px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    letter-spacing: -0.01em;
+  }
+  .ia-lp-close {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border-default);
+    border-radius: 9px;
+    background: var(--bg-page);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color var(--ia-press), transform var(--ia-press);
+  }
+  .ia-lp-close svg { width: 16px; height: 16px; }
+  .ia-lp-close:active { transform: scale(0.94); }
+
+  .ia-lp-body {
+    padding: 12px 18px 20px;
+  }
+
+  .ia-lp-sec {
+    padding: 13px 0 15px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .ia-lp-sec:last-of-type { border-bottom: 0; }
+  .ia-lp-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ia-lp-sec-title { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
+  .ia-lp-note {
+    margin: 6px 0 10px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+  .ia-lp-mini {
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .ia-lp-mini:hover { background: var(--bg-subtle); color: var(--text-primary); }
+
+  .ia-lp-total {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin: 8px 0 10px;
+  }
+  .ia-lp-total-value { font-size: 26px; font-weight: 700; letter-spacing: -0.04em; color: var(--text-primary); }
+  .ia-lp-total-unit { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+  .ia-lp-cats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    list-style: none;
+  }
+  .ia-lp-cat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    border: 1px solid var(--border-default);
+    border-radius: 11px;
+    background: var(--bg-page);
+  }
+  .ia-lp-cat-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+  .ia-lp-cat-value { font-size: 13px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; }
+  .ia-lp-cat-value.is-zero { color: var(--text-muted); font-weight: 600; }
+
+  .ia-lp-rows { list-style: none; margin-top: 9px; }
+  .ia-lp-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 2px;
+    border-bottom: 1px dashed var(--border-subtle);
+    font-size: 11.5px;
+  }
+  .ia-lp-row:last-child { border-bottom: 0; }
+  .ia-lp-row-label { color: var(--text-secondary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ia-lp-row-value { color: var(--text-primary); font-weight: 600; flex: 0 0 auto; }
+  .ia-lp-row-value.is-zero { color: var(--text-muted); font-weight: 500; }
+
+  .ia-lp-empty {
+    margin-top: 8px;
+    padding: 12px;
+    border: 1px dashed var(--border-default);
+    border-radius: 11px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .ia-lp-btns { display: flex; flex-wrap: wrap; gap: 7px; }
+  .ia-lp-btn {
+    flex: 1 1 120px;
+    min-height: 38px;
+    padding: 9px 12px;
+    border: 1px solid var(--border-default);
+    border-radius: 11px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    transition: background-color var(--ia-press), border-color var(--ia-press), transform var(--ia-press);
+  }
+  .ia-lp-btn:hover { background: var(--bg-subtle); }
+  .ia-lp-btn:active { transform: scale(0.98); }
+  .ia-lp-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .ia-lp-btn.is-primary {
+    border-color: var(--accent-primary);
+    background: var(--accent-primary);
+    color: #ffffff;
+  }
+  .ia-lp-btn.is-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .ia-lp-btn.is-quiet { flex: 0 0 auto; margin-top: 8px; min-height: 34px; font-size: 12px; }
+  .ia-lp-btn.is-danger { border-color: var(--no-border); background: var(--no-bg); color: var(--no-text); }
+  .ia-lp-btn.is-danger:hover { background: #fde8e8; }
+  .ia-lp-btn.is-danger.is-armed { background: var(--no-text); color: #ffffff; border-color: var(--no-text); }
+  .ia-lp-btn.is-danger-ghost { border-color: var(--border-default); color: var(--no-text); }
+  .ia-lp-btn.is-danger-ghost.is-armed { background: var(--no-text); color: #ffffff; border-color: var(--no-text); }
+
+  .ia-lp-status {
+    margin-top: 8px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    min-height: 0;
+  }
+  .ia-lp-status.is-error { color: var(--no-text); }
+  .ia-lp-status.is-ok { color: var(--ok-text); }
+
+  .ia-lp-code {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    background: var(--bg-page);
+    color: var(--text-secondary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    line-height: 1.5;
+    resize: vertical;
+    word-break: break-all;
+  }
+  .ia-lp-code:focus { outline: 2px solid var(--accent-primary); outline-offset: 1px; }
+
+  .ia-lp-file {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    background: var(--bg-page);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .ia-lp-file input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .ia-lp-file span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .ia-lp-preview {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-default);
+    border-radius: 11px;
+    background: var(--bg-page);
+  }
+  .ia-lp-preview-title { font-size: 11.5px; font-weight: 700; color: var(--text-primary); }
+  .ia-lp-modes { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
+  .ia-lp-mode {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .ia-lp-mode input { accent-color: var(--accent-primary); width: 15px; height: 15px; }
+
+  .ia-lp-reset { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .ia-lp-reset-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    background: var(--bg-page);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .ia-lp-reset-item input { accent-color: var(--accent-primary); width: 15px; height: 15px; flex-shrink: 0; }
+  .ia-lp-reset-count { margin-left: auto; font-weight: 600; color: var(--text-muted); }
+
+  .ia-lp-foot {
+    padding: 12px 0 2px;
+    font-size: 10.5px;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+
+  body.ia-lp-locked { overflow: hidden; }
+
+  /* 데스크톱: 배경 래퍼가 가운데 정렬한다(모달 자체는 transform·auto 마진을 쓰지 않는다). */
+  @media (min-width: 769px) {
+    .ia-lp { max-width: 560px; }
+  }
+
+  /* 모바일: 아래에 붙는 시트 */
+  @media (max-width: 768px) {
+    .ia-lp-backdrop { align-items: flex-end; padding: 0; }
+    .ia-lp {
+      width: 100%;
+      max-width: none;
+      max-height: 88vh;
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .ia-lp-head { padding: 14px 16px 10px; }
+    .ia-lp-body { padding: 10px 16px calc(20px + env(safe-area-inset-bottom)); }
+    .ia-lp-title { font-size: 16px; }
+  }
+
+  @media (max-width: 900px) {
+    .ia-lp-open { padding: 0; width: 34px; justify-content: center; }
+    .ia-lp-open-text { display: none; }
+  }
+
+  @media (max-width: 380px) {
+    .ia-lp-cats, .ia-lp-reset { grid-template-columns: minmax(0, 1fr); }
+    .ia-lp-btn { flex: 1 1 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ia-lp, .ia-lp-backdrop, .ia-lp-btn, .ia-lp-open, .ia-lp-close, .ia-lp-sheet-open { transition: none !important; }
+  }
+</style>
 </head>
 <body data-page="outfit">
 
@@ -1442,7 +1808,7 @@
   </svg>
 
   <!-- Global Nav -->
-  <header class="ia-header"><div class="ia-header-inner"><a class="ia-brand" href="index.html" aria-label="Infosec Archive 홈"><img src="logo.png" alt="Infosec Archive 로고" class="ia-brand-img"><span class="ia-brand-name">Infosec Archive</span></a><span class="ia-current">옷차림</span><nav class="ia-menu" aria-label="주요 메뉴"><a class="ia-menu-link" href="index.html">채용공고</a><a class="ia-menu-link" href="study.html">시험 공부</a><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">브리핑·트렌드<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link" role="menuitem" href="today.html">오늘</a><a class="ia-drop-link" role="menuitem" href="market.html">증시 이슈</a><a class="ia-drop-link" role="menuitem" href="ai.html">AI 트렌드</a><a class="ia-drop-link" role="menuitem" href="cve.html">CVE 리포트</a><a class="ia-drop-link" role="menuitem" href="incidents.html">보안사고 아카이브</a><a class="ia-drop-link" role="menuitem" href="tools.html">실무 유틸</a><a class="ia-drop-link" role="menuitem" href="security-reference.html">점검 백과사전</a><a class="ia-drop-link" role="menuitem" href="radar.html">피싱 레이더</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn is-active" aria-expanded="true" aria-haspopup="true">데일리·생활<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link is-current" role="menuitem" href="outfit.html" aria-current="page">옷차림</a><a class="ia-drop-link" role="menuitem" href="pick.html">오늘 뭐 먹지</a><a class="ia-drop-link" role="menuitem" href="grocery.html">장보기 타이밍</a><a class="ia-drop-link" role="menuitem" href="basket.html">장바구니 리그</a><a class="ia-drop-link" role="menuitem" href="paymeter.html">월급 미터</a><a class="ia-drop-link" role="menuitem" href="movein.html">입주 점검</a><a class="ia-drop-link" role="menuitem" href="nearby.html">지금 갈 곳</a><a class="ia-drop-link" role="menuitem" href="cards.html">오늘의 카드</a><a class="ia-drop-link" role="menuitem" href="wash.html">세탁 라벨 읽기</a><a class="ia-drop-link" role="menuitem" href="recycle.html">분리배출 읽기</a><a class="ia-drop-link" role="menuitem" href="food.html">식품 라벨 읽기</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">게임<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><p class="ia-drop-label">챌린지</p><a class="ia-drop-link" role="menuitem" href="wargame.html">워게임</a><a class="ia-drop-link" role="menuitem" href="clue.html">3단서 추리</a><a class="ia-drop-link" role="menuitem" href="mystery90.html">90초 추리</a><a class="ia-drop-link" role="menuitem" href="mission.html">퇴근길 미션</a><a class="ia-drop-link" role="menuitem" href="chart.html">차트 추리실</a><a class="ia-drop-link" role="menuitem" href="subway.html">지하철역 맞히기</a><div class="ia-drop-sep" aria-hidden="true"></div><p class="ia-drop-label">미니게임</p><a class="ia-drop-link" role="menuitem" href="arcade.html">아케이드</a><a class="ia-drop-link" role="menuitem" href="ops.html">60초 관제실</a><a class="ia-drop-link" role="menuitem" href="seat.html">막차 자리 배치</a><a class="ia-drop-link" role="menuitem" href="load.html">한 번 더 싣기</a><a class="ia-drop-link" role="menuitem" href="hangul.html">한글 한 칸</a></div></div></nav><div class="ia-actions"><span class="ia-meta">서울 기준</span><button type="button" class="ia-icon-btn" id="themeToggle" title="화면 테마 변경" aria-label="화면 테마 변경"><svg id="moonIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg id="sunIcon" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4"></circle><path d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"></path></svg></button><a class="ia-icon-link" href="https://github.com/bling9513-ship-it/project-1" target="_blank" rel="noopener noreferrer" aria-label="GitHub 저장소 바로가기" title="GitHub 저장소 바로가기"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.3371.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg></a></div></div></header>
+  <header class="ia-header"><div class="ia-header-inner"><a class="ia-brand" href="index.html" aria-label="Infosec Archive 홈"><img src="logo.png" alt="Infosec Archive 로고" class="ia-brand-img"><span class="ia-brand-name">Infosec Archive</span></a><span class="ia-current">옷차림</span><nav class="ia-menu" aria-label="주요 메뉴"><a class="ia-menu-link" href="index.html">채용공고</a><a class="ia-menu-link" href="study.html">시험 공부</a><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">브리핑·트렌드<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link" role="menuitem" href="today.html">오늘</a><a class="ia-drop-link" role="menuitem" href="market.html">증시 이슈</a><a class="ia-drop-link" role="menuitem" href="ai.html">AI 트렌드</a><a class="ia-drop-link" role="menuitem" href="cve.html">CVE 리포트</a><a class="ia-drop-link" role="menuitem" href="incidents.html">보안사고 아카이브</a><a class="ia-drop-link" role="menuitem" href="tools.html">실무 유틸</a><a class="ia-drop-link" role="menuitem" href="security-reference.html">점검 백과사전</a><a class="ia-drop-link" role="menuitem" href="radar.html">피싱 레이더</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn is-active" aria-expanded="true" aria-haspopup="true">데일리·생활<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link is-current" role="menuitem" href="outfit.html" aria-current="page">옷차림</a><a class="ia-drop-link" role="menuitem" href="pick.html">오늘 뭐 먹지</a><a class="ia-drop-link" role="menuitem" href="grocery.html">장보기 타이밍</a><a class="ia-drop-link" role="menuitem" href="basket.html">장바구니 리그</a><a class="ia-drop-link" role="menuitem" href="paymeter.html">월급 미터</a><a class="ia-drop-link" role="menuitem" href="movein.html">입주 점검</a><a class="ia-drop-link" role="menuitem" href="nearby.html">지금 갈 곳</a><a class="ia-drop-link" role="menuitem" href="cards.html">오늘의 카드</a><a class="ia-drop-link" role="menuitem" href="wash.html">세탁 라벨 읽기</a><a class="ia-drop-link" role="menuitem" href="recycle.html">분리배출 읽기</a><a class="ia-drop-link" role="menuitem" href="food.html">식품 라벨 읽기</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">게임<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><p class="ia-drop-label">챌린지</p><a class="ia-drop-link" role="menuitem" href="wargame.html">워게임</a><a class="ia-drop-link" role="menuitem" href="clue.html">3단서 추리</a><a class="ia-drop-link" role="menuitem" href="mystery90.html">90초 추리</a><a class="ia-drop-link" role="menuitem" href="mission.html">퇴근길 미션</a><a class="ia-drop-link" role="menuitem" href="chart.html">차트 추리실</a><a class="ia-drop-link" role="menuitem" href="subway.html">지하철역 맞히기</a><div class="ia-drop-sep" aria-hidden="true"></div><p class="ia-drop-label">미니게임</p><a class="ia-drop-link" role="menuitem" href="arcade.html">아케이드</a><a class="ia-drop-link" role="menuitem" href="ops.html">60초 관제실</a><a class="ia-drop-link" role="menuitem" href="seat.html">막차 자리 배치</a><a class="ia-drop-link" role="menuitem" href="load.html">한 번 더 싣기</a><a class="ia-drop-link" role="menuitem" href="hangul.html">한글 한 칸</a></div></div></nav><div class="ia-actions"><span class="ia-meta">서울 기준</span><button type="button" class="ia-lp-open" id="iaLpOpen" aria-haspopup="dialog" aria-controls="iaLpSheet" title="내 기록 · 백업/복원"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h16v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"></path><path d="M3 4h18v3.5H3z"></path><path d="M9.5 12.5h5"></path></svg><span class="ia-lp-open-text">내 기록</span></button><button type="button" class="ia-icon-btn" id="themeToggle" title="화면 테마 변경" aria-label="화면 테마 변경"><svg id="moonIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg id="sunIcon" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4"></circle><path d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"></path></svg></button><a class="ia-icon-link" href="https://github.com/bling9513-ship-it/project-1" target="_blank" rel="noopener noreferrer" aria-label="GitHub 저장소 바로가기" title="GitHub 저장소 바로가기"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.3371.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg></a></div></div></header>
 
   <script>
     // 좁은 화면에서 현재 페이지 탭이 가려지지 않도록 탭 영역만 살짝 스크롤한다.
@@ -1487,30 +1853,30 @@
         <section class="wx-card" id="wxCard">
           <div class="wx-head">
             <div class="wx-title"><span class="bar"></span>오늘 서울 날씨와 추천 코디</div>
-            <span class="wx-time"><span class="live-dot"></span><span id="wxUpdated">09:36 기준 · 실시간 확인</span></span>
+            <span class="wx-time"><span class="live-dot"></span><span id="wxUpdated">00:26 기준 · 실시간 확인</span></span>
           </div>
           <div class="wx-now">
-            <span class="wx-icon" id="wxNowIcon"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.5 3.5 0 0 0 7 18z"/></svg></span>
+            <span class="wx-icon" id="wxNowIcon"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.6"/><path d="M8 3v1.4M8 11.6V13M3 8h1.4M11.6 8H13M4.4 4.4l1 1M10.6 10.6l1 1M11.6 4.4l-1 1"/><path d="M9 19h9a3.6 3.6 0 0 0 .4-7.2A5.4 5.4 0 0 0 8.6 13 3.2 3.2 0 0 0 9 19z"/></svg></span>
             <div class="wx-now-main">
-              <span class="wx-temp" id="wxNowTemp">7°</span>
-              <span class="wx-cond" id="wxCond">흐림</span>
+              <span class="wx-temp" id="wxNowTemp">12°</span>
+              <span class="wx-cond" id="wxCond">구름 조금</span>
             </div>
             <div class="wx-facts">
-              <span>체감 <strong id="wxFeels">6°</strong></span>
-              <span>최저 <strong id="wxLow">5°</strong></span>
-              <span>최고 <strong id="wxHigh">15°</strong></span>
+              <span>체감 <strong id="wxFeels">9°</strong></span>
+              <span>최저 <strong id="wxLow">3°</strong></span>
+              <span>최고 <strong id="wxHigh">12°</strong></span>
               <span>강수 <strong id="wxPop">0%</strong></span>
-              <span>바람 <strong id="wxWind">9km/h</strong></span>
+              <span>바람 <strong id="wxWind">7km/h</strong></span>
             </div>
           </div>
           <div class="wx-rec">
             <div class="rec-head">
-              <span class="rec-badge rec-cold" id="recBand">5~8°C · 초겨울</span>
+              <span class="rec-badge " id="recBand">12~16°C · 쌀쌀</span>
               <span class="rec-label" id="recLabel">오늘 추천 코디</span>
             </div>
-            <p class="rec-text" id="recText">울 코트 + 얇은 니트 + 슬랙스, 머플러 하나면 충분합니다.</p>
+            <p class="rec-text" id="recText">블레이저 + 셔츠 + 슬랙스, 얇은 니트 베스트가 있으면 더 좋습니다.</p>
             <p class="rec-style" id="recStyleLine" hidden></p>
-            <ul class="wx-tips" id="wxTips"><li>일교차 10°C — 아침엔 겉옷, 낮엔 벗을 수 있는 레이어드로.</li></ul>
+            <ul class="wx-tips" id="wxTips"><li>체감 9°C — 보온 이너를 한 겹 더 입으세요.</li></ul>
           </div>
           <div class="style-bar">
             <span class="style-bar-label">스타일</span>
@@ -1518,8 +1884,8 @@
           </div>
           <div class="wx-tomorrow">
             <span class="tm-label">내일</span>
-            <span class="wx-icon" id="wxTomorrowIcon"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.6"/><path d="M8 3v1.4M8 11.6V13M3 8h1.4M11.6 8H13M4.4 4.4l1 1M10.6 10.6l1 1M11.6 4.4l-1 1"/><path d="M9 19h9a3.6 3.6 0 0 0 .4-7.2A5.4 5.4 0 0 0 8.6 13 3.2 3.2 0 0 0 9 19z"/></svg></span>
-            <span id="wxTomorrowText">12/1 · 3° / 12° · 구름 조금 · 강수 0%</span>
+            <span class="wx-icon" id="wxTomorrowIcon"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15.5h10a3.8 3.8 0 0 0 .4-7.6A5.6 5.6 0 0 0 6.6 9.4 3.3 3.3 0 0 0 7 15.5z"/><path d="M8.5 18.5l-1 2M12 18.5l-1 2M15.5 18.5l-1 2"/></svg></span>
+            <span id="wxTomorrowText">12/2 · 1° / 12° · 비 · 강수 40%</span>
             <span class="wx-attr"><a href="https://developer.apple.com/weatherkit/data-source-attribution/" target="_blank" rel="noopener noreferrer">Apple Weather</a> 기본값 · 실시간 Open-Meteo</span>
           </div>
         </section>
@@ -1528,11 +1894,11 @@
           <div class="control-row">
             <div class="control-head">
               <span class="control-label">기온으로 찾기</span>
-              <span class="slider-value" id="sliderValue">지금 7° · 초겨울</span>
+              <span class="slider-value" id="sliderValue">지금 12° · 쌀쌀</span>
             </div>
             <div class="slider-row">
               <span class="slider-bound">-10°</span>
-              <input type="range" id="tempSlider" min="-10" max="35" step="1" value="7" aria-label="기온 선택">
+              <input type="range" id="tempSlider" min="-10" max="35" step="1" value="12" aria-label="기온 선택">
               <span class="slider-bound">35°</span>
             </div>
             <div class="chips band-chips" id="tempChips"><button class="chip" data-band="" type="button">전체</button><button class="chip" data-band="b1" data-temp="-3" type="button" title="4°C 이하 (한파)" aria-label="4°C 이하 (한파)">4°C 이하</button><button class="chip" data-band="b2" data-temp="6" type="button" title="5~8°C (초겨울)" aria-label="5~8°C (초겨울)">5~8°C</button><button class="chip" data-band="b3" data-temp="10" type="button" title="9~11°C (늦가을·초봄)" aria-label="9~11°C (늦가을·초봄)">9~11°C</button><button class="chip" data-band="b4" data-temp="14" type="button" title="12~16°C (쌀쌀)" aria-label="12~16°C (쌀쌀)">12~16°C</button><button class="chip" data-band="b5" data-temp="18" type="button" title="17~19°C (선선)" aria-label="17~19°C (선선)">17~19°C</button><button class="chip" data-band="b6" data-temp="21" type="button" title="20~22°C (포근)" aria-label="20~22°C (포근)">20~22°C</button><button class="chip" data-band="b7" data-temp="25" type="button" title="23~27°C (초여름)" aria-label="23~27°C (초여름)">23~27°C</button><button class="chip" data-band="b8" data-temp="31" type="button" title="28°C 이상 (한여름)" aria-label="28°C 이상 (한여름)">28°C 이상</button></div>
@@ -1555,10 +1921,10 @@
         </div>
 
         <section class="outfit-list" id="outfitList">
-          <section class="band-section is-today" id="band-b2" data-band="b2" data-seasons="winter,autumn"><header class="band-head"><div class="band-temp"><span class="temp-num">5~8°C</span><span class="temp-name">초겨울</span></div><p class="band-note">낮보다 아침·밤이 기준. 코트 한 장과 얇은 니트로 온도를 조절합니다.</p><span class="today-flag">오늘 추천</span></header><div class="card-grid"><article class="outfit-card" data-band="b2" data-style="office"><div class="card-top"><span class="style-badge style-office">출근·오피스</span></div><h3 class="card-title">울 코트 한 장이면 되는 초겨울</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">울 코트 · 재킷 위 다운 베스트</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">셔츠 + 얇은 니트, 또는 니트 단독</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">슬랙스 (울 혼방이면 더 따뜻)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">앵클부츠 · 더비 슈즈</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">머플러 · 얇은 가죽 장갑</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>아침 5°C, 낮 8°C — 코트 안쪽 니트 두께로 조절하세요.</li><li>두꺼운 니트 하나보다 얇은 니트+셔츠가 실내에서 편합니다.</li><li>다운 베스트는 부피가 적어 출퇴근 가방에 넣기 좋습니다.</li></ul></div></article><article class="outfit-card" data-band="b2" data-style="casual"><div class="card-top"><span class="style-badge style-casual">캐주얼·데일리</span></div><h3 class="card-title">경량 패딩 + 맨투맨, 매일 입기 좋은 조합</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">경량 패딩 · 보아 플리스 자켓</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">맨투맨 · 두꺼운 셔츠</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">생지 데님 · 면 슬랙스</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">스니커즈 (양말 두께로 조절)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">볼캡 · 목도리 · 크로스백</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>낮에 걸어 다니면 더워집니다 — 벗어 들기 쉬운 경량 아우터로.</li><li>얇은 목도리는 가방에 넣어 두고 해 질 무렵 꺼내 쓰세요.</li><li>발목이 시리면 양말만 두꺼운 것으로 바꿔도 충분합니다.</li></ul></div></article><article class="outfit-card" data-band="b2" data-style="outdoor"><div class="card-top"><span class="style-badge style-outdoor">운동·야외</span></div><h3 class="card-title">플리스 + 바람막이, 가벼운 러닝</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">윈드브레이커 (플리스 위)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">플리스 · 기능성 긴팔</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">트레이닝 팬츠 (기모 선택)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">쿠션 좋은 러닝화</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">러닝 장갑 · 이어밴드 · 반사 조끼</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>뛰기 시작하면 5분 안에 더워집니다 — 한 겹 적게 입고 출발하세요.</li><li>장갑은 초반 10분만 쓰고 벗어 주머니에 넣습니다.</li><li>해 진 뒤 3°C까지 떨어지니 마무리 후 바로 아우터를 걸치세요.</li></ul></div></article></div></section>
+          <section class="band-section is-today" id="band-b4" data-band="b4" data-seasons="spring,autumn"><header class="band-head"><div class="band-temp"><span class="temp-num">12~16°C</span><span class="temp-name">쌀쌀</span></div><p class="band-note">블레이저·가디건 한 겹이면 충분한 온도. 낮에는 반팔도 가능합니다.</p><span class="today-flag">오늘 추천</span></header><div class="card-grid"><article class="outfit-card" data-band="b4" data-style="office"><div class="card-top"><span class="style-badge style-office">출근·오피스</span></div><h3 class="card-title">블레이저 한 겹, 출근복의 기본</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">울 블레이저 · 두꺼운 가디건</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">옥스퍼드 셔츠 · 얇은 니트</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">슬랙스 · 치노 · 울 혼방</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">로퍼 · 더비 · 스니커즈</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">손목시계 · 가죽 벨트 · 얇은 스카프</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>재킷 안에 니트 베스트를 넣으면 14°C 이하에서도 충분합니다.</li><li>냉난방이 애매한 시기 — 벗을 수 있는 아우터가 답입니다.</li><li>발목이 시리면 양말을 울 혼방으로 바꿔 보세요.</li></ul></div></article><article class="outfit-card" data-band="b4" data-style="casual"><div class="card-top"><span class="style-badge style-casual">캐주얼·데일리</span></div><h3 class="card-title">데님 재킷 + 맨투맨, 가장 무난한 날</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">데님 재킷 · 바시티 · 후드 집업</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">맨투맨 · 긴팔 티 · 스트라이프 셔츠</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">데님 · 와이드 팬츠</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">스니커즈 · 캔버스</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">볼캡 · 크로스백 · 선글라스</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>낮 16°C면 반팔 한 장도 가능 — 아우터로 조절하세요.</li><li>얇은 셔츠를 겉에 걸치면 낮엔 시원, 아침엔 따뜻합니다.</li><li>데님 재킷은 안에 후드가 들어갈 사이즈로 고르세요.</li></ul></div></article><article class="outfit-card" data-band="b4" data-style="outdoor"><div class="card-top"><span class="style-badge style-outdoor">운동·야외</span></div><h3 class="card-title">반팔 + 바람막이, 뛰기 좋은 온도</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">경량 바람막이 (뛸 땐 허리에)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">반팔 기능성 티</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">반바지 · 7부 타이즈</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">러닝화</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">모자 · 손목 밴드 · 물병</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>12~16°C는 러닝에 가장 좋은 구간 — 얇게 입고 출발하세요.</li><li>땀이 마르면 추워집니다 — 마무리 5분 전에 아우터를 걸치세요.</li></ul></div></article></div></section>
       <section class="band-section" id="band-b1" data-band="b1" data-seasons="winter"><header class="band-head"><div class="band-temp"><span class="temp-num">4°C 이하</span><span class="temp-name">한파</span></div><p class="band-note">노출을 줄이고 보온 3중 레이어. 아침 영하, 실내외 온도차가 15°C 이상 벌어집니다.</p><span class="today-flag">오늘 추천</span></header><div class="card-grid"><article class="outfit-card" data-band="b1" data-style="office"><div class="card-top"><span class="style-badge style-office">출근·오피스</span></div><h3 class="card-title">보온 3중 레이어, 단정한 겨울 오피스</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">헤비 다운 또는 캐시미어 혼방 울 코트 (안감 탈착형)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">메리노 울 니트 + 히트텍 이너</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">기모 슬랙스 (핏이 잡힌 것)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">방수 가죽 앵클부츠 + 두꺼운 양말</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">캐시미어 목도리 · 가죽 장갑 · 귀마개</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>실내 난방이 강하면 니트 위에 카디건을 한 겹 더해 벗을 수 있게 하세요.</li><li>목도리로 목을 막으면 체감이 2~3°C 올라갑니다.</li><li>가방은 손에 들기보다 크로스로 — 장갑 낀 손이 덜 시립니다.</li></ul></div></article><article class="outfit-card" data-band="b1" data-style="casual"><div class="card-top"><span class="style-badge style-casual">캐주얼·데일리</span></div><h3 class="card-title">숏패딩 + 후드, 가볍게 따뜻하게</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">숏패딩(구스·신슐레이트) 또는 항공점퍼</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">기모 맨투맨 · 두꺼운 후드티</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">기모 조거팬츠 · 기모 데님</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">패딩 스니커즈 · 방한 부츠</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">비니 · 넥워머 · 터치 장갑</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>레깅스 위에 양말을 겹쳐 신으면 다리 체감이 크게 달라집니다.</li><li>핫팩은 허리·배 쪽 주머니에 — 손난로는 손가락만 녹입니다.</li><li>실내에서는 패딩을 벗고 후드만. 땀나면 나올 때 더 춥습니다.</li></ul></div></article><article class="outfit-card" data-band="b1" data-style="outdoor"><div class="card-top"><span class="style-badge style-outdoor">운동·야외</span></div><h3 class="card-title">방풍 아우터 + 기능성 이너</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">방풍 다운 자켓 · 하드쉘</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">플리스 + 메리노 베이스레이어</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">기모 기능성 타이즈 + 등산 팬츠</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">발목을 잡는 방수 등산화</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">넥워머 · 방한 장갑 · 핫팩</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>운동 중 땀이 식으면 체온을 빼앗습니다 — 흡습속건 이너가 필수입니다.</li><li>바람 8km/h 이상이면 체감이 1~2°C 더 낮습니다. 방풍 안감을 확인하세요.</li><li>장갑은 벗어 주머니에 넣지 말고 손목까지 덮는 긴 타입으로.</li></ul></div></article></div></section>
+      <section class="band-section" id="band-b2" data-band="b2" data-seasons="winter,autumn"><header class="band-head"><div class="band-temp"><span class="temp-num">5~8°C</span><span class="temp-name">초겨울</span></div><p class="band-note">낮보다 아침·밤이 기준. 코트 한 장과 얇은 니트로 온도를 조절합니다.</p><span class="today-flag">오늘 추천</span></header><div class="card-grid"><article class="outfit-card" data-band="b2" data-style="office"><div class="card-top"><span class="style-badge style-office">출근·오피스</span></div><h3 class="card-title">울 코트 한 장이면 되는 초겨울</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">울 코트 · 재킷 위 다운 베스트</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">셔츠 + 얇은 니트, 또는 니트 단독</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">슬랙스 (울 혼방이면 더 따뜻)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">앵클부츠 · 더비 슈즈</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">머플러 · 얇은 가죽 장갑</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>아침 5°C, 낮 8°C — 코트 안쪽 니트 두께로 조절하세요.</li><li>두꺼운 니트 하나보다 얇은 니트+셔츠가 실내에서 편합니다.</li><li>다운 베스트는 부피가 적어 출퇴근 가방에 넣기 좋습니다.</li></ul></div></article><article class="outfit-card" data-band="b2" data-style="casual"><div class="card-top"><span class="style-badge style-casual">캐주얼·데일리</span></div><h3 class="card-title">경량 패딩 + 맨투맨, 매일 입기 좋은 조합</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">경량 패딩 · 보아 플리스 자켓</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">맨투맨 · 두꺼운 셔츠</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">생지 데님 · 면 슬랙스</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">스니커즈 (양말 두께로 조절)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">볼캡 · 목도리 · 크로스백</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>낮에 걸어 다니면 더워집니다 — 벗어 들기 쉬운 경량 아우터로.</li><li>얇은 목도리는 가방에 넣어 두고 해 질 무렵 꺼내 쓰세요.</li><li>발목이 시리면 양말만 두꺼운 것으로 바꿔도 충분합니다.</li></ul></div></article><article class="outfit-card" data-band="b2" data-style="outdoor"><div class="card-top"><span class="style-badge style-outdoor">운동·야외</span></div><h3 class="card-title">플리스 + 바람막이, 가벼운 러닝</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">윈드브레이커 (플리스 위)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">플리스 · 기능성 긴팔</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">트레이닝 팬츠 (기모 선택)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">쿠션 좋은 러닝화</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">러닝 장갑 · 이어밴드 · 반사 조끼</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>뛰기 시작하면 5분 안에 더워집니다 — 한 겹 적게 입고 출발하세요.</li><li>장갑은 초반 10분만 쓰고 벗어 주머니에 넣습니다.</li><li>해 진 뒤 3°C까지 떨어지니 마무리 후 바로 아우터를 걸치세요.</li></ul></div></article></div></section>
       <section class="band-section" id="band-b3" data-band="b3" data-seasons="autumn,spring"><header class="band-head"><div class="band-temp"><span class="temp-num">9~11°C</span><span class="temp-name">늦가을·초봄</span></div><p class="band-note">일교차가 가장 크게 벌어지는 구간. 벗고 입기 쉬운 한 겹이 핵심입니다.</p><span class="today-flag">오늘 추천</span></header><div class="card-grid"><article class="outfit-card" data-band="b3" data-style="office"><div class="card-top"><span class="style-badge style-office">출근·오피스</span></div><h3 class="card-title">트렌치코트로 정리하는 간절기</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">트렌치코트 · 더플코트 · 울 재킷</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">셔츠 + 얇은 니트, 또는 니트 단독</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">슬랙스 · 치노</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">로퍼 · 더비</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">스카프 · 가죽 크로스백</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>일교차가 8°C 이상 벌어지는 시기 — 아침엔 코트, 낮엔 벗어 팔에.</li><li>트렌치는 안감이 있으면 11°C까지 충분합니다.</li><li>얇은 스카프 하나로 목을 막으면 난방 없이도 버팁니다.</li></ul></div></article><article class="outfit-card" data-band="b3" data-style="casual"><div class="card-top"><span class="style-badge style-casual">캐주얼·데일리</span></div><h3 class="card-title">야상·가디건 한 겹으로 버티는 날</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">야상 · MA-1 · 두꺼운 가디건</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">후드티 · 맨투맨 · 얇은 목폴라</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">데님 · 코듀로이 팬츠</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">캔버스 · 스니커즈</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">비니 · 숄더백</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>낮 11°C, 밤 5°C — 가디건은 가방에 넣을 수 있는 두께로.</li><li>코듀로이 팬츠는 바람을 막아줘 같은 두께보다 따뜻합니다.</li><li>얇은 목폴라를 안에 입으면 아우터 없이도 버틸 수 있습니다.</li></ul></div></article><article class="outfit-card" data-band="b3" data-style="outdoor"><div class="card-top"><span class="style-badge style-outdoor">운동·야외</span></div><h3 class="card-title">바람막이 + 맨투맨, 걷기 좋은 날</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">얇은 바람막이 · 경량 집업</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">맨투맨 · 기능성 긴팔</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">조거 · 기능성 팬츠</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">가벼운 러닝화 · 트레킹화</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">볼캡 · 손목 밴드</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>걷기 위주라면 반팔+바람막이가 땀을 덜 냅니다.</li><li>바람 부는 강변은 2°C 더 춥게 느껴집니다 — 목까지 잠그세요.</li><li>해 질 무렵 급격히 떨어지니 얇은 장갑 하나 챙기세요.</li></ul></div></article></div></section>
-      <section class="band-section" id="band-b4" data-band="b4" data-seasons="spring,autumn"><header class="band-head"><div class="band-temp"><span class="temp-num">12~16°C</span><span class="temp-name">쌀쌀</span></div><p class="band-note">블레이저·가디건 한 겹이면 충분한 온도. 낮에는 반팔도 가능합니다.</p><span class="today-flag">오늘 추천</span></header><div class="card-grid"><article class="outfit-card" data-band="b4" data-style="office"><div class="card-top"><span class="style-badge style-office">출근·오피스</span></div><h3 class="card-title">블레이저 한 겹, 출근복의 기본</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">울 블레이저 · 두꺼운 가디건</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">옥스퍼드 셔츠 · 얇은 니트</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">슬랙스 · 치노 · 울 혼방</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">로퍼 · 더비 · 스니커즈</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">손목시계 · 가죽 벨트 · 얇은 스카프</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>재킷 안에 니트 베스트를 넣으면 14°C 이하에서도 충분합니다.</li><li>냉난방이 애매한 시기 — 벗을 수 있는 아우터가 답입니다.</li><li>발목이 시리면 양말을 울 혼방으로 바꿔 보세요.</li></ul></div></article><article class="outfit-card" data-band="b4" data-style="casual"><div class="card-top"><span class="style-badge style-casual">캐주얼·데일리</span></div><h3 class="card-title">데님 재킷 + 맨투맨, 가장 무난한 날</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">데님 재킷 · 바시티 · 후드 집업</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">맨투맨 · 긴팔 티 · 스트라이프 셔츠</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">데님 · 와이드 팬츠</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">스니커즈 · 캔버스</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">볼캡 · 크로스백 · 선글라스</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>낮 16°C면 반팔 한 장도 가능 — 아우터로 조절하세요.</li><li>얇은 셔츠를 겉에 걸치면 낮엔 시원, 아침엔 따뜻합니다.</li><li>데님 재킷은 안에 후드가 들어갈 사이즈로 고르세요.</li></ul></div></article><article class="outfit-card" data-band="b4" data-style="outdoor"><div class="card-top"><span class="style-badge style-outdoor">운동·야외</span></div><h3 class="card-title">반팔 + 바람막이, 뛰기 좋은 온도</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">경량 바람막이 (뛸 땐 허리에)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">반팔 기능성 티</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">반바지 · 7부 타이즈</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">러닝화</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">모자 · 손목 밴드 · 물병</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>12~16°C는 러닝에 가장 좋은 구간 — 얇게 입고 출발하세요.</li><li>땀이 마르면 추워집니다 — 마무리 5분 전에 아우터를 걸치세요.</li></ul></div></article></div></section>
       <section class="band-section" id="band-b5" data-band="b5" data-seasons="spring,autumn"><header class="band-head"><div class="band-temp"><span class="temp-num">17~19°C</span><span class="temp-name">선선</span></div><p class="band-note">얇은 셔츠와 재킷으로 정리하는 구간. 그늘과 바람을 조심하세요.</p><span class="today-flag">오늘 추천</span></header><div class="card-grid"><article class="outfit-card" data-band="b5" data-style="office"><div class="card-top"><span class="style-badge style-office">출근·오피스</span></div><h3 class="card-title">셔츠와 얇은 재킷, 가벼운 오피스룩</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">얇은 블레이저 · 니트 베스트 · 가디건</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">셔츠 · 긴팔 블라우스</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">슬랙스 · 린넨 혼방</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">로퍼 · 스니커즈</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">시계 · 얇은 벨트</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>재킷은 어깨선만 잡아 주면 충분 — 두꺼운 소재는 과합니다.</li><li>냉방이 센 사무실은 얇은 가디건 하나가 답입니다.</li><li>17°C 이하에서 반팔 단독은 아침에 춥습니다.</li></ul></div></article><article class="outfit-card" data-band="b5" data-style="casual"><div class="card-top"><span class="style-badge style-casual">캐주얼·데일리</span></div><h3 class="card-title">셔츠 한 장으로 정리되는 날</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">얇은 가디건 · 셔츠(겉옷처럼)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">긴팔 티 · 옥스퍼드 셔츠</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">데님 · 와이드 슬랙스</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">스니커즈 · 로퍼</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">선글라스 · 숄더백</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>겉옷 대신 셔츠를 오픈해 입으면 아침과 낮을 모두 커버합니다.</li><li>얇은 니트 베스트는 가방에 넣어도 부담이 없습니다.</li></ul></div></article><article class="outfit-card" data-band="b5" data-style="outdoor"><div class="card-top"><span class="style-badge style-outdoor">운동·야외</span></div><h3 class="card-title">반팔 + 얇은 아우터, 야외 활동</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">얇은 바람막이 · 집업 후디</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">반팔 기능성 티</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">반바지 · 조거</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">러닝화 · 트레킹화</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">모자 · 선글라스 · 물</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>해 아래에서는 20°C까지 오릅니다 — 반팔 기준으로 입으세요.</li><li>그늘과 바람이 있는 곳은 쌀쌀합니다 — 얇은 겉옷 하나.</li></ul></div></article></div></section>
       <section class="band-section" id="band-b6" data-band="b6" data-seasons="spring,summer,autumn"><header class="band-head"><div class="band-temp"><span class="temp-num">20~22°C</span><span class="temp-name">포근</span></div><p class="band-note">가장 편한 구간. 단 실내 냉방은 22°C — 얇은 겉옷을 챙기세요.</p><span class="today-flag">오늘 추천</span></header><div class="card-grid"><article class="outfit-card" data-band="b6" data-style="office"><div class="card-top"><span class="style-badge style-office">출근·오피스</span></div><h3 class="card-title">셔츠 단독, 가장 편한 오피스</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">얇은 가디건 (냉방 대비)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">반팔·긴팔 셔츠 · 얇은 니트</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">슬랙스 · 린넨 팬츠</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">로퍼 · 스니커즈</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">시계 · 손수건</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>사무실 냉방은 22~24°C — 얇은 가디건은 사실상 필수입니다.</li><li>린넨 혼방 셔츠는 구김이 적은 제품으로 고르세요.</li></ul></div></article><article class="outfit-card" data-band="b6" data-style="casual"><div class="card-top"><span class="style-badge style-casual">캐주얼·데일리</span></div><h3 class="card-title">반팔 + 얇은 셔츠, 가벼운 데일리</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">린넨 셔츠 · 얇은 후드</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">반팔 티</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">데님 · 린넨 반바지</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">스니커즈 · 샌들</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">선글라스 · 볼캡 · 토트백</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>얇은 셔츠를 겉에 걸치면 햇빛과 냉방에 모두 대응됩니다.</li><li>땀에 붙는 합성 소재보다 면·린넨 위주로 고르세요.</li></ul></div></article><article class="outfit-card" data-band="b6" data-style="outdoor"><div class="card-top"><span class="style-badge style-outdoor">운동·야외</span></div><h3 class="card-title">반팔·반바지, 야외 활동 기본</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">얇은 바람막이 (햇빛·바람)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">반팔 기능성 티</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">반바지 · 기능성 타이즈</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">러닝화</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">모자 · 선글라스 · 선크림 · 물</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>땀을 많이 흘리는 날은 기능성 소재가 면보다 낫습니다.</li><li>햇빛이 강한 낮에는 얇은 긴팔이 오히려 시원합니다.</li></ul></div></article></div></section>
       <section class="band-section" id="band-b7" data-band="b7" data-seasons="summer"><header class="band-head"><div class="band-temp"><span class="temp-num">23~27°C</span><span class="temp-name">초여름</span></div><p class="band-note">통기성 소재와 냉감 이너. 자외선이 강해지는 시기입니다.</p><span class="today-flag">오늘 추천</span></header><div class="card-grid"><article class="outfit-card" data-band="b7" data-style="office"><div class="card-top"><span class="style-badge style-office">출근·오피스</span></div><h3 class="card-title">냉감 셔츠로 단정하게</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">얇은 가디건 · 린넨 재킷 (실내용)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">반팔 셔츠 · 냉감 이너</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">슬랙스 · 린넨 팬츠</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">로퍼 · 스니커즈 (발목 양말)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">손수건 · 시계</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>지하철 냉방은 강합니다 — 얇은 겉옷을 반드시 챙기세요.</li><li>냉감 이너는 겉으로 드러나지 않는 제품으로.</li><li>슬랙스는 통기성 좋은 원단이 땀이 덜 찹니다.</li></ul></div></article><article class="outfit-card" data-band="b7" data-style="casual"><div class="card-top"><span class="style-badge style-casual">캐주얼·데일리</span></div><h3 class="card-title">반팔 + 반바지, 가벼운 여름</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">얇은 셔츠 (겉옷 대신)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">반팔 티 · 민소매</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">반바지 · 얇은 데님</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">스니커즈 · 샌들</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">선글라스 · 모자 · 손선풍기</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>모자와 선글라스는 체감 온도를 2°C쯤 낮춰 줍니다.</li><li>얇은 데님은 낮에 덥습니다 — 반바지가 편합니다.</li></ul></div></article><article class="outfit-card" data-band="b7" data-style="outdoor"><div class="card-top"><span class="style-badge style-outdoor">운동·야외</span></div><h3 class="card-title">메시 소재로 땀 배출</h3><div class="item-list"><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a2.2 2.2 0 0 1 2.2 2.2c0 1-.6 1.6-1.4 2.1L19 12v9H5v-9l6.2-4.2c-.8-.5-1.4-1.1-1.4-2.1A2.2 2.2 0 0 1 12 3.5z"/><path d="M12 8v13"/></svg>아우터</span><span class="item-value">얇은 바람막이 (저녁 대비)</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.2 12 6l3.5-1.8 3.2 2.2-2 3.2-1.4-.8V20H8.7V8.8l-1.4.8-2-3.2z"/></svg>상의</span><span class="item-value">메시 기능성 반팔</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.2 16h-3.1L12 11.6 11.3 20H8.2z"/><path d="M7 7h10"/></svg>하의</span><span class="item-value">기능성 반바지</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17v-3.6h4.6L11 16h6.6A3.4 3.4 0 0 1 21 19.4V20H3z"/><path d="M3 20h18"/><path d="M8 13.4V16"/></svg>신발</span><span class="item-value">통기성 러닝화</span></div><div class="item-row"><span class="item-label"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.5h10.4"/><path d="M9 3.5v9.7a3 3 0 0 0 6 0V3.5"/><path d="M9 8.6h6"/></svg>소품</span><span class="item-value">모자 · 선글라스 · 물 · 전해질</span></div></div><div class="tip-box"><div class="tip-label">레이어드 · 체감 팁</div><ul class="tip-list"><li>한낮 27°C는 야외 운동을 피하고 아침·저녁으로 옮기세요.</li><li>물은 15분마다 한 모금, 전해질을 함께 챙기세요.</li></ul></div></article></div></section>
@@ -1572,13 +1938,13 @@
     <footer class="footer">
       Infosec Archive · 계절별 옷차림 가이드<br>
       오늘·내일 기본값은 빌드 시점 Apple Weather, 방문 시 Open-Meteo 실시간 예보로 갱신됩니다.<br>
-      체감 온도와 개인차가 있으니 야외 활동 시간과 실내 냉난방에 맞춰 한 겹씩 조절하세요. 최종 갱신 2026-11-30 09:36 KST
+      체감 온도와 개인차가 있으니 야외 활동 시간과 실내 냉난방에 맞춰 한 겹씩 조절하세요. 최종 갱신 2026-12-01 00:26 KST
     </footer>
   </main>
 
   <script>
     const BANDS = [{"key": "b1", "min": -30, "max": 4, "range": "4°C 이하", "name": "한파", "line": "롱패딩·헤비 다운 + 메리노 니트 + 기모 슬랙스, 목도리와 장갑까지."}, {"key": "b2", "min": 5, "max": 8, "range": "5~8°C", "name": "초겨울", "line": "울 코트 + 얇은 니트 + 슬랙스, 머플러 하나면 충분합니다."}, {"key": "b3", "min": 9, "max": 11, "range": "9~11°C", "name": "늦가을·초봄", "line": "트렌치코트 + 셔츠·니트 + 슬랙스, 낮에는 벗어 드세요."}, {"key": "b4", "min": 12, "max": 16, "range": "12~16°C", "name": "쌀쌀", "line": "블레이저 + 셔츠 + 슬랙스, 얇은 니트 베스트가 있으면 더 좋습니다."}, {"key": "b5", "min": 17, "max": 19, "range": "17~19°C", "name": "선선", "line": "셔츠 + 얇은 블레이저 또는 가디건, 반팔 단독은 아직 이릅니다."}, {"key": "b6", "min": 20, "max": 22, "range": "20~22°C", "name": "포근", "line": "셔츠 단독 + 얇은 가디건, 실내 냉방에 대비하세요."}, {"key": "b7", "min": 23, "max": 27, "range": "23~27°C", "name": "초여름", "line": "냉감 반팔 셔츠 + 린넨 팬츠, 얇은 겉옷을 하나 챙기세요."}, {"key": "b8", "min": 28, "max": 60, "range": "28°C 이상", "name": "한여름", "line": "아이스 셔츠·민소매 + 린넨 팬츠, 모자와 수분이 필수입니다."}];
-    const WX_BUILD = {"source": "apple", "updated": "09:36", "now_temp": 7, "now_feels": 6, "now_cond": "흐림", "now_wind": 6, "today_date": "2026-11-30", "today_low": 5, "today_high": 15, "today_pop": 0, "today_cond": "구름 조금", "today_wind": 9, "tomorrow_date": "2026-12-01", "tomorrow_low": 3, "tomorrow_high": 12, "tomorrow_pop": 0, "tomorrow_cond": "구름 조금"};
+    const WX_BUILD = {"source": "apple", "updated": "00:26", "now_temp": 12, "now_feels": 9, "now_cond": "구름 조금", "now_wind": 12, "today_date": "2026-12-01", "today_low": 3, "today_high": 12, "today_pop": 0, "today_cond": "구름 조금", "today_wind": 7, "tomorrow_date": "2026-12-02", "tomorrow_low": 1, "tomorrow_high": 12, "tomorrow_pop": 40, "tomorrow_cond": "비"};
 
     // ---- Theme (index.html / study.html / ai.html / cve.html 과 동일한 secjobs-theme 동기화) ----
     const themeToggle = document.getElementById('themeToggle');
@@ -1613,7 +1979,7 @@
     }
 
     // ---- 상태 ----
-    const TODAY_KEY = "b2";
+    const TODAY_KEY = "b4";
     const OF = {"b1": {"office": {"title": "보온 3중 레이어, 단정한 겨울 오피스", "outer": "헤비 다운 또는 캐시미어 혼방 울 코트 (안감 탈착형)", "top": "메리노 울 니트 + 히트텍 이너", "bottom": "기모 슬랙스 (핏이 잡힌 것)"}, "casual": {"title": "숏패딩 + 후드, 가볍게 따뜻하게", "outer": "숏패딩(구스·신슐레이트) 또는 항공점퍼", "top": "기모 맨투맨 · 두꺼운 후드티", "bottom": "기모 조거팬츠 · 기모 데님"}, "outdoor": {"title": "방풍 아우터 + 기능성 이너", "outer": "방풍 다운 자켓 · 하드쉘", "top": "플리스 + 메리노 베이스레이어", "bottom": "기모 기능성 타이즈 + 등산 팬츠"}}, "b2": {"office": {"title": "울 코트 한 장이면 되는 초겨울", "outer": "울 코트 · 재킷 위 다운 베스트", "top": "셔츠 + 얇은 니트, 또는 니트 단독", "bottom": "슬랙스 (울 혼방이면 더 따뜻)"}, "casual": {"title": "경량 패딩 + 맨투맨, 매일 입기 좋은 조합", "outer": "경량 패딩 · 보아 플리스 자켓", "top": "맨투맨 · 두꺼운 셔츠", "bottom": "생지 데님 · 면 슬랙스"}, "outdoor": {"title": "플리스 + 바람막이, 가벼운 러닝", "outer": "윈드브레이커 (플리스 위)", "top": "플리스 · 기능성 긴팔", "bottom": "트레이닝 팬츠 (기모 선택)"}}, "b3": {"office": {"title": "트렌치코트로 정리하는 간절기", "outer": "트렌치코트 · 더플코트 · 울 재킷", "top": "셔츠 + 얇은 니트, 또는 니트 단독", "bottom": "슬랙스 · 치노"}, "casual": {"title": "야상·가디건 한 겹으로 버티는 날", "outer": "야상 · MA-1 · 두꺼운 가디건", "top": "후드티 · 맨투맨 · 얇은 목폴라", "bottom": "데님 · 코듀로이 팬츠"}, "outdoor": {"title": "바람막이 + 맨투맨, 걷기 좋은 날", "outer": "얇은 바람막이 · 경량 집업", "top": "맨투맨 · 기능성 긴팔", "bottom": "조거 · 기능성 팬츠"}}, "b4": {"office": {"title": "블레이저 한 겹, 출근복의 기본", "outer": "울 블레이저 · 두꺼운 가디건", "top": "옥스퍼드 셔츠 · 얇은 니트", "bottom": "슬랙스 · 치노 · 울 혼방"}, "casual": {"title": "데님 재킷 + 맨투맨, 가장 무난한 날", "outer": "데님 재킷 · 바시티 · 후드 집업", "top": "맨투맨 · 긴팔 티 · 스트라이프 셔츠", "bottom": "데님 · 와이드 팬츠"}, "outdoor": {"title": "반팔 + 바람막이, 뛰기 좋은 온도", "outer": "경량 바람막이 (뛸 땐 허리에)", "top": "반팔 기능성 티", "bottom": "반바지 · 7부 타이즈"}}, "b5": {"office": {"title": "셔츠와 얇은 재킷, 가벼운 오피스룩", "outer": "얇은 블레이저 · 니트 베스트 · 가디건", "top": "셔츠 · 긴팔 블라우스", "bottom": "슬랙스 · 린넨 혼방"}, "casual": {"title": "셔츠 한 장으로 정리되는 날", "outer": "얇은 가디건 · 셔츠(겉옷처럼)", "top": "긴팔 티 · 옥스퍼드 셔츠", "bottom": "데님 · 와이드 슬랙스"}, "outdoor": {"title": "반팔 + 얇은 아우터, 야외 활동", "outer": "얇은 바람막이 · 집업 후디", "top": "반팔 기능성 티", "bottom": "반바지 · 조거"}}, "b6": {"office": {"title": "셔츠 단독, 가장 편한 오피스", "outer": "얇은 가디건 (냉방 대비)", "top": "반팔·긴팔 셔츠 · 얇은 니트", "bottom": "슬랙스 · 린넨 팬츠"}, "casual": {"title": "반팔 + 얇은 셔츠, 가벼운 데일리", "outer": "린넨 셔츠 · 얇은 후드", "top": "반팔 티", "bottom": "데님 · 린넨 반바지"}, "outdoor": {"title": "반팔·반바지, 야외 활동 기본", "outer": "얇은 바람막이 (햇빛·바람)", "top": "반팔 기능성 티", "bottom": "반바지 · 기능성 타이즈"}}, "b7": {"office": {"title": "냉감 셔츠로 단정하게", "outer": "얇은 가디건 · 린넨 재킷 (실내용)", "top": "반팔 셔츠 · 냉감 이너", "bottom": "슬랙스 · 린넨 팬츠"}, "casual": {"title": "반팔 + 반바지, 가벼운 여름", "outer": "얇은 셔츠 (겉옷 대신)", "top": "반팔 티 · 민소매", "bottom": "반바지 · 얇은 데님"}, "outdoor": {"title": "메시 소재로 땀 배출", "outer": "얇은 바람막이 (저녁 대비)", "top": "메시 기능성 반팔", "bottom": "기능성 반바지"}}, "b8": {"office": {"title": "아이스 셔츠 + 린넨, 더위 속 오피스", "outer": "얇은 가디건 (냉방 대비)", "top": "아이스 셔츠 · 냉감 반팔", "bottom": "린넨 팬츠 · 얇은 슬랙스"}, "casual": {"title": "민소매·반팔로 최소한만", "outer": "없음 (얇은 셔츠로 대체)", "top": "민소매 · 메시 반팔", "bottom": "린넨 반바지 · 얇은 면 반바지"}, "outdoor": {"title": "한낮 야외는 피하고 이른 아침에", "outer": "없음", "top": "냉감 민소매 · 메시 반팔", "bottom": "기능성 반바지"}}};
     const STYLE_LABEL = { all: '전체', office: '출근·오피스', casual: '캐주얼·데일리', outdoor: '운동·야외' };
     const isNarrow = function () { return window.matchMedia('(max-width: 1023px)').matches; };
@@ -1936,7 +2302,7 @@
           : '빌드 시점 ' + (WX_BUILD.updated || '') + ' 기준';
       });
   </script>
-<nav class="ia-tabbar" aria-label="빠른 이동"><a class="ia-tab" href="index.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"></rect><path d="M8.5 7V5.6A1.6 1.6 0 0 1 10.1 4h3.8a1.6 1.6 0 0 1 1.6 1.6V7"></path><path d="M3 12.5h18"></path></svg></span><span class="ia-tab-label">채용</span></a><a class="ia-tab" href="study.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2 2 0 0 1 6 4h5v16H6a2 2 0 0 1-2-1.5z"></path><path d="M20 5.5A2 2 0 0 0 18 4h-5v16h5a2 2 0 0 0 2-1.5z"></path></svg></span><span class="ia-tab-label">학습</span></a><a class="ia-tab" href="today.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="M7.5 15.5l3.5-4 3 2.4L19 8"></path></svg></span><span class="ia-tab-label">브리핑</span></a><button type="button" class="ia-tab" id="iaGameBtn" aria-haspopup="dialog" aria-controls="iaSheet" aria-expanded="false" data-sheet-target="iaSheetGroupGame"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="10" rx="4"></rect><path d="M8 11v2.6M6.7 12.3h2.6"></path><circle cx="16" cy="11.6" r="0.9" fill="currentColor" stroke="none"></circle><circle cx="17.8" cy="13.4" r="0.9" fill="currentColor" stroke="none"></circle></svg></span><span class="ia-tab-label">게임</span></button><button type="button" class="ia-tab is-active" id="iaAllBtn" aria-expanded="false" aria-controls="iaSheet"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"></rect></svg></span><span class="ia-tab-label">전체</span></button></nav><div class="ia-sheet-backdrop" id="iaSheetBackdrop" hidden></div><section class="ia-sheet" id="iaSheet" role="dialog" aria-modal="true" aria-labelledby="iaSheetTitle" hidden><div class="ia-sheet-head"><h2 class="ia-sheet-title" id="iaSheetTitle">전체 메뉴</h2><button type="button" class="ia-sheet-close" id="iaSheetClose" aria-label="전체 메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="ia-sheet-body"><p class="ia-sheet-group">보안·채용</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="index.html"><span>채용공고</span><span class="ia-sheet-file">index.html</span></a><a class="ia-sheet-link" href="study.html"><span>시험 공부</span><span class="ia-sheet-file">study.html</span></a></div><p class="ia-sheet-group">브리핑·유틸</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="today.html"><span>오늘</span><span class="ia-sheet-file">today.html</span></a><a class="ia-sheet-link" href="market.html"><span>증시 이슈</span><span class="ia-sheet-file">market.html</span></a><a class="ia-sheet-link" href="ai.html"><span>AI 트렌드</span><span class="ia-sheet-file">ai.html</span></a><a class="ia-sheet-link" href="cve.html"><span>CVE 리포트</span><span class="ia-sheet-file">cve.html</span></a><a class="ia-sheet-link" href="incidents.html"><span>보안사고 아카이브</span><span class="ia-sheet-file">incidents.html</span></a><a class="ia-sheet-link" href="tools.html"><span>실무 유틸</span><span class="ia-sheet-file">tools.html</span></a><a class="ia-sheet-link" href="security-reference.html"><span>점검 백과사전</span><span class="ia-sheet-file">security-reference.html</span></a><a class="ia-sheet-link" href="radar.html"><span>피싱 레이더</span><span class="ia-sheet-file">radar.html</span></a></div><p class="ia-sheet-group">데일리·생활</p><div class="ia-sheet-links"><a class="ia-sheet-link is-current" href="outfit.html" aria-current="page"><span>옷차림</span><span class="ia-sheet-file">outfit.html</span></a><a class="ia-sheet-link" href="pick.html"><span>오늘 뭐 먹지</span><span class="ia-sheet-file">pick.html</span></a><a class="ia-sheet-link" href="grocery.html"><span>장보기 타이밍</span><span class="ia-sheet-file">grocery.html</span></a><a class="ia-sheet-link" href="basket.html"><span>장바구니 리그</span><span class="ia-sheet-file">basket.html</span></a><a class="ia-sheet-link" href="paymeter.html"><span>월급 미터</span><span class="ia-sheet-file">paymeter.html</span></a><a class="ia-sheet-link" href="movein.html"><span>입주 점검</span><span class="ia-sheet-file">movein.html</span></a><a class="ia-sheet-link" href="nearby.html"><span>지금 갈 곳</span><span class="ia-sheet-file">nearby.html</span></a><a class="ia-sheet-link" href="cards.html"><span>오늘의 카드</span><span class="ia-sheet-file">cards.html</span></a><a class="ia-sheet-link" href="wash.html"><span>세탁 라벨 읽기</span><span class="ia-sheet-file">wash.html</span></a><a class="ia-sheet-link" href="recycle.html"><span>분리배출 읽기</span><span class="ia-sheet-file">recycle.html</span></a><a class="ia-sheet-link" href="food.html"><span>식품 라벨 읽기</span><span class="ia-sheet-file">food.html</span></a></div><p class="ia-sheet-group" id="iaSheetGroupGame" tabindex="-1">게임</p><p class="ia-sheet-sub">챌린지</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="wargame.html"><span>워게임</span><span class="ia-sheet-file">wargame.html</span></a><a class="ia-sheet-link" href="clue.html"><span>3단서 추리</span><span class="ia-sheet-file">clue.html</span></a><a class="ia-sheet-link" href="mystery90.html"><span>90초 추리</span><span class="ia-sheet-file">mystery90.html</span></a><a class="ia-sheet-link" href="mission.html"><span>퇴근길 미션</span><span class="ia-sheet-file">mission.html</span></a><a class="ia-sheet-link" href="chart.html"><span>차트 추리실</span><span class="ia-sheet-file">chart.html</span></a><a class="ia-sheet-link" href="subway.html"><span>지하철역 맞히기</span><span class="ia-sheet-file">subway.html</span></a></div><p class="ia-sheet-sub">미니게임</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="arcade.html"><span>아케이드</span><span class="ia-sheet-file">arcade.html</span></a><a class="ia-sheet-link" href="ops.html"><span>60초 관제실</span><span class="ia-sheet-file">ops.html</span></a><a class="ia-sheet-link" href="seat.html"><span>막차 자리 배치</span><span class="ia-sheet-file">seat.html</span></a><a class="ia-sheet-link" href="load.html"><span>한 번 더 싣기</span><span class="ia-sheet-file">load.html</span></a><a class="ia-sheet-link" href="hangul.html"><span>한글 한 칸</span><span class="ia-sheet-file">hangul.html</span></a></div></div></section><script id="ia-shell-script">
+<nav class="ia-tabbar" aria-label="빠른 이동"><a class="ia-tab" href="index.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"></rect><path d="M8.5 7V5.6A1.6 1.6 0 0 1 10.1 4h3.8a1.6 1.6 0 0 1 1.6 1.6V7"></path><path d="M3 12.5h18"></path></svg></span><span class="ia-tab-label">채용</span></a><a class="ia-tab" href="study.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2 2 0 0 1 6 4h5v16H6a2 2 0 0 1-2-1.5z"></path><path d="M20 5.5A2 2 0 0 0 18 4h-5v16h5a2 2 0 0 0 2-1.5z"></path></svg></span><span class="ia-tab-label">학습</span></a><a class="ia-tab" href="today.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="M7.5 15.5l3.5-4 3 2.4L19 8"></path></svg></span><span class="ia-tab-label">브리핑</span></a><button type="button" class="ia-tab" id="iaGameBtn" aria-haspopup="dialog" aria-controls="iaSheet" aria-expanded="false" data-sheet-target="iaSheetGroupGame"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="10" rx="4"></rect><path d="M8 11v2.6M6.7 12.3h2.6"></path><circle cx="16" cy="11.6" r="0.9" fill="currentColor" stroke="none"></circle><circle cx="17.8" cy="13.4" r="0.9" fill="currentColor" stroke="none"></circle></svg></span><span class="ia-tab-label">게임</span></button><button type="button" class="ia-tab is-active" id="iaAllBtn" aria-expanded="false" aria-controls="iaSheet"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"></rect></svg></span><span class="ia-tab-label">전체</span></button></nav><div class="ia-sheet-backdrop" id="iaSheetBackdrop" hidden></div><section class="ia-sheet" id="iaSheet" role="dialog" aria-modal="true" aria-labelledby="iaSheetTitle" hidden><div class="ia-sheet-head"><h2 class="ia-sheet-title" id="iaSheetTitle">전체 메뉴</h2><button type="button" class="ia-sheet-close" id="iaSheetClose" aria-label="전체 메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="ia-sheet-body"><button type="button" class="ia-lp-sheet-open" id="iaLpOpenSheet" aria-haspopup="dialog" aria-controls="iaLpSheet"><span class="ia-lp-sheet-label">내 기록</span><span class="ia-lp-sheet-sub">백업 · 복원 · 초기화</span></button><p class="ia-sheet-group">보안·채용</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="index.html"><span>채용공고</span><span class="ia-sheet-file">index.html</span></a><a class="ia-sheet-link" href="study.html"><span>시험 공부</span><span class="ia-sheet-file">study.html</span></a></div><p class="ia-sheet-group">브리핑·유틸</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="today.html"><span>오늘</span><span class="ia-sheet-file">today.html</span></a><a class="ia-sheet-link" href="market.html"><span>증시 이슈</span><span class="ia-sheet-file">market.html</span></a><a class="ia-sheet-link" href="ai.html"><span>AI 트렌드</span><span class="ia-sheet-file">ai.html</span></a><a class="ia-sheet-link" href="cve.html"><span>CVE 리포트</span><span class="ia-sheet-file">cve.html</span></a><a class="ia-sheet-link" href="incidents.html"><span>보안사고 아카이브</span><span class="ia-sheet-file">incidents.html</span></a><a class="ia-sheet-link" href="tools.html"><span>실무 유틸</span><span class="ia-sheet-file">tools.html</span></a><a class="ia-sheet-link" href="security-reference.html"><span>점검 백과사전</span><span class="ia-sheet-file">security-reference.html</span></a><a class="ia-sheet-link" href="radar.html"><span>피싱 레이더</span><span class="ia-sheet-file">radar.html</span></a></div><p class="ia-sheet-group">데일리·생활</p><div class="ia-sheet-links"><a class="ia-sheet-link is-current" href="outfit.html" aria-current="page"><span>옷차림</span><span class="ia-sheet-file">outfit.html</span></a><a class="ia-sheet-link" href="pick.html"><span>오늘 뭐 먹지</span><span class="ia-sheet-file">pick.html</span></a><a class="ia-sheet-link" href="grocery.html"><span>장보기 타이밍</span><span class="ia-sheet-file">grocery.html</span></a><a class="ia-sheet-link" href="basket.html"><span>장바구니 리그</span><span class="ia-sheet-file">basket.html</span></a><a class="ia-sheet-link" href="paymeter.html"><span>월급 미터</span><span class="ia-sheet-file">paymeter.html</span></a><a class="ia-sheet-link" href="movein.html"><span>입주 점검</span><span class="ia-sheet-file">movein.html</span></a><a class="ia-sheet-link" href="nearby.html"><span>지금 갈 곳</span><span class="ia-sheet-file">nearby.html</span></a><a class="ia-sheet-link" href="cards.html"><span>오늘의 카드</span><span class="ia-sheet-file">cards.html</span></a><a class="ia-sheet-link" href="wash.html"><span>세탁 라벨 읽기</span><span class="ia-sheet-file">wash.html</span></a><a class="ia-sheet-link" href="recycle.html"><span>분리배출 읽기</span><span class="ia-sheet-file">recycle.html</span></a><a class="ia-sheet-link" href="food.html"><span>식품 라벨 읽기</span><span class="ia-sheet-file">food.html</span></a></div><p class="ia-sheet-group" id="iaSheetGroupGame" tabindex="-1">게임</p><p class="ia-sheet-sub">챌린지</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="wargame.html"><span>워게임</span><span class="ia-sheet-file">wargame.html</span></a><a class="ia-sheet-link" href="clue.html"><span>3단서 추리</span><span class="ia-sheet-file">clue.html</span></a><a class="ia-sheet-link" href="mystery90.html"><span>90초 추리</span><span class="ia-sheet-file">mystery90.html</span></a><a class="ia-sheet-link" href="mission.html"><span>퇴근길 미션</span><span class="ia-sheet-file">mission.html</span></a><a class="ia-sheet-link" href="chart.html"><span>차트 추리실</span><span class="ia-sheet-file">chart.html</span></a><a class="ia-sheet-link" href="subway.html"><span>지하철역 맞히기</span><span class="ia-sheet-file">subway.html</span></a></div><p class="ia-sheet-sub">미니게임</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="arcade.html"><span>아케이드</span><span class="ia-sheet-file">arcade.html</span></a><a class="ia-sheet-link" href="ops.html"><span>60초 관제실</span><span class="ia-sheet-file">ops.html</span></a><a class="ia-sheet-link" href="seat.html"><span>막차 자리 배치</span><span class="ia-sheet-file">seat.html</span></a><a class="ia-sheet-link" href="load.html"><span>한 번 더 싣기</span><span class="ia-sheet-file">load.html</span></a><a class="ia-sheet-link" href="hangul.html"><span>한글 한 칸</span><span class="ia-sheet-file">hangul.html</span></a></div></div></section><script id="ia-shell-script">
 (function () {
   'use strict';
 
@@ -2139,6 +2505,880 @@
       closeAllGroups(null);
       if (sheet && !sheet.hidden) closeSheet();
     }
+  });
+})();
+</script>
+<div class="ia-lp-backdrop" id="iaLpBackdrop" hidden><section class="ia-lp" id="iaLpSheet" role="dialog" aria-modal="true" aria-labelledby="iaLpTitle" hidden><div class="ia-lp-head"><div class="ia-lp-titles"><h2 class="ia-lp-title" id="iaLpTitle">내 기록</h2><p class="ia-lp-sub">이 브라우저에만 저장된 기록을 모아 보고, 옮기고, 지웁니다.</p></div><button type="button" class="ia-lp-close" id="iaLpClose" aria-label="내 기록 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="ia-lp-body"><section class="ia-lp-sec"><div class="ia-lp-sec-head"><h3 class="ia-lp-sec-title">현황</h3><button type="button" class="ia-lp-mini" id="iaLpDetailToggle" aria-expanded="false" aria-controls="iaLpRows">항목별 보기</button></div><div class="ia-lp-total"><span class="ia-lp-total-value" id="iaLpTotal">0</span><span class="ia-lp-total-unit">개 기록</span></div><ul class="ia-lp-cats" id="iaLpCats"></ul><ul class="ia-lp-rows" id="iaLpRows" hidden></ul><p class="ia-lp-empty" id="iaLpEmpty" hidden>아직 이 브라우저에 저장된 기록이 없습니다. 관심 공고를 담거나 게임을 한 판 하면 여기에 쌓입니다.</p></section><section class="ia-lp-sec"><h3 class="ia-lp-sec-title">백업</h3><p class="ia-lp-note">파일로 저장하거나 코드로 복사해 두면 브라우저 기록을 지워도 되살릴 수 있습니다. 휴대폰과 PC 사이는 코드를 메신저로 보내 옮깁니다.</p><div class="ia-lp-btns"><button type="button" class="ia-lp-btn is-primary" id="iaLpDownload">JSON 파일 저장</button><button type="button" class="ia-lp-btn" id="iaLpCopy">백업 코드 복사</button></div><p class="ia-lp-status" id="iaLpBackupStatus" role="status" aria-live="polite"></p><textarea class="ia-lp-code" id="iaLpCodeOut" rows="2" readonly hidden aria-label="백업 코드"></textarea></section><section class="ia-lp-sec"><h3 class="ia-lp-sec-title">복원</h3><p class="ia-lp-note">백업 파일을 고르거나 백업 코드를 붙여 넣고 미리보기로 확인한 뒤 적용합니다.</p><label class="ia-lp-file" for="iaLpFile"><input type="file" id="iaLpFile" accept="application/json,.json,text/plain"><span id="iaLpFileName">파일 선택</span></label><textarea class="ia-lp-code" id="iaLpCodeIn" rows="3" placeholder="백업 코드 붙여넣기" aria-label="복원할 백업 코드"></textarea><div class="ia-lp-btns"><button type="button" class="ia-lp-btn" id="iaLpPreview">미리보기</button><button type="button" class="ia-lp-btn is-primary" id="iaLpApply" disabled>복원 적용</button></div><p class="ia-lp-status" id="iaLpRestoreStatus" role="status" aria-live="polite"></p><div class="ia-lp-preview" id="iaLpPreviewBox" hidden><p class="ia-lp-preview-title" id="iaLpPreviewTitle"></p><ul class="ia-lp-rows" id="iaLpPreviewRows"></ul><div class="ia-lp-modes" role="radiogroup" aria-label="복원 방식"><label class="ia-lp-mode"><input type="radio" name="iaLpMode" value="merge" checked><span>병합 — 기존 기록에 더하기</span></label><label class="ia-lp-mode"><input type="radio" name="iaLpMode" value="replace"><span>덮어쓰기 — 백업 내용으로 교체</span></label></div></div><button type="button" class="ia-lp-btn is-quiet" id="iaLpReload" hidden>새로고침</button></section><section class="ia-lp-sec is-danger"><h3 class="ia-lp-sec-title">초기화</h3><p class="ia-lp-note">되돌릴 수 없습니다. 지우기 전에 백업을 받아 두세요.</p><ul class="ia-lp-reset" id="iaLpResetList"></ul><div class="ia-lp-btns"><button type="button" class="ia-lp-btn is-danger" id="iaLpResetSelected">선택 초기화</button><button type="button" class="ia-lp-btn is-danger-ghost" id="iaLpResetAll">전체 초기화</button></div><p class="ia-lp-status" id="iaLpResetStatus" role="status" aria-live="polite"></p></section><p class="ia-lp-foot">기록은 이 브라우저(localStorage)에만 있고 서버로 보내지 않습니다. 비밀번호·결제 정보·API 키는 저장하지 않습니다. 입주 점검 메모처럼 직접 입력한 내용도 백업에 담기니 백업 파일과 코드는 공유하지 마세요.</p></div></section></div><script id="ia-local-profile-script">
+(function () {
+  'use strict';
+
+  var APP = 'infosec-archive';
+  var KIND = 'local-profile';
+  var FORMAT = 1;
+  var MAX_BYTES = 1048576;
+  var MAX_VALUE_BYTES = 204800;
+  var MAX_DEPTH = 40;
+  var BLOCKED = ['__proto__', 'constructor', 'prototype'];
+  var PREFIX_GZIP = 'IABZ1:';
+  var PREFIX_PLAIN = 'IAB1:';
+  var CATEGORIES = [{id: "jobs", label: "채용"}, {id: "study", label: "학습"}, {id: "games", label: "게임"}, {id: "life", label: "생활"}, {id: "settings", label: "설정·안내"}];
+  var REGISTRY = [
+    {key: "secjobs-watchlist-v1", cat: "jobs", label: "관심 공고", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "secjobs-saved-searches-v1", cat: "jobs", label: "저장 검색", kind: "json", summary: true, count: function (v) { return a(v); }},
+    {key: "study_user_answers_v4", cat: "study", label: "푼 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "study_bookmarks_v1", cat: "study", label: "북마크한 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "study_review_queue_v1", cat: "study", label: "복습 대기", kind: "json", summary: true, count: function (v) { return n(v && v.items); }},
+    {key: "cve_saved_v1", cat: "study", label: "저장한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "cve_read_v1", cat: "study", label: "확인한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "ai_saved_v1", cat: "study", label: "저장한 AI 소식", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "ai_read_v1", cat: "study", label: "읽은 AI 소식", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "secjobs-wargame-v1", cat: "games", label: "워게임 풀이", kind: "json", summary: true, count: function (v) { return c(v, function (r) { return !!r && (r.attempts > 0 || r.solved); }); }},
+    {key: "secjobs-clue-v1", cat: "games", label: "3단서 추리", kind: "json", summary: true, count: function (v) { return c(v, function (r) { return !!r && (r.attempts > 0 || r.solved || r.gaveUp); }); }},
+    {key: "secjobs-mission-v1", cat: "games", label: "퇴근길 미션", kind: "json", summary: true, count: function (v) { return n(v && v.daily) + n(v && v.practice); }},
+    {key: "secjobs-chart-v1", cat: "games", label: "차트 추리실", kind: "json", summary: true, count: function (v) { return c(v && v.records, function (r) { return !!r && (r.clues > 0 || r.solved || r.gaveUp || r.pick >= 0); }); }},
+    {key: "secjobs-subway-v1", cat: "games", label: "지하철역 맞히기", kind: "json", summary: true, count: function (v) { return n(v && v.history); }},
+    {key: "secjobs-mystery90-v1", cat: "games", label: "90초 생활 추리", kind: "json", summary: true, count: function (v) { return n(v && v.history); }},
+    {key: "seat_puzzle_stats_v1", cat: "games", label: "막차 자리 배치", kind: "json", summary: true, count: function (v) { return n(v && v.days); }},
+    {key: "ops_room_stats_v1", cat: "games", label: "60초 관제실", kind: "json", summary: true, count: function (v) { return n(v && v.days); }},
+    {key: "load_cart_stats_v1", cat: "games", label: "한 번 더 싣기", kind: "json", summary: true, count: function (v) { return n(v && v.days); }},
+    {key: "hangul_ladder_stats_v1", cat: "games", label: "한글 한 칸", kind: "json", summary: true, count: function (v) { return n(v && v.daily && v.daily.days) + n(v && v.practice && v.practice.puzzles); }},
+    {key: "arcade_ranking_v1", cat: "games", label: "아케이드 랭킹", kind: "json", summary: true, count: function (v) { return rows(v); }},
+    {key: "arcade_last_nick", cat: "games", label: "아케이드 닉네임", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "secjobs-pick-v1", cat: "life", label: "뽑은 메뉴", kind: "json", summary: true, count: function (v) { return a(v && v.fav) + a(v && v.recent); }},
+    {key: "secjobs-grocery-saved-v1", cat: "life", label: "관심 품목", kind: "json", summary: true, count: function (v) { return a(v); }},
+    {key: "secjobs-basket-v1", cat: "life", label: "장바구니 리그", kind: "json", summary: true, count: function (v) { return n(v && v.history); }},
+    {key: "secjobs-movein-v1", cat: "life", label: "입주 점검", kind: "json", summary: true, count: function (v) { return n(v && v.states); }},
+    {key: "secjobs-nearby-fav-v1", cat: "life", label: "찜한 곳", kind: "json", summary: true, count: function (v) { return a(v); }},
+    {key: "secjobs-paymeter-v1", cat: "life", label: "급여·근무 설정", kind: "json", summary: true, count: function (v) { return b(v); }},
+    {key: "daily_cards_saved_v1", cat: "life", label: "저장한 카드", kind: "json", summary: true, count: function (v) { return a(v); }},
+    {key: "daily_cards_done_v1", cat: "life", label: "오늘 실천한 카드", kind: "json", summary: true, count: function (v) { return a(v && v.ids); }},
+    {key: "secjobs-radar-v1", cat: "life", label: "피싱 레이더 풀이", kind: "json", summary: true, count: function (v) { return n(v && v.answers); }},
+    {key: "secjobs-radar-checks-v1", cat: "life", label: "의심 신호 검사", kind: "json", summary: true, count: function (v) { return a(v); }},
+    {key: "secjobs-theme", cat: "settings", label: "화면 테마", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "wargame_demo_seen_v1", cat: "settings", label: "워게임 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "clue_demo_seen_v1", cat: "settings", label: "3단서 추리 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "mission_demo_seen_v1", cat: "settings", label: "퇴근길 미션 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "chart_demo_seen_v1", cat: "settings", label: "차트 추리실 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "seat_demo_seen_v1", cat: "settings", label: "막차 자리 배치 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "ops_demo_seen_v1", cat: "settings", label: "60초 관제실 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "load_demo_seen_v1", cat: "settings", label: "한 번 더 싣기 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "mystery90_guide_seen_v1", cat: "settings", label: "90초 추리 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "hangul_guide_seen_v1", cat: "settings", label: "한글 한 칸 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "arcade_guide_seen_v1", cat: "settings", label: "아케이드 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }}
+  ];
+
+  /* ---------- 작은 도우미 ---------- */
+  function isArray(value) { return Object.prototype.toString.call(value) === '[object Array]'; }
+
+  function n(value) {
+    if (!value || typeof value !== 'object' || isArray(value)) return 0;
+    return Object.keys(value).length;
+  }
+
+  function a(value) { return isArray(value) ? value.length : 0; }
+  function b(value) { return value ? 1 : 0; }
+
+  function c(value, test) {
+    if (!value || typeof value !== 'object' || isArray(value)) return 0;
+    var keys = Object.keys(value);
+    var total = 0;
+    for (var i = 0; i < keys.length; i += 1) {
+      try { if (test(value[keys[i]])) total += 1; } catch (err) { /* 한 항목이 이상해도 나머지는 센다 */ }
+    }
+    return total;
+  }
+
+  function rows(value) {
+    var boards = value && value.boards;
+    if (!boards || typeof boards !== 'object' || isArray(boards)) return 0;
+    var keys = Object.keys(boards);
+    var total = 0;
+    for (var i = 0; i < keys.length; i += 1) total += a(boards[keys[i]]);
+    return total;
+  }
+
+  function categoryLabel(id) {
+    for (var i = 0; i < CATEGORIES.length; i += 1) {
+      if (CATEGORIES[i].id === id) return CATEGORIES[i].label;
+    }
+    return id;
+  }
+
+  function entryOf(key) {
+    for (var i = 0; i < REGISTRY.length; i += 1) {
+      if (REGISTRY[i].key === key) return REGISTRY[i];
+    }
+    return null;
+  }
+
+  function store() {
+    try { return window.localStorage; } catch (err) { return null; }
+  }
+
+  function readRaw(key) {
+    var ls = store();
+    if (!ls) return null;
+    try { return ls.getItem(key); } catch (err) { return null; }
+  }
+
+  function pad(value) { return value < 10 ? '0' + value : String(value); }
+
+  /* 브라우저 시간대와 상관없이 한국 시간(KST)으로 날짜를 만든다. */
+  function kstParts(now) {
+    var date = new Date(now || Date.now());
+    try {
+      var parts = {};
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(date).forEach(function (part) { parts[part.type] = part.value; });
+      if (parts.year && parts.month && parts.day) return parts;
+    } catch (err) { /* Intl 이 없으면 아래 UTC+9 계산으로 */ }
+    var shifted = new Date(date.getTime() + (date.getTimezoneOffset() + 540) * 60000);
+    return {
+      year: String(shifted.getFullYear()), month: pad(shifted.getMonth() + 1),
+      day: pad(shifted.getDate()), hour: pad(shifted.getHours()), minute: pad(shifted.getMinutes())
+    };
+  }
+
+  function kstDate(now) {
+    var parts = kstParts(now);
+    return parts.year + '-' + parts.month + '-' + parts.day;
+  }
+
+  function kstStamp(now) {
+    var parts = kstParts(now);
+    return kstDate(now) + ' ' + pad(Number(parts.hour)) + ':' + pad(Number(parts.minute)) + ' KST';
+  }
+
+  /* ---------- 값 읽기 ---------- */
+  function countOf(entry, raw) {
+    if (entry.kind === 'text') return raw ? 1 : 0;
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (err) { return 0; }
+    try { return entry.count(parsed) || 0; } catch (err) { return 0; }
+  }
+
+  function collect() {
+    var items = [];
+    for (var i = 0; i < REGISTRY.length; i += 1) {
+      var entry = REGISTRY[i];
+      var raw = readRaw(entry.key);
+      if (raw === null) continue;
+      items.push({ entry: entry, raw: raw, count: countOf(entry, raw) });
+    }
+    return items;
+  }
+
+  /* ---------- 화면 그리기 (textContent 만 사용) ---------- */
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function status(node, message, tone) {
+    if (!node) return;
+    node.textContent = message || '';
+    node.className = 'ia-lp-status' + (tone ? ' is-' + tone : '');
+  }
+
+  var sheet = document.getElementById('iaLpSheet');
+  var backdrop = document.getElementById('iaLpBackdrop');
+  var openBtn = document.getElementById('iaLpOpen');
+  var openSheetBtn = document.getElementById('iaLpOpenSheet');
+  var closeBtn = document.getElementById('iaLpClose');
+  if (!sheet || !backdrop) return;
+
+  var totalEl = document.getElementById('iaLpTotal');
+  var catsEl = document.getElementById('iaLpCats');
+  var rowsEl = document.getElementById('iaLpRows');
+  var emptyEl = document.getElementById('iaLpEmpty');
+  var detailToggle = document.getElementById('iaLpDetailToggle');
+  var previewBox = document.getElementById('iaLpPreviewBox');
+  var previewTitle = document.getElementById('iaLpPreviewTitle');
+  var previewRows = document.getElementById('iaLpPreviewRows');
+  var applyBtn = document.getElementById('iaLpApply');
+  var reloadBtn = document.getElementById('iaLpReload');
+  var backupStatus = document.getElementById('iaLpBackupStatus');
+  var restoreStatus = document.getElementById('iaLpRestoreStatus');
+  var resetStatus = document.getElementById('iaLpResetStatus');
+  var codeOut = document.getElementById('iaLpCodeOut');
+  var codeIn = document.getElementById('iaLpCodeIn');
+  var fileInput = document.getElementById('iaLpFile');
+  var fileName = document.getElementById('iaLpFileName');
+
+  var pending = null;   // 미리보기로 검증된 복원 내용
+  var lastFocus = null;
+
+  function hasRecords() {
+    return collect().length > 0;
+  }
+
+  function renderSummary() {
+    var items = collect();
+    var total = 0;
+    var byCat = {};
+    for (var i = 0; i < items.length; i += 1) {
+      if (!items[i].entry.summary) continue;
+      total += items[i].count;
+      byCat[items[i].entry.cat] = (byCat[items[i].entry.cat] || 0) + items[i].count;
+    }
+    if (totalEl) totalEl.textContent = String(total);
+
+    if (catsEl) {
+      catsEl.textContent = '';
+      for (var j = 0; j < CATEGORIES.length; j += 1) {
+        var cat = CATEGORIES[j];
+        if (cat.id === 'settings') continue;
+        var value = byCat[cat.id] || 0;
+        var li = el('li', 'ia-lp-cat');
+        li.appendChild(el('span', 'ia-lp-cat-label', cat.label));
+        li.appendChild(el('span', 'ia-lp-cat-value' + (value ? '' : ' is-zero'), value + '개'));
+        catsEl.appendChild(li);
+      }
+    }
+
+    if (rowsEl) {
+      rowsEl.textContent = '';
+      for (var k = 0; k < items.length; k += 1) {
+        var item = items[k];
+        var row = el('li', 'ia-lp-row');
+        row.appendChild(el('span', 'ia-lp-row-label',
+          item.entry.label + ' · ' + categoryLabel(item.entry.cat)));
+        row.appendChild(el('span', 'ia-lp-row-value' + (item.count ? '' : ' is-zero'),
+          item.entry.kind === 'text' ? (item.count ? '있음' : '없음') : item.count + '개'));
+        rowsEl.appendChild(row);
+      }
+    }
+
+    if (emptyEl) emptyEl.hidden = items.length > 0;
+    renderReset(items);
+  }
+
+  function renderReset(items) {
+    var list = document.getElementById('iaLpResetList');
+    if (!list) return;
+    list.textContent = '';
+    var counts = {};
+    for (var i = 0; i < items.length; i += 1) {
+      var cat = items[i].entry.cat;
+      counts[cat] = (counts[cat] || 0) + 1;
+    }
+    for (var j = 0; j < CATEGORIES.length; j += 1) {
+      var category = CATEGORIES[j];
+      var label = el('label', 'ia-lp-reset-item');
+      var box = document.createElement('input');
+      box.type = 'checkbox';
+      box.value = category.id;
+      box.setAttribute('data-ia-lp-reset', category.id);
+      box.checked = (counts[category.id] || 0) > 0;
+      label.appendChild(box);
+      label.appendChild(el('span', null, category.label));
+      label.appendChild(el('span', 'ia-lp-reset-count', (counts[category.id] || 0) + '키'));
+      list.appendChild(label);
+    }
+  }
+
+  /* ---------- 백업 ---------- */
+  function buildPayload() {
+    var items = collect();
+    var keys = {};
+    for (var i = 0; i < items.length; i += 1) keys[items[i].entry.key] = items[i].raw;
+    return { app: APP, kind: KIND, version: FORMAT, exported_at: kstStamp(), keys: keys };
+  }
+
+  function payloadText() {
+    return JSON.stringify(buildPayload());
+  }
+
+  function download() {
+    var text = payloadText();
+    var name = 'infosec-archive-backup-' + kstDate() + '.json';
+    try {
+      var blob = new Blob([text], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      status(backupStatus, name + ' 파일로 저장했습니다. 다운로드 폴더에서 확인해 주세요.', 'ok');
+    } catch (err) {
+      status(backupStatus, '파일을 만들지 못했습니다. 백업 코드 복사를 대신 써 주세요.', 'error');
+    }
+  }
+
+  function bytesToBase64(bytes) {
+    var chunk = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      chunk += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return window.btoa(chunk);
+  }
+
+  function base64ToBytes(text) {
+    var bin = window.atob(text.replace(/\s+/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function gzipBase64(text) {
+    if (typeof window.CompressionStream !== 'function' || typeof window.Blob !== 'function'
+        || typeof window.Response !== 'function') return Promise.resolve(null);
+    try {
+      var stream = new Blob([new TextEncoder().encode(text)]).stream()
+        .pipeThrough(new window.CompressionStream('gzip'));
+      return new window.Response(stream).arrayBuffer().then(function (buffer) {
+        var packed = new Uint8Array(buffer);
+        return packed.length < text.length ? bytesToBase64(packed) : null;
+      }).catch(function () { return null; });
+    } catch (err) {
+      return Promise.resolve(null);
+    }
+  }
+
+  function gunzipBase64(text) {
+    if (typeof window.DecompressionStream !== 'function') {
+      return Promise.reject(new Error('decompress-unsupported'));
+    }
+    var bytes = base64ToBytes(text);
+    var stream = new Blob([bytes]).stream().pipeThrough(new window.DecompressionStream('gzip'));
+    return new window.Response(stream).arrayBuffer().then(function (buffer) {
+      return new TextDecoder().decode(new Uint8Array(buffer));
+    });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return false; });
+    }
+    return Promise.resolve(false);
+  }
+
+  function showCode(text) {
+    if (!codeOut) return;
+    codeOut.hidden = false;
+    codeOut.value = text;
+    if (codeOut.focus) codeOut.focus();
+    if (codeOut.select) codeOut.select();
+  }
+
+  function copyBackupCode() {
+    var text = payloadText();
+    return gzipBase64(text).then(function (packed) {
+      var code = packed
+        ? PREFIX_GZIP + packed
+        : PREFIX_PLAIN + bytesToBase64(new TextEncoder().encode(text));
+      return copyText(code).then(function (done) {
+        if (done) {
+          if (codeOut) { codeOut.hidden = true; codeOut.value = ''; }
+          status(backupStatus, '백업 코드를 복사했습니다. 메신저로 붙여 넣어 옮기세요.', 'ok');
+        } else {
+          showCode(code);
+          status(backupStatus, '자동 복사가 막혀 코드를 아래에 표시했습니다. 길게 눌러 복사해 주세요.');
+        }
+      });
+    });
+  }
+
+  /* ---------- 복원 검증 ---------- */
+  function findBlocked(value, path, depth) {
+    if (depth > MAX_DEPTH) return (path || '') + ' 구조가 너무 깊습니다';
+    if (!value || typeof value !== 'object') return '';
+    var names;
+    try { names = Object.getOwnPropertyNames(value); } catch (err) { return ''; }
+    for (var i = 0; i < names.length; i += 1) {
+      var name = names[i];
+      var here = (path ? path + '.' : '') + name;
+      if (BLOCKED.indexOf(name) >= 0) return here;
+      var found = findBlocked(value[name], here, depth + 1);
+      if (found) return found;
+    }
+    return '';
+  }
+
+  function sanitize(value, depth) {
+    if (depth > MAX_DEPTH) throw new Error('too-deep');
+    if (isArray(value)) {
+      var list = [];
+      for (var i = 0; i < value.length; i += 1) list.push(sanitize(value[i], depth + 1));
+      return list;
+    }
+    if (value && typeof value === 'object') {
+      var clean = {};
+      var keys = Object.keys(value);
+      for (var j = 0; j < keys.length; j += 1) {
+        if (BLOCKED.indexOf(keys[j]) >= 0) continue;
+        Object.defineProperty(clean, keys[j], {
+          value: sanitize(value[keys[j]], depth + 1), enumerable: true, writable: true, configurable: true
+        });
+      }
+      return clean;
+    }
+    return value;
+  }
+
+  function validate(payload) {
+    if (!payload || typeof payload !== 'object' || isArray(payload)) {
+      return { error: '백업 파일 형식이 아닙니다.' };
+    }
+    if (payload.app !== APP || payload.kind !== KIND) {
+      return { error: '이 사이트(Infosec Archive)의 백업이 아닙니다.' };
+    }
+    if (Number(payload.version) !== FORMAT) {
+      return { error: '지원하지 않는 백업 버전입니다.' };
+    }
+    var keys = payload.keys;
+    if (!keys || typeof keys !== 'object' || isArray(keys)) {
+      return { error: '백업에 기록 목록이 없습니다.' };
+    }
+    var blocked = findBlocked(payload, '', 0);
+    if (blocked) {
+      return { error: '안전하지 않은 키가 있어 복원하지 않았습니다: ' + blocked };
+    }
+
+    var entries = [];
+    var skipped = 0;
+    var total = 0;
+    var names = Object.keys(keys);
+    for (var i = 0; i < names.length; i += 1) {
+      var key = names[i];
+      var entry = entryOf(key);
+      var raw = keys[key];
+      if (!entry || typeof raw !== 'string' || raw.length > MAX_VALUE_BYTES) { skipped += 1; continue; }
+      var parsed = null;
+      if (entry.kind === 'json') {
+        try { parsed = JSON.parse(raw); } catch (err) { skipped += 1; continue; }
+        var inner = findBlocked(parsed, key, 0);
+        if (inner) return { error: '안전하지 않은 키가 있어 복원하지 않았습니다: ' + inner };
+      }
+      var count = 0;
+      try {
+        count = entry.kind === 'text' ? (raw ? 1 : 0) : (entry.count(parsed) || 0);
+      } catch (err) { count = 0; }
+      entries.push({ entry: entry, raw: raw, parsed: parsed, count: count });
+      if (entry.summary) total += count;
+    }
+    if (!entries.length) {
+      return { error: skipped ? '복원할 수 있는 기록이 없습니다. 이 사이트의 백업인지 확인해 주세요.' : '백업에 담긴 기록이 없습니다.' };
+    }
+    return { entries: entries, skipped: skipped, total: total };
+  }
+
+  function parseInput(text) {
+    var value = String(text || '').trim();
+    if (!value) return Promise.resolve({ error: '복원할 파일이나 코드를 먼저 넣어 주세요.' });
+    if (value.length > MAX_BYTES) return Promise.resolve({ error: '복원 내용이 너무 큽니다(1MB 초과).' });
+    var body;
+    if (value.charAt(0) === '{') {
+      body = Promise.resolve(value);
+    } else if (value.indexOf(PREFIX_GZIP) === 0) {
+      body = gunzipBase64(value.slice(PREFIX_GZIP.length)).then(null, function () { return null; });
+    } else if (value.indexOf(PREFIX_PLAIN) === 0) {
+      try {
+        body = Promise.resolve(new TextDecoder().decode(base64ToBytes(value.slice(PREFIX_PLAIN.length))));
+      } catch (err) {
+        body = Promise.resolve(null);
+      }
+    } else {
+      try {
+        body = Promise.resolve(new TextDecoder().decode(base64ToBytes(value)));
+      } catch (err) {
+        body = Promise.resolve(null);
+      }
+    }
+    return body.then(function (json) {
+      if (json === null) return { error: '백업 코드를 읽지 못했습니다. 코드가 잘리지 않았는지 확인해 주세요.' };
+      if (json.length > MAX_BYTES) return { error: '복원 내용이 너무 큽니다(1MB 초과).' };
+      var payload;
+      try { payload = JSON.parse(json); } catch (err) {
+        return { error: 'JSON 형식이 올바르지 않습니다. 백업 파일이나 코드를 다시 확인해 주세요.' };
+      }
+      return validate(payload);
+    });
+  }
+
+  function renderPreview(result) {
+    pending = result;
+    if (!previewBox || !previewRows || !previewTitle) return;
+    previewRows.textContent = '';
+    var preview = result.entries.slice(0, 12);
+    for (var i = 0; i < preview.length; i += 1) {
+      var row = el('li', 'ia-lp-row');
+      row.appendChild(el('span', 'ia-lp-row-label', preview[i].entry.label));
+      row.appendChild(el('span', 'ia-lp-row-value' + (preview[i].count ? '' : ' is-zero'),
+        preview[i].entry.kind === 'text' ? (preview[i].count ? '있음' : '없음') : preview[i].count + '개'));
+      previewRows.appendChild(row);
+    }
+    if (result.entries.length > preview.length) {
+      previewRows.appendChild(el('li', 'ia-lp-row',
+        '외 ' + (result.entries.length - preview.length) + '개 항목'));
+    }
+    var head = result.entries.length + '개 항목 · ' + result.total + '개 기록을 복원합니다.';
+    if (result.skipped) head += ' (이 사이트 기록이 아닌 ' + result.skipped + '개는 제외)';
+    previewTitle.textContent = head;
+    previewBox.hidden = false;
+    if (applyBtn) applyBtn.disabled = false;
+  }
+
+  function clearPreview() {
+    pending = null;
+    if (previewBox) previewBox.hidden = true;
+    if (previewRows) previewRows.textContent = '';
+    if (applyBtn) applyBtn.disabled = true;
+  }
+
+  function setOwn(target, key, value) {
+    Object.defineProperty(target, key, { value: value, enumerable: true, writable: true, configurable: true });
+  }
+
+  function mergeValue(old, incoming) {
+    if (isArray(old) && isArray(incoming)) {
+      var seen = {};
+      var out = [];
+      var push = function (item) {
+        var sig;
+        try { sig = JSON.stringify(item); } catch (err) { sig = String(item); }
+        if (Object.prototype.hasOwnProperty.call(seen, sig)) return;
+        setOwn(seen, sig, 1);
+        out.push(item);
+      };
+      old.forEach(push);
+      incoming.forEach(push);
+      return out.slice(0, 500);
+    }
+    if (old && incoming && typeof old === 'object' && typeof incoming === 'object'
+        && !isArray(old) && !isArray(incoming)) {
+      var merged = {};
+      var oldKeys = Object.keys(old);
+      for (var i = 0; i < oldKeys.length; i += 1) {
+        if (BLOCKED.indexOf(oldKeys[i]) >= 0) continue;
+        setOwn(merged, oldKeys[i], old[oldKeys[i]]);
+      }
+      var newKeys = Object.keys(incoming);
+      for (var j = 0; j < newKeys.length; j += 1) {
+        if (BLOCKED.indexOf(newKeys[j]) >= 0) continue;
+        setOwn(merged, newKeys[j], incoming[newKeys[j]]);
+      }
+      return merged;
+    }
+    return incoming;
+  }
+
+  function applyRestore() {
+    if (!pending) {
+      status(restoreStatus, '먼저 미리보기로 복원할 내용을 확인해 주세요.', 'error');
+      return;
+    }
+    var ls = store();
+    if (!ls) {
+      status(restoreStatus, '이 브라우저에서는 기록 저장소를 쓸 수 없습니다.', 'error');
+      return;
+    }
+    var mode = document.querySelector('input[name="iaLpMode"]:checked');
+    var merge = !mode || mode.value !== 'replace';
+    var written = 0;
+    var failed = 0;
+
+    for (var i = 0; i < pending.entries.length; i += 1) {
+      var item = pending.entries[i];
+      var raw = item.raw;
+      if (item.entry.kind === 'json') {
+        var clean;
+        try {
+          clean = merge ? mergeValue(JSON.parse(readRaw(item.entry.key) || 'null'), item.parsed) : item.parsed;
+          raw = JSON.stringify(sanitize(clean, 0));
+        } catch (err) {
+          failed += 1;
+          continue;
+        }
+      }
+      try {
+        ls.setItem(item.entry.key, raw);
+        written += 1;
+      } catch (err) {
+        failed += 1;
+      }
+    }
+
+    renderSummary();
+    clearPreview();
+    if (codeIn) codeIn.value = '';
+    if (fileInput) fileInput.value = '';
+    if (fileName) fileName.textContent = '파일 선택';
+    if (reloadBtn) reloadBtn.hidden = false;
+    if (!written) {
+      status(restoreStatus, '복원하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', 'error');
+      return;
+    }
+    var message = written + '개 항목을 ' + (merge ? '병합' : '덮어쓰기') + '로 복원했습니다. 새로고침하면 화면에 반영됩니다.';
+    if (failed) message += ' (' + failed + '개는 형식이 맞지 않아 건너뜀)';
+    status(restoreStatus, message, 'ok');
+  }
+
+  /* ---------- 초기화 ---------- */
+  var armTimers = {};
+
+  function armReset(button, action) {
+    if (!button) return;
+    if (button.getAttribute('data-armed') === '1') {
+      button.setAttribute('data-armed', '0');
+      button.classList.remove('is-armed');
+      if (armTimers[button.id]) { window.clearTimeout(armTimers[button.id]); armTimers[button.id] = null; }
+      action();
+      return;
+    }
+    button.setAttribute('data-armed', '1');
+    button.classList.add('is-armed');
+    var original = button.getAttribute('data-label') || button.textContent;
+    button.setAttribute('data-label', original);
+    button.textContent = '한 번 더 누르면 지웁니다';
+    armTimers[button.id] = window.setTimeout(function () {
+      button.setAttribute('data-armed', '0');
+      button.classList.remove('is-armed');
+      button.textContent = original;
+      armTimers[button.id] = null;
+    }, 5000);
+  }
+
+  function removeKeys(keys) {
+    var ls = store();
+    if (!ls) return 0;
+    var removed = 0;
+    for (var i = 0; i < keys.length; i += 1) {
+      try {
+        if (ls.getItem(keys[i]) !== null) {
+          ls.removeItem(keys[i]);
+          removed += 1;
+        }
+      } catch (err) { /* 저장소 접근 실패는 무시하고 다음 키로 */ }
+    }
+    return removed;
+  }
+
+  function keysOfCategory(categoryId) {
+    var keys = [];
+    for (var i = 0; i < REGISTRY.length; i += 1) {
+      if (REGISTRY[i].cat === categoryId) keys.push(REGISTRY[i].key);
+    }
+    return keys;
+  }
+
+  function afterReset(removed) {
+    renderSummary();
+    clearPreview();
+    if (reloadBtn) reloadBtn.hidden = false;
+    if (!removed) {
+      status(resetStatus, '지울 기록이 없습니다.');
+      return;
+    }
+    status(resetStatus, removed + '개 항목을 지웠습니다. 새로고침하면 화면에 반영됩니다.', 'ok');
+  }
+
+  /* ---------- 열기/닫기 ---------- */
+  var sheetWasOpen = false;
+
+  function open() {
+    if (!sheet.hidden) return;
+    lastFocus = document.activeElement;
+    if (fileInput) fileInput.value = '';
+    if (fileName) fileName.textContent = '파일 선택';
+    if (codeIn) codeIn.value = '';
+    clearPreview();
+    status(restoreStatus, '');
+    status(backupStatus, '');
+    status(resetStatus, '');
+    if (codeOut) { codeOut.hidden = true; codeOut.value = ''; }
+    if (reloadBtn) reloadBtn.hidden = true;
+    renderSummary();
+    sheet.hidden = false;
+    backdrop.hidden = false;
+    document.body.classList.add('ia-lp-locked');
+    if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+    if (openSheetBtn) openSheetBtn.setAttribute('aria-expanded', 'true');
+    var reduce = false;
+    try {
+      reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (err) { reduce = false; }
+    if (reduce) {
+      sheet.classList.add('is-open');
+      backdrop.classList.add('is-open');
+    } else {
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          sheet.classList.add('is-open');
+          backdrop.classList.add('is-open');
+        });
+      });
+    }
+    if (closeBtn) {
+      try { closeBtn.focus({ preventScroll: true }); } catch (err) { closeBtn.focus(); }
+    }
+  }
+
+  function close() {
+    if (sheet.hidden) return;
+    sheet.classList.remove('is-open');
+    backdrop.classList.remove('is-open');
+    document.body.classList.remove('ia-lp-locked');
+    if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+    if (openSheetBtn) openSheetBtn.setAttribute('aria-expanded', 'false');
+    window.setTimeout(function () {
+      if (!sheet.classList.contains('is-open')) {
+        sheet.hidden = true;
+        backdrop.hidden = true;
+      }
+    }, 180);
+    var target = lastFocus;
+    if (sheetWasOpen) {
+      var allBtn = document.getElementById('iaAllBtn');
+      target = allBtn || target;
+    }
+    sheetWasOpen = false;
+    if (target && target.focus) {
+      try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
+    }
+  }
+
+  function openFromSheet() {
+    var menu = document.getElementById('iaSheet');
+    if (menu && !menu.hidden) {
+      var closeMenu = document.getElementById('iaSheetClose');
+      sheetWasOpen = true;
+      if (closeMenu) closeMenu.click();
+    }
+    open();
+  }
+
+  if (openBtn) openBtn.addEventListener('click', open);
+  if (openSheetBtn) openSheetBtn.addEventListener('click', openFromSheet);
+  if (closeBtn) closeBtn.addEventListener('click', close);
+  if (backdrop) backdrop.addEventListener('click', function (event) {
+    if (event.target === backdrop) close();
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (sheet.hidden) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    var items = sheet.querySelectorAll('button:not([disabled]), input, textarea, [href], select');
+    if (!items.length) return;
+    var first = items[0];
+    var last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  /* ---------- 버튼 연결 ---------- */
+  var downloadBtn = document.getElementById('iaLpDownload');
+  if (downloadBtn) downloadBtn.addEventListener('click', download);
+
+  var copyBtn = document.getElementById('iaLpCopy');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      if (!hasRecords()) {
+        status(backupStatus, '아직 백업할 기록이 없습니다.');
+        return;
+      }
+      status(backupStatus, '백업 코드를 만드는 중입니다.');
+      copyBackupCode();
+    });
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener('change', function () {
+      var file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (fileName) fileName.textContent = file.name;
+      if (file.size > MAX_BYTES) {
+        status(restoreStatus, '파일이 너무 큽니다(1MB 초과).', 'error');
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        if (codeIn) codeIn.value = String(reader.result || '');
+        status(restoreStatus, '파일을 읽었습니다. 미리보기로 확인해 주세요.');
+      };
+      reader.onerror = function () { status(restoreStatus, '파일을 읽지 못했습니다.', 'error'); };
+      reader.readAsText(file);
+    });
+  }
+
+  var previewBtn = document.getElementById('iaLpPreview');
+  if (previewBtn) {
+    previewBtn.addEventListener('click', function () {
+      status(restoreStatus, '백업을 확인하는 중입니다.');
+      parseInput(codeIn ? codeIn.value : '').then(function (result) {
+        if (result.error) {
+          clearPreview();
+          status(restoreStatus, result.error, 'error');
+          return;
+        }
+        renderPreview(result);
+        status(restoreStatus, '');
+      });
+    });
+  }
+
+  if (applyBtn) applyBtn.addEventListener('click', applyRestore);
+  if (reloadBtn) reloadBtn.addEventListener('click', function () { window.location.reload(); });
+
+  if (detailToggle) {
+    detailToggle.addEventListener('click', function () {
+      var open = detailToggle.getAttribute('aria-expanded') === 'true';
+      detailToggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+      detailToggle.textContent = open ? '항목별 보기' : '접기';
+      if (rowsEl) rowsEl.hidden = open;
+    });
+  }
+
+  var resetSelected = document.getElementById('iaLpResetSelected');
+  if (resetSelected) {
+    resetSelected.addEventListener('click', function () {
+      var boxes = sheet.querySelectorAll('input[data-ia-lp-reset]');
+      var keys = [];
+      for (var i = 0; i < boxes.length; i += 1) {
+        if (boxes[i].checked) keys = keys.concat(keysOfCategory(boxes[i].value));
+      }
+      if (!keys.length) {
+        status(resetStatus, '초기화할 범위를 먼저 골라 주세요.');
+        return;
+      }
+      armReset(resetSelected, function () {
+        resetSelected.textContent = '선택 초기화';
+        afterReset(removeKeys(keys));
+      });
+    });
+  }
+
+  var resetAll = document.getElementById('iaLpResetAll');
+  if (resetAll) {
+    resetAll.addEventListener('click', function () {
+      armReset(resetAll, function () {
+        resetAll.textContent = '전체 초기화';
+        afterReset(removeKeys(REGISTRY.map(function (entry) { return entry.key; })));
+      });
+    });
+  }
+
+  /* 다른 탭에서 기록이 바뀌면 현황을 다시 그린다. */
+  window.addEventListener('storage', function () {
+    if (!sheet.hidden) renderSummary();
   });
 })();
 </script>
