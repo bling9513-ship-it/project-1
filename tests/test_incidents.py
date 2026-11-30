@@ -45,6 +45,9 @@ from datetime import datetime, timedelta, timezone
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BASE_DIR)
 
+# 테스트가 실제 EXAONE 사용량 원장(ai_usage.json)에 429·서킷을 남기지 않도록 임시 경로를 쓴다.
+os.environ.setdefault("AI_USAGE_PATH", os.path.join(BASE_DIR, "tests", ".ai_usage_test_incidents_%d.json" % os.getpid()))
+
 import build_incidents_html as bih  # noqa: E402
 import incident_crawler as ic  # noqa: E402
 
@@ -1503,4 +1506,11 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        code = main()
+    finally:
+        try:
+            os.remove(os.environ["AI_USAGE_PATH"])
+        except OSError:
+            pass
+    sys.exit(code)

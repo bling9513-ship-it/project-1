@@ -49,6 +49,7 @@ import urllib.error
 import subprocess
 from datetime import datetime, timezone, timedelta
 from net_guard import MAX_HTML_BYTES, read_limited, safe_xml_fromstring
+import ai_usage  # 호출·토큰 계측 및 일일 예산/서킷 브레이커
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_FILE = os.path.join(BASE_DIR, ".env")
@@ -123,6 +124,8 @@ CIRCL_EXTRA_LIMIT = 10  # CIRCL 피드 보강 건수
 POC_QUERY_LIMIT = 38    # GitHub PoC 조회 최대 CVE 수
 AI_BATCH = int(os.environ.get("CVE_AI_BATCH", "4"))     # EXAONE 1회 호출당 CVE 수
 AI_TIME_BUDGET = int(os.environ.get("CVE_AI_TIME_BUDGET", "1500"))
+AI_DESC_CHARS = int(os.environ.get("CVE_AI_DESC_CHARS", "650"))   # 프롬프트에 넣는 원문 설명 상한
+USAGE_SCRIPT = "cve"
 
 SEVERITY_KO = {"CRITICAL": "치명적", "HIGH": "높음", "MEDIUM": "보통", "LOW": "낮음", "UNKNOWN": "미평가"}
 
@@ -1117,7 +1120,7 @@ AI_SYSTEM_PROMPT = (
 )
 
 
-def build_ai_prompt(batch):
+def build_ai_prompt(batch, desc_chars=AI_DESC_CHARS):
     lines = []
     for i, r in enumerate(batch, 1):
         kev = "KEV 실제 악용 등재"
@@ -1141,17 +1144,14 @@ def build_ai_prompt(batch):
             + f" | {'KEV: ' + kev if r.get('is_kev') else 'KEV: 미등재'}"
             + (f" | CISA 권고: {r['kev_required_action']}" if r.get("kev_required_action") else "")
             + (f" | CWE: {', '.join(r.get('cwe') or [])}" if r.get("cwe") else "")
-            + f" | 설명: {clean(r.get('description_orig'), 900)}"
+            + f" | 설명: {clean(r.get('description_orig'), desc_chars)}"
         )
     return (
-        "다음 CVE 취약점들을 한국어로 분석해 JSON 배열로만 답하세요. 입력 개수와 같은 순서로 작성합니다.\n"
+        "다음 CVE를 한국어로 분석해 JSON 배열로만 답하세요. 입력과 같은 순서·개수로 작성합니다.\n"
         "형식: [{\"cve_id\":\"CVE-...\",\"title_ko\":\"...\",\"summary_ko\":\"...\",\"impact_ko\":\"...\",\"remediation_ko\":\"...\"}]\n"
-        "작성 규칙:\n"
-        "- title_ko: 45자 이내. '제품명 + 취약점 유형' 형태 (예: \"PAN-OS GlobalProtect 명령어 주입 취약점\"). 영문 제품명은 그대로 둡니다.\n"
-        "- summary_ko: 2~3문장, 200~330자. 무엇이 문제이고 어떤 조건에서 악용되는지.\n"
-        "- impact_ko: 공격 성공 시 영향(데이터 유출, 권한 탈취, 서비스 중단 등) 1~2문장.\n"
-        "- remediation_ko: 실무 조치 2~3개를 '① … ② …' 형태의 한 문단으로. CISA 권고가 있으면 우선 반영하고, 확인되지 않은 패치 버전은 추측하지 않습니다. 인터넷 노출 자산 우선 점검을 포함합니다.\n"
-        "- 모든 문장은 한국어. 영문 고유명사·버전·CVE ID만 영문 유지. 과장·추측 금지.\n\n"
+        "규칙: title_ko 45자 이내 '제품명+취약점 유형'(영문 제품명 유지) / summary_ko 2~3문장 200~330자(무엇이 문제이고 어떤 조건에서 악용되는지) / "
+        "impact_ko 1~2문장(유출·권한 탈취·서비스 중단) / remediation_ko '① … ② …' 한 문단(실무 조치 2~3개, CISA 권고 우선, 미확인 패치 버전 추측 금지, 인터넷 노출 자산 점검 포함). "
+        "모든 문장 한국어(고유명사·버전·CVE ID만 영문). 과장·추측 금지.\n\n"
         "입력:\n" + "\n".join(lines)
     )
 
@@ -1174,6 +1174,9 @@ def call_exaone(prompt, api_key, max_tokens=2600, timeout=180):
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.loads(read_limited(resp).decode("utf-8"))
+    tokens_in, tokens_out = ai_usage.usage_tokens(data)
+    ai_usage.note_call(USAGE_SCRIPT, tokens_in, tokens_out)
+    ai_usage.note_success(USAGE_SCRIPT)
     return data["choices"][0]["message"]["content"]
 
 
@@ -1198,24 +1201,50 @@ def src_hash(rec):
     return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:16]
 
 
-def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patient=False):
+def desc_hash(rec):
+    """설명문·제품·KEV 상태만으로 만든 해시.
+
+    NVD 가 나중에 CVSS 점수만 덧붙인 경우처럼 분석 문장에 영향이 없는 변경으로는
+    캐시를 버리지 않기 위한 비교용 키다(KEV 등재·조치 권고 변경은 다시 분석한다).
+    """
+    blob = "|".join([rec.get("description_orig", ""), product_label(rec),
+                     str(bool(rec.get("is_kev"))), rec.get("kev_required_action", "")])
+    return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:16]
+
+
+def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patient=False, caller=None):
+    caller = caller or call_exaone
     key = get_api_key()
     if not key:
         print("  [EXAONE] API 키 없음 — 한국어 폴백으로 구성")
         for r in records:
             r.update(fallback_korean(r, "nokey"))
+        ai_usage.note_fallback(USAGE_SCRIPT, len(records))
+        ai_usage.report(USAGE_SCRIPT)
         return
 
     todo = []
+    hits = 0
     for r in records:
         h = src_hash(r)
+        dh = desc_hash(r)
         cached = cache["analysis"].get(r["cve_id"])
-        if cached and cached.get("hash") == h and cached.get("title_ko"):
+        # 1) 원문·CVSS·KEV 가 모두 같으면 그대로 재사용(기존 동작)
+        # 2) 설명·제품·KEV 가 같고 CVSS 만 나중에 채워진 경우도 재사용(불필요한 재분석 방지)
+        same_source = bool(cached) and (
+            cached.get("hash") == h
+            or (cached.get("desc_hash") and cached.get("desc_hash") == dh)
+        )
+        if same_source and cached.get("title_ko"):
             r.update({k: cached[k] for k in ("title_ko", "summary_ko", "impact_ko", "remediation_ko")})
             r["analyzed_by"] = cached.get("analyzed_by", "cache")
+            hits += 1
             continue
         r["_hash"] = h
+        r["_desc_hash"] = dh
         todo.append(r)
+    if hits:
+        ai_usage.note_cache_hit(USAGE_SCRIPT, hits)
 
     if ai_limit:
         todo = todo[:int(ai_limit)]
@@ -1230,6 +1259,14 @@ def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patien
                 r.update(fallback_korean(r, "pending"))
 
     print(f"  [EXAONE] 분석 대상 {len(todo)}건 (캐시 재사용 {len(records) - len(todo)}건)")
+    blocked = ai_usage.blocked_reason(USAGE_SCRIPT)
+    if blocked and todo:
+        print(f"  [EXAONE] 호출 보류({blocked}) — {len(todo)}건은 한국어 폴백으로 마감")
+        ai_usage.note_skip(USAGE_SCRIPT, len(todo))
+        for r in todo:
+            r.update(fallback_korean(r, blocked))
+        ai_usage.report(USAGE_SCRIPT)
+        return
     started = time.time()
     done = 0
     consec_fail = 0
@@ -1238,6 +1275,13 @@ def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patien
             print(f"  [EXAONE] 시간 예산({budget}s) 초과 — 남은 {len(todo) - i}건은 폴백 처리")
             for r in todo[i:]:
                 r.update(fallback_korean(r, "budget"))
+            break
+        if not ai_usage.can_call(USAGE_SCRIPT):
+            blocked = ai_usage.blocked_reason(USAGE_SCRIPT)
+            print(f"  [EXAONE] 호출 중단({blocked}) — 남은 {len(todo) - i}건은 폴백 처리")
+            for r in todo[i:]:
+                r.update(fallback_korean(r, blocked or "budget"))
+            ai_usage.note_skip(USAGE_SCRIPT, len(todo) - i)
             break
         batch = todo[i:i + AI_BATCH]
         prompt = build_ai_prompt(batch)
@@ -1248,12 +1292,16 @@ def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patien
             if wait:
                 time.sleep(wait)
             try:
-                content = call_exaone(prompt, key, max_tokens=max_tokens)
+                content = caller(prompt, key, max_tokens=max_tokens)
                 break
             except urllib.error.HTTPError as e:
+                ai_usage.note_http(USAGE_SCRIPT, e.code)
                 if e.code in (429, 500, 502, 503, 504):
                     print(f"  [EXAONE] {e.code} — {wait or 15}s 후 재시도 ({len(batch)}건 배치)")
                     content = None
+                    if e.code == 429 and ai_usage.blocked_reason(USAGE_SCRIPT) == "breaker":
+                        print(f"  [EXAONE] 429 연속 — 서킷 열림({ai_usage.breaker_note()}). 남은 건은 폴백")
+                        break
                     continue
                 print(f"  [EXAONE] HTTP {e.code} — 폴백 전환")
                 content = None
@@ -1275,6 +1323,7 @@ def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patien
                 r["analyzed_by"] = "exaone"
                 cache["analysis"][r["cve_id"]] = {
                     "hash": r["_hash"],
+                    "desc_hash": r.get("_desc_hash"),
                     "title_ko": r["title_ko"],
                     "summary_ko": r["summary_ko"],
                     "impact_ko": r["impact_ko"],
@@ -1286,6 +1335,7 @@ def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patien
                 batch_ok += 1
             else:
                 r.update(fallback_korean(r, "ai-fail"))
+        ai_usage.note_fallback(USAGE_SCRIPT, len(batch) - batch_ok)
         save_cache(cache)
         print(f"  [EXAONE] {min(i + AI_BATCH, len(todo))}/{len(todo)} 처리 (성공 누적 {done}건)")
         # 연속 실패(혼잡)가 이어지면 남은 항목은 폴백으로 마감하고, 추후 --ai-only 로 재시도
@@ -1296,9 +1346,11 @@ def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patien
                 print(f"  [EXAONE] 혼잡으로 연속 실패 — 남은 {len(remain)}건은 폴백 처리 (추후 --ai-only 재분석)")
                 for r in remain:
                     r.update(fallback_korean(r, "busy"))
+                ai_usage.note_skip(USAGE_SCRIPT, len(remain))
             break
         time.sleep(1.5)
     print(f"  [EXAONE] 최종 EXAONE 분석 {done}건 / 폴백 {len(todo) - done}건")
+    ai_usage.report(USAGE_SCRIPT)
 
 
 # ---------------------------------------------------------------------------

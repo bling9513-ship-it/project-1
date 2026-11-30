@@ -56,6 +56,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from net_guard import MAX_HTML_BYTES, read_limited, safe_xml_fromstring
+import ai_usage  # 호출·토큰 계측 및 일일 예산/서킷 브레이커
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_JSON = os.path.join(BASE_DIR, "market_data.json")
@@ -65,6 +66,7 @@ ENV_FILE = os.path.join(BASE_DIR, ".env")
 KST = timezone(timedelta(hours=9))
 ET = ZoneInfo("America/New_York")
 SEOUL = ZoneInfo("Asia/Seoul")
+USAGE_SCRIPT = "market"
 
 USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
@@ -232,8 +234,8 @@ EARNINGS_WATCH = {
 MAX_NEWS = 46           # market_data.json 에 담을 기사 상한
 CACHE_VERSION = "v3"   # 프롬프트 규칙을 바꾸면 올린다(예전 분석은 쓰지 않음)
 AI_ITEM_LIMIT = 12      # 이번 실행에서 EXAONE 으로 정리할 기사 수(최근 기사 우선 · 하루 100회 한도 보호)
-AI_BATCH = 3            # EXAONE 한 번에 분석할 기사 수(추론 토큰이 많아 3건이 안정적)
-AI_MAX_CALLS = 12       # EXAONE 분석 호출 상한(일일 100회 한도 보호)
+AI_BATCH = int(os.environ.get("MARKET_AI_BATCH", "6"))  # EXAONE 한 번에 분석할 기사 수(제목만 입력하므로 6건이 안정적)
+AI_MAX_CALLS = 6        # EXAONE 분석 호출 상한(일일 100회 한도 보호)
 NEWS_WINDOW_HOURS = 48  # 이 시간 안에 올라온 기사만
 UNKNOWN_CAUSE = "뚜렷한 원인 미확인"
 CONFIDENCE_VALUES = ("원문 근거", "추정", "미확인")
@@ -889,6 +891,9 @@ def call_exaone(prompt, api_key, max_tokens=3000, timeout=150):
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.loads(read_limited(resp).decode("utf-8"))
+    tokens_in, tokens_out = ai_usage.usage_tokens(data)
+    ai_usage.note_call(USAGE_SCRIPT, tokens_in, tokens_out)
+    ai_usage.note_success(USAGE_SCRIPT)
     choice = (data.get("choices") or [{}])[0]
     content = (choice.get("message") or {}).get("content") or ""
     return content, choice.get("finish_reason")
@@ -993,45 +998,67 @@ def build_issue_prompt(chunk):
     )
 
 
-def analyze_news(items, api_key, cache, max_calls=AI_MAX_CALLS):
+def analyze_news(items, api_key, cache, max_calls=AI_MAX_CALLS, caller=None):
     """기사별 한 줄 원인·섹터. 캐시 → EXAONE → 폴백 순서."""
+    caller = caller or call_exaone
+    cached_hits = 0
     for item in items:
         cached = cache.get(CACHE_VERSION + "|" + item["id"])
         if cached and cached.get("title_ko") and cached.get("why"):
             item.update({k: cached[k] for k in ("title_ko", "why", "confidence", "sectors")
                          if k in cached})
             item["analyzed_by"] = "cache"
+            cached_hits += 1
         else:
             item.update(fallback_analysis(item))
+    if cached_hits:
+        ai_usage.note_cache_hit(USAGE_SCRIPT, cached_hits)
 
     pending = [item for item in items if item.get("analyzed_by") == "fallback"][:AI_ITEM_LIMIT]
     if not pending:
         cached = sum(1 for item in items if item.get("analyzed_by") == "cache")
         print("  [요약] 새로 분석할 기사 없음(캐시 %d건) — 호출 생략" % cached)
+        ai_usage.report(USAGE_SCRIPT)
         return {"used": False, "analyzed": 0, "fallback": 0}
     if not api_key:
         print("  [요약] EXAONE 키 없음/꺼짐 — 대기 %d건은 폴백" % len(pending))
+        ai_usage.note_skip(USAGE_SCRIPT, len(pending))
+        ai_usage.report(USAGE_SCRIPT)
+        return {"used": False, "analyzed": 0, "fallback": len(pending)}
+    if not ai_usage.can_call(USAGE_SCRIPT):
+        print("  [요약] 호출 보류(%s) — 대기 %d건은 원문 제목 그대로 폴백"
+              % (ai_usage.blocked_reason(USAGE_SCRIPT), len(pending)))
+        ai_usage.note_skip(USAGE_SCRIPT, len(pending))
+        ai_usage.report(USAGE_SCRIPT)
         return {"used": False, "analyzed": 0, "fallback": len(pending)}
 
-    print("  [요약] EXAONE 분석 대기 %d건 (호출 상한 %d회)" % (len(pending), max_calls))
+    print("  [요약] EXAONE 분석 대기 %d건 (호출 상한 %d회 · 묶음 %d건)" % (len(pending), max_calls, AI_BATCH))
     used = 0
     calls = 0
     for start in range(0, len(pending), AI_BATCH):
         if calls >= max_calls:
             print("  [요약] 호출 상한 도달 → 남은 %d건은 폴백" % (len(pending) - start))
+            ai_usage.note_skip(USAGE_SCRIPT, len(pending) - start)
+            break
+        if not ai_usage.can_call(USAGE_SCRIPT):
+            print("  [요약] 호출 보류(%s) → 남은 %d건은 폴백"
+                  % (ai_usage.blocked_reason(USAGE_SCRIPT), len(pending) - start))
+            ai_usage.note_skip(USAGE_SCRIPT, len(pending) - start)
             break
         chunk = pending[start:start + AI_BATCH]
         prompt = build_issue_prompt(chunk)
         calls += 1
+        _max_tokens = min(8192, 500 * len(chunk) + 600)
         content = None
         for attempt in range(2):
             try:
-                content, finish = call_exaone(prompt, api_key, max_tokens=3000)
+                content, finish = caller(prompt, api_key, max_tokens=_max_tokens)
                 if not (content or "").strip():
                     print("  [요약] 빈 응답(finish=%s) → 재시도" % finish)
                     raise RuntimeError("빈 응답")
                 break
             except urllib.error.HTTPError as exc:
+                ai_usage.note_http(USAGE_SCRIPT, exc.code)
                 if exc.code in (401, 403):
                     print("  [요약] 키 인증 실패 → 폴백으로 전환")
                     api_key = None
@@ -1078,6 +1105,7 @@ def analyze_news(items, api_key, cache, max_calls=AI_MAX_CALLS):
         time.sleep(1.8)  # 무료 한도(초당 1회) 보호
     save_cache(cache)
     remaining = sum(1 for item in items if item.get("analyzed_by") == "fallback")
+    ai_usage.report(USAGE_SCRIPT)
     return {"used": used > 0, "analyzed": used, "fallback": remaining}
 
 

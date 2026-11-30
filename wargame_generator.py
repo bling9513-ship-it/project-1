@@ -23,6 +23,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from net_guard import read_limited
+import ai_usage  # 호출·토큰 계측 및 일일 예산/서킷 브레이커
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_FILE = os.path.join(BASE_DIR, ".env")
@@ -37,6 +38,9 @@ from db_manager import (  # noqa: E402
 KST = timezone(timedelta(hours=9))
 MODEL = "k-exaone_v2.5"
 API_URL = "https://api.exaone.ai/v1/chat/completions"
+USAGE_SCRIPT = "wargame"
+SOURCE_CVE_LIMIT = int(os.environ.get("WARGAME_SOURCE_CVE", "8"))   # 프롬프트 소재 CVE 수
+SOURCE_AI_LIMIT = int(os.environ.get("WARGAME_SOURCE_AI", "4"))     # 프롬프트 소재 AI 항목 수
 
 CATEGORY_KO = {
     "web": "웹 해킹(인젝션·인증·세션·파일 업로드·SSRF 등)",
@@ -107,7 +111,14 @@ def call_exaone(system_prompt, user_prompt, api_key, max_tokens=4200, timeout=18
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(read_limited(resp).decode("utf-8"))
     except urllib.error.HTTPError as e:
+        try:
+            ai_usage.note_http(USAGE_SCRIPT, e.code)
+        except Exception:  # noqa: BLE001
+            pass
         raise ApiError(e.code, str(e.reason or "")) from e
+    tokens_in, tokens_out = ai_usage.usage_tokens(data)
+    ai_usage.note_call(USAGE_SCRIPT, tokens_in, tokens_out)
+    ai_usage.note_success(USAGE_SCRIPT)
     return data["choices"][0]["message"]["content"]
 
 
@@ -119,8 +130,14 @@ def clean(text, limit):
     return text[:limit]
 
 
-def load_sources(days=21, cve_limit=10, ai_limit=6):
-    """최근 CVE(KEV·고위험 우선)와 AI 보안 인사이트를 프롬프트용 소재로 만든다."""
+def load_sources(days=21, cve_limit=None, ai_limit=None):
+    """최근 CVE(KEV·고위험 우선)와 AI 보안 인사이트를 프롬프트용 소재로 만든다.
+
+    소재 수를 줄이면 같은 지시문에 붙는 본문이 줄어 입력 토큰이 크게 감소한다.
+    (소재 경향은 유지하면서 프롬프트 길이만 다이어트)
+    """
+    cve_limit = SOURCE_CVE_LIMIT if cve_limit is None else cve_limit
+    ai_limit = SOURCE_AI_LIMIT if ai_limit is None else ai_limit
     init_db()
     since = (kst_now() - timedelta(days=days)).strftime("%Y-%m-%d")
     conn = get_connection()
@@ -166,17 +183,17 @@ def load_sources(days=21, cve_limit=10, ai_limit=6):
             facts.append("공개 PoC %d건" % r["poc_count"])
         if facts:
             lines += " | " + " · ".join(x.strip() for x in facts if x.strip())
-        lines += "\n  요약: " + clean(r["summary_ko"], 300)
+        lines += "\n  요약: " + clean(r["summary_ko"], 240)
         if r["impact_ko"]:
-            lines += "\n  영향: " + clean(r["impact_ko"], 160)
+            lines += "\n  영향: " + clean(r["impact_ko"], 120)
         sources.append({"ref": r["cve_id"], "kind": "cve", "text": lines})
     for r in ais:
         lines = "- AI: %s | %s | %s" % (r["item_key"], clean(r["title_ko"], 90), clean(r["category"], 30))
         if r["published_at"]:
             lines += " | " + clean(r["published_at"], 10)
-        lines += "\n  요약: " + clean(r["summary"], 260)
+        lines += "\n  요약: " + clean(r["summary"], 200)
         if r["tech_insight"]:
-            lines += "\n  포인트: " + clean(r["tech_insight"], 180)
+            lines += "\n  포인트: " + clean(r["tech_insight"], 140)
         sources.append({"ref": r["item_key"], "kind": "ai", "text": lines})
     return sources
 
@@ -196,7 +213,7 @@ SYSTEM_PROMPT = (
 def build_prompt(sources, wanted, existing_titles, used_cats=(), used_levels=()):
     lines = [s["text"] for s in sources]
     ref_ids = ", ".join(s["ref"] for s in sources)
-    avoid = "; ".join(existing_titles[:40])
+    avoid = "; ".join(existing_titles[:15])
     diversity = ""
     if used_cats:
         diversity += ("- 이미 출제한 category: %s. 이번 문제는 그와 다른 category를 고르세요.\n"
@@ -209,29 +226,23 @@ def build_prompt(sources, wanted, existing_titles, used_cats=(), used_levels=())
         "[소재]\n"
         + "\n".join(lines)
         + "\n\n[출제 조건]\n"
-        f"1) 서로 다른 소재를 쓰고, 두 문제의 category는 가능하면 다르게 합니다. "
-        f"category는 {', '.join(WARGAME_CATEGORIES)} 중 하나입니다.\n"
-        f"2) difficulty는 {', '.join(WARGAME_LEVELS)} 중 하나이며, 두 문제의 난이도를 다르게 합니다.\n"
+        f"1) 소재는 서로 다르게 쓰고, category는 {', '.join(WARGAME_CATEGORIES)} 중 하나, "
+        f"difficulty는 {', '.join(WARGAME_LEVELS)} 중 하나입니다.\n"
         + diversity +
-        "3) 코드/로그/패킷 스니펫을 반드시 하나 이상 넣습니다. 실제 제품의 취약한 설정이나 코드 흐름을 "
-        "재현하되, 학습 목적의 최소 예시로 각색하세요.\n"
-        "4) 4지선다 보기는 정답 1개 + 그럴듯한 오답 3개. 오답은 흔한 착각을 자극해야 하며, "
-        "정답 위치(answer_idx)는 0~3 중 하나이고 문제마다 다르게 합니다.\n"
-        "5) hints는 정확히 2단계: 1단계는 관찰 포인트(어디를 볼지), 2단계는 풀이 방향(정답 개념). "
-        "정답 문구를 그대로 노출하지 않습니다.\n"
-        "6) principle은 공격 원리, impact는 실무 영향, vuln_code는 취약한 코드, secure_code는 "
-        "같은 기능을 안전하게 고친 코드입니다. vuln_code와 secure_code는 반드시 다르고 실제로 동작 가능한 형태로 씁니다.\n"
-        "7) source_ref에는 근거 소재의 ID(CVE 번호 또는 AI 항목 키)를 그대로 적습니다. "
-        f"허용 값: {ref_ids}\n"
-        "8) 모든 텍스트는 한국어. 영문 제품명·CVE ID·코드만 영문 유지. 이모지·마크다운·이모티콘 금지. "
-        "제목은 12~40자, 상황 설명(context)은 40~220자, 보기 하나는 10~90자로 짧고 선명하게.\n"
-        "9) 문장은 자연스러운 실무 한국어로 씁니다. '판단하라', '분석하라', '서술하라' 같은 딱딱한 명령형은 쓰지 말고 "
-        "'~하세요' 또는 '~은 무엇인가?' 형태의 의문문으로 끝냅니다. '~라는 보고가 있다' 같은 모호한 인용 대신 "
-        "소재의 제품·취약점 유형을 구체적으로 녹입니다.\n"
-        "10) 보기는 주어와 서술어가 분명한 자연스러운 한국어 한 문장으로 씁니다. 자기 자신을 순환적으로 설명하는 "
-        "문장(예: '인증이 허용된 부적절한 인증')이나 의미가 중복되는 표현을 쓰지 않습니다.\n"
-        "10) vuln_code/secure_code는 code_lang과 같은 언어로 씁니다(예: code_lang이 http면 HTTP 요청/응답 예시, "
-        "log면 로그/설정, python이면 Python). 설명과 예시가 서로 어긋나지 않게 합니다.\n"
+        "2) 코드/로그/패킷 스니펫을 1개 이상 넣습니다. 실제 제품의 취약한 설정·코드 흐름을 학습용 최소 예시로 각색하세요.\n"
+        "3) 4지선다: 정답 1개 + 그럴듯한 오답 3개(흔한 착각을 자극). answer_idx는 0~3이며 문제마다 다르게 합니다.\n"
+        "4) hints는 2단계: 1단계는 관찰 포인트(어디를 볼지), 2단계는 풀이 방향(정답 개념). 정답 문구를 그대로 노출하지 않습니다.\n"
+        "5) principle은 공격 원리 3~4문장, impact는 실무 영향 1~2문장, vuln_code는 취약한 코드, secure_code는 같은 기능을 "
+        "안전하게 고친 코드입니다. 두 코드는 실제로 동작 가능한 형태로 반드시 다릅니다.\n"
+        f"6) source_ref에는 근거 소재 ID를 그대로 적습니다. 허용 값: {ref_ids}\n"
+        "7) 모든 텍스트는 한국어(영문 제품명·CVE ID·코드만 유지). 이모지·마크다운·이모티콘 금지. "
+        "제목 12~40자, context 40~220자, 보기 하나는 10~90자.\n"
+        "8) '~하세요' 또는 '~은 무엇인가?' 형태의 자연스러운 실무 한국어로 씁니다. '판단하라·분석하라·서술하라' 같은 "
+        "딱딱한 명령형은 쓰지 않고, '~라는 보고가 있다' 같은 모호한 인용 대신 소재의 제품·취약점 유형을 구체적으로 녹입니다.\n"
+        "9) 보기는 주어·서술어가 분명한 한 문장으로 씁니다. 자기 자신을 순환적으로 설명하는 문장"
+        "(예: '인증이 허용된 부적절한 인증')이나 의미가 중복되는 표현은 쓰지 않습니다.\n"
+        "10) vuln_code/secure_code는 code_lang과 같은 언어로 씁니다(http면 요청/응답, log면 로그/설정, python이면 Python). "
+        "설명과 예시가 서로 어긋나지 않게 합니다.\n"
         "11) 이미 있는 문제와 겹치지 않게 새 각도로 냅니다. 기존 제목(피할 것): " + (avoid or "없음") + "\n\n"
         "[출력 JSON 스키마]\n"
         "[{\n"
@@ -560,6 +571,12 @@ def generate(wanted, date_str, force=False, dry_run=False, max_attempts=0):
         log("[오류] EXAONE_API_KEY 가 .env 또는 환경변수에 없습니다. 출제를 중단합니다(DB 변경 없음).")
         return 1
 
+    if not ai_usage.can_call(USAGE_SCRIPT):
+        log("[건너뜀] EXAONE 호출 보류(%s) — 오늘 문제는 기존 출제분으로 유지합니다."
+            % (ai_usage.blocked_reason(USAGE_SCRIPT) or "한도"))
+        ai_usage.report(USAGE_SCRIPT)
+        return 0
+
     sources = load_sources()
     if not sources:
         log("[오류] 최근 cve_reports·ai_insights 소재가 없어 출제를 중단합니다(DB 변경 없음).")
@@ -583,7 +600,7 @@ def generate(wanted, date_str, force=False, dry_run=False, max_attempts=0):
         log("[EXAONE] 시도 %d/%d — 문제 1개 요청 (통과 %d/%d)"
             % (attempt, max_attempts, len(accepted), wanted))
         try:
-            content = call_exaone(SYSTEM_PROMPT, prompt, api_key, max_tokens=8192, timeout=240,
+            content = call_exaone(SYSTEM_PROMPT, prompt, api_key, max_tokens=6144, timeout=240,
                                   temperature=min(0.85, 0.6 + 0.05 * (attempt - 1)))
         except ApiError as e:
             log("  [EXAONE] HTTP %s — %s" % (e.code, "혼잡, 잠시 대기 후 재시도" if e.code in (429, 500, 502, 503, 504) else "요청 거부"))
@@ -614,6 +631,7 @@ def generate(wanted, date_str, force=False, dry_run=False, max_attempts=0):
 
     if len(accepted) < wanted:
         log("[경고] 요청 %d개 중 %d개만 검증을 통과했습니다." % (wanted, len(accepted)))
+    ai_usage.report(USAGE_SCRIPT)
     if not accepted:
         log("[중단] 검증을 통과한 문제가 없어 DB에 아무것도 쓰지 않습니다.")
         return 1
