@@ -5,8 +5,11 @@ import urllib.request
 import urllib.error
 import re
 
+import ai_usage  # 호출·토큰 계측 및 일일 예산/서킷 브레이커
+
 CACHE_FILE = os.path.join(os.path.dirname(__file__), 'ai_cache.json')
 ENV_FILE = os.path.join(os.path.dirname(__file__), '.env')
+USAGE_SCRIPT = 'jobs'
 
 def get_api_key():
     key = os.environ.get('EXAONE_API_KEY')
@@ -41,7 +44,7 @@ def get_cache_key(job):
         return url
     return f"{job.get('company', '').strip()}:{job.get('title', '').strip()}"
 
-def enrich_jobs_batch(jobs, api_key=None, max_calls=10, batch_size=5):
+def enrich_jobs_batch(jobs, api_key=None, max_calls=10, batch_size=8):
     if not api_key:
         api_key = get_api_key()
         
@@ -55,6 +58,7 @@ def enrich_jobs_batch(jobs, api_key=None, max_calls=10, batch_size=5):
             unprocessed_jobs.append(job)
             
     print(f"Total jobs: {len(jobs)}, Cached: {len(cache)}, Needing enrichment: {len(unprocessed_jobs)}")
+    ai_usage.note_cache_hit(USAGE_SCRIPT, len(jobs) - len(unprocessed_jobs))
     
     # Pre-apply existing cache to all jobs
     for job in jobs:
@@ -64,6 +68,13 @@ def enrich_jobs_batch(jobs, api_key=None, max_calls=10, batch_size=5):
             job['tags'] = cache[key].get('tags', [])
 
     if not unprocessed_jobs or not api_key:
+        ai_usage.report(USAGE_SCRIPT)
+        return jobs
+
+    if not ai_usage.can_call(USAGE_SCRIPT):
+        print(f"  [AI 배치] 호출 보류({ai_usage.blocked_reason(USAGE_SCRIPT)}) — 신규 {len(unprocessed_jobs)}건은 캐시 없이 진행")
+        ai_usage.note_skip(USAGE_SCRIPT, len(unprocessed_jobs))
+        ai_usage.report(USAGE_SCRIPT)
         return jobs
         
     calls_made = 0
@@ -95,21 +106,24 @@ def enrich_jobs_batch(jobs, api_key=None, max_calls=10, batch_size=5):
                 {'role': 'system', 'content': '당신은 정보보안 전문 채용 분석 AI입니다. 지정된 JSON 배열 포맷으로만 답변합니다.'},
                 {'role': 'user', 'content': prompt}
             ],
-            'max_tokens': 2500,
+            'max_tokens': min(4096, 260 * len(chunk) + 400),
             'temperature': 0.2,
             'reasoning_effort': 'low'
         }
         
         success = False
-        for retry in range(1):
+        for retry in range(3):
             try:
                 req = urllib.request.Request(
                     'https://api.exaone.ai/v1/chat/completions',
                     data=json.dumps(payload).encode('utf-8'),
                     headers=headers
                 )
-                with urllib.request.urlopen(req, timeout=25) as resp:
+                with urllib.request.urlopen(req, timeout=40) as resp:
                     data = json.loads(resp.read().decode('utf-8'))
+                    tokens_in, tokens_out = ai_usage.usage_tokens(data)
+                    ai_usage.note_call(USAGE_SCRIPT, tokens_in, tokens_out)
+                    ai_usage.note_success(USAGE_SCRIPT)
                     content = data['choices'][0]['message']['content'].strip()
                     
                     if '```' in content:
@@ -153,16 +167,32 @@ def enrich_jobs_batch(jobs, api_key=None, max_calls=10, batch_size=5):
                 break
                 
             except urllib.error.HTTPError as e:
-                print(f"EXAONE API HTTP error: {e.code} - {e.read().decode('utf-8', errors='ignore')}")
-                if e.code == 429:
-                    print("Rate limit reached. Stopping enrichment.")
+                ai_usage.note_http(USAGE_SCRIPT, e.code)
+                print(f"EXAONE API HTTP error: {e.code}")
+                if e.code in (401, 403):
+                    print("API 인증 실패 → 보강 중단")
+                    ai_usage.report(USAGE_SCRIPT)
                     return jobs
+                if e.code == 429:
+                    if ai_usage.blocked_reason(USAGE_SCRIPT) == 'breaker':
+                        print("429 연속 → 서킷 열림, 남은 공고는 보강 없이 진행")
+                        ai_usage.note_skip(USAGE_SCRIPT, len(unprocessed_jobs) - i)
+                        ai_usage.report(USAGE_SCRIPT)
+                        return jobs
+                    wait = min(30, 4 * (2 ** retry))
+                    print(f"  한도/혼잡 → {wait}초 후 재시도 ({retry + 1}/3)")
+                    time.sleep(wait)
+                    continue
+                if e.code >= 500:
+                    time.sleep(5 * (retry + 1))
+                    continue
             except Exception as e:
                 print(f"Error enriching batch (attempt {retry + 1}): {e}")
-                time.sleep(2)
+                time.sleep(2 * (retry + 1))
                 
         if not success:
             print("Batch failed after retries, continuing.")
+            ai_usage.note_fallback(USAGE_SCRIPT, len(chunk))
             
     # Apply all cache entries to jobs
     for job in jobs:
@@ -172,6 +202,7 @@ def enrich_jobs_batch(jobs, api_key=None, max_calls=10, batch_size=5):
             job['tags'] = cache[key].get('tags', [])
             
     print(f"Enrichment cycle done. Total calls made: {calls_made}, Total cached: {len(cache)}")
+    ai_usage.report(USAGE_SCRIPT)
     return jobs
 
 if __name__ == '__main__':
