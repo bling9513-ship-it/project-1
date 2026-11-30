@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-9q6y/pHaKubhBUNuJ1OA6OIcIlnrgI8IafobkvCToBs=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-9q6y/pHaKubhBUNuJ1OA6OIcIlnrgI8IafobkvCToBs=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-Lzz3OucaI4oXklZZqpqiBg6GayeARXhVrTJPutJxrKk='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Infosec Archive · 식품 라벨·영양성분표 읽기</title>
   <meta name="description" content="가상 식품 포장 라벨을 눌러 영양성분표의 총 내용량과 100g당 기준, 소비기한과 보관방법, 원재료명·알레르기 표시를 한 장으로 익히는 생활 도식. 식약처 「식품등의 표시기준」(현행 고시 제2025-60호, 제2026-37호 전문 대조)과 「식품 등의 표시·광고에 관한 법률 시행규칙」 별표 5 기준, 2026-11-22 확인.">
@@ -816,11 +816,377 @@
     .ia-chevron { transition: none !important; }
   }
 </style>
+<style id="ia-local-profile-style">
+  /* ===== 내 기록 (local_profile.py) ===== */
+  .ia-lp-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 11px;
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color var(--ia-press), color var(--ia-press), transform var(--ia-press);
+  }
+  .ia-lp-open svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .ia-lp-open:hover { background: var(--bg-subtle); color: var(--text-primary); border-color: var(--border-strong); }
+  .ia-lp-open:active { transform: scale(0.96); }
+
+  .ia-lp-sheet-open {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    margin: 10px 0 2px;
+    padding: 12px 13px;
+    border: 1px solid var(--accent-subtle);
+    border-radius: 12px;
+    background: var(--accent-subtle);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform var(--ia-press), background-color var(--ia-press);
+  }
+  .ia-lp-sheet-open:active { transform: scale(0.99); }
+  .ia-lp-sheet-label { font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--accent-primary); }
+  .ia-lp-sheet-sub { font-size: 11px; font-weight: 500; color: var(--text-secondary); }
+
+  /* 배경(딤) 겸 중앙 정렬용 래퍼 — 모달은 이 안에 들어간다. */
+  .ia-lp-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 94;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.46);
+    opacity: 0;
+    transition: opacity 200ms var(--ia-ease);
+  }
+  .ia-lp-backdrop.is-open { opacity: 1; }
+  .ia-lp-backdrop[hidden] { display: none; }
+
+  .ia-lp {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: min(560px, 100%);
+    max-height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border-radius: 18px;
+    box-shadow: 0 26px 60px -28px rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    transition: opacity 180ms var(--ia-ease);
+  }
+  .ia-lp.is-open { opacity: 1; }
+  .ia-lp[hidden] { display: none; }
+
+  .ia-lp-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px 12px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .ia-lp-titles { min-width: 0; }
+  .ia-lp-title { font-size: 17px; font-weight: 700; letter-spacing: -0.03em; }
+  .ia-lp-sub {
+    margin-top: 3px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    letter-spacing: -0.01em;
+  }
+  .ia-lp-close {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border-default);
+    border-radius: 9px;
+    background: var(--bg-page);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color var(--ia-press), transform var(--ia-press);
+  }
+  .ia-lp-close svg { width: 16px; height: 16px; }
+  .ia-lp-close:active { transform: scale(0.94); }
+
+  .ia-lp-body {
+    padding: 12px 18px 20px;
+  }
+
+  .ia-lp-sec {
+    padding: 13px 0 15px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .ia-lp-sec:last-of-type { border-bottom: 0; }
+  .ia-lp-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ia-lp-sec-title { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
+  .ia-lp-note {
+    margin: 6px 0 10px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+  .ia-lp-mini {
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .ia-lp-mini:hover { background: var(--bg-subtle); color: var(--text-primary); }
+
+  .ia-lp-total {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin: 8px 0 10px;
+  }
+  .ia-lp-total-value { font-size: 26px; font-weight: 700; letter-spacing: -0.04em; color: var(--text-primary); }
+  .ia-lp-total-unit { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+  .ia-lp-cats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    list-style: none;
+  }
+  .ia-lp-cat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    border: 1px solid var(--border-default);
+    border-radius: 11px;
+    background: var(--bg-page);
+  }
+  .ia-lp-cat-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+  .ia-lp-cat-value { font-size: 13px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; }
+  .ia-lp-cat-value.is-zero { color: var(--text-muted); font-weight: 600; }
+
+  .ia-lp-rows { list-style: none; margin-top: 9px; }
+  .ia-lp-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 2px;
+    border-bottom: 1px dashed var(--border-subtle);
+    font-size: 11.5px;
+  }
+  .ia-lp-row:last-child { border-bottom: 0; }
+  .ia-lp-row-label { color: var(--text-secondary); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ia-lp-row-value { color: var(--text-primary); font-weight: 600; flex: 0 0 auto; }
+  .ia-lp-row-value.is-zero { color: var(--text-muted); font-weight: 500; }
+
+  .ia-lp-empty {
+    margin-top: 8px;
+    padding: 12px;
+    border: 1px dashed var(--border-default);
+    border-radius: 11px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .ia-lp-btns { display: flex; flex-wrap: wrap; gap: 7px; }
+  .ia-lp-btn {
+    flex: 1 1 120px;
+    min-height: 38px;
+    padding: 9px 12px;
+    border: 1px solid var(--border-default);
+    border-radius: 11px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+    transition: background-color var(--ia-press), border-color var(--ia-press), transform var(--ia-press);
+  }
+  .ia-lp-btn:hover { background: var(--bg-subtle); }
+  .ia-lp-btn:active { transform: scale(0.98); }
+  .ia-lp-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .ia-lp-btn.is-primary {
+    border-color: var(--accent-primary);
+    background: var(--accent-primary);
+    color: #ffffff;
+  }
+  .ia-lp-btn.is-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .ia-lp-btn.is-quiet { flex: 0 0 auto; margin-top: 8px; min-height: 34px; font-size: 12px; }
+  .ia-lp-btn.is-danger { border-color: var(--no-border); background: var(--no-bg); color: var(--no-text); }
+  .ia-lp-btn.is-danger:hover { background: #fde8e8; }
+  .ia-lp-btn.is-danger.is-armed { background: var(--no-text); color: #ffffff; border-color: var(--no-text); }
+  .ia-lp-btn.is-danger-ghost { border-color: var(--border-default); color: var(--no-text); }
+  .ia-lp-btn.is-danger-ghost.is-armed { background: var(--no-text); color: #ffffff; border-color: var(--no-text); }
+
+  .ia-lp-status {
+    margin-top: 8px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    min-height: 0;
+  }
+  .ia-lp-status.is-error { color: var(--no-text); }
+  .ia-lp-status.is-ok { color: var(--ok-text); }
+
+  .ia-lp-code {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    background: var(--bg-page);
+    color: var(--text-secondary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    line-height: 1.5;
+    resize: vertical;
+    word-break: break-all;
+  }
+  .ia-lp-code:focus { outline: 2px solid var(--accent-primary); outline-offset: 1px; }
+
+  .ia-lp-file {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    background: var(--bg-page);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .ia-lp-file input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .ia-lp-file span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .ia-lp-preview {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-default);
+    border-radius: 11px;
+    background: var(--bg-page);
+  }
+  .ia-lp-preview-title { font-size: 11.5px; font-weight: 700; color: var(--text-primary); }
+  .ia-lp-modes { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
+  .ia-lp-mode {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .ia-lp-mode input { accent-color: var(--accent-primary); width: 15px; height: 15px; }
+
+  .ia-lp-reset { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .ia-lp-reset-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    background: var(--bg-page);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .ia-lp-reset-item input { accent-color: var(--accent-primary); width: 15px; height: 15px; flex-shrink: 0; }
+  .ia-lp-reset-count { margin-left: auto; font-weight: 600; color: var(--text-muted); }
+
+  .ia-lp-foot {
+    padding: 12px 0 2px;
+    font-size: 10.5px;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+
+  body.ia-lp-locked { overflow: hidden; }
+
+  /* 데스크톱: 배경 래퍼가 가운데 정렬한다(모달 자체는 transform·auto 마진을 쓰지 않는다). */
+  @media (min-width: 769px) {
+    .ia-lp { max-width: 560px; }
+  }
+
+  /* 모바일: 아래에 붙는 시트 */
+  @media (max-width: 768px) {
+    .ia-lp-backdrop { align-items: flex-end; padding: 0; }
+    .ia-lp {
+      width: 100%;
+      max-width: none;
+      max-height: 88vh;
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .ia-lp-head { padding: 14px 16px 10px; }
+    .ia-lp-body { padding: 10px 16px calc(20px + env(safe-area-inset-bottom)); }
+    .ia-lp-title { font-size: 16px; }
+  }
+
+  @media (max-width: 900px) {
+    .ia-lp-open { padding: 0; width: 34px; justify-content: center; }
+    .ia-lp-open-text { display: none; }
+  }
+
+  @media (max-width: 380px) {
+    .ia-lp-cats, .ia-lp-reset { grid-template-columns: minmax(0, 1fr); }
+    .ia-lp-btn { flex: 1 1 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ia-lp, .ia-lp-backdrop, .ia-lp-btn, .ia-lp-open, .ia-lp-close, .ia-lp-sheet-open { transition: none !important; }
+  }
+</style>
 </head>
 <body data-page="food">
 
   <!-- Global Nav -->
-  <header class="ia-header"><div class="ia-header-inner"><a class="ia-brand" href="index.html" aria-label="Infosec Archive 홈"><img src="logo.png" alt="Infosec Archive 로고" class="ia-brand-img"><span class="ia-brand-name">Infosec Archive</span></a><span class="ia-current">식품 라벨</span><nav class="ia-menu" aria-label="주요 메뉴"><a class="ia-menu-link" href="index.html">채용공고</a><a class="ia-menu-link" href="study.html">시험 공부</a><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">브리핑·트렌드<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link" role="menuitem" href="today.html">오늘</a><a class="ia-drop-link" role="menuitem" href="market.html">증시 이슈</a><a class="ia-drop-link" role="menuitem" href="ai.html">AI 트렌드</a><a class="ia-drop-link" role="menuitem" href="cve.html">CVE 리포트</a><a class="ia-drop-link" role="menuitem" href="incidents.html">보안사고 아카이브</a><a class="ia-drop-link" role="menuitem" href="tools.html">실무 유틸</a><a class="ia-drop-link" role="menuitem" href="security-reference.html">점검 백과사전</a><a class="ia-drop-link" role="menuitem" href="radar.html">피싱 레이더</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn is-active" aria-expanded="true" aria-haspopup="true">데일리·생활<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link" role="menuitem" href="outfit.html">옷차림</a><a class="ia-drop-link" role="menuitem" href="pick.html">오늘 뭐 먹지</a><a class="ia-drop-link" role="menuitem" href="grocery.html">장보기 타이밍</a><a class="ia-drop-link" role="menuitem" href="basket.html">장바구니 리그</a><a class="ia-drop-link" role="menuitem" href="paymeter.html">월급 미터</a><a class="ia-drop-link" role="menuitem" href="movein.html">입주 점검</a><a class="ia-drop-link" role="menuitem" href="nearby.html">지금 갈 곳</a><a class="ia-drop-link" role="menuitem" href="cards.html">오늘의 카드</a><a class="ia-drop-link" role="menuitem" href="wash.html">세탁 라벨 읽기</a><a class="ia-drop-link" role="menuitem" href="recycle.html">분리배출 읽기</a><a class="ia-drop-link is-current" role="menuitem" href="food.html" aria-current="page">식품 라벨 읽기</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">게임<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><p class="ia-drop-label">챌린지</p><a class="ia-drop-link" role="menuitem" href="wargame.html">워게임</a><a class="ia-drop-link" role="menuitem" href="clue.html">3단서 추리</a><a class="ia-drop-link" role="menuitem" href="mystery90.html">90초 추리</a><a class="ia-drop-link" role="menuitem" href="mission.html">퇴근길 미션</a><a class="ia-drop-link" role="menuitem" href="chart.html">차트 추리실</a><a class="ia-drop-link" role="menuitem" href="subway.html">지하철역 맞히기</a><div class="ia-drop-sep" aria-hidden="true"></div><p class="ia-drop-label">미니게임</p><a class="ia-drop-link" role="menuitem" href="arcade.html">아케이드</a><a class="ia-drop-link" role="menuitem" href="ops.html">60초 관제실</a><a class="ia-drop-link" role="menuitem" href="seat.html">막차 자리 배치</a><a class="ia-drop-link" role="menuitem" href="load.html">한 번 더 싣기</a><a class="ia-drop-link" role="menuitem" href="hangul.html">한글 한 칸</a></div></div></nav><div class="ia-actions"><span class="ia-meta">식품 표시기준 확인 2026-11-22</span><button type="button" class="ia-icon-btn" id="themeToggle" title="화면 테마 변경" aria-label="화면 테마 변경"><svg id="moonIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg id="sunIcon" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4"></circle><path d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"></path></svg></button><a class="ia-icon-link" href="https://github.com/bling9513-ship-it/project-1" target="_blank" rel="noopener noreferrer" aria-label="GitHub 저장소 바로가기" title="GitHub 저장소 바로가기"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.3371.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg></a></div></div></header>
+  <header class="ia-header"><div class="ia-header-inner"><a class="ia-brand" href="index.html" aria-label="Infosec Archive 홈"><img src="logo.png" alt="Infosec Archive 로고" class="ia-brand-img"><span class="ia-brand-name">Infosec Archive</span></a><span class="ia-current">식품 라벨</span><nav class="ia-menu" aria-label="주요 메뉴"><a class="ia-menu-link" href="index.html">채용공고</a><a class="ia-menu-link" href="study.html">시험 공부</a><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">브리핑·트렌드<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link" role="menuitem" href="today.html">오늘</a><a class="ia-drop-link" role="menuitem" href="market.html">증시 이슈</a><a class="ia-drop-link" role="menuitem" href="ai.html">AI 트렌드</a><a class="ia-drop-link" role="menuitem" href="cve.html">CVE 리포트</a><a class="ia-drop-link" role="menuitem" href="incidents.html">보안사고 아카이브</a><a class="ia-drop-link" role="menuitem" href="tools.html">실무 유틸</a><a class="ia-drop-link" role="menuitem" href="security-reference.html">점검 백과사전</a><a class="ia-drop-link" role="menuitem" href="radar.html">피싱 레이더</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn is-active" aria-expanded="true" aria-haspopup="true">데일리·생활<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><a class="ia-drop-link" role="menuitem" href="outfit.html">옷차림</a><a class="ia-drop-link" role="menuitem" href="pick.html">오늘 뭐 먹지</a><a class="ia-drop-link" role="menuitem" href="grocery.html">장보기 타이밍</a><a class="ia-drop-link" role="menuitem" href="basket.html">장바구니 리그</a><a class="ia-drop-link" role="menuitem" href="paymeter.html">월급 미터</a><a class="ia-drop-link" role="menuitem" href="movein.html">입주 점검</a><a class="ia-drop-link" role="menuitem" href="nearby.html">지금 갈 곳</a><a class="ia-drop-link" role="menuitem" href="cards.html">오늘의 카드</a><a class="ia-drop-link" role="menuitem" href="wash.html">세탁 라벨 읽기</a><a class="ia-drop-link" role="menuitem" href="recycle.html">분리배출 읽기</a><a class="ia-drop-link is-current" role="menuitem" href="food.html" aria-current="page">식품 라벨 읽기</a></div></div><div class="ia-menu-group"><button type="button" class="ia-menu-btn" aria-expanded="false" aria-haspopup="true">게임<svg class="ia-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="ia-drop" role="menu"><p class="ia-drop-label">챌린지</p><a class="ia-drop-link" role="menuitem" href="wargame.html">워게임</a><a class="ia-drop-link" role="menuitem" href="clue.html">3단서 추리</a><a class="ia-drop-link" role="menuitem" href="mystery90.html">90초 추리</a><a class="ia-drop-link" role="menuitem" href="mission.html">퇴근길 미션</a><a class="ia-drop-link" role="menuitem" href="chart.html">차트 추리실</a><a class="ia-drop-link" role="menuitem" href="subway.html">지하철역 맞히기</a><div class="ia-drop-sep" aria-hidden="true"></div><p class="ia-drop-label">미니게임</p><a class="ia-drop-link" role="menuitem" href="arcade.html">아케이드</a><a class="ia-drop-link" role="menuitem" href="ops.html">60초 관제실</a><a class="ia-drop-link" role="menuitem" href="seat.html">막차 자리 배치</a><a class="ia-drop-link" role="menuitem" href="load.html">한 번 더 싣기</a><a class="ia-drop-link" role="menuitem" href="hangul.html">한글 한 칸</a></div></div></nav><div class="ia-actions"><span class="ia-meta">식품 표시기준 확인 2026-11-22</span><button type="button" class="ia-lp-open" id="iaLpOpen" aria-haspopup="dialog" aria-controls="iaLpSheet" title="내 기록 · 백업/복원"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h16v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"></path><path d="M3 4h18v3.5H3z"></path><path d="M9.5 12.5h5"></path></svg><span class="ia-lp-open-text">내 기록</span></button><button type="button" class="ia-icon-btn" id="themeToggle" title="화면 테마 변경" aria-label="화면 테마 변경"><svg id="moonIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg id="sunIcon" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.4"></circle><path d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"></path></svg></button><a class="ia-icon-link" href="https://github.com/bling9513-ship-it/project-1" target="_blank" rel="noopener noreferrer" aria-label="GitHub 저장소 바로가기" title="GitHub 저장소 바로가기"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.3371.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg></a></div></div></header>
 
   <main class="fn-wrap">
     <section class="fn-hero">
@@ -958,7 +1324,7 @@
     </section>
   </main>
 
-  <script type="application/json" id="foodData">{"generated":"2026-11-30 09:36 KST","checkedOn":"2026-11-22","sources":[{"label":"식품의약품안전처 「식품등의 표시기준」","detail":"현행 식약처 고시 제2025-60호 · 2025-08-29 시행 · 별지 1 표시사항별 세부표시기준","url":"https://www.mfds.go.kr/brd/m_207/view.do?seq=15093"},{"label":"식약처 「식품등의 표시기준」 일부개정고시 고시전문","detail":"고시 제2026-37호 · 2026-05-12 고시 · 시행일 2028-01-01 · 영양성분·트랜스지방 표시 조항은 개정 없음(개정 4건은 하단 설명 참조)","url":"https://www.mfds.go.kr/brd/m_211/view.do?seq=14968"},{"label":"「식품 등의 표시·광고에 관한 법률 시행규칙」 별표 5","detail":"1일 영양성분 기준치 · 2022-11-28 개정 (나트륨 2,000mg · 탄수화물 324g · 당류 100g · 지방 54g · 포화지방 15g · 단백질 55g)","url":"https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&flSeq=147344939"},{"label":"식품안전나라 「소비기한 표시제를, 알아보아요」","detail":"식약처 식품안전나라 · 소비기한 표시제 소비자 안내","url":"https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?bbs_no=bbs001&menu_no=3120&ntctxt_no=1093173"},{"label":"식약처 「Q&A로 알아보는 소비기한 표시제」","detail":"2023-01-30 · 계도기간('23.1.1~12.31) · 개봉 후 섭취 안내 · 냉장 보관 우유류 2031-01-01 적용","url":"https://www.korea.kr/news/policyNewsView.do?newsId=148911057"},{"label":"식약처 카드뉴스 「2023년 달라지는 식의약 정책」","detail":"냉장 0~10℃ · 냉동 -18℃ 이하 · 실온 1~35℃ 보관온도 안내","url":"https://www.mfds.go.kr/brd/m_580/view.do?seq=81"}],"categories":["전체","영양성분","소비기한·보관","원재료·알레르기"],"product":{"name":"버터크림 샌드위치 쿠키","maker":"(주)가상제과 · 가상시 가상로 12","type":"과자","total":"300g","totalKcal":"750kcal","serving":"30g","expiry":"2026.12.15까지","storage":"냉장보관(0~10℃), 개봉 후 밀봉","ingredients":"밀가루(밀), 버터(우유), 설탕, 대두유, 전분, 정제소금, 향료","allergens":["우유","대두","밀"]},"nutrients":[{"id":"calorie","key":"calorie","name":"열량","per100":"250kcal","total":"750kcal","pct100":"–","pctTotal":"–"},{"id":"sodium","key":"sodium","name":"나트륨","per100":"450mg","total":"1,350mg","pct100":"23%","pctTotal":"68%"},{"id":"carbs","key":"carbs","name":"탄수화물","per100":"32g","total":"96g","pct100":"10%","pctTotal":"30%"},{"id":"sugar","key":"sugar","name":"당류","per100":"18g","total":"54g","pct100":"18%","pctTotal":"54%","sub":true},{"id":"fat","key":"fat","name":"지방","per100":"10g","total":"30g","pct100":"19%","pctTotal":"56%"},{"id":"transfat","key":"transfat","name":"트랜스지방","per100":"0g","total":null,"totalText":"표시값만으로 계산 불가","pct100":"–","pctTotal":"–","sub":true},{"id":"fat","key":"satfat","name":"포화지방","per100":"5g","total":"15g","pct100":"33%","pctTotal":"100%","sub":true},{"id":"cholesterol","key":"cholesterol","name":"콜레스테롤","per100":"15mg","total":"45mg","pct100":"5%","pctTotal":"15%"},{"id":"cholesterol","key":"protein","name":"단백질","per100":"8g","total":"24g","pct100":"15%","pctTotal":"44%"}],"items":[{"id":"serving","cat":"영양성분","short":"총 내용량·100g당","title":"총 내용량과 100g당, 무엇을 기준으로 적었나","value":"총 내용량 300g (750kcal) · 100g당","meaning":"영양성분은 원칙적으로 총 내용량(1포장)당 값으로 적어요. 다만 총 내용량이 100g을 넘고 1회 섭취참고량의 3배를 넘는 제품은 100g당으로 적을 수 있어요. 이 라벨은 300g 과자(1회 섭취참고량 30g, 3배는 90g)라서 100g당으로 적었고, 봉지 전체 열량 750kcal를 내용량 옆 괄호에 함께 적었어요.","trap":"표 머리에 적힌 '100g당'을 놓치고 250kcal를 한 봉지 열량으로 읽는 것이 가장 흔한 실수예요. 한 봉지는 3배인 750kcal예요. 1회 섭취참고량(30g)도 내가 실제로 먹는 양이 아니라 표시를 계산하는 기준값이에요.","check":"라벨 맨 윗줄의 '총 내용량 ○○g (○○kcal)'와 표 머리의 '100g당·1회 제공량당·총 내용량당' 중 무엇인지 먼저 확인하고, 먹을 양이 몇 배인지 곱해 보세요."},{"id":"calorie","cat":"영양성분","short":"열량","title":"열량 250kcal, 옆에 %가 없는 이유","value":"열량 250kcal (100g당)","meaning":"열량은 킬로칼로리(kcal)로 적고, 5kcal 단위까지 반올림해도 돼요. 1일 영양성분 기준치가 정해져 있지 않아 기준치 대비 비율(%)은 적지 않아요. 트랜스지방도 %를 적지 않는 항목이에요.","trap":"열량 옆 % 칸이 비어 있는 것을 표시 누락으로 오해하기 쉬워요. 또 열량은 탄수화물 4kcal·단백질 4kcal·지방 9kcal로 계산하므로, 지방이 많은 제품은 양이 적어도 열량이 커요. 5kcal 미만이면 '0'으로 적을 수 있어요.","check":"kcal는 100g당인지 봉지 전체인지부터 보고, 2,000kcal를 하루 기준으로 잡아 비중을 가늠하세요. %는 2,000kcal가 아니라 영양성분별 1일 기준치에 대한 비율이에요."},{"id":"sodium","cat":"영양성분","short":"나트륨","title":"나트륨 450mg (23%)","value":"나트륨 450mg · 1일 기준치의 23%","meaning":"1일 영양성분 기준치 나트륨 2,000mg의 23%예요. 100g당 450mg이므로 한 봉지 300g을 다 먹으면 1,350mg, 기준치의 68%가 돼요. 나트륨은 120mg 이하는 5mg 단위, 120mg을 넘으면 10mg 단위로 적고, 5mg 미만이면 '0'으로 적을 수 있어요.","trap":"'23%'를 한 봉지 기준으로 읽으면 실제 섭취량의 3분의 1만 계산하게 돼요. 나트륨 '0mg' 표시도 5mg 미만이라는 뜻이라 완전 무첨가는 아니에요.","check":"국물·소스·양념을 다 먹는지, 한 번에 몇 봉지인지로 다시 계산하세요. 하루 2,000mg을 넘기 쉬운 제품은 국물형·가공육이 많아요."},{"id":"carbs","cat":"영양성분","short":"탄수화물","title":"탄수화물 32g (10%)과 그 아래 당류","value":"탄수화물 32g · 1일 기준치의 10%","meaning":"탄수화물은 당류를 포함한 값이에요. 그래서 탄수화물 아래에 당류를 한 줄 더 적어요. 기준치는 324g이고 32g은 그 10%예요. 1g 단위로 적고, 0.5g 미만이면 '0', 1g 미만이면 '1g 미만'으로 적을 수 있어요.","trap":"탄수화물이 많다고 당류도 많은 것은 아니고, 반대로 당류 %가 탄수화물 %보다 클 수 있어요. 이 라벨도 탄수화물 10%인데 당류는 18%예요. 기준치가 324g과 100g으로 다르기 때문이에요.","check":"탄수화물 총량과 그 안의 당류를 나눠 보고, 식이섬유가 함께 표시돼 있으면 그만큼 빼고 생각하세요. 식이섬유는 의무 표시 항목이 아니에요."},{"id":"sugar","cat":"영양성분","short":"당류","title":"당류 18g (18%)","value":"당류 18g · 1일 기준치의 18%","meaning":"당류는 모든 단당류와 이당류를 더한 값이에요. 기준치 100g의 18%이고, 100g당 18g이므로 한 봉지 300g이면 54g, 기준치의 54%가 돼요.","trap":"당류는 '첨가당'만 세는 값이 아니라 제품에 들어 있는 단당류·이당류 전체예요. 과일 농축액이나 꿀처럼 이름이 다른 원료도 당류에 들어가요. 한 봉지를 다 먹으면 하루 기준의 절반을 넘어요.","check":"음료는 100ml당으로 적는 경우가 많아 한 병(500ml 등)과 헷갈리기 쉬워요. 병 전체 용량을 곱해 보고, 당류 0g은 0.5g 미만일 때 붙는 표시임을 기억하세요."},{"id":"fat","cat":"영양성분","short":"지방·포화지방","title":"지방 10g (19%)과 포화지방 5g (33%)","value":"지방 10g(19%) · 포화지방 5g(33%)","meaning":"지방 아래에 트랜스지방과 포화지방을 나눠 적어요. 지방 기준치는 54g, 포화지방은 15g이에요. 100g당 포화지방 5g은 기준치의 33%이고, 한 봉지 300g을 다 먹으면 15g으로 기준치의 100%가 돼요.","trap":"지방 %만 보고 넘기면 포화지방 %를 놓쳐요. 포화지방은 기준치가 15g으로 작아서 조금만 먹어도 %가 크게 올라가요. 지방과 포화지방 모두 0.5g 미만이면 '0'으로 적을 수 있어요.","check":"지방 총량 다음 줄의 포화지방·트랜스지방을 함께 보고, 한 봉지로 환산해 기준치의 몇 %인지 확인하세요."},{"id":"transfat","cat":"영양성분","short":"트랜스지방","title":"트랜스지방 0g, 정말 하나도 없을까","value":"트랜스지방 0g (100g당)","meaning":"트랜스지방은 100g 기준으로 0.5g 미만이면 '0.5g 미만', 0.2g 미만이면 '0'으로 적을 수 있어요(1회 섭취참고량당으로 적은 라벨은 그 양에서 0.2g 미만일 때 '0'). 식용유지류는 100g당 2g 미만일 때 '0'으로 적을 수 있어요(별지 1 1. 아. 2) 나) (4) (다)). 그래서 '0g'은 '아주 적어서 0으로 적었다'는 뜻이지 무함유를 뜻하지 않아요. 이 라벨은 100g당 0g이므로 한 봉지 300g을 다 먹으면 실제 트랜스지방 총량이 0g이 아닐 수 있고, 표시값만으로는 총량을 계산할 수 없어요(0에 3을 곱해 '한 봉지 0g'으로 읽으면 안 됩니다).","trap":"'0g'을 믿고 여러 봉지 먹으면 100g당 0.2g 미만씩 쌓여요. 0g은 문턱 표시라 3배로 늘려도 0g이 아니고, 한 봉지 300g이면 0.6g 미만까지 들어 있을 수 있어요. 그리고 트랜스지방은 % 기준치를 적지 않는 항목이라 옆 칸이 비어 있는 게 정상이에요.","check":"'0g'과 '0.5g 미만'을 구분해 읽고, 트랜스지방이 100g당 표시임을 확인한 뒤 봉지 전체 양으로 단정하지 마세요. 부분경화유·경화유가 원재료명에 있는지 함께 확인하세요. 원재료명에 경화유가 있는데 트랜스지방 0g이면 표시 단위를 의심해 볼 수 있어요."},{"id":"cholesterol","cat":"영양성분","short":"콜레스테롤·단백질","title":"콜레스테롤 15mg (5%) · 단백질 8g (15%)","value":"콜레스테롤 15mg(5%) · 단백질 8g(15%)","meaning":"콜레스테롤 기준치는 300mg, 단백질은 55g이에요. 15mg은 5%, 8g은 15%로 반올림해 적어요. 콜레스테롤은 5mg 미만이면 '5mg 미만', 2mg 미만이면 '0'으로 적고, 단백질은 0.5g 미만이면 '0'으로 적을 수 있어요.","trap":"콜레스테롤 0mg이어도 포화지방·트랜스지방은 따로 봐야 해요. 단백질 %는 하루 기준 대비 비율일 뿐 '고단백'이라는 뜻이 아니고, 그 판단은 강조표시 기준을 따로 봐야 해요.","check":"콜레스테롤·단백질은 지방 줄 다음에 이어지니, 같은 제품 두 개를 비교할 때는 100g당으로 맞춰 놓고 보세요."},{"id":"expiry","cat":"소비기한·보관","short":"소비기한","title":"소비기한과 유통기한은 무엇이 다른가","value":"소비기한 2026.12.15까지","meaning":"소비기한은 '표시된 보관방법을 지킬 경우' 먹어도 안전에 이상이 없는 기한이에요. 유통기한은 판매할 수 있는 기한(영업자 중심)이었어요. 2023-01-01부터 유통기한 대신 소비기한을 적고, 품질안전한계기간의 80~90%로 잡아 유통기한(60~70%)보다 길어요.","trap":"소비기한이 지나도 '조금은 괜찮다'가 아니에요. 기한이 지난 제품은 먹지 않는 것이 기준이에요. 반대로 소비기한이 남아 있어도 보관방법을 어기면 기한의 전제가 깨져요. 우유류(냉장 보관)는 2031-01-01부터 적용돼서 한동안 두 표시가 섞여 있어요.","check":"'까지' 날짜와 바로 옆 보관방법을 한 묶음으로 읽으세요. 제조일로부터 ○○일로 적힌 제품은 제조일을 함께 확인해야 해요."},{"id":"storage","cat":"소비기한·보관","short":"보관방법","title":"보관방법이 소비기한의 조건이다","value":"보관방법 냉장보관(0~10℃), 개봉 후 밀봉","meaning":"보관·취급에 특별한 조건이 필요한 제품은 소비기한과 함께 보관방법을 적어야 해요. 냉장은 0~10℃, 냉동은 -18℃ 이하, 실온은 1~35℃가 기준이에요. 이 라벨은 냉장보관 제품이라 소비기한 2026.12.15은 냉장고 안에서만 유효해요.","trap":"소비기한만 보고 상온에 두면 기한의 전제가 깨져요. 개봉한 뒤에는 소비기한도 유통기한도 안전을 보장하지 않아요(식약처 안내). '개봉 후 밀봉'처럼 개봉 뒤 조건도 함께 지켜야 해요.","check":"장보는 길·집에 오는 시간까지 포함해 온도를 지킬 수 있는지 보고, 개봉 후에는 냉장고에 밀봉해 두고 가능한 한 빨리 먹으세요."},{"id":"type","cat":"원재료·알레르기","short":"식품유형","title":"식품유형 과자, 왜 필요한가","value":"식품유형 과자","meaning":"식품유형은 「식품의 기준 및 규격」의 가장 작은 분류 단위예요. 같은 쿠키라도 과자·빵류·즉석식품류 중 무엇인지에 따라 적용되는 기준과 영양표시 의무가 달라져요. 과자류는 영양성분 표시 대상이고 그중 추잉껌만 제외예요.","trap":"제품명만 보고 유형을 짐작하면 안 돼요. 유형은 제품명이 아니라 정보표시면에 따로 적혀요. 이름이 비슷한 '쿠키'라도 유형이 다르면 기준이 달라요.","check":"유형을 확인하면 어떤 기준이 적용되는지, 영양표시 의무가 있는 제품인지가 보여요. 유형과 함께 영업소 명칭·소재지, 품목보고번호도 정보표시면에 있어요."},{"id":"ingredients","cat":"원재료·알레르기","short":"원재료명","title":"원재료명은 많이 쓴 순서, 단 예외가 있다","value":"밀가루(밀), 버터(우유), 설탕, 대두유, 전분, 정제소금, 향료","meaning":"원재료명은 모든 원재료를 많이 사용한 순서로 적어요. 다만 중량비율이 2% 미만인 나머지 원재료는 그 뒤에 순서와 상관없이 적을 수 있어요. 복합원재료는 이름 뒤 괄호에 많이 쓴 순서로 적어요. 여기서 '버터(우유)'의 괄호는 버터를 만든 원료가 우유라는 표시예요.","trap":"첫 원재료가 가장 많다는 것만 맞고, 뒤로 갈수록 함량 순서가 아닐 수 있어요. 괄호 안 원료가 알레르기 표시를 대신하지도 않아요. 원재료명이 짧다고 성분이 적은 것도 아니고, 향료처럼 묶어 적는 항목도 있어요.","check":"앞쪽 세 개로 단맛·짠맛의 무게를 가늠하고, 괄호 안 복합원재료까지 읽으세요. 알레르기가 있다면 원재료명보다 알레르기 표시란을 먼저 보세요."},{"id":"allergen","cat":"원재료·알레르기","short":"알레르기 표시","title":"알레르기 유발물질은 따로 모아 적는다","value":"알레르기 유발물질 우유, 대두, 밀 함유","meaning":"알레르기 유발물질을 원재료로 썼으면 원재료명 표시란 근처에 바탕색과 구분되는 별도 표시란을 만들고, 함유량과 관계없이 대상 물질을 모두 적어야 해요. 대상은 알류·우유·메밀·땅콩·대두·밀·고등어·게·새우·돼지고기·복숭아·토마토·아황산류·호두·닭고기·쇠고기·오징어·조개류(굴·전복·홍합)·잣 19개 항목이고, 조개류를 나눠 세면 22종이에요.","trap":"'우유, 대두, 밀 함유'만 확인하고 끝내면 안 돼요. '○○ 혼입 가능성'은 원료로 넣은 것이 아니라 같은 설비에서 섞일 수 있다는 뜻이고, 아몬드처럼 대상이 아닌 견과류는 표시 의무가 없어요. 복합원재료 안에 든 물질도 표시 대상이에요.","check":"알레르기가 있으면 원재료명보다 표시란을 먼저 보고, 그다음 '혼입 가능성' 문구를 확인하세요. 표시란과 문구가 모두 없어도 교차접촉 가능성이 없다는 뜻은 아니에요."}],"quizzes":[{"id":"bag-300g","item":"300g 과자 한 봉지","meta":"100g당 열량 250kcal · 당류 18g · 나트륨 450mg","excerpt":[{"key":"총 내용량","val":"300g (750kcal)","zone":"serving"},{"key":"표 머리","val":"100g당","zone":"serving"},{"key":"나트륨","val":"450mg (23%)","zone":"sodium"},{"key":"당류","val":"18g (18%)","zone":"sugar"}],"options":["열량 250kcal, 당류 18g — 라벨에 적힌 값을 그대로 먹게 된다.","열량 750kcal, 당류 54g — 100g당 값의 3배다.","열량 750kcal, 당류 18g — 열량만 3배가 된다.","열량 500kcal, 당류 36g — 100g당 값의 2배다."],"answer":1,"evidence":["serving","sugar"],"explain":"300g은 100g의 3배예요. 열량 750kcal, 당류 54g(기준치의 54%), 나트륨 1,350mg(68%), 포화지방 15g(100%)이 한 봉지 값이에요. 라벨에 적힌 수치가 100g당인지 봉지 전체인지 먼저 확인하는 습관이 핵심이에요."},{"id":"cold-storage","item":"냉장보관 과자","meta":"소비기한 2026.12.15까지 · 보관방법 냉장보관(0~10℃), 개봉 후 밀봉","excerpt":[{"key":"소비기한","val":"2026.12.15까지","zone":"expiry"},{"key":"보관방법","val":"냉장보관(0~10℃), 개봉 후 밀봉","zone":"storage"}],"options":["소비기한이 남았으니 상온에 둬도 괜찮다.","한 번 개봉했어도 소비기한까지는 그대로 먹을 수 있다.","소비기한은 보관방법을 지킬 때의 기한이므로, 상온에 두었거나 개봉했다면 빨리 먹거나 버린다.","소비기한이 지나야 문제가 되니 냉장고에 다시 넣어 두면 된다."],"answer":2,"evidence":["storage","expiry"],"explain":"소비기한은 '표시된 보관방법을 준수할 경우' 안전하게 먹을 수 있는 기한이에요. 냉장보관(0~10℃) 제품을 상온에 두면 기한의 전제가 깨지고, 개봉한 식품은 소비기한도 유통기한도 안전을 보장할 수 없어요(식약처 안내). 기한이 지난 제품은 먹지 않는 것이 기준이에요."},{"id":"expiry-vs-sellby","item":"소비기한과 유통기한","meta":"2023-01-01부터 유통기한 대신 소비기한","excerpt":[{"key":"소비기한","val":"2026.12.15까지","zone":"expiry"},{"key":"제도","val":"소비기한 표시제 2023-01-01 시행","zone":"expiry"}],"options":["유통기한은 소비자가 안전하게 먹을 수 있는 기한이고, 소비기한은 판매할 수 있는 기한이다.","소비기한은 보관방법을 지킬 때 안전하게 먹을 수 있는 기한으로, 판매 허용 기한이던 유통기한보다 길게 잡는다.","2023년 이후에도 유통기한과 소비기한을 나란히 함께 적는 것이 원칙이다.","소비기한이 지난 제품도 며칠은 먹을 수 있으니 조금 지나도 괜찮다."],"answer":1,"evidence":["expiry"],"explain":"유통기한은 제조일부터 소비자에게 판매가 허용되는 기한(영업자 중심)이었고, 소비기한은 보관방법을 지킬 경우 안전하게 섭취할 수 있는 기한(소비자 중심)이에요. 품질안전한계기간의 60~70%였던 유통기한과 달리 소비기한은 80~90%로 잡아 더 길어요. 두 표시를 나란히 적는 것은 소비자 혼동 우려로 권장하지 않고, 기한이 지난 제품은 먹지 않아요."},{"id":"ingredient-order","item":"원재료명 표기","meta":"밀가루(밀), 버터(우유), 설탕, 대두유, 전분, 정제소금, 향료","excerpt":[{"key":"원재료명","val":"밀가루(밀), 버터(우유), 설탕, 대두유, 전분, 정제소금, 향료","zone":"ingredients"}],"options":["원재료명은 함량이 가장 많은 3개만 적으면 된다.","원재료명은 가나다순으로 적는다.","원재료명의 첫 번째는 언제나 물이다.","모든 원재료를 많이 사용한 순서로 적되, 중량비율 2% 미만인 원재료는 뒤에 순서와 상관없이 적을 수 있다."],"answer":3,"evidence":["ingredients"],"explain":"원재료명은 모든 원재료를 많이 사용한 순서로 적고, 중량비율 2% 미만인 나머지 원재료는 그 뒤에 함량 순서와 상관없이 적을 수 있어요. 복합원재료는 이름 뒤 괄호에 많이 쓴 순서로 적어요. 그래서 앞쪽 원재료로 단맛·짠맛의 무게를 가늠하고, 뒤쪽은 참고로 읽는 것이 정확해요."},{"id":"allergen-zone","item":"알레르기 유발물질 표시","meta":"원재료명 근처 별도 표시란 · 우유, 대두, 밀 함유","excerpt":[{"key":"알레르기 유발물질","val":"우유, 대두, 밀 함유","zone":"allergen"},{"key":"원재료명","val":"밀가루(밀), 버터(우유), 설탕, 대두유, 전분, 정제소금, 향료","zone":"ingredients"}],"options":["알레르기 유발물질은 원재료명 안에 섞여 있으니 원재료명만 읽으면 된다.","함유량이 아주 적으면 표시하지 않아도 된다.","원재료명 근처 별도 표시란에 함유량과 관계없이 대상 물질을 모두 적어야 한다.","'○○ 혼입 가능성'은 그 원료를 넣었다는 뜻이다."],"answer":2,"evidence":["allergen","ingredients"],"explain":"알레르기 유발물질을 원재료로 썼으면 원재료명 표시란 근처에 바탕색과 구분되는 별도 표시란을 만들고, 함유량과 관계없이 대상 물질을 모두 적어요. 반대로 '○○ 혼입 가능성'은 원료로 넣지 않았지만 같은 설비에서 섞일 수 있다는 안내예요. 알레르기가 있다면 표시란을 먼저 보고, 그다음 교차접촉 문구를 확인하세요."},{"id":"trans-fat-zero","item":"트랜스지방 0g","meta":"표 머리 100g당 · 지방 10g(19%) · 포화지방 5g(33%) · 트랜스지방 0g","excerpt":[{"key":"표 머리","val":"100g당","zone":"serving"},{"key":"지방","val":"10g (19%)","zone":"fat"},{"key":"포화지방","val":"5g (33%)","zone":"fat"},{"key":"트랜스지방","val":"0g","zone":"transfat"}],"options":["0g이므로 트랜스지방이 전혀 없다.","0g이면 1일 영양성분 기준치의 0%라고 적어야 한다.","100g당 0.2g 미만이면 0으로 적을 수 있어, 한 봉지 전체가 0g이라는 뜻은 아니다.","트랜스지방은 어떤 경우에도 0으로 적을 수 없다."],"answer":2,"evidence":["transfat","fat"],"explain":"트랜스지방은 100g 기준으로 0.5g 미만이면 '0.5g 미만', 0.2g 미만이면 '0'으로 적을 수 있어요(식용유지류는 100g당 2g 미만). 그래서 '0g'은 무함유가 아니라 표시 문턱 아래라는 뜻이고, 이 라벨의 0g도 100g당 값이라서 한 봉지 300g을 다 먹으면 총량이 0g이 아닐 수 있어 표시값만으로는 계산할 수 없어요. 트랜스지방은 % 기준치를 적지 않는 항목이라 옆 칸이 비어 있는 것이 정상이에요."},{"id":"percent-basis","item":"나트륨 450mg (23%)","meta":"표 머리 100g당 · 나트륨 450mg(23%)","excerpt":[{"key":"표 머리","val":"100g당","zone":"serving"},{"key":"나트륨","val":"450mg (23%)","zone":"sodium"}],"options":["1일 나트륨 기준치의 23%를 이 제품 100g이 채운다는 뜻이고, 한 봉지면 68%가 된다.","나트륨 450mg 가운데 23%만 몸에 흡수된다는 뜻이다.","열량 2,000kcal에 대한 나트륨 비율이다.","한 봉지 전체를 기준으로 23%라는 뜻이다."],"answer":0,"evidence":["sodium","serving"],"explain":"%는 각 영양성분의 1일 영양성분 기준치에 대한 비율이고, 표에 적힌 함량(100g당)을 기준으로 반올림해 정수로 적어요. 나트륨 기준치는 2,000mg이라 450mg은 23%이고, 한 봉지 300g이면 1,350mg으로 68%가 돼요. 열량과 트랜스지방은 기준치가 없어 %를 적지 않아요."}],"baseline":{"sodium":2000,"carbs":324,"sugar":100,"fat":54,"satfat":15,"cholesterol":300,"protein":55}}</script>
+  <script type="application/json" id="foodData">{"generated":"2026-12-01 00:26 KST","checkedOn":"2026-11-22","sources":[{"label":"식품의약품안전처 「식품등의 표시기준」","detail":"현행 식약처 고시 제2025-60호 · 2025-08-29 시행 · 별지 1 표시사항별 세부표시기준","url":"https://www.mfds.go.kr/brd/m_207/view.do?seq=15093"},{"label":"식약처 「식품등의 표시기준」 일부개정고시 고시전문","detail":"고시 제2026-37호 · 2026-05-12 고시 · 시행일 2028-01-01 · 영양성분·트랜스지방 표시 조항은 개정 없음(개정 4건은 하단 설명 참조)","url":"https://www.mfds.go.kr/brd/m_211/view.do?seq=14968"},{"label":"「식품 등의 표시·광고에 관한 법률 시행규칙」 별표 5","detail":"1일 영양성분 기준치 · 2022-11-28 개정 (나트륨 2,000mg · 탄수화물 324g · 당류 100g · 지방 54g · 포화지방 15g · 단백질 55g)","url":"https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&flSeq=147344939"},{"label":"식품안전나라 「소비기한 표시제를, 알아보아요」","detail":"식약처 식품안전나라 · 소비기한 표시제 소비자 안내","url":"https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?bbs_no=bbs001&menu_no=3120&ntctxt_no=1093173"},{"label":"식약처 「Q&A로 알아보는 소비기한 표시제」","detail":"2023-01-30 · 계도기간('23.1.1~12.31) · 개봉 후 섭취 안내 · 냉장 보관 우유류 2031-01-01 적용","url":"https://www.korea.kr/news/policyNewsView.do?newsId=148911057"},{"label":"식약처 카드뉴스 「2023년 달라지는 식의약 정책」","detail":"냉장 0~10℃ · 냉동 -18℃ 이하 · 실온 1~35℃ 보관온도 안내","url":"https://www.mfds.go.kr/brd/m_580/view.do?seq=81"}],"categories":["전체","영양성분","소비기한·보관","원재료·알레르기"],"product":{"name":"버터크림 샌드위치 쿠키","maker":"(주)가상제과 · 가상시 가상로 12","type":"과자","total":"300g","totalKcal":"750kcal","serving":"30g","expiry":"2026.12.15까지","storage":"냉장보관(0~10℃), 개봉 후 밀봉","ingredients":"밀가루(밀), 버터(우유), 설탕, 대두유, 전분, 정제소금, 향료","allergens":["우유","대두","밀"]},"nutrients":[{"id":"calorie","key":"calorie","name":"열량","per100":"250kcal","total":"750kcal","pct100":"–","pctTotal":"–"},{"id":"sodium","key":"sodium","name":"나트륨","per100":"450mg","total":"1,350mg","pct100":"23%","pctTotal":"68%"},{"id":"carbs","key":"carbs","name":"탄수화물","per100":"32g","total":"96g","pct100":"10%","pctTotal":"30%"},{"id":"sugar","key":"sugar","name":"당류","per100":"18g","total":"54g","pct100":"18%","pctTotal":"54%","sub":true},{"id":"fat","key":"fat","name":"지방","per100":"10g","total":"30g","pct100":"19%","pctTotal":"56%"},{"id":"transfat","key":"transfat","name":"트랜스지방","per100":"0g","total":null,"totalText":"표시값만으로 계산 불가","pct100":"–","pctTotal":"–","sub":true},{"id":"fat","key":"satfat","name":"포화지방","per100":"5g","total":"15g","pct100":"33%","pctTotal":"100%","sub":true},{"id":"cholesterol","key":"cholesterol","name":"콜레스테롤","per100":"15mg","total":"45mg","pct100":"5%","pctTotal":"15%"},{"id":"cholesterol","key":"protein","name":"단백질","per100":"8g","total":"24g","pct100":"15%","pctTotal":"44%"}],"items":[{"id":"serving","cat":"영양성분","short":"총 내용량·100g당","title":"총 내용량과 100g당, 무엇을 기준으로 적었나","value":"총 내용량 300g (750kcal) · 100g당","meaning":"영양성분은 원칙적으로 총 내용량(1포장)당 값으로 적어요. 다만 총 내용량이 100g을 넘고 1회 섭취참고량의 3배를 넘는 제품은 100g당으로 적을 수 있어요. 이 라벨은 300g 과자(1회 섭취참고량 30g, 3배는 90g)라서 100g당으로 적었고, 봉지 전체 열량 750kcal를 내용량 옆 괄호에 함께 적었어요.","trap":"표 머리에 적힌 '100g당'을 놓치고 250kcal를 한 봉지 열량으로 읽는 것이 가장 흔한 실수예요. 한 봉지는 3배인 750kcal예요. 1회 섭취참고량(30g)도 내가 실제로 먹는 양이 아니라 표시를 계산하는 기준값이에요.","check":"라벨 맨 윗줄의 '총 내용량 ○○g (○○kcal)'와 표 머리의 '100g당·1회 제공량당·총 내용량당' 중 무엇인지 먼저 확인하고, 먹을 양이 몇 배인지 곱해 보세요."},{"id":"calorie","cat":"영양성분","short":"열량","title":"열량 250kcal, 옆에 %가 없는 이유","value":"열량 250kcal (100g당)","meaning":"열량은 킬로칼로리(kcal)로 적고, 5kcal 단위까지 반올림해도 돼요. 1일 영양성분 기준치가 정해져 있지 않아 기준치 대비 비율(%)은 적지 않아요. 트랜스지방도 %를 적지 않는 항목이에요.","trap":"열량 옆 % 칸이 비어 있는 것을 표시 누락으로 오해하기 쉬워요. 또 열량은 탄수화물 4kcal·단백질 4kcal·지방 9kcal로 계산하므로, 지방이 많은 제품은 양이 적어도 열량이 커요. 5kcal 미만이면 '0'으로 적을 수 있어요.","check":"kcal는 100g당인지 봉지 전체인지부터 보고, 2,000kcal를 하루 기준으로 잡아 비중을 가늠하세요. %는 2,000kcal가 아니라 영양성분별 1일 기준치에 대한 비율이에요."},{"id":"sodium","cat":"영양성분","short":"나트륨","title":"나트륨 450mg (23%)","value":"나트륨 450mg · 1일 기준치의 23%","meaning":"1일 영양성분 기준치 나트륨 2,000mg의 23%예요. 100g당 450mg이므로 한 봉지 300g을 다 먹으면 1,350mg, 기준치의 68%가 돼요. 나트륨은 120mg 이하는 5mg 단위, 120mg을 넘으면 10mg 단위로 적고, 5mg 미만이면 '0'으로 적을 수 있어요.","trap":"'23%'를 한 봉지 기준으로 읽으면 실제 섭취량의 3분의 1만 계산하게 돼요. 나트륨 '0mg' 표시도 5mg 미만이라는 뜻이라 완전 무첨가는 아니에요.","check":"국물·소스·양념을 다 먹는지, 한 번에 몇 봉지인지로 다시 계산하세요. 하루 2,000mg을 넘기 쉬운 제품은 국물형·가공육이 많아요."},{"id":"carbs","cat":"영양성분","short":"탄수화물","title":"탄수화물 32g (10%)과 그 아래 당류","value":"탄수화물 32g · 1일 기준치의 10%","meaning":"탄수화물은 당류를 포함한 값이에요. 그래서 탄수화물 아래에 당류를 한 줄 더 적어요. 기준치는 324g이고 32g은 그 10%예요. 1g 단위로 적고, 0.5g 미만이면 '0', 1g 미만이면 '1g 미만'으로 적을 수 있어요.","trap":"탄수화물이 많다고 당류도 많은 것은 아니고, 반대로 당류 %가 탄수화물 %보다 클 수 있어요. 이 라벨도 탄수화물 10%인데 당류는 18%예요. 기준치가 324g과 100g으로 다르기 때문이에요.","check":"탄수화물 총량과 그 안의 당류를 나눠 보고, 식이섬유가 함께 표시돼 있으면 그만큼 빼고 생각하세요. 식이섬유는 의무 표시 항목이 아니에요."},{"id":"sugar","cat":"영양성분","short":"당류","title":"당류 18g (18%)","value":"당류 18g · 1일 기준치의 18%","meaning":"당류는 모든 단당류와 이당류를 더한 값이에요. 기준치 100g의 18%이고, 100g당 18g이므로 한 봉지 300g이면 54g, 기준치의 54%가 돼요.","trap":"당류는 '첨가당'만 세는 값이 아니라 제품에 들어 있는 단당류·이당류 전체예요. 과일 농축액이나 꿀처럼 이름이 다른 원료도 당류에 들어가요. 한 봉지를 다 먹으면 하루 기준의 절반을 넘어요.","check":"음료는 100ml당으로 적는 경우가 많아 한 병(500ml 등)과 헷갈리기 쉬워요. 병 전체 용량을 곱해 보고, 당류 0g은 0.5g 미만일 때 붙는 표시임을 기억하세요."},{"id":"fat","cat":"영양성분","short":"지방·포화지방","title":"지방 10g (19%)과 포화지방 5g (33%)","value":"지방 10g(19%) · 포화지방 5g(33%)","meaning":"지방 아래에 트랜스지방과 포화지방을 나눠 적어요. 지방 기준치는 54g, 포화지방은 15g이에요. 100g당 포화지방 5g은 기준치의 33%이고, 한 봉지 300g을 다 먹으면 15g으로 기준치의 100%가 돼요.","trap":"지방 %만 보고 넘기면 포화지방 %를 놓쳐요. 포화지방은 기준치가 15g으로 작아서 조금만 먹어도 %가 크게 올라가요. 지방과 포화지방 모두 0.5g 미만이면 '0'으로 적을 수 있어요.","check":"지방 총량 다음 줄의 포화지방·트랜스지방을 함께 보고, 한 봉지로 환산해 기준치의 몇 %인지 확인하세요."},{"id":"transfat","cat":"영양성분","short":"트랜스지방","title":"트랜스지방 0g, 정말 하나도 없을까","value":"트랜스지방 0g (100g당)","meaning":"트랜스지방은 100g 기준으로 0.5g 미만이면 '0.5g 미만', 0.2g 미만이면 '0'으로 적을 수 있어요(1회 섭취참고량당으로 적은 라벨은 그 양에서 0.2g 미만일 때 '0'). 식용유지류는 100g당 2g 미만일 때 '0'으로 적을 수 있어요(별지 1 1. 아. 2) 나) (4) (다)). 그래서 '0g'은 '아주 적어서 0으로 적었다'는 뜻이지 무함유를 뜻하지 않아요. 이 라벨은 100g당 0g이므로 한 봉지 300g을 다 먹으면 실제 트랜스지방 총량이 0g이 아닐 수 있고, 표시값만으로는 총량을 계산할 수 없어요(0에 3을 곱해 '한 봉지 0g'으로 읽으면 안 됩니다).","trap":"'0g'을 믿고 여러 봉지 먹으면 100g당 0.2g 미만씩 쌓여요. 0g은 문턱 표시라 3배로 늘려도 0g이 아니고, 한 봉지 300g이면 0.6g 미만까지 들어 있을 수 있어요. 그리고 트랜스지방은 % 기준치를 적지 않는 항목이라 옆 칸이 비어 있는 게 정상이에요.","check":"'0g'과 '0.5g 미만'을 구분해 읽고, 트랜스지방이 100g당 표시임을 확인한 뒤 봉지 전체 양으로 단정하지 마세요. 부분경화유·경화유가 원재료명에 있는지 함께 확인하세요. 원재료명에 경화유가 있는데 트랜스지방 0g이면 표시 단위를 의심해 볼 수 있어요."},{"id":"cholesterol","cat":"영양성분","short":"콜레스테롤·단백질","title":"콜레스테롤 15mg (5%) · 단백질 8g (15%)","value":"콜레스테롤 15mg(5%) · 단백질 8g(15%)","meaning":"콜레스테롤 기준치는 300mg, 단백질은 55g이에요. 15mg은 5%, 8g은 15%로 반올림해 적어요. 콜레스테롤은 5mg 미만이면 '5mg 미만', 2mg 미만이면 '0'으로 적고, 단백질은 0.5g 미만이면 '0'으로 적을 수 있어요.","trap":"콜레스테롤 0mg이어도 포화지방·트랜스지방은 따로 봐야 해요. 단백질 %는 하루 기준 대비 비율일 뿐 '고단백'이라는 뜻이 아니고, 그 판단은 강조표시 기준을 따로 봐야 해요.","check":"콜레스테롤·단백질은 지방 줄 다음에 이어지니, 같은 제품 두 개를 비교할 때는 100g당으로 맞춰 놓고 보세요."},{"id":"expiry","cat":"소비기한·보관","short":"소비기한","title":"소비기한과 유통기한은 무엇이 다른가","value":"소비기한 2026.12.15까지","meaning":"소비기한은 '표시된 보관방법을 지킬 경우' 먹어도 안전에 이상이 없는 기한이에요. 유통기한은 판매할 수 있는 기한(영업자 중심)이었어요. 2023-01-01부터 유통기한 대신 소비기한을 적고, 품질안전한계기간의 80~90%로 잡아 유통기한(60~70%)보다 길어요.","trap":"소비기한이 지나도 '조금은 괜찮다'가 아니에요. 기한이 지난 제품은 먹지 않는 것이 기준이에요. 반대로 소비기한이 남아 있어도 보관방법을 어기면 기한의 전제가 깨져요. 우유류(냉장 보관)는 2031-01-01부터 적용돼서 한동안 두 표시가 섞여 있어요.","check":"'까지' 날짜와 바로 옆 보관방법을 한 묶음으로 읽으세요. 제조일로부터 ○○일로 적힌 제품은 제조일을 함께 확인해야 해요."},{"id":"storage","cat":"소비기한·보관","short":"보관방법","title":"보관방법이 소비기한의 조건이다","value":"보관방법 냉장보관(0~10℃), 개봉 후 밀봉","meaning":"보관·취급에 특별한 조건이 필요한 제품은 소비기한과 함께 보관방법을 적어야 해요. 냉장은 0~10℃, 냉동은 -18℃ 이하, 실온은 1~35℃가 기준이에요. 이 라벨은 냉장보관 제품이라 소비기한 2026.12.15은 냉장고 안에서만 유효해요.","trap":"소비기한만 보고 상온에 두면 기한의 전제가 깨져요. 개봉한 뒤에는 소비기한도 유통기한도 안전을 보장하지 않아요(식약처 안내). '개봉 후 밀봉'처럼 개봉 뒤 조건도 함께 지켜야 해요.","check":"장보는 길·집에 오는 시간까지 포함해 온도를 지킬 수 있는지 보고, 개봉 후에는 냉장고에 밀봉해 두고 가능한 한 빨리 먹으세요."},{"id":"type","cat":"원재료·알레르기","short":"식품유형","title":"식품유형 과자, 왜 필요한가","value":"식품유형 과자","meaning":"식품유형은 「식품의 기준 및 규격」의 가장 작은 분류 단위예요. 같은 쿠키라도 과자·빵류·즉석식품류 중 무엇인지에 따라 적용되는 기준과 영양표시 의무가 달라져요. 과자류는 영양성분 표시 대상이고 그중 추잉껌만 제외예요.","trap":"제품명만 보고 유형을 짐작하면 안 돼요. 유형은 제품명이 아니라 정보표시면에 따로 적혀요. 이름이 비슷한 '쿠키'라도 유형이 다르면 기준이 달라요.","check":"유형을 확인하면 어떤 기준이 적용되는지, 영양표시 의무가 있는 제품인지가 보여요. 유형과 함께 영업소 명칭·소재지, 품목보고번호도 정보표시면에 있어요."},{"id":"ingredients","cat":"원재료·알레르기","short":"원재료명","title":"원재료명은 많이 쓴 순서, 단 예외가 있다","value":"밀가루(밀), 버터(우유), 설탕, 대두유, 전분, 정제소금, 향료","meaning":"원재료명은 모든 원재료를 많이 사용한 순서로 적어요. 다만 중량비율이 2% 미만인 나머지 원재료는 그 뒤에 순서와 상관없이 적을 수 있어요. 복합원재료는 이름 뒤 괄호에 많이 쓴 순서로 적어요. 여기서 '버터(우유)'의 괄호는 버터를 만든 원료가 우유라는 표시예요.","trap":"첫 원재료가 가장 많다는 것만 맞고, 뒤로 갈수록 함량 순서가 아닐 수 있어요. 괄호 안 원료가 알레르기 표시를 대신하지도 않아요. 원재료명이 짧다고 성분이 적은 것도 아니고, 향료처럼 묶어 적는 항목도 있어요.","check":"앞쪽 세 개로 단맛·짠맛의 무게를 가늠하고, 괄호 안 복합원재료까지 읽으세요. 알레르기가 있다면 원재료명보다 알레르기 표시란을 먼저 보세요."},{"id":"allergen","cat":"원재료·알레르기","short":"알레르기 표시","title":"알레르기 유발물질은 따로 모아 적는다","value":"알레르기 유발물질 우유, 대두, 밀 함유","meaning":"알레르기 유발물질을 원재료로 썼으면 원재료명 표시란 근처에 바탕색과 구분되는 별도 표시란을 만들고, 함유량과 관계없이 대상 물질을 모두 적어야 해요. 대상은 알류·우유·메밀·땅콩·대두·밀·고등어·게·새우·돼지고기·복숭아·토마토·아황산류·호두·닭고기·쇠고기·오징어·조개류(굴·전복·홍합)·잣 19개 항목이고, 조개류를 나눠 세면 22종이에요.","trap":"'우유, 대두, 밀 함유'만 확인하고 끝내면 안 돼요. '○○ 혼입 가능성'은 원료로 넣은 것이 아니라 같은 설비에서 섞일 수 있다는 뜻이고, 아몬드처럼 대상이 아닌 견과류는 표시 의무가 없어요. 복합원재료 안에 든 물질도 표시 대상이에요.","check":"알레르기가 있으면 원재료명보다 표시란을 먼저 보고, 그다음 '혼입 가능성' 문구를 확인하세요. 표시란과 문구가 모두 없어도 교차접촉 가능성이 없다는 뜻은 아니에요."}],"quizzes":[{"id":"bag-300g","item":"300g 과자 한 봉지","meta":"100g당 열량 250kcal · 당류 18g · 나트륨 450mg","excerpt":[{"key":"총 내용량","val":"300g (750kcal)","zone":"serving"},{"key":"표 머리","val":"100g당","zone":"serving"},{"key":"나트륨","val":"450mg (23%)","zone":"sodium"},{"key":"당류","val":"18g (18%)","zone":"sugar"}],"options":["열량 250kcal, 당류 18g — 라벨에 적힌 값을 그대로 먹게 된다.","열량 750kcal, 당류 54g — 100g당 값의 3배다.","열량 750kcal, 당류 18g — 열량만 3배가 된다.","열량 500kcal, 당류 36g — 100g당 값의 2배다."],"answer":1,"evidence":["serving","sugar"],"explain":"300g은 100g의 3배예요. 열량 750kcal, 당류 54g(기준치의 54%), 나트륨 1,350mg(68%), 포화지방 15g(100%)이 한 봉지 값이에요. 라벨에 적힌 수치가 100g당인지 봉지 전체인지 먼저 확인하는 습관이 핵심이에요."},{"id":"cold-storage","item":"냉장보관 과자","meta":"소비기한 2026.12.15까지 · 보관방법 냉장보관(0~10℃), 개봉 후 밀봉","excerpt":[{"key":"소비기한","val":"2026.12.15까지","zone":"expiry"},{"key":"보관방법","val":"냉장보관(0~10℃), 개봉 후 밀봉","zone":"storage"}],"options":["소비기한이 남았으니 상온에 둬도 괜찮다.","한 번 개봉했어도 소비기한까지는 그대로 먹을 수 있다.","소비기한은 보관방법을 지킬 때의 기한이므로, 상온에 두었거나 개봉했다면 빨리 먹거나 버린다.","소비기한이 지나야 문제가 되니 냉장고에 다시 넣어 두면 된다."],"answer":2,"evidence":["storage","expiry"],"explain":"소비기한은 '표시된 보관방법을 준수할 경우' 안전하게 먹을 수 있는 기한이에요. 냉장보관(0~10℃) 제품을 상온에 두면 기한의 전제가 깨지고, 개봉한 식품은 소비기한도 유통기한도 안전을 보장할 수 없어요(식약처 안내). 기한이 지난 제품은 먹지 않는 것이 기준이에요."},{"id":"expiry-vs-sellby","item":"소비기한과 유통기한","meta":"2023-01-01부터 유통기한 대신 소비기한","excerpt":[{"key":"소비기한","val":"2026.12.15까지","zone":"expiry"},{"key":"제도","val":"소비기한 표시제 2023-01-01 시행","zone":"expiry"}],"options":["유통기한은 소비자가 안전하게 먹을 수 있는 기한이고, 소비기한은 판매할 수 있는 기한이다.","소비기한은 보관방법을 지킬 때 안전하게 먹을 수 있는 기한으로, 판매 허용 기한이던 유통기한보다 길게 잡는다.","2023년 이후에도 유통기한과 소비기한을 나란히 함께 적는 것이 원칙이다.","소비기한이 지난 제품도 며칠은 먹을 수 있으니 조금 지나도 괜찮다."],"answer":1,"evidence":["expiry"],"explain":"유통기한은 제조일부터 소비자에게 판매가 허용되는 기한(영업자 중심)이었고, 소비기한은 보관방법을 지킬 경우 안전하게 섭취할 수 있는 기한(소비자 중심)이에요. 품질안전한계기간의 60~70%였던 유통기한과 달리 소비기한은 80~90%로 잡아 더 길어요. 두 표시를 나란히 적는 것은 소비자 혼동 우려로 권장하지 않고, 기한이 지난 제품은 먹지 않아요."},{"id":"ingredient-order","item":"원재료명 표기","meta":"밀가루(밀), 버터(우유), 설탕, 대두유, 전분, 정제소금, 향료","excerpt":[{"key":"원재료명","val":"밀가루(밀), 버터(우유), 설탕, 대두유, 전분, 정제소금, 향료","zone":"ingredients"}],"options":["원재료명은 함량이 가장 많은 3개만 적으면 된다.","원재료명은 가나다순으로 적는다.","원재료명의 첫 번째는 언제나 물이다.","모든 원재료를 많이 사용한 순서로 적되, 중량비율 2% 미만인 원재료는 뒤에 순서와 상관없이 적을 수 있다."],"answer":3,"evidence":["ingredients"],"explain":"원재료명은 모든 원재료를 많이 사용한 순서로 적고, 중량비율 2% 미만인 나머지 원재료는 그 뒤에 함량 순서와 상관없이 적을 수 있어요. 복합원재료는 이름 뒤 괄호에 많이 쓴 순서로 적어요. 그래서 앞쪽 원재료로 단맛·짠맛의 무게를 가늠하고, 뒤쪽은 참고로 읽는 것이 정확해요."},{"id":"allergen-zone","item":"알레르기 유발물질 표시","meta":"원재료명 근처 별도 표시란 · 우유, 대두, 밀 함유","excerpt":[{"key":"알레르기 유발물질","val":"우유, 대두, 밀 함유","zone":"allergen"},{"key":"원재료명","val":"밀가루(밀), 버터(우유), 설탕, 대두유, 전분, 정제소금, 향료","zone":"ingredients"}],"options":["알레르기 유발물질은 원재료명 안에 섞여 있으니 원재료명만 읽으면 된다.","함유량이 아주 적으면 표시하지 않아도 된다.","원재료명 근처 별도 표시란에 함유량과 관계없이 대상 물질을 모두 적어야 한다.","'○○ 혼입 가능성'은 그 원료를 넣었다는 뜻이다."],"answer":2,"evidence":["allergen","ingredients"],"explain":"알레르기 유발물질을 원재료로 썼으면 원재료명 표시란 근처에 바탕색과 구분되는 별도 표시란을 만들고, 함유량과 관계없이 대상 물질을 모두 적어요. 반대로 '○○ 혼입 가능성'은 원료로 넣지 않았지만 같은 설비에서 섞일 수 있다는 안내예요. 알레르기가 있다면 표시란을 먼저 보고, 그다음 교차접촉 문구를 확인하세요."},{"id":"trans-fat-zero","item":"트랜스지방 0g","meta":"표 머리 100g당 · 지방 10g(19%) · 포화지방 5g(33%) · 트랜스지방 0g","excerpt":[{"key":"표 머리","val":"100g당","zone":"serving"},{"key":"지방","val":"10g (19%)","zone":"fat"},{"key":"포화지방","val":"5g (33%)","zone":"fat"},{"key":"트랜스지방","val":"0g","zone":"transfat"}],"options":["0g이므로 트랜스지방이 전혀 없다.","0g이면 1일 영양성분 기준치의 0%라고 적어야 한다.","100g당 0.2g 미만이면 0으로 적을 수 있어, 한 봉지 전체가 0g이라는 뜻은 아니다.","트랜스지방은 어떤 경우에도 0으로 적을 수 없다."],"answer":2,"evidence":["transfat","fat"],"explain":"트랜스지방은 100g 기준으로 0.5g 미만이면 '0.5g 미만', 0.2g 미만이면 '0'으로 적을 수 있어요(식용유지류는 100g당 2g 미만). 그래서 '0g'은 무함유가 아니라 표시 문턱 아래라는 뜻이고, 이 라벨의 0g도 100g당 값이라서 한 봉지 300g을 다 먹으면 총량이 0g이 아닐 수 있어 표시값만으로는 계산할 수 없어요. 트랜스지방은 % 기준치를 적지 않는 항목이라 옆 칸이 비어 있는 것이 정상이에요."},{"id":"percent-basis","item":"나트륨 450mg (23%)","meta":"표 머리 100g당 · 나트륨 450mg(23%)","excerpt":[{"key":"표 머리","val":"100g당","zone":"serving"},{"key":"나트륨","val":"450mg (23%)","zone":"sodium"}],"options":["1일 나트륨 기준치의 23%를 이 제품 100g이 채운다는 뜻이고, 한 봉지면 68%가 된다.","나트륨 450mg 가운데 23%만 몸에 흡수된다는 뜻이다.","열량 2,000kcal에 대한 나트륨 비율이다.","한 봉지 전체를 기준으로 23%라는 뜻이다."],"answer":0,"evidence":["sodium","serving"],"explain":"%는 각 영양성분의 1일 영양성분 기준치에 대한 비율이고, 표에 적힌 함량(100g당)을 기준으로 반올림해 정수로 적어요. 나트륨 기준치는 2,000mg이라 450mg은 23%이고, 한 봉지 300g이면 1,350mg으로 68%가 돼요. 열량과 트랜스지방은 기준치가 없어 %를 적지 않아요."}],"baseline":{"sodium":2000,"carbs":324,"sugar":100,"fat":54,"satfat":15,"cholesterol":300,"protein":55}}</script>
   <script>
 const FOOD = JSON.parse(document.getElementById('foodData').textContent);
 
@@ -1269,7 +1635,7 @@ const FOOD = JSON.parse(document.getElementById('foodData').textContent);
 })();
 
   </script>
-<nav class="ia-tabbar" aria-label="빠른 이동"><a class="ia-tab" href="index.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"></rect><path d="M8.5 7V5.6A1.6 1.6 0 0 1 10.1 4h3.8a1.6 1.6 0 0 1 1.6 1.6V7"></path><path d="M3 12.5h18"></path></svg></span><span class="ia-tab-label">채용</span></a><a class="ia-tab" href="study.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2 2 0 0 1 6 4h5v16H6a2 2 0 0 1-2-1.5z"></path><path d="M20 5.5A2 2 0 0 0 18 4h-5v16h5a2 2 0 0 0 2-1.5z"></path></svg></span><span class="ia-tab-label">학습</span></a><a class="ia-tab" href="today.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="M7.5 15.5l3.5-4 3 2.4L19 8"></path></svg></span><span class="ia-tab-label">브리핑</span></a><button type="button" class="ia-tab" id="iaGameBtn" aria-haspopup="dialog" aria-controls="iaSheet" aria-expanded="false" data-sheet-target="iaSheetGroupGame"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="10" rx="4"></rect><path d="M8 11v2.6M6.7 12.3h2.6"></path><circle cx="16" cy="11.6" r="0.9" fill="currentColor" stroke="none"></circle><circle cx="17.8" cy="13.4" r="0.9" fill="currentColor" stroke="none"></circle></svg></span><span class="ia-tab-label">게임</span></button><button type="button" class="ia-tab is-active" id="iaAllBtn" aria-expanded="false" aria-controls="iaSheet"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"></rect></svg></span><span class="ia-tab-label">전체</span></button></nav><div class="ia-sheet-backdrop" id="iaSheetBackdrop" hidden></div><section class="ia-sheet" id="iaSheet" role="dialog" aria-modal="true" aria-labelledby="iaSheetTitle" hidden><div class="ia-sheet-head"><h2 class="ia-sheet-title" id="iaSheetTitle">전체 메뉴</h2><button type="button" class="ia-sheet-close" id="iaSheetClose" aria-label="전체 메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="ia-sheet-body"><p class="ia-sheet-group">보안·채용</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="index.html"><span>채용공고</span><span class="ia-sheet-file">index.html</span></a><a class="ia-sheet-link" href="study.html"><span>시험 공부</span><span class="ia-sheet-file">study.html</span></a></div><p class="ia-sheet-group">브리핑·유틸</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="today.html"><span>오늘</span><span class="ia-sheet-file">today.html</span></a><a class="ia-sheet-link" href="market.html"><span>증시 이슈</span><span class="ia-sheet-file">market.html</span></a><a class="ia-sheet-link" href="ai.html"><span>AI 트렌드</span><span class="ia-sheet-file">ai.html</span></a><a class="ia-sheet-link" href="cve.html"><span>CVE 리포트</span><span class="ia-sheet-file">cve.html</span></a><a class="ia-sheet-link" href="incidents.html"><span>보안사고 아카이브</span><span class="ia-sheet-file">incidents.html</span></a><a class="ia-sheet-link" href="tools.html"><span>실무 유틸</span><span class="ia-sheet-file">tools.html</span></a><a class="ia-sheet-link" href="security-reference.html"><span>점검 백과사전</span><span class="ia-sheet-file">security-reference.html</span></a><a class="ia-sheet-link" href="radar.html"><span>피싱 레이더</span><span class="ia-sheet-file">radar.html</span></a></div><p class="ia-sheet-group">데일리·생활</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="outfit.html"><span>옷차림</span><span class="ia-sheet-file">outfit.html</span></a><a class="ia-sheet-link" href="pick.html"><span>오늘 뭐 먹지</span><span class="ia-sheet-file">pick.html</span></a><a class="ia-sheet-link" href="grocery.html"><span>장보기 타이밍</span><span class="ia-sheet-file">grocery.html</span></a><a class="ia-sheet-link" href="basket.html"><span>장바구니 리그</span><span class="ia-sheet-file">basket.html</span></a><a class="ia-sheet-link" href="paymeter.html"><span>월급 미터</span><span class="ia-sheet-file">paymeter.html</span></a><a class="ia-sheet-link" href="movein.html"><span>입주 점검</span><span class="ia-sheet-file">movein.html</span></a><a class="ia-sheet-link" href="nearby.html"><span>지금 갈 곳</span><span class="ia-sheet-file">nearby.html</span></a><a class="ia-sheet-link" href="cards.html"><span>오늘의 카드</span><span class="ia-sheet-file">cards.html</span></a><a class="ia-sheet-link" href="wash.html"><span>세탁 라벨 읽기</span><span class="ia-sheet-file">wash.html</span></a><a class="ia-sheet-link" href="recycle.html"><span>분리배출 읽기</span><span class="ia-sheet-file">recycle.html</span></a><a class="ia-sheet-link is-current" href="food.html" aria-current="page"><span>식품 라벨 읽기</span><span class="ia-sheet-file">food.html</span></a></div><p class="ia-sheet-group" id="iaSheetGroupGame" tabindex="-1">게임</p><p class="ia-sheet-sub">챌린지</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="wargame.html"><span>워게임</span><span class="ia-sheet-file">wargame.html</span></a><a class="ia-sheet-link" href="clue.html"><span>3단서 추리</span><span class="ia-sheet-file">clue.html</span></a><a class="ia-sheet-link" href="mystery90.html"><span>90초 추리</span><span class="ia-sheet-file">mystery90.html</span></a><a class="ia-sheet-link" href="mission.html"><span>퇴근길 미션</span><span class="ia-sheet-file">mission.html</span></a><a class="ia-sheet-link" href="chart.html"><span>차트 추리실</span><span class="ia-sheet-file">chart.html</span></a><a class="ia-sheet-link" href="subway.html"><span>지하철역 맞히기</span><span class="ia-sheet-file">subway.html</span></a></div><p class="ia-sheet-sub">미니게임</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="arcade.html"><span>아케이드</span><span class="ia-sheet-file">arcade.html</span></a><a class="ia-sheet-link" href="ops.html"><span>60초 관제실</span><span class="ia-sheet-file">ops.html</span></a><a class="ia-sheet-link" href="seat.html"><span>막차 자리 배치</span><span class="ia-sheet-file">seat.html</span></a><a class="ia-sheet-link" href="load.html"><span>한 번 더 싣기</span><span class="ia-sheet-file">load.html</span></a><a class="ia-sheet-link" href="hangul.html"><span>한글 한 칸</span><span class="ia-sheet-file">hangul.html</span></a></div></div></section><script id="ia-shell-script">
+<nav class="ia-tabbar" aria-label="빠른 이동"><a class="ia-tab" href="index.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"></rect><path d="M8.5 7V5.6A1.6 1.6 0 0 1 10.1 4h3.8a1.6 1.6 0 0 1 1.6 1.6V7"></path><path d="M3 12.5h18"></path></svg></span><span class="ia-tab-label">채용</span></a><a class="ia-tab" href="study.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2 2 0 0 1 6 4h5v16H6a2 2 0 0 1-2-1.5z"></path><path d="M20 5.5A2 2 0 0 0 18 4h-5v16h5a2 2 0 0 0 2-1.5z"></path></svg></span><span class="ia-tab-label">학습</span></a><a class="ia-tab" href="today.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="M7.5 15.5l3.5-4 3 2.4L19 8"></path></svg></span><span class="ia-tab-label">브리핑</span></a><button type="button" class="ia-tab" id="iaGameBtn" aria-haspopup="dialog" aria-controls="iaSheet" aria-expanded="false" data-sheet-target="iaSheetGroupGame"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="10" rx="4"></rect><path d="M8 11v2.6M6.7 12.3h2.6"></path><circle cx="16" cy="11.6" r="0.9" fill="currentColor" stroke="none"></circle><circle cx="17.8" cy="13.4" r="0.9" fill="currentColor" stroke="none"></circle></svg></span><span class="ia-tab-label">게임</span></button><button type="button" class="ia-tab is-active" id="iaAllBtn" aria-expanded="false" aria-controls="iaSheet"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"></rect></svg></span><span class="ia-tab-label">전체</span></button></nav><div class="ia-sheet-backdrop" id="iaSheetBackdrop" hidden></div><section class="ia-sheet" id="iaSheet" role="dialog" aria-modal="true" aria-labelledby="iaSheetTitle" hidden><div class="ia-sheet-head"><h2 class="ia-sheet-title" id="iaSheetTitle">전체 메뉴</h2><button type="button" class="ia-sheet-close" id="iaSheetClose" aria-label="전체 메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="ia-sheet-body"><button type="button" class="ia-lp-sheet-open" id="iaLpOpenSheet" aria-haspopup="dialog" aria-controls="iaLpSheet"><span class="ia-lp-sheet-label">내 기록</span><span class="ia-lp-sheet-sub">백업 · 복원 · 초기화</span></button><p class="ia-sheet-group">보안·채용</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="index.html"><span>채용공고</span><span class="ia-sheet-file">index.html</span></a><a class="ia-sheet-link" href="study.html"><span>시험 공부</span><span class="ia-sheet-file">study.html</span></a></div><p class="ia-sheet-group">브리핑·유틸</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="today.html"><span>오늘</span><span class="ia-sheet-file">today.html</span></a><a class="ia-sheet-link" href="market.html"><span>증시 이슈</span><span class="ia-sheet-file">market.html</span></a><a class="ia-sheet-link" href="ai.html"><span>AI 트렌드</span><span class="ia-sheet-file">ai.html</span></a><a class="ia-sheet-link" href="cve.html"><span>CVE 리포트</span><span class="ia-sheet-file">cve.html</span></a><a class="ia-sheet-link" href="incidents.html"><span>보안사고 아카이브</span><span class="ia-sheet-file">incidents.html</span></a><a class="ia-sheet-link" href="tools.html"><span>실무 유틸</span><span class="ia-sheet-file">tools.html</span></a><a class="ia-sheet-link" href="security-reference.html"><span>점검 백과사전</span><span class="ia-sheet-file">security-reference.html</span></a><a class="ia-sheet-link" href="radar.html"><span>피싱 레이더</span><span class="ia-sheet-file">radar.html</span></a></div><p class="ia-sheet-group">데일리·생활</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="outfit.html"><span>옷차림</span><span class="ia-sheet-file">outfit.html</span></a><a class="ia-sheet-link" href="pick.html"><span>오늘 뭐 먹지</span><span class="ia-sheet-file">pick.html</span></a><a class="ia-sheet-link" href="grocery.html"><span>장보기 타이밍</span><span class="ia-sheet-file">grocery.html</span></a><a class="ia-sheet-link" href="basket.html"><span>장바구니 리그</span><span class="ia-sheet-file">basket.html</span></a><a class="ia-sheet-link" href="paymeter.html"><span>월급 미터</span><span class="ia-sheet-file">paymeter.html</span></a><a class="ia-sheet-link" href="movein.html"><span>입주 점검</span><span class="ia-sheet-file">movein.html</span></a><a class="ia-sheet-link" href="nearby.html"><span>지금 갈 곳</span><span class="ia-sheet-file">nearby.html</span></a><a class="ia-sheet-link" href="cards.html"><span>오늘의 카드</span><span class="ia-sheet-file">cards.html</span></a><a class="ia-sheet-link" href="wash.html"><span>세탁 라벨 읽기</span><span class="ia-sheet-file">wash.html</span></a><a class="ia-sheet-link" href="recycle.html"><span>분리배출 읽기</span><span class="ia-sheet-file">recycle.html</span></a><a class="ia-sheet-link is-current" href="food.html" aria-current="page"><span>식품 라벨 읽기</span><span class="ia-sheet-file">food.html</span></a></div><p class="ia-sheet-group" id="iaSheetGroupGame" tabindex="-1">게임</p><p class="ia-sheet-sub">챌린지</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="wargame.html"><span>워게임</span><span class="ia-sheet-file">wargame.html</span></a><a class="ia-sheet-link" href="clue.html"><span>3단서 추리</span><span class="ia-sheet-file">clue.html</span></a><a class="ia-sheet-link" href="mystery90.html"><span>90초 추리</span><span class="ia-sheet-file">mystery90.html</span></a><a class="ia-sheet-link" href="mission.html"><span>퇴근길 미션</span><span class="ia-sheet-file">mission.html</span></a><a class="ia-sheet-link" href="chart.html"><span>차트 추리실</span><span class="ia-sheet-file">chart.html</span></a><a class="ia-sheet-link" href="subway.html"><span>지하철역 맞히기</span><span class="ia-sheet-file">subway.html</span></a></div><p class="ia-sheet-sub">미니게임</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="arcade.html"><span>아케이드</span><span class="ia-sheet-file">arcade.html</span></a><a class="ia-sheet-link" href="ops.html"><span>60초 관제실</span><span class="ia-sheet-file">ops.html</span></a><a class="ia-sheet-link" href="seat.html"><span>막차 자리 배치</span><span class="ia-sheet-file">seat.html</span></a><a class="ia-sheet-link" href="load.html"><span>한 번 더 싣기</span><span class="ia-sheet-file">load.html</span></a><a class="ia-sheet-link" href="hangul.html"><span>한글 한 칸</span><span class="ia-sheet-file">hangul.html</span></a></div></div></section><script id="ia-shell-script">
 (function () {
   'use strict';
 
@@ -1472,6 +1838,880 @@ const FOOD = JSON.parse(document.getElementById('foodData').textContent);
       closeAllGroups(null);
       if (sheet && !sheet.hidden) closeSheet();
     }
+  });
+})();
+</script>
+<div class="ia-lp-backdrop" id="iaLpBackdrop" hidden><section class="ia-lp" id="iaLpSheet" role="dialog" aria-modal="true" aria-labelledby="iaLpTitle" hidden><div class="ia-lp-head"><div class="ia-lp-titles"><h2 class="ia-lp-title" id="iaLpTitle">내 기록</h2><p class="ia-lp-sub">이 브라우저에만 저장된 기록을 모아 보고, 옮기고, 지웁니다.</p></div><button type="button" class="ia-lp-close" id="iaLpClose" aria-label="내 기록 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="ia-lp-body"><section class="ia-lp-sec"><div class="ia-lp-sec-head"><h3 class="ia-lp-sec-title">현황</h3><button type="button" class="ia-lp-mini" id="iaLpDetailToggle" aria-expanded="false" aria-controls="iaLpRows">항목별 보기</button></div><div class="ia-lp-total"><span class="ia-lp-total-value" id="iaLpTotal">0</span><span class="ia-lp-total-unit">개 기록</span></div><ul class="ia-lp-cats" id="iaLpCats"></ul><ul class="ia-lp-rows" id="iaLpRows" hidden></ul><p class="ia-lp-empty" id="iaLpEmpty" hidden>아직 이 브라우저에 저장된 기록이 없습니다. 관심 공고를 담거나 게임을 한 판 하면 여기에 쌓입니다.</p></section><section class="ia-lp-sec"><h3 class="ia-lp-sec-title">백업</h3><p class="ia-lp-note">파일로 저장하거나 코드로 복사해 두면 브라우저 기록을 지워도 되살릴 수 있습니다. 휴대폰과 PC 사이는 코드를 메신저로 보내 옮깁니다.</p><div class="ia-lp-btns"><button type="button" class="ia-lp-btn is-primary" id="iaLpDownload">JSON 파일 저장</button><button type="button" class="ia-lp-btn" id="iaLpCopy">백업 코드 복사</button></div><p class="ia-lp-status" id="iaLpBackupStatus" role="status" aria-live="polite"></p><textarea class="ia-lp-code" id="iaLpCodeOut" rows="2" readonly hidden aria-label="백업 코드"></textarea></section><section class="ia-lp-sec"><h3 class="ia-lp-sec-title">복원</h3><p class="ia-lp-note">백업 파일을 고르거나 백업 코드를 붙여 넣고 미리보기로 확인한 뒤 적용합니다.</p><label class="ia-lp-file" for="iaLpFile"><input type="file" id="iaLpFile" accept="application/json,.json,text/plain"><span id="iaLpFileName">파일 선택</span></label><textarea class="ia-lp-code" id="iaLpCodeIn" rows="3" placeholder="백업 코드 붙여넣기" aria-label="복원할 백업 코드"></textarea><div class="ia-lp-btns"><button type="button" class="ia-lp-btn" id="iaLpPreview">미리보기</button><button type="button" class="ia-lp-btn is-primary" id="iaLpApply" disabled>복원 적용</button></div><p class="ia-lp-status" id="iaLpRestoreStatus" role="status" aria-live="polite"></p><div class="ia-lp-preview" id="iaLpPreviewBox" hidden><p class="ia-lp-preview-title" id="iaLpPreviewTitle"></p><ul class="ia-lp-rows" id="iaLpPreviewRows"></ul><div class="ia-lp-modes" role="radiogroup" aria-label="복원 방식"><label class="ia-lp-mode"><input type="radio" name="iaLpMode" value="merge" checked><span>병합 — 기존 기록에 더하기</span></label><label class="ia-lp-mode"><input type="radio" name="iaLpMode" value="replace"><span>덮어쓰기 — 백업 내용으로 교체</span></label></div></div><button type="button" class="ia-lp-btn is-quiet" id="iaLpReload" hidden>새로고침</button></section><section class="ia-lp-sec is-danger"><h3 class="ia-lp-sec-title">초기화</h3><p class="ia-lp-note">되돌릴 수 없습니다. 지우기 전에 백업을 받아 두세요.</p><ul class="ia-lp-reset" id="iaLpResetList"></ul><div class="ia-lp-btns"><button type="button" class="ia-lp-btn is-danger" id="iaLpResetSelected">선택 초기화</button><button type="button" class="ia-lp-btn is-danger-ghost" id="iaLpResetAll">전체 초기화</button></div><p class="ia-lp-status" id="iaLpResetStatus" role="status" aria-live="polite"></p></section><p class="ia-lp-foot">기록은 이 브라우저(localStorage)에만 있고 서버로 보내지 않습니다. 비밀번호·결제 정보·API 키는 저장하지 않습니다. 입주 점검 메모처럼 직접 입력한 내용도 백업에 담기니 백업 파일과 코드는 공유하지 마세요.</p></div></section></div><script id="ia-local-profile-script">
+(function () {
+  'use strict';
+
+  var APP = 'infosec-archive';
+  var KIND = 'local-profile';
+  var FORMAT = 1;
+  var MAX_BYTES = 1048576;
+  var MAX_VALUE_BYTES = 204800;
+  var MAX_DEPTH = 40;
+  var BLOCKED = ['__proto__', 'constructor', 'prototype'];
+  var PREFIX_GZIP = 'IABZ1:';
+  var PREFIX_PLAIN = 'IAB1:';
+  var CATEGORIES = [{id: "jobs", label: "채용"}, {id: "study", label: "학습"}, {id: "games", label: "게임"}, {id: "life", label: "생활"}, {id: "settings", label: "설정·안내"}];
+  var REGISTRY = [
+    {key: "secjobs-watchlist-v1", cat: "jobs", label: "관심 공고", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "secjobs-saved-searches-v1", cat: "jobs", label: "저장 검색", kind: "json", summary: true, count: function (v) { return a(v); }},
+    {key: "study_user_answers_v4", cat: "study", label: "푼 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "study_bookmarks_v1", cat: "study", label: "북마크한 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "study_review_queue_v1", cat: "study", label: "복습 대기", kind: "json", summary: true, count: function (v) { return n(v && v.items); }},
+    {key: "cve_saved_v1", cat: "study", label: "저장한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "cve_read_v1", cat: "study", label: "확인한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "ai_saved_v1", cat: "study", label: "저장한 AI 소식", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "ai_read_v1", cat: "study", label: "읽은 AI 소식", kind: "json", summary: true, count: function (v) { return n(v); }},
+    {key: "secjobs-wargame-v1", cat: "games", label: "워게임 풀이", kind: "json", summary: true, count: function (v) { return c(v, function (r) { return !!r && (r.attempts > 0 || r.solved); }); }},
+    {key: "secjobs-clue-v1", cat: "games", label: "3단서 추리", kind: "json", summary: true, count: function (v) { return c(v, function (r) { return !!r && (r.attempts > 0 || r.solved || r.gaveUp); }); }},
+    {key: "secjobs-mission-v1", cat: "games", label: "퇴근길 미션", kind: "json", summary: true, count: function (v) { return n(v && v.daily) + n(v && v.practice); }},
+    {key: "secjobs-chart-v1", cat: "games", label: "차트 추리실", kind: "json", summary: true, count: function (v) { return c(v && v.records, function (r) { return !!r && (r.clues > 0 || r.solved || r.gaveUp || r.pick >= 0); }); }},
+    {key: "secjobs-subway-v1", cat: "games", label: "지하철역 맞히기", kind: "json", summary: true, count: function (v) { return n(v && v.history); }},
+    {key: "secjobs-mystery90-v1", cat: "games", label: "90초 생활 추리", kind: "json", summary: true, count: function (v) { return n(v && v.history); }},
+    {key: "seat_puzzle_stats_v1", cat: "games", label: "막차 자리 배치", kind: "json", summary: true, count: function (v) { return n(v && v.days); }},
+    {key: "ops_room_stats_v1", cat: "games", label: "60초 관제실", kind: "json", summary: true, count: function (v) { return n(v && v.days); }},
+    {key: "load_cart_stats_v1", cat: "games", label: "한 번 더 싣기", kind: "json", summary: true, count: function (v) { return n(v && v.days); }},
+    {key: "hangul_ladder_stats_v1", cat: "games", label: "한글 한 칸", kind: "json", summary: true, count: function (v) { return n(v && v.daily && v.daily.days) + n(v && v.practice && v.practice.puzzles); }},
+    {key: "arcade_ranking_v1", cat: "games", label: "아케이드 랭킹", kind: "json", summary: true, count: function (v) { return rows(v); }},
+    {key: "arcade_last_nick", cat: "games", label: "아케이드 닉네임", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "secjobs-pick-v1", cat: "life", label: "뽑은 메뉴", kind: "json", summary: true, count: function (v) { return a(v && v.fav) + a(v && v.recent); }},
+    {key: "secjobs-grocery-saved-v1", cat: "life", label: "관심 품목", kind: "json", summary: true, count: function (v) { return a(v); }},
+    {key: "secjobs-basket-v1", cat: "life", label: "장바구니 리그", kind: "json", summary: true, count: function (v) { return n(v && v.history); }},
+    {key: "secjobs-movein-v1", cat: "life", label: "입주 점검", kind: "json", summary: true, count: function (v) { return n(v && v.states); }},
+    {key: "secjobs-nearby-fav-v1", cat: "life", label: "찜한 곳", kind: "json", summary: true, count: function (v) { return a(v); }},
+    {key: "secjobs-paymeter-v1", cat: "life", label: "급여·근무 설정", kind: "json", summary: true, count: function (v) { return b(v); }},
+    {key: "daily_cards_saved_v1", cat: "life", label: "저장한 카드", kind: "json", summary: true, count: function (v) { return a(v); }},
+    {key: "daily_cards_done_v1", cat: "life", label: "오늘 실천한 카드", kind: "json", summary: true, count: function (v) { return a(v && v.ids); }},
+    {key: "secjobs-radar-v1", cat: "life", label: "피싱 레이더 풀이", kind: "json", summary: true, count: function (v) { return n(v && v.answers); }},
+    {key: "secjobs-radar-checks-v1", cat: "life", label: "의심 신호 검사", kind: "json", summary: true, count: function (v) { return a(v); }},
+    {key: "secjobs-theme", cat: "settings", label: "화면 테마", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "wargame_demo_seen_v1", cat: "settings", label: "워게임 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "clue_demo_seen_v1", cat: "settings", label: "3단서 추리 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "mission_demo_seen_v1", cat: "settings", label: "퇴근길 미션 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "chart_demo_seen_v1", cat: "settings", label: "차트 추리실 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "seat_demo_seen_v1", cat: "settings", label: "막차 자리 배치 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "ops_demo_seen_v1", cat: "settings", label: "60초 관제실 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "load_demo_seen_v1", cat: "settings", label: "한 번 더 싣기 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "mystery90_guide_seen_v1", cat: "settings", label: "90초 추리 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "hangul_guide_seen_v1", cat: "settings", label: "한글 한 칸 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }},
+    {key: "arcade_guide_seen_v1", cat: "settings", label: "아케이드 안내 확인", kind: "text", summary: false, count: function (v) { return b(v); }}
+  ];
+
+  /* ---------- 작은 도우미 ---------- */
+  function isArray(value) { return Object.prototype.toString.call(value) === '[object Array]'; }
+
+  function n(value) {
+    if (!value || typeof value !== 'object' || isArray(value)) return 0;
+    return Object.keys(value).length;
+  }
+
+  function a(value) { return isArray(value) ? value.length : 0; }
+  function b(value) { return value ? 1 : 0; }
+
+  function c(value, test) {
+    if (!value || typeof value !== 'object' || isArray(value)) return 0;
+    var keys = Object.keys(value);
+    var total = 0;
+    for (var i = 0; i < keys.length; i += 1) {
+      try { if (test(value[keys[i]])) total += 1; } catch (err) { /* 한 항목이 이상해도 나머지는 센다 */ }
+    }
+    return total;
+  }
+
+  function rows(value) {
+    var boards = value && value.boards;
+    if (!boards || typeof boards !== 'object' || isArray(boards)) return 0;
+    var keys = Object.keys(boards);
+    var total = 0;
+    for (var i = 0; i < keys.length; i += 1) total += a(boards[keys[i]]);
+    return total;
+  }
+
+  function categoryLabel(id) {
+    for (var i = 0; i < CATEGORIES.length; i += 1) {
+      if (CATEGORIES[i].id === id) return CATEGORIES[i].label;
+    }
+    return id;
+  }
+
+  function entryOf(key) {
+    for (var i = 0; i < REGISTRY.length; i += 1) {
+      if (REGISTRY[i].key === key) return REGISTRY[i];
+    }
+    return null;
+  }
+
+  function store() {
+    try { return window.localStorage; } catch (err) { return null; }
+  }
+
+  function readRaw(key) {
+    var ls = store();
+    if (!ls) return null;
+    try { return ls.getItem(key); } catch (err) { return null; }
+  }
+
+  function pad(value) { return value < 10 ? '0' + value : String(value); }
+
+  /* 브라우저 시간대와 상관없이 한국 시간(KST)으로 날짜를 만든다. */
+  function kstParts(now) {
+    var date = new Date(now || Date.now());
+    try {
+      var parts = {};
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(date).forEach(function (part) { parts[part.type] = part.value; });
+      if (parts.year && parts.month && parts.day) return parts;
+    } catch (err) { /* Intl 이 없으면 아래 UTC+9 계산으로 */ }
+    var shifted = new Date(date.getTime() + (date.getTimezoneOffset() + 540) * 60000);
+    return {
+      year: String(shifted.getFullYear()), month: pad(shifted.getMonth() + 1),
+      day: pad(shifted.getDate()), hour: pad(shifted.getHours()), minute: pad(shifted.getMinutes())
+    };
+  }
+
+  function kstDate(now) {
+    var parts = kstParts(now);
+    return parts.year + '-' + parts.month + '-' + parts.day;
+  }
+
+  function kstStamp(now) {
+    var parts = kstParts(now);
+    return kstDate(now) + ' ' + pad(Number(parts.hour)) + ':' + pad(Number(parts.minute)) + ' KST';
+  }
+
+  /* ---------- 값 읽기 ---------- */
+  function countOf(entry, raw) {
+    if (entry.kind === 'text') return raw ? 1 : 0;
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (err) { return 0; }
+    try { return entry.count(parsed) || 0; } catch (err) { return 0; }
+  }
+
+  function collect() {
+    var items = [];
+    for (var i = 0; i < REGISTRY.length; i += 1) {
+      var entry = REGISTRY[i];
+      var raw = readRaw(entry.key);
+      if (raw === null) continue;
+      items.push({ entry: entry, raw: raw, count: countOf(entry, raw) });
+    }
+    return items;
+  }
+
+  /* ---------- 화면 그리기 (textContent 만 사용) ---------- */
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function status(node, message, tone) {
+    if (!node) return;
+    node.textContent = message || '';
+    node.className = 'ia-lp-status' + (tone ? ' is-' + tone : '');
+  }
+
+  var sheet = document.getElementById('iaLpSheet');
+  var backdrop = document.getElementById('iaLpBackdrop');
+  var openBtn = document.getElementById('iaLpOpen');
+  var openSheetBtn = document.getElementById('iaLpOpenSheet');
+  var closeBtn = document.getElementById('iaLpClose');
+  if (!sheet || !backdrop) return;
+
+  var totalEl = document.getElementById('iaLpTotal');
+  var catsEl = document.getElementById('iaLpCats');
+  var rowsEl = document.getElementById('iaLpRows');
+  var emptyEl = document.getElementById('iaLpEmpty');
+  var detailToggle = document.getElementById('iaLpDetailToggle');
+  var previewBox = document.getElementById('iaLpPreviewBox');
+  var previewTitle = document.getElementById('iaLpPreviewTitle');
+  var previewRows = document.getElementById('iaLpPreviewRows');
+  var applyBtn = document.getElementById('iaLpApply');
+  var reloadBtn = document.getElementById('iaLpReload');
+  var backupStatus = document.getElementById('iaLpBackupStatus');
+  var restoreStatus = document.getElementById('iaLpRestoreStatus');
+  var resetStatus = document.getElementById('iaLpResetStatus');
+  var codeOut = document.getElementById('iaLpCodeOut');
+  var codeIn = document.getElementById('iaLpCodeIn');
+  var fileInput = document.getElementById('iaLpFile');
+  var fileName = document.getElementById('iaLpFileName');
+
+  var pending = null;   // 미리보기로 검증된 복원 내용
+  var lastFocus = null;
+
+  function hasRecords() {
+    return collect().length > 0;
+  }
+
+  function renderSummary() {
+    var items = collect();
+    var total = 0;
+    var byCat = {};
+    for (var i = 0; i < items.length; i += 1) {
+      if (!items[i].entry.summary) continue;
+      total += items[i].count;
+      byCat[items[i].entry.cat] = (byCat[items[i].entry.cat] || 0) + items[i].count;
+    }
+    if (totalEl) totalEl.textContent = String(total);
+
+    if (catsEl) {
+      catsEl.textContent = '';
+      for (var j = 0; j < CATEGORIES.length; j += 1) {
+        var cat = CATEGORIES[j];
+        if (cat.id === 'settings') continue;
+        var value = byCat[cat.id] || 0;
+        var li = el('li', 'ia-lp-cat');
+        li.appendChild(el('span', 'ia-lp-cat-label', cat.label));
+        li.appendChild(el('span', 'ia-lp-cat-value' + (value ? '' : ' is-zero'), value + '개'));
+        catsEl.appendChild(li);
+      }
+    }
+
+    if (rowsEl) {
+      rowsEl.textContent = '';
+      for (var k = 0; k < items.length; k += 1) {
+        var item = items[k];
+        var row = el('li', 'ia-lp-row');
+        row.appendChild(el('span', 'ia-lp-row-label',
+          item.entry.label + ' · ' + categoryLabel(item.entry.cat)));
+        row.appendChild(el('span', 'ia-lp-row-value' + (item.count ? '' : ' is-zero'),
+          item.entry.kind === 'text' ? (item.count ? '있음' : '없음') : item.count + '개'));
+        rowsEl.appendChild(row);
+      }
+    }
+
+    if (emptyEl) emptyEl.hidden = items.length > 0;
+    renderReset(items);
+  }
+
+  function renderReset(items) {
+    var list = document.getElementById('iaLpResetList');
+    if (!list) return;
+    list.textContent = '';
+    var counts = {};
+    for (var i = 0; i < items.length; i += 1) {
+      var cat = items[i].entry.cat;
+      counts[cat] = (counts[cat] || 0) + 1;
+    }
+    for (var j = 0; j < CATEGORIES.length; j += 1) {
+      var category = CATEGORIES[j];
+      var label = el('label', 'ia-lp-reset-item');
+      var box = document.createElement('input');
+      box.type = 'checkbox';
+      box.value = category.id;
+      box.setAttribute('data-ia-lp-reset', category.id);
+      box.checked = (counts[category.id] || 0) > 0;
+      label.appendChild(box);
+      label.appendChild(el('span', null, category.label));
+      label.appendChild(el('span', 'ia-lp-reset-count', (counts[category.id] || 0) + '키'));
+      list.appendChild(label);
+    }
+  }
+
+  /* ---------- 백업 ---------- */
+  function buildPayload() {
+    var items = collect();
+    var keys = {};
+    for (var i = 0; i < items.length; i += 1) keys[items[i].entry.key] = items[i].raw;
+    return { app: APP, kind: KIND, version: FORMAT, exported_at: kstStamp(), keys: keys };
+  }
+
+  function payloadText() {
+    return JSON.stringify(buildPayload());
+  }
+
+  function download() {
+    var text = payloadText();
+    var name = 'infosec-archive-backup-' + kstDate() + '.json';
+    try {
+      var blob = new Blob([text], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      status(backupStatus, name + ' 파일로 저장했습니다. 다운로드 폴더에서 확인해 주세요.', 'ok');
+    } catch (err) {
+      status(backupStatus, '파일을 만들지 못했습니다. 백업 코드 복사를 대신 써 주세요.', 'error');
+    }
+  }
+
+  function bytesToBase64(bytes) {
+    var chunk = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      chunk += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return window.btoa(chunk);
+  }
+
+  function base64ToBytes(text) {
+    var bin = window.atob(text.replace(/\s+/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function gzipBase64(text) {
+    if (typeof window.CompressionStream !== 'function' || typeof window.Blob !== 'function'
+        || typeof window.Response !== 'function') return Promise.resolve(null);
+    try {
+      var stream = new Blob([new TextEncoder().encode(text)]).stream()
+        .pipeThrough(new window.CompressionStream('gzip'));
+      return new window.Response(stream).arrayBuffer().then(function (buffer) {
+        var packed = new Uint8Array(buffer);
+        return packed.length < text.length ? bytesToBase64(packed) : null;
+      }).catch(function () { return null; });
+    } catch (err) {
+      return Promise.resolve(null);
+    }
+  }
+
+  function gunzipBase64(text) {
+    if (typeof window.DecompressionStream !== 'function') {
+      return Promise.reject(new Error('decompress-unsupported'));
+    }
+    var bytes = base64ToBytes(text);
+    var stream = new Blob([bytes]).stream().pipeThrough(new window.DecompressionStream('gzip'));
+    return new window.Response(stream).arrayBuffer().then(function (buffer) {
+      return new TextDecoder().decode(new Uint8Array(buffer));
+    });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return false; });
+    }
+    return Promise.resolve(false);
+  }
+
+  function showCode(text) {
+    if (!codeOut) return;
+    codeOut.hidden = false;
+    codeOut.value = text;
+    if (codeOut.focus) codeOut.focus();
+    if (codeOut.select) codeOut.select();
+  }
+
+  function copyBackupCode() {
+    var text = payloadText();
+    return gzipBase64(text).then(function (packed) {
+      var code = packed
+        ? PREFIX_GZIP + packed
+        : PREFIX_PLAIN + bytesToBase64(new TextEncoder().encode(text));
+      return copyText(code).then(function (done) {
+        if (done) {
+          if (codeOut) { codeOut.hidden = true; codeOut.value = ''; }
+          status(backupStatus, '백업 코드를 복사했습니다. 메신저로 붙여 넣어 옮기세요.', 'ok');
+        } else {
+          showCode(code);
+          status(backupStatus, '자동 복사가 막혀 코드를 아래에 표시했습니다. 길게 눌러 복사해 주세요.');
+        }
+      });
+    });
+  }
+
+  /* ---------- 복원 검증 ---------- */
+  function findBlocked(value, path, depth) {
+    if (depth > MAX_DEPTH) return (path || '') + ' 구조가 너무 깊습니다';
+    if (!value || typeof value !== 'object') return '';
+    var names;
+    try { names = Object.getOwnPropertyNames(value); } catch (err) { return ''; }
+    for (var i = 0; i < names.length; i += 1) {
+      var name = names[i];
+      var here = (path ? path + '.' : '') + name;
+      if (BLOCKED.indexOf(name) >= 0) return here;
+      var found = findBlocked(value[name], here, depth + 1);
+      if (found) return found;
+    }
+    return '';
+  }
+
+  function sanitize(value, depth) {
+    if (depth > MAX_DEPTH) throw new Error('too-deep');
+    if (isArray(value)) {
+      var list = [];
+      for (var i = 0; i < value.length; i += 1) list.push(sanitize(value[i], depth + 1));
+      return list;
+    }
+    if (value && typeof value === 'object') {
+      var clean = {};
+      var keys = Object.keys(value);
+      for (var j = 0; j < keys.length; j += 1) {
+        if (BLOCKED.indexOf(keys[j]) >= 0) continue;
+        Object.defineProperty(clean, keys[j], {
+          value: sanitize(value[keys[j]], depth + 1), enumerable: true, writable: true, configurable: true
+        });
+      }
+      return clean;
+    }
+    return value;
+  }
+
+  function validate(payload) {
+    if (!payload || typeof payload !== 'object' || isArray(payload)) {
+      return { error: '백업 파일 형식이 아닙니다.' };
+    }
+    if (payload.app !== APP || payload.kind !== KIND) {
+      return { error: '이 사이트(Infosec Archive)의 백업이 아닙니다.' };
+    }
+    if (Number(payload.version) !== FORMAT) {
+      return { error: '지원하지 않는 백업 버전입니다.' };
+    }
+    var keys = payload.keys;
+    if (!keys || typeof keys !== 'object' || isArray(keys)) {
+      return { error: '백업에 기록 목록이 없습니다.' };
+    }
+    var blocked = findBlocked(payload, '', 0);
+    if (blocked) {
+      return { error: '안전하지 않은 키가 있어 복원하지 않았습니다: ' + blocked };
+    }
+
+    var entries = [];
+    var skipped = 0;
+    var total = 0;
+    var names = Object.keys(keys);
+    for (var i = 0; i < names.length; i += 1) {
+      var key = names[i];
+      var entry = entryOf(key);
+      var raw = keys[key];
+      if (!entry || typeof raw !== 'string' || raw.length > MAX_VALUE_BYTES) { skipped += 1; continue; }
+      var parsed = null;
+      if (entry.kind === 'json') {
+        try { parsed = JSON.parse(raw); } catch (err) { skipped += 1; continue; }
+        var inner = findBlocked(parsed, key, 0);
+        if (inner) return { error: '안전하지 않은 키가 있어 복원하지 않았습니다: ' + inner };
+      }
+      var count = 0;
+      try {
+        count = entry.kind === 'text' ? (raw ? 1 : 0) : (entry.count(parsed) || 0);
+      } catch (err) { count = 0; }
+      entries.push({ entry: entry, raw: raw, parsed: parsed, count: count });
+      if (entry.summary) total += count;
+    }
+    if (!entries.length) {
+      return { error: skipped ? '복원할 수 있는 기록이 없습니다. 이 사이트의 백업인지 확인해 주세요.' : '백업에 담긴 기록이 없습니다.' };
+    }
+    return { entries: entries, skipped: skipped, total: total };
+  }
+
+  function parseInput(text) {
+    var value = String(text || '').trim();
+    if (!value) return Promise.resolve({ error: '복원할 파일이나 코드를 먼저 넣어 주세요.' });
+    if (value.length > MAX_BYTES) return Promise.resolve({ error: '복원 내용이 너무 큽니다(1MB 초과).' });
+    var body;
+    if (value.charAt(0) === '{') {
+      body = Promise.resolve(value);
+    } else if (value.indexOf(PREFIX_GZIP) === 0) {
+      body = gunzipBase64(value.slice(PREFIX_GZIP.length)).then(null, function () { return null; });
+    } else if (value.indexOf(PREFIX_PLAIN) === 0) {
+      try {
+        body = Promise.resolve(new TextDecoder().decode(base64ToBytes(value.slice(PREFIX_PLAIN.length))));
+      } catch (err) {
+        body = Promise.resolve(null);
+      }
+    } else {
+      try {
+        body = Promise.resolve(new TextDecoder().decode(base64ToBytes(value)));
+      } catch (err) {
+        body = Promise.resolve(null);
+      }
+    }
+    return body.then(function (json) {
+      if (json === null) return { error: '백업 코드를 읽지 못했습니다. 코드가 잘리지 않았는지 확인해 주세요.' };
+      if (json.length > MAX_BYTES) return { error: '복원 내용이 너무 큽니다(1MB 초과).' };
+      var payload;
+      try { payload = JSON.parse(json); } catch (err) {
+        return { error: 'JSON 형식이 올바르지 않습니다. 백업 파일이나 코드를 다시 확인해 주세요.' };
+      }
+      return validate(payload);
+    });
+  }
+
+  function renderPreview(result) {
+    pending = result;
+    if (!previewBox || !previewRows || !previewTitle) return;
+    previewRows.textContent = '';
+    var preview = result.entries.slice(0, 12);
+    for (var i = 0; i < preview.length; i += 1) {
+      var row = el('li', 'ia-lp-row');
+      row.appendChild(el('span', 'ia-lp-row-label', preview[i].entry.label));
+      row.appendChild(el('span', 'ia-lp-row-value' + (preview[i].count ? '' : ' is-zero'),
+        preview[i].entry.kind === 'text' ? (preview[i].count ? '있음' : '없음') : preview[i].count + '개'));
+      previewRows.appendChild(row);
+    }
+    if (result.entries.length > preview.length) {
+      previewRows.appendChild(el('li', 'ia-lp-row',
+        '외 ' + (result.entries.length - preview.length) + '개 항목'));
+    }
+    var head = result.entries.length + '개 항목 · ' + result.total + '개 기록을 복원합니다.';
+    if (result.skipped) head += ' (이 사이트 기록이 아닌 ' + result.skipped + '개는 제외)';
+    previewTitle.textContent = head;
+    previewBox.hidden = false;
+    if (applyBtn) applyBtn.disabled = false;
+  }
+
+  function clearPreview() {
+    pending = null;
+    if (previewBox) previewBox.hidden = true;
+    if (previewRows) previewRows.textContent = '';
+    if (applyBtn) applyBtn.disabled = true;
+  }
+
+  function setOwn(target, key, value) {
+    Object.defineProperty(target, key, { value: value, enumerable: true, writable: true, configurable: true });
+  }
+
+  function mergeValue(old, incoming) {
+    if (isArray(old) && isArray(incoming)) {
+      var seen = {};
+      var out = [];
+      var push = function (item) {
+        var sig;
+        try { sig = JSON.stringify(item); } catch (err) { sig = String(item); }
+        if (Object.prototype.hasOwnProperty.call(seen, sig)) return;
+        setOwn(seen, sig, 1);
+        out.push(item);
+      };
+      old.forEach(push);
+      incoming.forEach(push);
+      return out.slice(0, 500);
+    }
+    if (old && incoming && typeof old === 'object' && typeof incoming === 'object'
+        && !isArray(old) && !isArray(incoming)) {
+      var merged = {};
+      var oldKeys = Object.keys(old);
+      for (var i = 0; i < oldKeys.length; i += 1) {
+        if (BLOCKED.indexOf(oldKeys[i]) >= 0) continue;
+        setOwn(merged, oldKeys[i], old[oldKeys[i]]);
+      }
+      var newKeys = Object.keys(incoming);
+      for (var j = 0; j < newKeys.length; j += 1) {
+        if (BLOCKED.indexOf(newKeys[j]) >= 0) continue;
+        setOwn(merged, newKeys[j], incoming[newKeys[j]]);
+      }
+      return merged;
+    }
+    return incoming;
+  }
+
+  function applyRestore() {
+    if (!pending) {
+      status(restoreStatus, '먼저 미리보기로 복원할 내용을 확인해 주세요.', 'error');
+      return;
+    }
+    var ls = store();
+    if (!ls) {
+      status(restoreStatus, '이 브라우저에서는 기록 저장소를 쓸 수 없습니다.', 'error');
+      return;
+    }
+    var mode = document.querySelector('input[name="iaLpMode"]:checked');
+    var merge = !mode || mode.value !== 'replace';
+    var written = 0;
+    var failed = 0;
+
+    for (var i = 0; i < pending.entries.length; i += 1) {
+      var item = pending.entries[i];
+      var raw = item.raw;
+      if (item.entry.kind === 'json') {
+        var clean;
+        try {
+          clean = merge ? mergeValue(JSON.parse(readRaw(item.entry.key) || 'null'), item.parsed) : item.parsed;
+          raw = JSON.stringify(sanitize(clean, 0));
+        } catch (err) {
+          failed += 1;
+          continue;
+        }
+      }
+      try {
+        ls.setItem(item.entry.key, raw);
+        written += 1;
+      } catch (err) {
+        failed += 1;
+      }
+    }
+
+    renderSummary();
+    clearPreview();
+    if (codeIn) codeIn.value = '';
+    if (fileInput) fileInput.value = '';
+    if (fileName) fileName.textContent = '파일 선택';
+    if (reloadBtn) reloadBtn.hidden = false;
+    if (!written) {
+      status(restoreStatus, '복원하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', 'error');
+      return;
+    }
+    var message = written + '개 항목을 ' + (merge ? '병합' : '덮어쓰기') + '로 복원했습니다. 새로고침하면 화면에 반영됩니다.';
+    if (failed) message += ' (' + failed + '개는 형식이 맞지 않아 건너뜀)';
+    status(restoreStatus, message, 'ok');
+  }
+
+  /* ---------- 초기화 ---------- */
+  var armTimers = {};
+
+  function armReset(button, action) {
+    if (!button) return;
+    if (button.getAttribute('data-armed') === '1') {
+      button.setAttribute('data-armed', '0');
+      button.classList.remove('is-armed');
+      if (armTimers[button.id]) { window.clearTimeout(armTimers[button.id]); armTimers[button.id] = null; }
+      action();
+      return;
+    }
+    button.setAttribute('data-armed', '1');
+    button.classList.add('is-armed');
+    var original = button.getAttribute('data-label') || button.textContent;
+    button.setAttribute('data-label', original);
+    button.textContent = '한 번 더 누르면 지웁니다';
+    armTimers[button.id] = window.setTimeout(function () {
+      button.setAttribute('data-armed', '0');
+      button.classList.remove('is-armed');
+      button.textContent = original;
+      armTimers[button.id] = null;
+    }, 5000);
+  }
+
+  function removeKeys(keys) {
+    var ls = store();
+    if (!ls) return 0;
+    var removed = 0;
+    for (var i = 0; i < keys.length; i += 1) {
+      try {
+        if (ls.getItem(keys[i]) !== null) {
+          ls.removeItem(keys[i]);
+          removed += 1;
+        }
+      } catch (err) { /* 저장소 접근 실패는 무시하고 다음 키로 */ }
+    }
+    return removed;
+  }
+
+  function keysOfCategory(categoryId) {
+    var keys = [];
+    for (var i = 0; i < REGISTRY.length; i += 1) {
+      if (REGISTRY[i].cat === categoryId) keys.push(REGISTRY[i].key);
+    }
+    return keys;
+  }
+
+  function afterReset(removed) {
+    renderSummary();
+    clearPreview();
+    if (reloadBtn) reloadBtn.hidden = false;
+    if (!removed) {
+      status(resetStatus, '지울 기록이 없습니다.');
+      return;
+    }
+    status(resetStatus, removed + '개 항목을 지웠습니다. 새로고침하면 화면에 반영됩니다.', 'ok');
+  }
+
+  /* ---------- 열기/닫기 ---------- */
+  var sheetWasOpen = false;
+
+  function open() {
+    if (!sheet.hidden) return;
+    lastFocus = document.activeElement;
+    if (fileInput) fileInput.value = '';
+    if (fileName) fileName.textContent = '파일 선택';
+    if (codeIn) codeIn.value = '';
+    clearPreview();
+    status(restoreStatus, '');
+    status(backupStatus, '');
+    status(resetStatus, '');
+    if (codeOut) { codeOut.hidden = true; codeOut.value = ''; }
+    if (reloadBtn) reloadBtn.hidden = true;
+    renderSummary();
+    sheet.hidden = false;
+    backdrop.hidden = false;
+    document.body.classList.add('ia-lp-locked');
+    if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+    if (openSheetBtn) openSheetBtn.setAttribute('aria-expanded', 'true');
+    var reduce = false;
+    try {
+      reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (err) { reduce = false; }
+    if (reduce) {
+      sheet.classList.add('is-open');
+      backdrop.classList.add('is-open');
+    } else {
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          sheet.classList.add('is-open');
+          backdrop.classList.add('is-open');
+        });
+      });
+    }
+    if (closeBtn) {
+      try { closeBtn.focus({ preventScroll: true }); } catch (err) { closeBtn.focus(); }
+    }
+  }
+
+  function close() {
+    if (sheet.hidden) return;
+    sheet.classList.remove('is-open');
+    backdrop.classList.remove('is-open');
+    document.body.classList.remove('ia-lp-locked');
+    if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+    if (openSheetBtn) openSheetBtn.setAttribute('aria-expanded', 'false');
+    window.setTimeout(function () {
+      if (!sheet.classList.contains('is-open')) {
+        sheet.hidden = true;
+        backdrop.hidden = true;
+      }
+    }, 180);
+    var target = lastFocus;
+    if (sheetWasOpen) {
+      var allBtn = document.getElementById('iaAllBtn');
+      target = allBtn || target;
+    }
+    sheetWasOpen = false;
+    if (target && target.focus) {
+      try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
+    }
+  }
+
+  function openFromSheet() {
+    var menu = document.getElementById('iaSheet');
+    if (menu && !menu.hidden) {
+      var closeMenu = document.getElementById('iaSheetClose');
+      sheetWasOpen = true;
+      if (closeMenu) closeMenu.click();
+    }
+    open();
+  }
+
+  if (openBtn) openBtn.addEventListener('click', open);
+  if (openSheetBtn) openSheetBtn.addEventListener('click', openFromSheet);
+  if (closeBtn) closeBtn.addEventListener('click', close);
+  if (backdrop) backdrop.addEventListener('click', function (event) {
+    if (event.target === backdrop) close();
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (sheet.hidden) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    var items = sheet.querySelectorAll('button:not([disabled]), input, textarea, [href], select');
+    if (!items.length) return;
+    var first = items[0];
+    var last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  /* ---------- 버튼 연결 ---------- */
+  var downloadBtn = document.getElementById('iaLpDownload');
+  if (downloadBtn) downloadBtn.addEventListener('click', download);
+
+  var copyBtn = document.getElementById('iaLpCopy');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      if (!hasRecords()) {
+        status(backupStatus, '아직 백업할 기록이 없습니다.');
+        return;
+      }
+      status(backupStatus, '백업 코드를 만드는 중입니다.');
+      copyBackupCode();
+    });
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener('change', function () {
+      var file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (fileName) fileName.textContent = file.name;
+      if (file.size > MAX_BYTES) {
+        status(restoreStatus, '파일이 너무 큽니다(1MB 초과).', 'error');
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        if (codeIn) codeIn.value = String(reader.result || '');
+        status(restoreStatus, '파일을 읽었습니다. 미리보기로 확인해 주세요.');
+      };
+      reader.onerror = function () { status(restoreStatus, '파일을 읽지 못했습니다.', 'error'); };
+      reader.readAsText(file);
+    });
+  }
+
+  var previewBtn = document.getElementById('iaLpPreview');
+  if (previewBtn) {
+    previewBtn.addEventListener('click', function () {
+      status(restoreStatus, '백업을 확인하는 중입니다.');
+      parseInput(codeIn ? codeIn.value : '').then(function (result) {
+        if (result.error) {
+          clearPreview();
+          status(restoreStatus, result.error, 'error');
+          return;
+        }
+        renderPreview(result);
+        status(restoreStatus, '');
+      });
+    });
+  }
+
+  if (applyBtn) applyBtn.addEventListener('click', applyRestore);
+  if (reloadBtn) reloadBtn.addEventListener('click', function () { window.location.reload(); });
+
+  if (detailToggle) {
+    detailToggle.addEventListener('click', function () {
+      var open = detailToggle.getAttribute('aria-expanded') === 'true';
+      detailToggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+      detailToggle.textContent = open ? '항목별 보기' : '접기';
+      if (rowsEl) rowsEl.hidden = open;
+    });
+  }
+
+  var resetSelected = document.getElementById('iaLpResetSelected');
+  if (resetSelected) {
+    resetSelected.addEventListener('click', function () {
+      var boxes = sheet.querySelectorAll('input[data-ia-lp-reset]');
+      var keys = [];
+      for (var i = 0; i < boxes.length; i += 1) {
+        if (boxes[i].checked) keys = keys.concat(keysOfCategory(boxes[i].value));
+      }
+      if (!keys.length) {
+        status(resetStatus, '초기화할 범위를 먼저 골라 주세요.');
+        return;
+      }
+      armReset(resetSelected, function () {
+        resetSelected.textContent = '선택 초기화';
+        afterReset(removeKeys(keys));
+      });
+    });
+  }
+
+  var resetAll = document.getElementById('iaLpResetAll');
+  if (resetAll) {
+    resetAll.addEventListener('click', function () {
+      armReset(resetAll, function () {
+        resetAll.textContent = '전체 초기화';
+        afterReset(removeKeys(REGISTRY.map(function (entry) { return entry.key; })));
+      });
+    });
+  }
+
+  /* 다른 탭에서 기록이 바뀌면 현황을 다시 그린다. */
+  window.addEventListener('storage', function () {
+    if (!sheet.hidden) renderSummary();
   });
 })();
 </script>

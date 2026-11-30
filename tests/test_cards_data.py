@@ -167,10 +167,20 @@ def check_fact_fixes(data):
     check("dig-wifi-2 그림 키", wifi["art"] == "wifi-warn", wifi["art"])
 
 
+def _page_only(src):
+    """공통 셸의 '내 기록' 모달(백업 코드 입력)은 모든 페이지에 붙는 셸 자산이므로,
+    페이지 자체에 입력 필드가 없는지 보는 검사에서는 그 구간만 빼고 본다."""
+    start = src.find('<div class="ia-lp-backdrop"')
+    if start < 0:
+        return src
+    end = src.find('<script id="ia-local-profile-script">', start)
+    return src[:start] + (src[end:] if end > start else "")
+
+
 def check_html(src, data):
     check("이모지 0개", not EMOJI_RE.search(src))
     check("그라데이션 0개", "gradient" not in src.lower())
-    check("입력 필드 없음", "<input" not in src.lower() and "<textarea" not in src.lower())
+    check("입력 필드 없음", "<input" not in _page_only(src).lower() and "<textarea" not in _page_only(src).lower())
     check("인라인 이벤트 핸들러 없음", not re.search(r"<[^>]+\son[a-z]+=", src, re.I))
     # 그림 라벨에도 원문에 없는 섭취 주기를 남기지 않는다.('한 잔씩'/'한 시간마다')
     check("수분 그림 라벨 미확인 주기 없음", "한 잔씩" not in src and "한 시간마다" not in src,
