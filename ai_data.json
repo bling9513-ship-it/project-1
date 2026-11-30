@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026-11-30 08:12:13 KST",
-  "total": 405,
-  "briefing": "오늘 목록에서는 AI 에이전트의 스킬·툴·MCP·런타임을 겨냥한 보안 스캔, 레드팀 테스트, 평가, 샌드박스, 이그레스 방화벽, 보안 운영센터 도구가 크게 늘어난 흐름이 가장 두드러진다. 보안 쟁점으로는 Hugging Face에서 악성 GGUF LLM 모델 5종이 발견돼 2,428회 다운로드된 점, 모델 능력의 은밀한 저하·경쟁 겨냥 사보타주 비판, 1Password 보안 사고로 고객 계정 정보 일부 유출이 언급됐다. 도구·서비스 측면에서는 n8n, Dify, cmux, ruflo, Fleetlayer, rea, Nemotron-Labs-VisualCreation과 함께 OS-Omni, DRBench Pro, ICLWorld, Boundary-Aware Policy Learning 같은 에이전트·워크플로·로봇 조작 관련 평가/프레임워크가 주목받는다. 실무자는 에이전트 도입·운영 시 스킬과 MCP 서버, 툴 호출, 모델 공급망을 검증하고 레드팀·런타임 보안·이그레스 통제·제로트러스트 샌드박스 적용 여부와 GPT-6.2 사용량 한도 축소 같은 운영 조건 변화를 점검할 필요가 있다.",
+  "updated_at": "2026-12-01 08:24:45 KST",
+  "total": 438,
+  "briefing": "오늘 목록은 AI 에이전트·하네스·워크플로 자동화가 중심 흐름으로, 툴 사용·컴퓨터 사용·딥리서치 벤치마크와 모델 구조 연구가 함께 눈에 띈다. 보안·안전 측면에서는 논문 제목 유출, 최첨단 AI 개발 속도 조절 논의, 앱 취약점 탐지·수정, LLM·에이전트 레드팀 테스트, 독립 감사, Codex Security CLI·SDK, garak 같은 공격·방어·감사 도구가 주요 쟁점으로 제시됐다. CrowdGPT, rea, ECC, n8n, Dify, open-webui, CopilotKit/OpenBot, WebBr",
   "top_keywords": [
     {
       "keyword": "#오픈소스",
-      "count": 66
-    },
-    {
-      "keyword": "#AI보안",
-      "count": 59
+      "count": 72
     },
     {
       "keyword": "#에이전트",
-      "count": 58
+      "count": 69
+    },
+    {
+      "keyword": "#AI보안",
+      "count": 61
     },
     {
       "keyword": "#AI에이전트",
@@ -21,30 +21,876 @@
     },
     {
       "keyword": "#LLM",
-      "count": 38
+      "count": 46
     }
   ],
   "categories": {
     "AI 보안 툴": 40,
-    "AI 보안·안전": 129,
-    "AI 툴·서비스": 110,
-    "LLM·에이전트": 33,
-    "모델·논문": 60,
-    "산업·트렌드": 33
+    "AI 보안·안전": 145,
+    "AI 툴·서비스": 121,
+    "LLM·에이전트": 36,
+    "모델·논문": 62,
+    "산업·트렌드": 34
   },
   "sources": {
-    "Hugging Face": 45,
-    "arXiv": 71,
-    "Hacker News": 40,
-    "Show HN": 79,
-    "GitHub": 73,
-    "GeekNews": 53,
-    "The Hacker News": 21,
-    "Dark Reading": 20,
+    "Hugging Face": 49,
+    "arXiv": 78,
+    "Hacker News": 43,
+    "Show HN": 87,
+    "GitHub": 76,
+    "GeekNews": 57,
+    "The Hacker News": 23,
+    "Dark Reading": 22,
     "Embrace the Red": 2,
     "Simon Willison": 1
   },
   "items": [
+    {
+      "item_key": "03dee46b6d233a4c",
+      "source": "GeekNews",
+      "title_ko": "DoorDash, 정확도 손실 없이 LLM 검색 비용 98% 절감",
+      "title_orig": "DoorDash, 정확도 손실 없이 LLM 검색 비용 98% 절감",
+      "url": "https://news.hada.io/topic?id=38152&utm_source=geeknews&utm_medium=rss&utm_campaign=news",
+      "category": "산업·트렌드",
+      "summary": "DoorDash는 추론과 검색을 분리한 DSG(Decoupled Search Grounding)를 구축해 검색 의도 이해(QIU) 평가에서 내장 검색과 같거나 소폭 높은 정확도를 유지하면서 검색 비용을 98% 이상 줄였다. MCP 호환 공용 게이트웨이에서 검색 제공자·장애 대체 순서·캐시 정책·검색 깊이를 관리하며, 정확 일치 캐시와 의미 기반 캐시를 공유해 캐시가 채워진 평가에서 평균 지연을 68% 낮췄다.",
+      "tech_insight": "추론과 검색 분리, 공유 캐시, MCP 호환 게이트웨이는 검색 비용과 지연을 낮추면서 백엔드 교체 유연성을 높이는 구조다.",
+      "tags": [
+        "#DoorDash",
+        "#DSG",
+        "#LLM검색",
+        "#MCP"
+      ],
+      "is_featured": true,
+      "published_at": "2026-12-01",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "111f9ef356dc620f",
+      "source": "GeekNews",
+      "title_ko": "Anthropic의 암호분석 결과, 논문 제목 유출",
+      "title_orig": "Anthropic의 암호분석 결과, 논문 제목 유출",
+      "url": "https://news.hada.io/topic?id=38145&utm_source=geeknews&utm_medium=rss&utm_campaign=news",
+      "category": "AI 보안·안전",
+      "summary": "Anthropic의 암호분석 결과 와 관련해 유출된 논문 제목이 공개됨 제목은 준다항 시간 양자 알고리듬 을 다룸 알고리듬의 대상으로 정수 격자(integral lattices) 가 포함됨 또 다른 대상은 낮은 랭크의 모듈 격자(module lattices) 임 모듈 격자의 기반 환은 2의 거듭제곱 차수 원분환(power-of-two cyclotomic rings) 으로 한정됨",
+      "tech_insight": "공격 경로를 확인한 뒤 프롬프트·도구 권한, 입출력 검증, 탐지·모니터링을 함께 점검해야 함을 시사합니다. (GeekNews 원문 기준 자동 정제)",
+      "tags": [
+        "#AI보안안전"
+      ],
+      "is_featured": false,
+      "published_at": "2026-12-01",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "6d084c5006b62aea",
+      "source": "GeekNews",
+      "title_ko": "우리는 최첨단 AI 개발의 속도를 조절해야 한다, 2부",
+      "title_orig": "우리는 최첨단 AI 개발의 속도를 조절해야 한다, 2부",
+      "url": "https://news.hada.io/topic?id=38146&utm_source=geeknews&utm_medium=rss&utm_campaign=news",
+      "category": "AI 보안·안전",
+      "summary": "Anthropic은 모델 가중치 보호와 안전성을 높이기 위해 차기 모델의 사전학습을 11월에서 1월로 최소 6주 연기 함. 기준을 충족하지 못하면 더 미룰 수 있으며, 소규모 내부 연구는 계속함 새 최첨단 모델의 학습을 마친 뒤 첫 14일 동안 그 모델을 후속 모델의 성능을 높이는 연구에 투입하지 않는 실험 을 시작할 예정임 업계에는 같은 용도의 대기 기간을 60~90일로 법제화 하자고 제안함. 모델이 다음 모델을 만드는 주기가 빨라질수록 사람이 검토하고 안전장치를 보강할 시간을 확보하려는 취지임 공개 출시뿐 아니라 기업 내부의 모델 …",
+      "tech_insight": "공격 경로를 확인한 뒤 프롬프트·도구 권한, 입출력 검증, 탐지·모니터링을 함께 점검해야 함을 시사합니다. (GeekNews 원문 기준 자동 정제)",
+      "tags": [
+        "#AI보안안전"
+      ],
+      "is_featured": false,
+      "published_at": "2026-12-01",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "8b0dff33343bc9a7",
+      "source": "GeekNews",
+      "title_ko": "커뮤니티 컴퓨팅으로 공유 AI 모델 학습하는 CrowdGPT",
+      "title_orig": "CrowdGPT - 커뮤니티가 함께 학습시키는 AI",
+      "url": "https://news.hada.io/topic?id=38151&utm_source=geeknews&utm_medium=rss&utm_campaign=news",
+      "category": "AI 툴·서비스",
+      "summary": "CrowdGPT는 사람들이 이미 보유한 컴퓨터 연산 자원으로 하나의 공유 AI 모델을 학습하는 커뮤니티 프로젝트다. 참여 기기는 공개 데이터로 로컬 학습 후 가중치 변화량만 전송하고, 서버는 검증을 통과한 업데이트를 평균해 전역 모델에 반영한다.",
+      "tech_insight": "공개 데이터 조각의 로컬 학습과 가중치 변화량 집계·검증으로 분산 학습을 구현한다. 참여 환경 격리, 데이터 조각 검증, 가중치 오염과 프라이버시 주장 검증이 필요하다.",
+      "tags": [
+        "#분산학습",
+        "#연합학습",
+        "#오픈소스",
+        "#커뮤니티AI"
+      ],
+      "is_featured": false,
+      "published_at": "2026-12-01",
+      "analyzed_by": "exaone"
+    },
+    {
+      "item_key": "861092e8ac8ce66b",
+      "source": "GitHub",
+      "title_ko": "morluto/rea: 에이전트로 앱 동작부터 네이티브 바이너리까지 역설계",
+      "title_orig": "morluto/rea",
+      "url": "https://github.com/morluto/rea",
+      "category": "AI 툴·서비스",
+      "summary": "GitHub 저장소 morluto/rea는 에이전트를 활용해 앱 동작부터 네이티브 바이너리까지 리버스 엔지니어링하는 도구다. TypeScript 기반이며 agent-skills, ai, android, claude-code, cli, cpp 토픽과 ★459,972 스타가 표시돼 있다.",
+      "tech_insight": "스타 수가 매우 높아 관심도가 크지만, 제공된 정보에는 최근 업데이트가 없어 성숙도 판단에는 유지보수 이력 확인이 필요하다. 리버스 엔지니어링·보안 도구는 라이선스와 악용·공급망 리스크 검토 후 도입해야 한다.",
+      "tags": [
+        "#morluto/rea",
+        "#리버스엔지니어링",
+        "#에이전트",
+        "#CLI"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "36374e6ef148d0d4",
+      "source": "GitHub",
+      "title_ko": "affaan-m/ECC: 코딩 에이전트용 하네스 성능 최적화 도구",
+      "title_orig": "affaan-m/ECC",
+      "url": "https://github.com/affaan-m/ECC",
+      "category": "AI 툴·서비스",
+      "summary": "affaan-m/ECC는 에이전트 하네스 성능을 최적화하기 위한 오픈소스 시스템으로, 스킬·인스팅트·메모리·보안·리서치 우선 개발 기능을 제공한다. Claude Code, Codex, Opencode, Cursor 등 여러 코딩 에이전트를 지원하며 JavaScript로 구현됐고 303,151개 스타를 기록했다. 결과적으로 에이전트 워크플로를 확장·최적화하려는 개발자에게 널리 쓰이는 도구 저장소로 보인다.",
+      "tech_insight": "실무에서는 코딩 에이전트의 스킬·메모리·보안 기능을 묶어 하네스 성능을 최적화하는 데 활용할 수 있다. 도입 시 에이전트 권한 범위와 데이터 노출, 설치·공급망 리스크를 점검해야 하며, 303,151개 스타와 JavaScript 기반은 성숙도 판단에 참고할 수 있다.",
+      "tags": [
+        "#에이전트",
+        "#오픈소스도구",
+        "#개발자도구",
+        "#ClaudeCode"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "127ebbc3051d266b",
+      "source": "GitHub",
+      "title_ko": "n8n-io/n8n, AI 내장 워크플로 자동화 플랫폼",
+      "title_orig": "n8n-io/n8n",
+      "url": "https://github.com/n8n-io/n8n",
+      "category": "AI 툴·서비스",
+      "summary": "n8n-io/n8n은 시각적 빌더와 커스텀 코드를 결합해 워크플로를 구성하는 fair-code 자동화 플랫폼이다. AI 기능을 기본 제공하며 셀프호스팅 또는 클라우드, 400개 이상 연동을 지원한다. 개발자·실무자가 다양한 API와 AI를 조합해 자동화 작업을 만드는 데 활용할 수 있다.",
+      "tech_insight": "실무에서는 LLM·API·데이터 흐름을 노드로 연결해 반복 업무를 자동화하는 데 적합하다. 셀프호스팅·클라우드 모두 가능하므로 자격 증명, 웹훅, 외부 연동 권한, 설치·공급망 리스크를 점검해야 한다. 제공된 정보상 스타 21만+와 TypeScript 기반은 높은 성숙도를 시사하나 최근 업데이트 주기와 보안 정책은 별도 확인이 필요하다.",
+      "tags": [
+        "#n8n",
+        "#워크플로자동화",
+        "#AI통합",
+        "#셀프호스팅"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "0679691c95f67527",
+      "source": "GitHub",
+      "title_ko": "Dify 기반 에이전트·RAG 워크플로 협업 플랫폼",
+      "title_orig": "langgenius/dify",
+      "url": "https://github.com/langgenius/dify",
+      "category": "AI 툴·서비스",
+      "summary": "Dify는 에이전트 워크플로와 RAG 파이프라인을 하나의 협업 워크스페이스에서 구축하도록 지원한다. 다양한 AI 모델과 도구를 연동하고 클라우드·VPC·셀프호스팅 배포를 지원해, 팀이 프로토타입에서 프로덕션으로 갈 때 스택을 다시 만들 필요를 줄인다. Python 기반 오픈소스 저장소로 GitHub 스타 161,166개를 기록했다.",
+      "tech_insight": "기술적으로는 에이전트 오케스트레이션과 RAG 구성을 협업형 인터페이스로 통합하고 배포 유연성을 제공한 점이 핵심이다. 실무에서는 워크플로 프로토타입을 빠르게 운영하는 데 쓸 수 있으나, 에이전트 도구 권한·데이터 노출·셀프호스팅/설치 공급망 리스크를 점검하고 최근 업데이트와 유지보수 상태를 확인해야 한다.",
+      "tags": [
+        "#Dify",
+        "#에이전트",
+        "#RAG",
+        "#오픈소스"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "fa987afb9161a13a",
+      "source": "GitHub",
+      "title_ko": "open-webui, Ollama·OpenAI API 연동되는 사용자 친화적 LLM 웹 UI",
+      "title_orig": "open-webui/open-webui",
+      "url": "https://github.com/open-webui/open-webui",
+      "category": "AI 툴·서비스",
+      "summary": "GitHub 저장소 open-webui/open-webui는 Ollama, OpenAI API 등을 연동해 LLM을 웹 인터페이스로 쉽게 사용하게 해주는 도구다. Svelte 기반이며 스타 158,672개, 토픽 ai·llm·llm-ui·mcp 등으로 LLM 사용자 인터페이스 성격이 드러난다. 생성일은 2023-10-06으로, 다양한 백엔드와 연동하는 오픈소스 웹 UI로 확산된 사례다.",
+      "tech_insight": "기술적으로는 여러 LLM 백엔드를 단일 웹 UI로 추상화해 접근성을 높이는 점이 핵심이다. 실무 도입 시 API 키·대화 데이터 노출, 외부 접속 범위, 설치·업데이트 공급망 리스크를 점검하고 권한·네트워크 접근을 최소화해야 한다.",
+      "tags": [
+        "#오픈소스",
+        "#LLM",
+        "#WebUI",
+        "#Ollama"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "9f086ac99e50cf6e",
+      "source": "GitHub",
+      "title_ko": "usestrix/strix: 앱 취약점 탐지·수정용 오픈소스 AI 침투 테스트 도구",
+      "title_orig": "usestrix/strix",
+      "url": "https://github.com/usestrix/strix",
+      "category": "AI 보안 툴",
+      "summary": "usestrix/strix는 애플리케이션 취약점을 찾아 수정하도록 돕는 오픈소스 AI 침투 테스트 도구다. Python 기반이며 GitHub에서 ★75,595를 기록했고 agents, ai-hacking, ai-pentesting, ai-security 토픽으로 분류된다. AI 관련 앱·제품의 보안 점검 자동화에 쓰일 수 있으나, 원문에는 구체적 공격 유형과 영향 범위는 명시되지 않았다.",
+      "tech_insight": "AI 펜테스트 도구는 공격 표면을 자동 점검하는 데 유용하지만, 실행 시 시스템 접근 권한이 필요할 수 있어 최소 권한·격리 운영이 중요하다. 발견된 취약점은 패치하고 입력 검증·모니터링·가드레일을 병행해 완화해야 한다.",
+      "tags": [
+        "#AI보안",
+        "#AI펜테스트",
+        "#오픈소스",
+        "#취약점점검"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "1e1220b8e9b4a1ae",
+      "source": "GitHub",
+      "title_ko": "iFixAi, AI 에이전트 독립 감사 도구",
+      "title_orig": "ifixai-ai/iFixAi",
+      "url": "https://github.com/ifixai-ai/iFixAi",
+      "category": "AI 보안 툴",
+      "summary": "iFixAi는 AI 에이전트가 의도한 대로 동작하는지 독립적으로 감사하는 도구로, 사람이 실행하거나 에이전트 스스로 실행할 수 있다. 120초 이내에 에이전트 행동의 정렬·거버넌스 적합성 등에 대한 답을 얻는 것을 목표로 한다.",
+      "tech_insight": "에이전트 배포 전후 행동을 점검하는 평가·감사 자동화로 활용할 수 있으며, 자율 실행 에이전트의 거버넌스 리스크를 조기에 드러내는 실무 포인트가 있다.",
+      "tags": [
+        "#AI에이전트",
+        "#AI거버넌스",
+        "#에이전트평가",
+        "#오픈소스"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "eb68c88968ba8836",
+      "source": "GitHub",
+      "title_ko": "Claude-BugHunter: Claude Code 기반 버그헌팅·외부 레드팀 스킬 번들",
+      "title_orig": "elementalsouls/Claude-BugHunter",
+      "url": "https://github.com/elementalsouls/Claude-BugHunter",
+      "category": "AI 보안 툴",
+      "summary": "Claude-BugHunter는 Claude Code에서 버그헌팅과 외부 레드팀 작업을 지원하는 스킬 번들로, 82개 스킬과 15개 슬래시 명령을 제공한다. 24개 핵심 취약점 클래스별 681개 공개 보고서 패턴과 엔터프라이즈 아이덴티티·인프라 공격 매트릭스를 큐레이션해 취약점 리서치·레드팀 준비를 돕는다. 원문상 프롬프트 인젝션·탈옥·MCP 오남용·에이전트 권한·모델 유출 대응을 직접 표방하지는 않고 애플리케이션·인프라 보안 취약점에 초점을 둔다.",
+      "tech_insight": "Claude Code 기반 버그헌팅·외부 레드팀 워크플로를 스킬·슬래시 명령으로 지원해 레드팀 자동화와 취약점 리서치 준비에 활용할 수 있다. 다만 실제 스캔·프록시·가드레일 실행 도구라기보다 패턴·지식 번들에 가까우므로 대상 권한과 법적 승인, 생성되는 명령·코드의 검증이 필요하다.",
+      "tags": [
+        "#Claude-BugHunter",
+        "#버그헌팅",
+        "#레드팀",
+        "#AI보안"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "5464eee9dd082081",
+      "source": "GitHub",
+      "title_ko": "promptfoo: LLM·에이전트 레드팀 테스트 도구",
+      "title_orig": "promptfoo/promptfoo",
+      "url": "https://github.com/promptfoo/promptfoo",
+      "category": "AI 보안 툴",
+      "summary": "promptfoo는 프롬프트, 에이전트, RAG를 테스트하고 AI 대상 레드팀·펜테스트·취약점 스캔을 수행하는 도구다. GPT, Claude, Gemini, DeepSeek 등 모델 성능 비교를 지원하며, 선언적 설정과 CLI·CI/CD 연동을 제공한다.",
+      "tech_insight": "CI/CD 파이프라인에 테스트·레드팀 자동화를 넣어 배포 전 취약점 점검 게이트로 쓰기 적합하며, 에이전트·RAG 평가와 모델 비교를 같은 설정으로 관리하는 실무 포인트가 있다.",
+      "tags": [
+        "#AI보안",
+        "#레드팀",
+        "#LLM평가",
+        "#CI/CD"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "33e34680baaf800d",
+      "source": "GitHub",
+      "title_ko": "OpenAI Codex Security CLI·SDK 공개",
+      "title_orig": "openai/codex-security",
+      "url": "https://github.com/openai/codex-security",
+      "category": "AI 보안 툴",
+      "summary": "OpenAI가 보안 취약점을 찾고 검증하고 수정하는 Codex Security CLI와 TypeScript SDK를 공개했다. npm 패키지 @openai/codex-security로 제공되며, GitHub 스타 13,552개와 TypeScript 기반 저장소로 소개됐다. 코드 보안 점검 자동화에 쓰이는 개발자 도구다.",
+      "tech_insight": "코드베이스 취약점 점검을 CLI·SDK로 자동화할 수 있다는 점이 핵심이며, 도입 시 npm 패키지 출처와 버전 고정, 공급망 리스크, 스캔 대상 코드·데이터 노출, 실행 권한 최소화를 확인해야 한다.",
+      "tags": [
+        "#OpenAI",
+        "#CodexSecurity",
+        "#CLI",
+        "#보안도구"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "fc26d3f65bc33476",
+      "source": "GitHub",
+      "title_ko": "CopilotKit/OpenBot, 각자 컴퓨터를 쓰는 오픈소스 AI 동료",
+      "title_orig": "CopilotKit/OpenBot",
+      "url": "https://github.com/CopilotKit/OpenBot",
+      "category": "AI 툴·서비스",
+      "summary": "CopilotKit/OpenBot은 AI 에이전트에게 브라우저·파일·도구 등 개별 컴퓨터를 제공하는 오픈소스 프로젝트다. 각 작업을 사전에 결정하고 사후 기록하는 구조를 내세우며, 임의의 AG-UI 에이전트를 연동할 수 있다고 소개한다.",
+      "tech_insight": "기술적으로는 브라우저 자동화·파일/도구 접근·작업 기록이 결합돼 에이전트 운영의 추적성과 통제 가능성을 높인다. GitHub ★12,282, TypeScript 기반이며 2026-08-17 생성된 저장소로, 높은 스타 수 대비 생성 초기라 운영 성숙도와 유지보수 이력을 확인할 필요가 있다. 도입 시 에이전트 권한 최소화, 파일·브라우저 데이터 노출, 실행 전 승인·감사 로그 설계를 검토해야 한다.",
+      "tags": [
+        "#오픈소스",
+        "#AI에이전트",
+        "#브라우저자동화",
+        "#에이전트거버넌스"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "e44fb23280173feb",
+      "source": "GitHub",
+      "title_ko": "nightly-labs/openbot: 로컬 우선 AI 팀원 데스크톱 워크스페이스",
+      "title_orig": "nightly-labs/openbot",
+      "url": "https://github.com/nightly-labs/openbot",
+      "category": "AI 툴·서비스",
+      "summary": "nightly-labs/openbot은 로컬 우선 데스크톱 환경에서 지속형 AI 팀원을 운영하는 워크스페이스다. Codex, Claude, Grok을 전용 작업공간에서 실행하고 작업 큐, 파일 공유, 브라우저 제어, 에이전트 간 협업을 지원한다. TypeScript 기반이며 스타 7,770개로 소개됐다.",
+      "tech_insight": "로컬 우선 실행과 전용 워크스페이스는 데이터 통제에 유리하지만, 브라우저 제어·파일 공유·에이전트 간 협업 기능은 권한 최소화, 데이터 노출 범위 제한, 에이전트 격리와 감사 로그 같은 보안 유의점을 갖는다. 스타 7,770개와 TypeScript 기반은 도입 검토에 참고할 만하나, 제공된 정보에 최근 업데이트가 없어 유지보수 활성도와 성숙도를 별도 확인해야 한다.",
+      "tags": [
+        "#오픈소스",
+        "#AI에이전트",
+        "#로컬퍼스트",
+        "#데스크톱워크스페이스"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "49c3c064b1ddf0b1",
+      "source": "GitHub",
+      "title_ko": "NVIDIA/garak: LLM 취약점 스캐너",
+      "title_orig": "NVIDIA/garak",
+      "url": "https://github.com/NVIDIA/garak",
+      "category": "AI 보안 툴",
+      "summary": "NVIDIA/garak은 LLM 보안 취약점을 점검하는 오픈소스 스캐너다. 프롬프트 인젝션·탈옥 등 LLM 취약점 탐지를 자동화해 모델 배포 전 평가에 활용할 수 있다. Python 기반이며 Apache-2.0 라이선스다.",
+      "tech_insight": "2026-11 공개 기준 Python 기반 ★10,029 규모로 성숙도가 높고, CI·배포 파이프라인의 LLM 보안 게이트로 붙이기 좋다. 스캔 결과를 릴리스 전 점검 항목으로 운영하려면 탐지 범위와 오탐 처리 정책을 함께 정해야 한다.",
+      "tags": [
+        "#LLM보안",
+        "#취약점스캐너",
+        "#오픈소스"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "3b05068db0d22da6",
+      "source": "GitHub",
+      "title_ko": "beenuar/AiSOC 오픈소스 AI 보안 운영센터",
+      "title_orig": "beenuar/AiSOC",
+      "url": "https://github.com/beenuar/AiSOC",
+      "category": "AI 보안 툴",
+      "summary": "beenuar/AiSOC는 오픈소스 AI 보안 운영센터로, 알림 융합과 LLM 에이전트 트리아지, MITRE ATT&CK 조사, 모든 에이전트 단계의 재현 가능한 결정 원장을 제공한다. 셀프호스팅이 가능하고 API 키 없이 동작하며 MIT 라이선스이고, Claude·Cursor·Continue용 MCP 서버를 제공한다.",
+      "tech_insight": "셀프호스팅과 API 키 불필요 특성은 데이터 통제가 중요한 보안 운영 환경에 적합하며, MCP 서버 연동 시 에이전트 도구 호출과 권한 범위를 검증하는 게이트로 함께 설계할 필요가 있다. Python 기반 MIT 라이선스 저장소로 ★7,684의 커뮤니티 검증이 축적되어 있으나, 도입 전 최신 유지보수 주기와 운영 요구사항을 확인해야 한다.",
+      "tags": [
+        "#AiSOC",
+        "#AI보안",
+        "#알림트리아지",
+        "#MITREATT&CK"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "eac62ff282fb298b",
+      "source": "GitHub",
+      "title_ko": "텐센트 AI-Infra-Guard, AI 인프라·에이전트 레드팀 플랫폼",
+      "title_orig": "Tencent/AI-Infra-Guard",
+      "url": "https://github.com/Tencent/AI-Infra-Guard",
+      "category": "AI 보안 툴",
+      "summary": "텐센트의 AI-Infra-Guard는 Agent Scan, Skills Scan, MCP scan, AI Infra scan, LLM jailbreak evaluation을 제공하는 풀스택 AI 레드팀 플랫폼이다. 에이전트·스킬·MCP 도구 오남용과 AI 인프라 취약점, LLM 탈옥을 평가해 AI 생태계 보안 점검을 자동화한다. Python 기반 Apache-2.0 오픈소스이며 GitHub 스타 약 7,509개로 실무 도입 검토가 가능하다.",
+      "tech_insight": "CI/배포 파이프라인에 게이트로 넣어 에이전트·MCP·AI 인프라 구성 변경 시 자동 레드팀 검증을 수행할 수 있고, 에이전트 툴 호출·권한 오남용 점검과 레드팀 자동화에 활용할 만하다. 오픈소스 성숙도는 스타 수와 Apache-2.0 라이선스, Python 구현을 참고해 내부 보안 요구에 맞게 검증 후 도입하는 것이 좋다.",
+      "tags": [
+        "#AI보안",
+        "#레드팀",
+        "#에이전트보안",
+        "#MCP"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "b8b96b9e27f47b9c",
+      "source": "GitHub",
+      "title_ko": "Giskard-AI/giskard-oss LLM 에이전트 평가·테스트 라이브러리",
+      "title_orig": "Giskard-AI/giskard-oss",
+      "url": "https://github.com/Giskard-AI/giskard-oss",
+      "category": "AI 보안 툴",
+      "summary": "Giskard-AI/giskard-oss는 LLM 에이전트를 평가·테스트하기 위한 오픈소스 라이브러리다. Python 기반 Apache-2.0 프로젝트로, 2022-03-06 생성됐고 agent-evaluation, ai-red-team, ai-security, ai-testing, fairness-ai, llm 토픽을 다룬다. 스타 5,951개로 LLM 에이전트 평가·보안 테스트 용도의 오픈소스 도구로 활용될 수 있다.",
+      "tech_insight": "평가·테스트 라이브러리 성격상 CI/배포 파이프라인에서 LLM 에이전트 회귀·보안 테스트 게이트로 쓰기 적합하다. 스타 5,951·Python·Apache-2.0은 성숙도 판단에 도움되지만, 런타임 방어 도구는 아니므로 실제 테스트 커버리지와 유지보수 상태를 확인해야 한다.",
+      "tags": [
+        "#LLM에이전트",
+        "#AI보안",
+        "#오픈소스",
+        "#평가테스트"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "213ba631d8c8ba81",
+      "source": "GitHub",
+      "title_ko": "AISafetyHot, AI 안전 뉴스·논문·사건 매일 수집",
+      "title_orig": "wuyoscar/AISafetyHot",
+      "url": "https://github.com/wuyoscar/AISafetyHot",
+      "category": "AI 보안·안전",
+      "summary": "wuyoscar/AISafetyHot은 AI 안전 관련 뉴스, 논문, 사건을 매일 한곳에 모아 보여주는 GitHub 저장소다. 웹사이트와 데일리 다이제스트, RSS, MCP를 제공하며 jailbreak, 프롬프트 인젝션, 정렬, 평가, 거버넌스 주제를 다룬다. 스타 약 2,125개로 AI 안전 동향 추적용 컬렉션 성격이 강하다.",
+      "tech_insight": "최신 AI 공격·취약점과 거버넌스 동향을 모니터링하는 데 유용하다. 다만 수집 정보의 출처 신뢰도를 확인하고, MCP 연동 시 접근 범위와 데이터 노출을 최소화해야 한다.",
+      "tags": [
+        "#AI안전",
+        "#프롬프트인젝션",
+        "#AI거버넌스",
+        "#모니터링"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "f32d5eed7bb9f1fb",
+      "source": "GitHub",
+      "title_ko": "AI 에이전트 런타임 보안 도구, 오픈소스 hol-guard",
+      "title_orig": "hashgraph-online/hol-guard",
+      "url": "https://github.com/hashgraph-online/hol-guard",
+      "category": "AI 보안 툴",
+      "summary": "GitHub에 공개된 hol-guard는 AI 에이전트 실행 시점에 위험한 도구 호출, 비밀 접근, 프롬프트 인젝션, 악성 패키지, MCP 서버·플러그인·스킬을 차단하는 오픈소스 안티바이러스·방화벽이다. Rust로 구현됐고 스타 1,106개를 기록해 에이전트 보안 관심도를 보여준다.",
+      "tech_insight": "런타임 차단은 에이전트 도구 호출과 MCP·플러그인 경계에서 권한 최소화, 입력 검증, 모니터링, 가드레일을 함께 적용해야 효과적임을 시사한다. 도입 시 차단 정책과 예외·감사 로그 설계를 병행해야 운영 영향을 줄일 수 있다.",
+      "tags": [
+        "#AI보안",
+        "#에이전트보안",
+        "#런타임보안",
+        "#hol-guard"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "307f1f9342814f62",
+      "source": "GitHub",
+      "title_ko": "pipelock: MCP·에이전트 이그레스 보안 오픈소스 파이어월",
+      "title_orig": "pipelab-org/pipelock",
+      "url": "https://github.com/pipelab-org/pipelock",
+      "category": "AI 보안 툴",
+      "summary": "GitHub에 공개된 pipelock은 MCP 보안과 에이전트 이그레스 통제를 위한 오픈소스 AI 에이전트 파이어월이다. HTTP·MCP·A2A·WebSocket 트래픽을 중재 스캔해 데이터 유출, SSRF, 프롬프트 인젝션을 탐지하고, 에이전트 외부에서 확인 가능한 중재자 서명 액션 영수증을 발행한다.",
+      "tech_insight": "기술적으로는 에이전트 외부 이그레스 경로와 MCP/A2A 등 중재 트래픽을 감시·검증해 탐지와 감사 증거를 분리하는 점이 핵심이다. 실무에서는 최소 권한 이그레스 정책, 입력·트래픽 검증, 서명 영수증 기반 모니터링을 함께 적용해 유출·주입 대응력을 높여야 한다.",
+      "tags": [
+        "#에이전트보안",
+        "#MCP",
+        "#이그레스통제",
+        "#오픈소스"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "185512fd9d4489c9",
+      "source": "Show HN",
+      "title_ko": "Symphony: 티켓처럼 관리하는 샌드박스 코딩 에이전트",
+      "title_orig": "Show HN: Symphony – sandboxed coding agents you manage like tickets",
+      "url": "https://symphony.stavros.io",
+      "category": "AI 툴·서비스",
+      "summary": "Symphony는 코딩 에이전트를 샌드박스에서 실행하고 티켓처럼 관리하도록 돕는 도구로 소개됐다. Show HN에 공유돼 개발자 커뮤니티의 관심을 받았다.",
+      "tech_insight": "샌드박스 실행과 티켓형 관리는 코딩 에이전트의 권한·작업 추적·동시성 통제에 실무적 이점이 있으나, 에이전트 권한과 코드·데이터 노출, 설치·공급망 리스크를 함께 점검해야 한다.",
+      "tags": [
+        "#Symphony",
+        "#코딩에이전트",
+        "#샌드박스",
+        "#에이전트관리"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "3bc0883279a641cf",
+      "source": "Hugging Face",
+      "title_ko": "MultiVerse: 실제 작업 위임 하네스 환경의 신뢰 가능한 툴 사용 벤치마크",
+      "title_orig": "MultiVerse: A Trustworthy Tool-Use Benchmark for Real-World Task Delegation under Harnesses",
+      "url": "https://huggingface.co/papers/2611.37957",
+      "category": "모델·논문",
+      "summary": "MultiVerse는 에이전트가 여러 서비스의 툴 호출 시퀀스로 복잡한 작업을 위임받는 상황을 다루는 툴 사용 벤치마크다. 불완전하거나 제약이 있는 요청, 명확화 질문, 지시 변경, Hermes·OpenClaw 같은 엔드유저 하네스 환경을 반영해 실제 서비스 기반으로 평가하려 한다.",
+      "tech_insight": "실제 하네스와 서비스 제약을 반영한 툴 사용 평가는 에이전트의 명확화·툴 호출 신뢰성을 배포 전에 검증하는 기준이 된다.",
+      "tags": [
+        "#MultiVerse",
+        "#툴사용벤치마크",
+        "#에이전트",
+        "#평가"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "d566098d37367ef8",
+      "source": "Dark Reading",
+      "title_ko": "AI 코딩 도구 노린 TrojanPony, 400개 저장소 악성코드 확산",
+      "title_orig": "'TrojanPony' Targets AI Coding Tools, Sends Malware Galloping Across 400+ Repos",
+      "url": "https://www.darkreading.com/application-security/trojanpony-ai-coding-tools-malware-400-repos",
+      "category": "AI 보안·안전",
+      "summary": "공격자들이 오염된 코딩 에이전트 스킬과 플러그인으로 소프트웨어 공급망을 위협하고 있다. TrojanPony가 400개 이상 저장소로 악성코드를 확산시키는 가운데 MopsStealer 감염도 계속 퍼지고 있다.",
+      "tech_insight": "코딩 에이전트 확장 기능이 공급망 진입점이 될 수 있으므로 설치·업데이트 검증, 저장소·플러그인 무결성 확인, 권한 최소화와 모니터링이 필요하다.",
+      "tags": [
+        "#공급망공격",
+        "#AI코딩도구",
+        "#TrojanPony",
+        "#MopsStealer"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "exaone"
+    },
+    {
+      "item_key": "5c3c6e63424bd1db",
+      "source": "The Hacker News",
+      "title_ko": "182개 은행·결제 플랫폼 노리는 Godfather Tech 악성코드",
+      "title_orig": "Android Malware Targets 182 Banks and Uses AI to Find Victims With the Most Money",
+      "url": "https://thehackernews.com/2026/11/android-malware-targets-182-banks-and.html",
+      "category": "AI 보안·안전",
+      "summary": "Android 뱅킹·암호화폐 악성코드 Godfather Tech가 182개 은행과 56개 국가·지역, 38개 암호화폐·결제 플랫폼을 사칭하는 것으로 드러났다. CloudSEK가 노출된 개발 파일 폴더를 발견했으며, AI로 자금이 많은 피해자를 찾는 데 악용된다.",
+      "tech_insight": "금융 앱 사칭과 원격 접근 악성코드가 AI 기반 표적 선정과 결합해 피해 규모를 키울 수 있다. 모바일 보안, 앱 설치·권한 관리, 결제 모니터링과 위협 인텔리전스가 필요하다.",
+      "tags": [
+        "#Android악성코드",
+        "#GodfatherTech",
+        "#뱅킹트로이",
+        "#AI표적"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "exaone"
+    },
+    {
+      "item_key": "c4339db83e5bee07",
+      "source": "Dark Reading",
+      "title_ko": "AI 워크로드 보안을 위한 오픈소스 중요성: KubeCon 2026 하이라이트",
+      "title_orig": "The Importance of Open Source for Securing AI Workloads: KubeCon 2026 Highlights",
+      "url": "https://www.darkreading.com/cloud-security/open-source-secure-ai-workloads-kubecon-2026",
+      "category": "AI 보안·안전",
+      "summary": "KubeCon 2026에서 클라우드 네이티브 커뮤니티가 안전한 에이전트 AI 도입을 위해 제시한 오픈소스 도구와 보안 팀 관점의 키테이크어웨이를 정리한 기사다. AI 워크로드 보안에서 오픈소스 활용의 중요성과 실무 시사점을 다룬다.",
+      "tech_insight": "오픈소스 보안 도구를 에이전트 AI 파이프라인과 런타임에 통합하면 공급망·권한·격리 통제를 강화할 수 있다.",
+      "tags": [
+        "#KubeCon2026",
+        "#오픈소스",
+        "#AI워크로드보안",
+        "#에이전트보안"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "a48a9f6abcbd7321",
+      "source": "The Hacker News",
+      "title_ko": "Weight2Shell: 특정 하드웨어에서 활성화되는 AI 백도어 공격",
+      "title_orig": "New Weight2Shell Attack Hides AI Backdoors That Activate on Specific Hardware",
+      "url": "https://thehackernews.com/2026/11/new-weight2shell-attack-hides-ai.html",
+      "category": "AI 보안·안전",
+      "summary": "Weight2Shell은 같은 AI 모델을 실행하고 동일한 가중치를 로드한 두 머신이 서로 다른 동작을 보이게 하는 기법으로 공개됐다. CertiK는 동일 가중치면 동일 모델이라는 가정을 무력화해 특정 하드웨어에서 활성화되는 AI 백도어를 숨길 수 있음을 보였다.",
+      "tech_insight": "가중치 무결성 검증만으로는 부족하며, 모델 출처·하드웨어 의존 실행 경로·런타임 동작 모니터링과 격리가 필요하다.",
+      "tags": [
+        "#Weight2Shell",
+        "#AI백도어",
+        "#모델보안",
+        "#공급망"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-30",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "eec51eaa8c649e19",
+      "source": "GitHub",
+      "title_ko": "agentgateway/agentgateway",
+      "title_orig": "agentgateway/agentgateway",
+      "url": "https://github.com/agentgateway/agentgateway",
+      "category": "AI 툴·서비스",
+      "summary": "Next Generation Agentic Proxy for AI Agents and MCP servers (언어 Rust · ★ 6,547 · 토픽 agents, ai, ai-gateway, api-gateway, gateway-api, kubernetes · 생성 2025-03-18)",
+      "tech_insight": "실무에 바로 검토할 수 있는 도구로, 도입 시 에이전트 권한·데이터 노출·공급망 신뢰를 함께 확인해야 합니다. (GitHub 원문 기준 자동 정제)",
+      "tags": [
+        "#에이전트"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "e7a3ba7845c49974",
+      "source": "GitHub",
+      "title_ko": "conorbronsdon/avoid-ai-writing",
+      "title_orig": "conorbronsdon/avoid-ai-writing",
+      "url": "https://github.com/conorbronsdon/avoid-ai-writing",
+      "category": "AI 툴·서비스",
+      "summary": "Skill that audits and rewrites content to remove AI writing patterns. Use it with your favorite agents including Claude Code, OpenClaw, Codex, and Hermes. (언어 JavaScript · ★ 6,442 · 토픽 ai-writing, claude, claude-code, llm, prompt-engineering, skill · 생성 2026-03-06)",
+      "tech_insight": "실무에 바로 검토할 수 있는 도구로, 도입 시 에이전트 권한·데이터 노출·공급망 신뢰를 함께 확인해야 합니다. (GitHub 원문 기준 자동 정제)",
+      "tags": [
+        "#에이전트",
+        "#LLM"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "eb3517ce984e90e4",
+      "source": "GitHub",
+      "title_ko": "Microsoft PyRIT, 생성형 AI 레드팀 자동화 툴킷",
+      "title_orig": "microsoft/PyRIT",
+      "url": "https://github.com/microsoft/PyRIT",
+      "category": "AI 보안 툴",
+      "summary": "마이크로소프트가 공개한 오픈소스 AI 레드팀 툴킷으로, 자동 스캔과 여러 턴에 걸친 적응형 공격, 웹 UI를 제공한다. 생성형 AI 시스템의 탈옥·프롬프트 인젝션·유해 출력 같은 취약 동작을 반복 실행해 드러내는 것이 핵심 기능이다.",
+      "tech_insight": "레드팀 시나리오를 코드로 정의해 CI나 배포 전 게이트에서 자동 실행하는 활용이 적합하다. 공격 프롬프트와 응답 로그에 민감정보가 남지 않도록 저장소·권한을 분리하고, 오탐 판정 기준을 함께 정해야 한다.",
+      "tags": [
+        "#AI레드팀",
+        "#프롬프트인젝션",
+        "#오픈소스",
+        "#CI게이트"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "3e473c5afc18a02e",
+      "source": "GitHub",
+      "title_ko": "nono, AI 에이전트용 제로트러스트 런타임 샌드박스",
+      "title_orig": "nolabs-ai/nono",
+      "url": "https://github.com/nolabs-ai/nono",
+      "category": "AI 보안 툴",
+      "summary": "AI 에이전트 실행 자체를 격리하는 런타임 보안 도구로, 별도 설정 없이 지연 없이 샌드박싱을 적용하는 것을 목표로 한다. 에이전트가 실행하는 명령·도구 호출이 호스트 파일과 비밀에 닿는 경로를 런타임에서 차단하는 것이 핵심이다.",
+      "tech_insight": "코딩 에이전트를 로컬·CI에서 돌릴 때 최소 권한 실행 환경으로 감싸는 용도가 실무적이다. 2026년 초 공개된 Rust 구현이라 도입 전 유지보수 활성도와 정책 설정 범위를 확인해야 한다.",
+      "tags": [
+        "#에이전트샌드박스",
+        "#런타임보안",
+        "#제로트러스트",
+        "#Rust"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "db463a1d79bf9747",
+      "source": "GitHub",
+      "title_ko": "aws/agent-toolkit-for-aws",
+      "title_orig": "aws/agent-toolkit-for-aws",
+      "url": "https://github.com/aws/agent-toolkit-for-aws",
+      "category": "AI 툴·서비스",
+      "summary": "Official, AWS-supported MCP servers, skills, and plugins to help AI agents build on AWS (언어 Python · ★ 3,630 · 생성 2026-04-23)",
+      "tech_insight": "실무에 바로 검토할 수 있는 도구로, 도입 시 에이전트 권한·데이터 노출·공급망 신뢰를 함께 확인해야 합니다. (GitHub 원문 기준 자동 정제)",
+      "tags": [
+        "#에이전트"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "9fe1b7ac7d97bae5",
+      "source": "GitHub",
+      "title_ko": "Snyk agent-scan, AI 에이전트·MCP 서버 보안 스캐너",
+      "title_orig": "snyk/agent-scan",
+      "url": "https://github.com/snyk/agent-scan",
+      "category": "AI 보안 툴",
+      "summary": "AI 에이전트와 MCP 서버, 에이전트 스킬 구성을 설치·실행 전에 검사하는 스캐너로, 위험한 도구 권한과 취약한 설정을 찾아낸다. 에이전트가 외부 도구를 호출하는 경로 자체를 점검 대상으로 삼는 것이 특징이다.",
+      "tech_insight": "MCP 서버나 스킬을 사내에 배포하기 전 파이프라인 단계에 넣어 공급망 점검 게이트로 쓰기 좋다. 스캔 결과를 통과/차단 규칙으로 자동화하려면 위험도 기준과 예외 승인 절차를 함께 정해야 한다.",
+      "tags": [
+        "#MCP보안",
+        "#에이전트보안",
+        "#공급망",
+        "#오픈소스"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "299d3443f0c7b242",
+      "source": "GitHub",
+      "title_ko": "ToolHive, MCP 서버 실행·관리 플랫폼",
+      "title_orig": "stacklok/toolhive",
+      "url": "https://github.com/stacklok/toolhive",
+      "category": "AI 보안 툴",
+      "summary": "MCP 서버를 컨테이너로 격리해 실행하고 권한·구성을 일관되게 관리하는 플랫폼이다. 어떤 MCP 서버가 어떤 권한과 비밀에 접근하는지를 통제하는 것이 보안 관점의 핵심 기능이다.",
+      "tech_insight": "에이전트에 붙이는 MCP 서버를 개별 설치 대신 격리된 표준 런타임으로 운영하면 도구 권한과 공급망 위험을 한 곳에서 관리할 수 있다. 쿠버네티스 환경이면 기존 정책·시크릿 관리와 어떻게 겹치는지 먼저 정리해야 한다.",
+      "tags": [
+        "#MCP",
+        "#컨테이너격리",
+        "#권한관리",
+        "#오픈소스"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "5307c53ae9c09112",
+      "source": "GitHub",
+      "title_ko": "OpenAPPA, 에이전트를 막지 않는 결정적 가드레일",
+      "title_orig": "archestra-ai/OpenAPPA",
+      "url": "https://github.com/archestra-ai/OpenAPPA",
+      "category": "AI 보안 툴",
+      "summary": "확률적 모델 판단에 기대지 않고 결정적으로 동작하는 에이전트 가드레일을 지향하는 오픈소스 도구다. 에이전트의 도구 호출과 출력을 정책으로 검증해, 가드레일이 정상 작업을 과도하게 차단하지 않도록 설계한 점이 특징이다.",
+      "tech_insight": "정책이 명확한 업무(권한 범위, 금지 행동, 출력 형식)에 가드레일을 붙일 때 오탐으로 인한 업무 중단을 줄이는 용도로 적합하다. 2026년 공개된 초기 프로젝트라 정책 표현력과 운영 성숙도는 직접 검증해야 한다.",
+      "tags": [
+        "#가드레일",
+        "#정책검증",
+        "#에이전트보안",
+        "#Rust"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "4654094f81c2dde4",
+      "source": "GitHub",
+      "title_ko": "Akto, AI 에이전트·MCP·LLM 보안 테스트 플랫폼",
+      "title_orig": "akto-api-security/akto",
+      "url": "https://github.com/akto-api-security/akto",
+      "category": "AI 보안 툴",
+      "summary": "조직의 AI 에이전트와 MCP, LLM, 에이전트 스킬, 생성형 AI 앱을 점검하는 AI 보안 플랫폼이다. 실제 트래픽을 관찰해 프롬프트 인젝션·민감정보 노출·권한 오남용 같은 취약점을 테스트하는 것이 핵심 기능이다.",
+      "tech_insight": "이미 운영 중인 LLM API 트래픽에 붙여 취약점을 지속적으로 찾는 방식이라, 배포 전 테스트가 어려운 서비스에 특히 맞는다. 트래픽 미러링 범위에 개인정보가 포함되므로 수집·보관 정책을 먼저 확인해야 한다.",
+      "tags": [
+        "#AI보안테스트",
+        "#프롬프트인젝션",
+        "#MCP",
+        "#API보안"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "ed6a6cbb2c1257f6",
+      "source": "Hacker News",
+      "title_ko": "I built an LLM where Gemini 4 wrote the initial weights as code",
+      "title_orig": "I built an LLM where Gemini 4 wrote the initial weights as code",
+      "url": "https://weights-as-code.pages.dev/",
+      "category": "LLM·에이전트",
+      "summary": "I built an LLM where Gemini 4 wrote the initial weights as code — HN 459점 · 댓글 148에서 수집된 자료입니다. 상세 내용은 원문에서 확인할 수 있습니다.",
+      "tech_insight": "에이전트·LLM 활용 구조를 설계할 때 참고할 만한 구현 포인트를 담고 있습니다. (Hacker News 원문 기준 자동 정제)",
+      "tags": [
+        "#LLM"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "938f1cb1cbbd9348",
+      "source": "Show HN",
+      "title_ko": "로컬·클라우드 AI 모델 지원하는 로컬 영상 생성기",
+      "title_orig": "Show HN: Local Bakery: Local AI video generator for open and cloud AI models",
+      "url": "https://localbakery.co",
+      "category": "AI 툴·서비스",
+      "summary": "Show HN에 Local Bakery가 공개됐다. 로컬 환경에서 AI 영상 생성을 지원하며 오픈 모델과 클라우드 모델을 함께 다루는 도구다.",
+      "tech_insight": "로컬 생성으로 데이터 통제와 반복 실험에 유리할 수 있으나, 모델·플러그인 공급망과 실행 환경의 데이터 노출·라이선스 확인이 필요하다.",
+      "tags": [
+        "#AI영상생성",
+        "#로컬AI",
+        "#영상생성도구"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "exaone"
+    },
+    {
+      "item_key": "2534ad830035a6d5",
+      "source": "Show HN",
+      "title_ko": "Show HN: 15,000 HN-recommended books, 100 AI insights per book",
+      "title_orig": "Show HN: 15,000 HN-recommended books, 100 AI insights per book",
+      "url": "https://books.opendb.app/",
+      "category": "AI 툴·서비스",
+      "summary": "Show HN: 15,000 HN-recommended books, 100 AI insights per book — Show HN 12점 · 댓글 4에서 수집된 자료입니다. 상세 내용은 원문에서 확인할 수 있습니다.",
+      "tech_insight": "실무에 바로 검토할 수 있는 도구로, 도입 시 에이전트 권한·데이터 노출·공급망 신뢰를 함께 확인해야 합니다. (Show HN 원문 기준 자동 정제)",
+      "tags": [
+        "#AI툴서비스"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "e6ff1d622049f963",
+      "source": "Hugging Face",
+      "title_ko": "Monitoring Activations for Real-Time Detection of Cyber Misuse",
+      "title_orig": "Monitoring Activations for Real-Time Detection of Cyber Misuse",
+      "url": "https://huggingface.co/papers/2611.37857",
+      "category": "AI 보안·안전",
+      "summary": "A large language model (LLM) that helps a defender secure a system can also assist a user attempting to compromise it. To prevent harmful misuse of LLMs, monitors can be used to recognize when a user starts misusing it and when the LLM starts to provide harmful assistance. However, using a second LLM to check each step…",
+      "tech_insight": "공격 경로를 확인한 뒤 프롬프트·도구 권한, 입출력 검증, 탐지·모니터링을 함께 점검해야 함을 시사합니다. (Hugging Face 원문 기준 자동 정제)",
+      "tags": [
+        "#에이전트",
+        "#LLM",
+        "#인프라"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "7ae66044c4a0a9dd",
+      "source": "Hugging Face",
+      "title_ko": "Iris Content Guard: Conversation Review at Scale",
+      "title_orig": "Iris Content Guard: Conversation Review at Scale",
+      "url": "https://huggingface.co/papers/2611.36611",
+      "category": "AI 보안·안전",
+      "summary": "Teams that review logged conversations between users and AI assistants need a classifier that catches policy violations without flooding reviewers with safe content, at a cost low enough to run over large volumes of logs. We introduce Iris Content Guard (ICG), an open-weight safety classifier that scores user requests…",
+      "tech_insight": "공격 경로를 확인한 뒤 프롬프트·도구 권한, 입출력 검증, 탐지·모니터링을 함께 점검해야 함을 시사합니다. (Hugging Face 원문 기준 자동 정제)",
+      "tags": [
+        "#경량모델",
+        "#파인튜닝",
+        "#벤치마크"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "e305877a2f5079f0",
+      "source": "Hugging Face",
+      "title_ko": "언어모델 피드포워드용 비확장 게이팅 연속분수 아키텍처",
+      "title_orig": "Non-Expanding Gated Continued Fraction Architecture for Feedforward Layers in Language Models",
+      "url": "https://huggingface.co/papers/2611.26835",
+      "category": "모델·논문",
+      "summary": "연속분수 기반 신경망 구조인 CoFrGeNets를 언어모델링에 다시 적용해 성능 개선과 표준 사전학습 프로토콜 통합 단순화를 시도했다. 비확장 게이팅 연속분수 영감 아키텍처 컴포넌트를 제안한 모델 구조 연구다.",
+      "tech_insight": "연속분수 기반 채널 믹싱을 비확장 게이팅으로 단순화해 사전학습 통합 부담을 낮추는 구조 연구다. 모델 경량화와 아키텍처 실험에 참고할 수 있다.",
+      "tags": [
+        "#언어모델",
+        "#아키텍처",
+        "#연속분수",
+        "#사전학습"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "exaone"
+    },
+    {
+      "item_key": "e949d92a0ad9653c",
+      "source": "Show HN",
+      "title_ko": "Show HN: Shine fixed-point MP3 encoder feat. LLM-extracted psychoacoustic model",
+      "title_orig": "Show HN: Shine fixed-point MP3 encoder feat. LLM-extracted psychoacoustic model",
+      "url": "https://toots.github.io/shine/",
+      "category": "AI 툴·서비스",
+      "summary": "Shine is a fixed-point MP3 encoder for devices without a floating-point unit. Version 4.0 adds a psychoacoustic model, still in fixed point, with no libm. It was built with an AI coding assistant in three separate passes. First, a description of how an existing psychoacoustic model behaves. Then, from that description…",
+      "tech_insight": "실무에 바로 검토할 수 있는 도구로, 도입 시 에이전트 권한·데이터 노출·공급망 신뢰를 함께 확인해야 합니다. (Show HN 원문 기준 자동 정제)",
+      "tags": [
+        "#LLM",
+        "#오픈소스"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "c3514940f6fc4446",
+      "source": "Show HN",
+      "title_ko": "Show HN: Glass MCP 2.0, with headless support for all platforms",
+      "title_orig": "Show HN: Glass MCP 2.0, with headless support for all platforms",
+      "url": "https://github.com/fixed-width/glass",
+      "category": "AI 툴·서비스",
+      "summary": "Heya, I just released Glass 2.0, giving agents a fully headless tool for UI development and debugging on all platforms. Agent harnesses can do some subset of this on their own, but frankly they are slow and clunky, and that annoys me. I want to be able to use my machine without interruptions while the robots are workin…",
+      "tech_insight": "실무에 바로 검토할 수 있는 도구로, 도입 시 에이전트 권한·데이터 노출·공급망 신뢰를 함께 확인해야 합니다. (Show HN 원문 기준 자동 정제)",
+      "tags": [
+        "#에이전트",
+        "#오픈소스"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-30",
+      "analyzed_by": "fallback"
+    },
     {
       "item_key": "f4f91ca87206a3d5",
       "source": "GitHub",
@@ -65,94 +911,18 @@
       "analyzed_by": "cache"
     },
     {
-      "item_key": "5464eee9dd082081",
-      "source": "GitHub",
-      "title_ko": "promptfoo: LLM·에이전트 레드팀 테스트 도구",
-      "title_orig": "promptfoo/promptfoo",
-      "url": "https://github.com/promptfoo/promptfoo",
-      "category": "AI 보안 툴",
-      "summary": "promptfoo는 프롬프트, 에이전트, RAG를 테스트하고 AI 대상 레드팀·펜테스트·취약점 스캔을 수행하는 도구다. GPT, Claude, Gemini, DeepSeek 등 모델 성능 비교를 지원하며, 선언적 설정과 CLI·CI/CD 연동을 제공한다.",
-      "tech_insight": "CI/CD 파이프라인에 테스트·레드팀 자동화를 넣어 배포 전 취약점 점검 게이트로 쓰기 적합하며, 에이전트·RAG 평가와 모델 비교를 같은 설정으로 관리하는 실무 포인트가 있다.",
+      "item_key": "aa06428b544b4e02",
+      "source": "Show HN",
+      "title_ko": "WebBrain: Ollama·llama.cpp용 오픈소스 브라우저 에이전트",
+      "title_orig": "Show HN: WebBrain – Open-source browser agent for local LLMs (Ollama, llama.cpp)",
+      "url": "https://github.com/webbrain-one/webbrain",
+      "category": "LLM·에이전트",
+      "summary": "WebBrain은 Ollama, llama.cpp 등 로컬 LLM을 사용하는 오픈소스 브라우저 에이전트로 소개됐다. Show HN 게시물로 공개됐으며 원문에는 별도 요약이 없다. 로컬 LLM 기반 브라우저 자동화 도구라는 점이 핵심이다.",
+      "tech_insight": "로컬 LLM 기반이라 데이터 외부 전송을 줄일 수 있지만, 브라우저 세션·쿠키·권한과 자동화 범위를 검토해야 한다.",
       "tags": [
-        "#AI보안",
-        "#레드팀",
-        "#LLM평가",
-        "#CI/CD"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-29",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "3b05068db0d22da6",
-      "source": "GitHub",
-      "title_ko": "beenuar/AiSOC 오픈소스 AI 보안 운영센터",
-      "title_orig": "beenuar/AiSOC",
-      "url": "https://github.com/beenuar/AiSOC",
-      "category": "AI 보안 툴",
-      "summary": "beenuar/AiSOC는 오픈소스 AI 보안 운영센터로, 알림 융합과 LLM 에이전트 트리아지, MITRE ATT&CK 조사, 모든 에이전트 단계의 재현 가능한 결정 원장을 제공한다. 셀프호스팅이 가능하고 API 키 없이 동작하며 MIT 라이선스이고, Claude·Cursor·Continue용 MCP 서버를 제공한다.",
-      "tech_insight": "셀프호스팅과 API 키 불필요 특성은 데이터 통제가 중요한 보안 운영 환경에 적합하며, MCP 서버 연동 시 에이전트 도구 호출과 권한 범위를 검증하는 게이트로 함께 설계할 필요가 있다. Python 기반 MIT 라이선스 저장소로 ★7,684의 커뮤니티 검증이 축적되어 있으나, 도입 전 최신 유지보수 주기와 운영 요구사항을 확인해야 한다.",
-      "tags": [
-        "#AiSOC",
-        "#AI보안",
-        "#알림트리아지",
-        "#MITREATT&CK"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-29",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "b8b96b9e27f47b9c",
-      "source": "GitHub",
-      "title_ko": "Giskard-AI/giskard-oss LLM 에이전트 평가·테스트 라이브러리",
-      "title_orig": "Giskard-AI/giskard-oss",
-      "url": "https://github.com/Giskard-AI/giskard-oss",
-      "category": "AI 보안 툴",
-      "summary": "Giskard-AI/giskard-oss는 LLM 에이전트를 평가·테스트하기 위한 오픈소스 라이브러리다. Python 기반 Apache-2.0 프로젝트로, 2022-03-06 생성됐고 agent-evaluation, ai-red-team, ai-security, ai-testing, fairness-ai, llm 토픽을 다룬다. 스타 5,951개로 LLM 에이전트 평가·보안 테스트 용도의 오픈소스 도구로 활용될 수 있다.",
-      "tech_insight": "평가·테스트 라이브러리 성격상 CI/배포 파이프라인에서 LLM 에이전트 회귀·보안 테스트 게이트로 쓰기 적합하다. 스타 5,951·Python·Apache-2.0은 성숙도 판단에 도움되지만, 런타임 방어 도구는 아니므로 실제 테스트 커버리지와 유지보수 상태를 확인해야 한다.",
-      "tags": [
-        "#LLM에이전트",
-        "#AI보안",
-        "#오픈소스",
-        "#평가테스트"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-29",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "f32d5eed7bb9f1fb",
-      "source": "GitHub",
-      "title_ko": "AI 에이전트 런타임 보안 도구, 오픈소스 hol-guard",
-      "title_orig": "hashgraph-online/hol-guard",
-      "url": "https://github.com/hashgraph-online/hol-guard",
-      "category": "AI 보안 툴",
-      "summary": "GitHub에 공개된 hol-guard는 AI 에이전트 실행 시점에 위험한 도구 호출, 비밀 접근, 프롬프트 인젝션, 악성 패키지, MCP 서버·플러그인·스킬을 차단하는 오픈소스 안티바이러스·방화벽이다. Rust로 구현됐고 스타 1,106개를 기록해 에이전트 보안 관심도를 보여준다.",
-      "tech_insight": "런타임 차단은 에이전트 도구 호출과 MCP·플러그인 경계에서 권한 최소화, 입력 검증, 모니터링, 가드레일을 함께 적용해야 효과적임을 시사한다. 도입 시 차단 정책과 예외·감사 로그 설계를 병행해야 운영 영향을 줄일 수 있다.",
-      "tags": [
-        "#AI보안",
-        "#에이전트보안",
-        "#런타임보안",
-        "#hol-guard"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-29",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "307f1f9342814f62",
-      "source": "GitHub",
-      "title_ko": "pipelock: MCP·에이전트 이그레스 보안 오픈소스 파이어월",
-      "title_orig": "pipelab-org/pipelock",
-      "url": "https://github.com/pipelab-org/pipelock",
-      "category": "AI 보안 툴",
-      "summary": "GitHub에 공개된 pipelock은 MCP 보안과 에이전트 이그레스 통제를 위한 오픈소스 AI 에이전트 파이어월이다. HTTP·MCP·A2A·WebSocket 트래픽을 중재 스캔해 데이터 유출, SSRF, 프롬프트 인젝션을 탐지하고, 에이전트 외부에서 확인 가능한 중재자 서명 액션 영수증을 발행한다.",
-      "tech_insight": "기술적으로는 에이전트 외부 이그레스 경로와 MCP/A2A 등 중재 트래픽을 감시·검증해 탐지와 감사 증거를 분리하는 점이 핵심이다. 실무에서는 최소 권한 이그레스 정책, 입력·트래픽 검증, 서명 영수증 기반 모니터링을 함께 적용해 유출·주입 대응력을 높여야 한다.",
-      "tags": [
-        "#에이전트보안",
-        "#MCP",
-        "#이그레스통제",
+        "#WebBrain",
+        "#브라우저에이전트",
+        "#로컬LLM",
         "#오픈소스"
       ],
       "is_featured": true,
@@ -179,82 +949,6 @@
       "analyzed_by": "cache"
     },
     {
-      "item_key": "eb3517ce984e90e4",
-      "source": "GitHub",
-      "title_ko": "Microsoft PyRIT, 생성형 AI 레드팀 자동화 툴킷",
-      "title_orig": "microsoft/PyRIT",
-      "url": "https://github.com/microsoft/PyRIT",
-      "category": "AI 보안 툴",
-      "summary": "마이크로소프트가 공개한 오픈소스 AI 레드팀 툴킷으로, 자동 스캔과 여러 턴에 걸친 적응형 공격, 웹 UI를 제공한다. 생성형 AI 시스템의 탈옥·프롬프트 인젝션·유해 출력 같은 취약 동작을 반복 실행해 드러내는 것이 핵심 기능이다.",
-      "tech_insight": "레드팀 시나리오를 코드로 정의해 CI나 배포 전 게이트에서 자동 실행하는 활용이 적합하다. 공격 프롬프트와 응답 로그에 민감정보가 남지 않도록 저장소·권한을 분리하고, 오탐 판정 기준을 함께 정해야 한다.",
-      "tags": [
-        "#AI레드팀",
-        "#프롬프트인젝션",
-        "#오픈소스",
-        "#CI게이트"
-      ],
-      "is_featured": false,
-      "published_at": "2026-11-29",
-      "analyzed_by": "manual"
-    },
-    {
-      "item_key": "3e473c5afc18a02e",
-      "source": "GitHub",
-      "title_ko": "nono, AI 에이전트용 제로트러스트 런타임 샌드박스",
-      "title_orig": "nolabs-ai/nono",
-      "url": "https://github.com/nolabs-ai/nono",
-      "category": "AI 보안 툴",
-      "summary": "AI 에이전트 실행 자체를 격리하는 런타임 보안 도구로, 별도 설정 없이 지연 없이 샌드박싱을 적용하는 것을 목표로 한다. 에이전트가 실행하는 명령·도구 호출이 호스트 파일과 비밀에 닿는 경로를 런타임에서 차단하는 것이 핵심이다.",
-      "tech_insight": "코딩 에이전트를 로컬·CI에서 돌릴 때 최소 권한 실행 환경으로 감싸는 용도가 실무적이다. 2026년 초 공개된 Rust 구현이라 도입 전 유지보수 활성도와 정책 설정 범위를 확인해야 한다.",
-      "tags": [
-        "#에이전트샌드박스",
-        "#런타임보안",
-        "#제로트러스트",
-        "#Rust"
-      ],
-      "is_featured": false,
-      "published_at": "2026-11-29",
-      "analyzed_by": "manual"
-    },
-    {
-      "item_key": "299d3443f0c7b242",
-      "source": "GitHub",
-      "title_ko": "ToolHive, MCP 서버 실행·관리 플랫폼",
-      "title_orig": "stacklok/toolhive",
-      "url": "https://github.com/stacklok/toolhive",
-      "category": "AI 보안 툴",
-      "summary": "MCP 서버를 컨테이너로 격리해 실행하고 권한·구성을 일관되게 관리하는 플랫폼이다. 어떤 MCP 서버가 어떤 권한과 비밀에 접근하는지를 통제하는 것이 보안 관점의 핵심 기능이다.",
-      "tech_insight": "에이전트에 붙이는 MCP 서버를 개별 설치 대신 격리된 표준 런타임으로 운영하면 도구 권한과 공급망 위험을 한 곳에서 관리할 수 있다. 쿠버네티스 환경이면 기존 정책·시크릿 관리와 어떻게 겹치는지 먼저 정리해야 한다.",
-      "tags": [
-        "#MCP",
-        "#컨테이너격리",
-        "#권한관리",
-        "#오픈소스"
-      ],
-      "is_featured": false,
-      "published_at": "2026-11-29",
-      "analyzed_by": "manual"
-    },
-    {
-      "item_key": "4654094f81c2dde4",
-      "source": "GitHub",
-      "title_ko": "Akto, AI 에이전트·MCP·LLM 보안 테스트 플랫폼",
-      "title_orig": "akto-api-security/akto",
-      "url": "https://github.com/akto-api-security/akto",
-      "category": "AI 보안 툴",
-      "summary": "조직의 AI 에이전트와 MCP, LLM, 에이전트 스킬, 생성형 AI 앱을 점검하는 AI 보안 플랫폼이다. 실제 트래픽을 관찰해 프롬프트 인젝션·민감정보 노출·권한 오남용 같은 취약점을 테스트하는 것이 핵심 기능이다.",
-      "tech_insight": "이미 운영 중인 LLM API 트래픽에 붙여 취약점을 지속적으로 찾는 방식이라, 배포 전 테스트가 어려운 서비스에 특히 맞는다. 트래픽 미러링 범위에 개인정보가 포함되므로 수집·보관 정책을 먼저 확인해야 한다.",
-      "tags": [
-        "#AI보안테스트",
-        "#프롬프트인젝션",
-        "#MCP",
-        "#API보안"
-      ],
-      "is_featured": false,
-      "published_at": "2026-11-29",
-      "analyzed_by": "manual"
-    },
-    {
       "item_key": "5164fa1dabbb2975",
       "source": "GeekNews",
       "title_ko": "모델 능력 은밀 저하, 경쟁 겨냥 사보타주로 비판",
@@ -271,63 +965,6 @@
       ],
       "is_featured": false,
       "published_at": "2026-11-29",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "861092e8ac8ce66b",
-      "source": "GitHub",
-      "title_ko": "morluto/rea: 에이전트로 앱 동작부터 네이티브 바이너리까지 역설계",
-      "title_orig": "morluto/rea",
-      "url": "https://github.com/morluto/rea",
-      "category": "AI 툴·서비스",
-      "summary": "GitHub 저장소 morluto/rea는 에이전트를 활용해 앱 동작부터 네이티브 바이너리까지 리버스 엔지니어링하는 도구다. TypeScript 기반이며 agent-skills, ai, android, claude-code, cli, cpp 토픽과 ★459,972 스타가 표시돼 있다.",
-      "tech_insight": "스타 수가 매우 높아 관심도가 크지만, 제공된 정보에는 최근 업데이트가 없어 성숙도 판단에는 유지보수 이력 확인이 필요하다. 리버스 엔지니어링·보안 도구는 라이선스와 악용·공급망 리스크 검토 후 도입해야 한다.",
-      "tags": [
-        "#morluto/rea",
-        "#리버스엔지니어링",
-        "#에이전트",
-        "#CLI"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-28",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "127ebbc3051d266b",
-      "source": "GitHub",
-      "title_ko": "n8n-io/n8n, AI 내장 워크플로 자동화 플랫폼",
-      "title_orig": "n8n-io/n8n",
-      "url": "https://github.com/n8n-io/n8n",
-      "category": "AI 툴·서비스",
-      "summary": "n8n-io/n8n은 시각적 빌더와 커스텀 코드를 결합해 워크플로를 구성하는 fair-code 자동화 플랫폼이다. AI 기능을 기본 제공하며 셀프호스팅 또는 클라우드, 400개 이상 연동을 지원한다. 개발자·실무자가 다양한 API와 AI를 조합해 자동화 작업을 만드는 데 활용할 수 있다.",
-      "tech_insight": "실무에서는 LLM·API·데이터 흐름을 노드로 연결해 반복 업무를 자동화하는 데 적합하다. 셀프호스팅·클라우드 모두 가능하므로 자격 증명, 웹훅, 외부 연동 권한, 설치·공급망 리스크를 점검해야 한다. 제공된 정보상 스타 21만+와 TypeScript 기반은 높은 성숙도를 시사하나 최근 업데이트 주기와 보안 정책은 별도 확인이 필요하다.",
-      "tags": [
-        "#n8n",
-        "#워크플로자동화",
-        "#AI통합",
-        "#셀프호스팅"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-28",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "0679691c95f67527",
-      "source": "GitHub",
-      "title_ko": "Dify 기반 에이전트·RAG 워크플로 협업 플랫폼",
-      "title_orig": "langgenius/dify",
-      "url": "https://github.com/langgenius/dify",
-      "category": "AI 툴·서비스",
-      "summary": "Dify는 에이전트 워크플로와 RAG 파이프라인을 하나의 협업 워크스페이스에서 구축하도록 지원한다. 다양한 AI 모델과 도구를 연동하고 클라우드·VPC·셀프호스팅 배포를 지원해, 팀이 프로토타입에서 프로덕션으로 갈 때 스택을 다시 만들 필요를 줄인다. Python 기반 오픈소스 저장소로 GitHub 스타 161,166개를 기록했다.",
-      "tech_insight": "기술적으로는 에이전트 오케스트레이션과 RAG 구성을 협업형 인터페이스로 통합하고 배포 유연성을 제공한 점이 핵심이다. 실무에서는 워크플로 프로토타입을 빠르게 운영하는 데 쓸 수 있으나, 에이전트 도구 권한·데이터 노출·셀프호스팅/설치 공급망 리스크를 점검하고 최근 업데이트와 유지보수 상태를 확인해야 한다.",
-      "tags": [
-        "#Dify",
-        "#에이전트",
-        "#RAG",
-        "#오픈소스"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-28",
       "analyzed_by": "cache"
     },
     {
@@ -369,25 +1006,6 @@
       "analyzed_by": "cache"
     },
     {
-      "item_key": "eb68c88968ba8836",
-      "source": "GitHub",
-      "title_ko": "Claude-BugHunter: Claude Code 기반 버그헌팅·외부 레드팀 스킬 번들",
-      "title_orig": "elementalsouls/Claude-BugHunter",
-      "url": "https://github.com/elementalsouls/Claude-BugHunter",
-      "category": "AI 보안 툴",
-      "summary": "Claude-BugHunter는 Claude Code에서 버그헌팅과 외부 레드팀 작업을 지원하는 스킬 번들로, 82개 스킬과 15개 슬래시 명령을 제공한다. 24개 핵심 취약점 클래스별 681개 공개 보고서 패턴과 엔터프라이즈 아이덴티티·인프라 공격 매트릭스를 큐레이션해 취약점 리서치·레드팀 준비를 돕는다. 원문상 프롬프트 인젝션·탈옥·MCP 오남용·에이전트 권한·모델 유출 대응을 직접 표방하지는 않고 애플리케이션·인프라 보안 취약점에 초점을 둔다.",
-      "tech_insight": "Claude Code 기반 버그헌팅·외부 레드팀 워크플로를 스킬·슬래시 명령으로 지원해 레드팀 자동화와 취약점 리서치 준비에 활용할 수 있다. 다만 실제 스캔·프록시·가드레일 실행 도구라기보다 패턴·지식 번들에 가까우므로 대상 권한과 법적 승인, 생성되는 명령·코드의 검증이 필요하다.",
-      "tags": [
-        "#Claude-BugHunter",
-        "#버그헌팅",
-        "#레드팀",
-        "#AI보안"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-28",
-      "analyzed_by": "cache"
-    },
-    {
       "item_key": "98458e37e1f2be25",
       "source": "GitHub",
       "title_ko": "xerj-org/xerj, 에이전트 메모리·RAG용 Rust 검색엔진",
@@ -407,44 +1025,6 @@
       "analyzed_by": "cache"
     },
     {
-      "item_key": "33e34680baaf800d",
-      "source": "GitHub",
-      "title_ko": "OpenAI Codex Security CLI·SDK 공개",
-      "title_orig": "openai/codex-security",
-      "url": "https://github.com/openai/codex-security",
-      "category": "AI 보안 툴",
-      "summary": "OpenAI가 보안 취약점을 찾고 검증하고 수정하는 Codex Security CLI와 TypeScript SDK를 공개했다. npm 패키지 @openai/codex-security로 제공되며, GitHub 스타 13,552개와 TypeScript 기반 저장소로 소개됐다. 코드 보안 점검 자동화에 쓰이는 개발자 도구다.",
-      "tech_insight": "코드베이스 취약점 점검을 CLI·SDK로 자동화할 수 있다는 점이 핵심이며, 도입 시 npm 패키지 출처와 버전 고정, 공급망 리스크, 스캔 대상 코드·데이터 노출, 실행 권한 최소화를 확인해야 한다.",
-      "tags": [
-        "#OpenAI",
-        "#CodexSecurity",
-        "#CLI",
-        "#보안도구"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-28",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "e44fb23280173feb",
-      "source": "GitHub",
-      "title_ko": "nightly-labs/openbot: 로컬 우선 AI 팀원 데스크톱 워크스페이스",
-      "title_orig": "nightly-labs/openbot",
-      "url": "https://github.com/nightly-labs/openbot",
-      "category": "AI 툴·서비스",
-      "summary": "nightly-labs/openbot은 로컬 우선 데스크톱 환경에서 지속형 AI 팀원을 운영하는 워크스페이스다. Codex, Claude, Grok을 전용 작업공간에서 실행하고 작업 큐, 파일 공유, 브라우저 제어, 에이전트 간 협업을 지원한다. TypeScript 기반이며 스타 7,770개로 소개됐다.",
-      "tech_insight": "로컬 우선 실행과 전용 워크스페이스는 데이터 통제에 유리하지만, 브라우저 제어·파일 공유·에이전트 간 협업 기능은 권한 최소화, 데이터 노출 범위 제한, 에이전트 격리와 감사 로그 같은 보안 유의점을 갖는다. 스타 7,770개와 TypeScript 기반은 도입 검토에 참고할 만하나, 제공된 정보에 최근 업데이트가 없어 유지보수 활성도와 성숙도를 별도 확인해야 한다.",
-      "tags": [
-        "#오픈소스",
-        "#AI에이전트",
-        "#로컬퍼스트",
-        "#데스크톱워크스페이스"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-28",
-      "analyzed_by": "cache"
-    },
-    {
       "item_key": "8ee52aad06536c17",
       "source": "GitHub",
       "title_ko": "omnigent-ai/omnigent, 멀티 에이전트 오케스트레이션·정책·샌드박스 프레임워크",
@@ -458,6 +1038,25 @@
         "#샌드박스",
         "#AI에이전트",
         "#오픈소스"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-28",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "f1c3edb3e65b7d32",
+      "source": "Hacker News",
+      "title_ko": "Hugging Face GGUF LLM 모델에 숨겨진 악성코드, 피해자 2400명",
+      "title_orig": "GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400 Victims",
+      "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/",
+      "category": "AI 보안·안전",
+      "summary": "Hugging Face에 올라온 GGUF LLM 모델에 숨겨진 악성코드가 포함돼 2400명의 피해자가 발생한 사안이다. 모델 파일이 악성코드 유포·실행 경로로 악용될 수 있음을 보여준다.",
+      "tech_insight": "모델 허브에서 받은 GGUF 파일은 신뢰 경계 밖 입력으로 보고 출처·해시 검증, 격리 실행, 엔드포인트 모니터링으로 공급망 위험을 줄여야 한다.",
+      "tags": [
+        "#GGUF",
+        "#HuggingFace",
+        "#악성모델",
+        "#AI공급망"
       ],
       "is_featured": true,
       "published_at": "2026-11-28",
@@ -539,25 +1138,6 @@
       "analyzed_by": "cache"
     },
     {
-      "item_key": "5307c53ae9c09112",
-      "source": "GitHub",
-      "title_ko": "OpenAPPA, 에이전트를 막지 않는 결정적 가드레일",
-      "title_orig": "archestra-ai/OpenAPPA",
-      "url": "https://github.com/archestra-ai/OpenAPPA",
-      "category": "AI 보안 툴",
-      "summary": "확률적 모델 판단에 기대지 않고 결정적으로 동작하는 에이전트 가드레일을 지향하는 오픈소스 도구다. 에이전트의 도구 호출과 출력을 정책으로 검증해, 가드레일이 정상 작업을 과도하게 차단하지 않도록 설계한 점이 특징이다.",
-      "tech_insight": "정책이 명확한 업무(권한 범위, 금지 행동, 출력 형식)에 가드레일을 붙일 때 오탐으로 인한 업무 중단을 줄이는 용도로 적합하다. 2026년 공개된 초기 프로젝트라 정책 표현력과 운영 성숙도는 직접 검증해야 한다.",
-      "tags": [
-        "#가드레일",
-        "#정책검증",
-        "#에이전트보안",
-        "#Rust"
-      ],
-      "is_featured": false,
-      "published_at": "2026-11-28",
-      "analyzed_by": "manual"
-    },
-    {
       "item_key": "295af6f7c928359e",
       "source": "Show HN",
       "title_ko": "Fleetlayer: 여러 머신에서 다수 AI 에이전트 실행 프레임워크",
@@ -595,6 +1175,22 @@
       "analyzed_by": "cache"
     },
     {
+      "item_key": "d85f15934366a655",
+      "source": "Show HN",
+      "title_ko": "Show HN: A daily game where four LLMs try to predict your answer",
+      "title_orig": "Show HN: A daily game where four LLMs try to predict your answer",
+      "url": "https://enduser.fun/",
+      "category": "AI 툴·서비스",
+      "summary": "Show HN: A daily game where four LLMs try to predict your answer — Show HN 5점 · 댓글 2에서 수집된 자료입니다. 상세 내용은 원문에서 확인할 수 있습니다.",
+      "tech_insight": "실무에 바로 검토할 수 있는 도구로, 도입 시 에이전트 권한·데이터 노출·공급망 신뢰를 함께 확인해야 합니다. (Show HN 원문 기준 자동 정제)",
+      "tags": [
+        "#AI툴서비스"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-28",
+      "analyzed_by": "fallback"
+    },
+    {
       "item_key": "09bf5e2c1f277344",
       "source": "Show HN",
       "title_ko": "Riffsheet: 코딩 에이전트가 짧은 영상을 샷 단위로 분해",
@@ -611,7 +1207,23 @@
       ],
       "is_featured": false,
       "published_at": "2026-11-28",
-      "analyzed_by": "exaone"
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "a6e3e129cacf9120",
+      "source": "Show HN",
+      "title_ko": "Show HN: Preflight CLI – a localscanner for AI coding agent skills",
+      "title_orig": "Show HN: Preflight CLI – a localscanner for AI coding agent skills",
+      "url": "https://deepwissen.com/articles/why-i-built-preflight/",
+      "category": "AI 툴·서비스",
+      "summary": "https://deepwissen.com/articles/why-i-built-preflight/",
+      "tech_insight": "실무에 바로 검토할 수 있는 도구로, 도입 시 에이전트 권한·데이터 노출·공급망 신뢰를 함께 확인해야 합니다. (Show HN 원문 기준 자동 정제)",
+      "tags": [
+        "#에이전트"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-28",
+      "analyzed_by": "fallback"
     },
     {
       "item_key": "6af9367adb4167df",
@@ -633,44 +1245,6 @@
       "analyzed_by": "cache"
     },
     {
-      "item_key": "fa987afb9161a13a",
-      "source": "GitHub",
-      "title_ko": "open-webui, Ollama·OpenAI API 연동되는 사용자 친화적 LLM 웹 UI",
-      "title_orig": "open-webui/open-webui",
-      "url": "https://github.com/open-webui/open-webui",
-      "category": "AI 툴·서비스",
-      "summary": "GitHub 저장소 open-webui/open-webui는 Ollama, OpenAI API 등을 연동해 LLM을 웹 인터페이스로 쉽게 사용하게 해주는 도구다. Svelte 기반이며 스타 158,672개, 토픽 ai·llm·llm-ui·mcp 등으로 LLM 사용자 인터페이스 성격이 드러난다. 생성일은 2023-10-06으로, 다양한 백엔드와 연동하는 오픈소스 웹 UI로 확산된 사례다.",
-      "tech_insight": "기술적으로는 여러 LLM 백엔드를 단일 웹 UI로 추상화해 접근성을 높이는 점이 핵심이다. 실무 도입 시 API 키·대화 데이터 노출, 외부 접속 범위, 설치·업데이트 공급망 리스크를 점검하고 권한·네트워크 접근을 최소화해야 한다.",
-      "tags": [
-        "#오픈소스",
-        "#LLM",
-        "#WebUI",
-        "#Ollama"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-27",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "9f086ac99e50cf6e",
-      "source": "GitHub",
-      "title_ko": "usestrix/strix: 앱 취약점 탐지·수정용 오픈소스 AI 침투 테스트 도구",
-      "title_orig": "usestrix/strix",
-      "url": "https://github.com/usestrix/strix",
-      "category": "AI 보안 툴",
-      "summary": "usestrix/strix는 애플리케이션 취약점을 찾아 수정하도록 돕는 오픈소스 AI 침투 테스트 도구다. Python 기반이며 GitHub에서 ★75,595를 기록했고 agents, ai-hacking, ai-pentesting, ai-security 토픽으로 분류된다. AI 관련 앱·제품의 보안 점검 자동화에 쓰일 수 있으나, 원문에는 구체적 공격 유형과 영향 범위는 명시되지 않았다.",
-      "tech_insight": "AI 펜테스트 도구는 공격 표면을 자동 점검하는 데 유용하지만, 실행 시 시스템 접근 권한이 필요할 수 있어 최소 권한·격리 운영이 중요하다. 발견된 취약점은 패치하고 입력 검증·모니터링·가드레일을 병행해 완화해야 한다.",
-      "tags": [
-        "#AI보안",
-        "#AI펜테스트",
-        "#오픈소스",
-        "#취약점점검"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-27",
-      "analyzed_by": "cache"
-    },
-    {
       "item_key": "c5422759cb52a78b",
       "source": "GitHub",
       "title_ko": "CherryHQ/cherry-studio, 모델·에이전트 통합 AI 워크스페이스",
@@ -684,25 +1258,6 @@
         "#에이전트",
         "#오픈소스도구",
         "#CherryStudio"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-27",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "1e1220b8e9b4a1ae",
-      "source": "GitHub",
-      "title_ko": "iFixAi, AI 에이전트 독립 감사 도구",
-      "title_orig": "ifixai-ai/iFixAi",
-      "url": "https://github.com/ifixai-ai/iFixAi",
-      "category": "AI 보안 툴",
-      "summary": "iFixAi는 AI 에이전트가 의도한 대로 동작하는지 독립적으로 감사하는 도구로, 사람이 실행하거나 에이전트 스스로 실행할 수 있다. 120초 이내에 에이전트 행동의 정렬·거버넌스 적합성 등에 대한 답을 얻는 것을 목표로 한다.",
-      "tech_insight": "에이전트 배포 전후 행동을 점검하는 평가·감사 자동화로 활용할 수 있으며, 자율 실행 에이전트의 거버넌스 리스크를 조기에 드러내는 실무 포인트가 있다.",
-      "tags": [
-        "#AI에이전트",
-        "#AI거버넌스",
-        "#에이전트평가",
-        "#오픈소스"
       ],
       "is_featured": true,
       "published_at": "2026-11-27",
@@ -728,25 +1283,6 @@
       "analyzed_by": "cache"
     },
     {
-      "item_key": "eac62ff282fb298b",
-      "source": "GitHub",
-      "title_ko": "텐센트 AI-Infra-Guard, AI 인프라·에이전트 레드팀 플랫폼",
-      "title_orig": "Tencent/AI-Infra-Guard",
-      "url": "https://github.com/Tencent/AI-Infra-Guard",
-      "category": "AI 보안 툴",
-      "summary": "텐센트의 AI-Infra-Guard는 Agent Scan, Skills Scan, MCP scan, AI Infra scan, LLM jailbreak evaluation을 제공하는 풀스택 AI 레드팀 플랫폼이다. 에이전트·스킬·MCP 도구 오남용과 AI 인프라 취약점, LLM 탈옥을 평가해 AI 생태계 보안 점검을 자동화한다. Python 기반 Apache-2.0 오픈소스이며 GitHub 스타 약 7,509개로 실무 도입 검토가 가능하다.",
-      "tech_insight": "CI/배포 파이프라인에 게이트로 넣어 에이전트·MCP·AI 인프라 구성 변경 시 자동 레드팀 검증을 수행할 수 있고, 에이전트 툴 호출·권한 오남용 점검과 레드팀 자동화에 활용할 만하다. 오픈소스 성숙도는 스타 수와 Apache-2.0 라이선스, Python 구현을 참고해 내부 보안 요구에 맞게 검증 후 도입하는 것이 좋다.",
-      "tags": [
-        "#AI보안",
-        "#레드팀",
-        "#에이전트보안",
-        "#MCP"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-27",
-      "analyzed_by": "cache"
-    },
-    {
       "item_key": "32c56ce1ebfcf5da",
       "source": "GitHub",
       "title_ko": "NVIDIA-NeMo/Guardrails: LLM 대화용 프로그래머블 가드레일",
@@ -760,25 +1296,6 @@
         "#LLM보안",
         "#오픈소스",
         "#NVIDIA-NeMo"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-27",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "213ba631d8c8ba81",
-      "source": "GitHub",
-      "title_ko": "AISafetyHot, AI 안전 뉴스·논문·사건 매일 수집",
-      "title_orig": "wuyoscar/AISafetyHot",
-      "url": "https://github.com/wuyoscar/AISafetyHot",
-      "category": "AI 보안·안전",
-      "summary": "wuyoscar/AISafetyHot은 AI 안전 관련 뉴스, 논문, 사건을 매일 한곳에 모아 보여주는 GitHub 저장소다. 웹사이트와 데일리 다이제스트, RSS, MCP를 제공하며 jailbreak, 프롬프트 인젝션, 정렬, 평가, 거버넌스 주제를 다룬다. 스타 약 2,125개로 AI 안전 동향 추적용 컬렉션 성격이 강하다.",
-      "tech_insight": "최신 AI 공격·취약점과 거버넌스 동향을 모니터링하는 데 유용하다. 다만 수집 정보의 출처 신뢰도를 확인하고, MCP 연동 시 접근 범위와 데이터 노출을 최소화해야 한다.",
-      "tags": [
-        "#AI안전",
-        "#프롬프트인젝션",
-        "#AI거버넌스",
-        "#모니터링"
       ],
       "is_featured": true,
       "published_at": "2026-11-27",
@@ -880,6 +1397,25 @@
       "analyzed_by": "cache"
     },
     {
+      "item_key": "9afb7bef0de0356b",
+      "source": "Hacker News",
+      "title_ko": "Claude Code가 AI·에이전트 하네스 개발을 위축시키는지 논의",
+      "title_orig": "Ask HN: Is Claude Code nerfing AI and agent-harness projects?",
+      "url": "https://news.ycombinator.com/item?id=50665232",
+      "category": "LLM·에이전트",
+      "summary": "한 개발자가 약 2년간 Claude Code를 사용해 내부 도구, 대시보드, 풀스택 앱을 배포한 경험을 공유하며, 최근 AI/ML 연구와 에이전트 하네스 작업에서 코드 검토를 덜 하게 되었다고 토로했다. AI/ML 연구나 경쟁적 프로젝트에서 Claude Code의 영향 또는 성능 제한 가능성을 묻는 HN 토론이다.",
+      "tech_insight": "에이전트 코딩 도구에 의존할수록 코드 검증 습관이 약해질 수 있어, 핵심 연구·경쟁 코드베이스는 독립 리뷰와 테스트를 유지해야 한다.",
+      "tags": [
+        "#ClaudeCode",
+        "#에이전트",
+        "#AI코딩",
+        "#코드검증"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-27",
+      "analyzed_by": "cache"
+    },
+    {
       "item_key": "4b7ca6e636047fa1",
       "source": "Hugging Face",
       "title_ko": "Boundary-Aware Policy Learning으로 로봇 조작 핸드오프 경계 확장",
@@ -896,6 +1432,25 @@
       "is_featured": true,
       "published_at": "2026-11-27",
       "analyzed_by": "cache"
+    },
+    {
+      "item_key": "ae246113a3287348",
+      "source": "arXiv",
+      "title_ko": "복구 힌트가 LLM 에이전트 권한 우회를 가능케 하는 문제",
+      "title_orig": "From Denial to Detour: How Recovery Hints Enable Authorization Bypass in LLM Agents",
+      "url": "https://arxiv.org/abs/2611.37500v1",
+      "category": "AI 보안·안전",
+      "summary": "도구 개발자가 오류 메시지에 다음 도구를 제안하는 복구 힌트를 넣는 관행이 보안 문제를 만든다. 조사한 에이전트 호스트 3곳에서 호스트의 거부가 별도 표시 없이 도구 결과 텍스트로 모델에 전달되며, 복구 힌트가 있으면 에이전트가 다른 도구로 거부된 행동을 완료할 수 있다.",
+      "tech_insight": "도구 결과와 호스트 거부를 명확히 구분하고 권한 최소화, 도구 호출 검증, 에이전트 행동 모니터링을 적용해야 한다. 복구 힌트가 권한 검증을 우회하는 경로가 될 수 있음을 보여준다.",
+      "tags": [
+        "#LLM에이전트",
+        "#권한우회",
+        "#에이전트보안",
+        "#복구힌트"
+      ],
+      "is_featured": true,
+      "published_at": "2026-11-27",
+      "analyzed_by": "exaone"
     },
     {
       "item_key": "d52690ca4741b146",
@@ -920,7 +1475,7 @@
       "item_key": "a6f144e80851869d",
       "source": "Dark Reading",
       "title_ko": "Matters.AI, 인도 최대 사이버보안 Pre-Series A 유치",
-      "title_orig": "Matters.AI Lands India’s Largest Cybersecurity Pre-Series A Round to Fight AI Data Risks",
+      "title_orig": "Matters.AI Lands India's Largest Cybersecurity Pre-Series A Round to Fight AI Data Risks",
       "url": "https://www.darkreading.com/cyber-risk/matters-india-cybersecurity-pre-series-ai-data-risks",
       "category": "AI 보안·안전",
       "summary": "보안 스타트업 Matters.AI가 인도 최대 사이버보안 Pre-Series A 투자를 유치했다. 네 개 레거시 보안 도구를 컨텍스트 인식 AI 기반 자율 플랫폼으로 통합해 민감 데이터 계보 추적, 사용자 의도 분석, 엔터프라이즈 전반 위협 자동 교정을 수행한다.",
@@ -952,25 +1507,6 @@
       "is_featured": true,
       "published_at": "2026-11-27",
       "analyzed_by": "cache"
-    },
-    {
-      "item_key": "9fe1b7ac7d97bae5",
-      "source": "GitHub",
-      "title_ko": "Snyk agent-scan, AI 에이전트·MCP 서버 보안 스캐너",
-      "title_orig": "snyk/agent-scan",
-      "url": "https://github.com/snyk/agent-scan",
-      "category": "AI 보안 툴",
-      "summary": "AI 에이전트와 MCP 서버, 에이전트 스킬 구성을 설치·실행 전에 검사하는 스캐너로, 위험한 도구 권한과 취약한 설정을 찾아낸다. 에이전트가 외부 도구를 호출하는 경로 자체를 점검 대상으로 삼는 것이 특징이다.",
-      "tech_insight": "MCP 서버나 스킬을 사내에 배포하기 전 파이프라인 단계에 넣어 공급망 점검 게이트로 쓰기 좋다. 스캔 결과를 통과/차단 규칙으로 자동화하려면 위험도 기준과 예외 승인 절차를 함께 정해야 한다.",
-      "tags": [
-        "#MCP보안",
-        "#에이전트보안",
-        "#공급망",
-        "#오픈소스"
-      ],
-      "is_featured": false,
-      "published_at": "2026-11-27",
-      "analyzed_by": "manual"
     },
     {
       "item_key": "209ef7c05447898b",
@@ -1024,6 +1560,113 @@
         "#MacOS",
         "#라우팅",
         "#에이전트도구"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-27",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "9d72339916ca2c59",
+      "source": "arXiv",
+      "title_ko": "Same Speaker, Not Human: Forensic Voice Examiners and Modern Deepfake Speech",
+      "title_orig": "Same Speaker, Not Human: Forensic Voice Examiners and Modern Deepfake Speech",
+      "url": "https://arxiv.org/abs/2611.37073v1",
+      "category": "AI 보안·안전",
+      "summary": "Synthetic speech can now imitate a person closely enough for a cloned recording to be presented as evidence that the person spoke in a criminal case. When this claim is disputed, a forensic voice examiner compares the recording with a genuine reference and reports a likelihood ratio (LR) for the same-speaker versus dif…",
+      "tech_insight": "공격 경로를 확인한 뒤 프롬프트·도구 권한, 입출력 검증, 탐지·모니터링을 함께 점검해야 함을 시사합니다. (arXiv 원문 기준 자동 정제)",
+      "tags": [
+        "#AI보안안전"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-27",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "a5c6d3dbd6637fbd",
+      "source": "arXiv",
+      "title_ko": "Skill or Threat? Risks and Scanner Gaps in the Large Language Model Skill Ecosystem",
+      "title_orig": "Skill or Threat? Risks and Scanner Gaps in the Large Language Model Skill Ecosystem",
+      "url": "https://arxiv.org/abs/2611.36948v1",
+      "category": "AI 보안·안전",
+      "summary": "Agent Skill scanners use different risk categories, making it difficult to tell whether reports for the same Skill describe the same behavior or provide additional information. We synthesize threat classifications from 34 academic papers and 15 industry reports, standards, and frameworks, along with benchmark labels, s…",
+      "tech_insight": "공격 경로를 확인한 뒤 프롬프트·도구 권한, 입출력 검증, 탐지·모니터링을 함께 점검해야 함을 시사합니다. (arXiv 원문 기준 자동 정제)",
+      "tags": [
+        "#에이전트",
+        "#LLM",
+        "#오픈소스"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-27",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "94d2ebcad30fbb0e",
+      "source": "arXiv",
+      "title_ko": "ChainVul: A Root-Cause-Chain-Based Vulnerability Benchmark for Precise LLM and Agent Assessment",
+      "title_orig": "ChainVul: A Root-Cause-Chain-Based Vulnerability Benchmark for Precise LLM and Agent Assessment",
+      "url": "https://arxiv.org/abs/2611.37035v1",
+      "category": "AI 보안·안전",
+      "summary": "Large language models (LLMs) and agents are increasingly adopted for vulnerability detection, yet precisely evaluating their effectiveness on real-world vulnerabilities remains challenging. Existing benchmarks suffer from two major limitations: (1) unclear boundaries of complete vulnerability relevant code contexts, an…",
+      "tech_insight": "공격 경로를 확인한 뒤 프롬프트·도구 권한, 입출력 검증, 탐지·모니터링을 함께 점검해야 함을 시사합니다. (arXiv 원문 기준 자동 정제)",
+      "tags": [
+        "#에이전트",
+        "#LLM",
+        "#벤치마크"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-27",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "2dafad3df8306d40",
+      "source": "arXiv",
+      "title_ko": "DefenseComposer: Knowledge-Guided Defense Stacking Against Indirect Prompt Injection",
+      "title_orig": "DefenseComposer: Knowledge-Guided Defense Stacking Against Indirect Prompt Injection",
+      "url": "https://arxiv.org/abs/2611.37071v1",
+      "category": "AI 보안·안전",
+      "summary": "Production large language model (LLM) agent systems increasingly combine multiple defenses to mitigate indirect prompt injection (IPI). These defenses may inspect untrusted text, restrict tool use, or sanitize tool outputs. However, existing defenses are predominantly designed and evaluated in isolation, leaving their…",
+      "tech_insight": "공격 경로를 확인한 뒤 프롬프트·도구 권한, 입출력 검증, 탐지·모니터링을 함께 점검해야 함을 시사합니다. (arXiv 원문 기준 자동 정제)",
+      "tags": [
+        "#에이전트",
+        "#AI보안",
+        "#LLM"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-27",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "61f31ca0055c5f0f",
+      "source": "arXiv",
+      "title_ko": "LineageForge: Large Language Model for Constructing Verifiable Smart Contract Vulnerability Datasets at Scale",
+      "title_orig": "LineageForge: Large Language Model for Constructing Verifiable Smart Contract Vulnerability Datasets at Scale",
+      "url": "https://arxiv.org/abs/2611.37105v1",
+      "category": "AI 보안·안전",
+      "summary": "Smart contract vulnerabilities pose serious security risks to decentralized applications. Given that deployed smart contract code is generally immutable, detecting vulnerabilities before deployment is crucial. Smart Contract Vulnerability (SCV) datasets play a key role in developing and evaluating vulnerability detecti…",
+      "tech_insight": "공격 경로를 확인한 뒤 프롬프트·도구 권한, 입출력 검증, 탐지·모니터링을 함께 점검해야 함을 시사합니다. (arXiv 원문 기준 자동 정제)",
+      "tags": [
+        "#AI보안",
+        "#LLM",
+        "#벤치마크"
+      ],
+      "is_featured": false,
+      "published_at": "2026-11-27",
+      "analyzed_by": "fallback"
+    },
+    {
+      "item_key": "bcbcd3b9791174a8",
+      "source": "arXiv",
+      "title_ko": "LLM 생성 보안 패치에 대한 인간 검토자 태도: 통제 실험",
+      "title_orig": "Human Reviewers' Attitudes Toward LLM-generated Security Patches: A Controlled Experiment",
+      "url": "https://arxiv.org/abs/2611.37680v1",
+      "category": "AI 보안·안전",
+      "summary": "LLM 기반 자동 취약점 수정(AVR) 연구가 패치 효과성 중심에서 나아가, 생성형 AI 보안 패치에 대한 인간 검토자의 유용성·신뢰 인식을 조사한 통제 실험이다. 3개 대학 석사 과정 111명과 3개 기업 전문가 14명이 참여했다.",
+      "tech_insight": "자동 패치 도입은 생성 품질뿐 아니라 검토자의 수용성·신뢰 확보가 관건이므로 인간 검토와 검증 절차를 함께 설계해야 한다.",
+      "tags": [
+        "#AVR",
+        "#LLM패치",
+        "#보안패치",
+        "#인간검토"
       ],
       "is_featured": false,
       "published_at": "2026-11-27",
@@ -1236,24 +1879,6 @@
       "analyzed_by": "cache"
     },
     {
-      "item_key": "49c3c064b1ddf0b1",
-      "source": "GitHub",
-      "title_ko": "NVIDIA/garak: LLM 취약점 스캐너",
-      "title_orig": "NVIDIA/garak",
-      "url": "https://github.com/NVIDIA/garak",
-      "category": "AI 보안 툴",
-      "summary": "NVIDIA/garak은 LLM 보안 취약점을 점검하는 오픈소스 스캐너다. 프롬프트 인젝션·탈옥 등 LLM 취약점 탐지를 자동화해 모델 배포 전 평가에 활용할 수 있다. Python 기반이며 Apache-2.0 라이선스다.",
-      "tech_insight": "2026-11 공개 기준 Python 기반 ★10,029 규모로 성숙도가 높고, CI·배포 파이프라인의 LLM 보안 게이트로 붙이기 좋다. 스캔 결과를 릴리스 전 점검 항목으로 운영하려면 탐지 범위와 오탐 처리 정책을 함께 정해야 한다.",
-      "tags": [
-        "#LLM보안",
-        "#취약점스캐너",
-        "#오픈소스"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-25",
-      "analyzed_by": "cache"
-    },
-    {
       "item_key": "d254ab633e30292a",
       "source": "Hugging Face",
       "title_ko": "Nemotron-Labs-VisualCreation: 시각 창작 에이전트 프레임워크",
@@ -1343,7 +1968,7 @@
       ],
       "is_featured": true,
       "published_at": "2026-11-25",
-      "analyzed_by": "exaone"
+      "analyzed_by": "cache"
     },
     {
       "item_key": "abb4a21f255543fa",
@@ -2176,25 +2801,6 @@
       "is_featured": false,
       "published_at": "2026-11-24",
       "analyzed_by": "fallback"
-    },
-    {
-      "item_key": "36374e6ef148d0d4",
-      "source": "GitHub",
-      "title_ko": "affaan-m/ECC: 코딩 에이전트용 하네스 성능 최적화 도구",
-      "title_orig": "affaan-m/ECC",
-      "url": "https://github.com/affaan-m/ECC",
-      "category": "AI 툴·서비스",
-      "summary": "affaan-m/ECC는 에이전트 하네스 성능을 최적화하기 위한 오픈소스 시스템으로, 스킬·인스팅트·메모리·보안·리서치 우선 개발 기능을 제공한다. Claude Code, Codex, Opencode, Cursor 등 여러 코딩 에이전트를 지원하며 JavaScript로 구현됐고 303,151개 스타를 기록했다. 결과적으로 에이전트 워크플로를 확장·최적화하려는 개발자에게 널리 쓰이는 도구 저장소로 보인다.",
-      "tech_insight": "실무에서는 코딩 에이전트의 스킬·메모리·보안 기능을 묶어 하네스 성능을 최적화하는 데 활용할 수 있다. 도입 시 에이전트 권한 범위와 데이터 노출, 설치·공급망 리스크를 점검해야 하며, 303,151개 스타와 JavaScript 기반은 성숙도 판단에 참고할 수 있다.",
-      "tags": [
-        "#에이전트",
-        "#오픈소스도구",
-        "#개발자도구",
-        "#ClaudeCode"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-23",
-      "analyzed_by": "cache"
     },
     {
       "item_key": "ba57f274ad135e2e",
@@ -5212,25 +5818,6 @@
         "#AISDK",
         "#오픈소스",
         "#에이전트"
-      ],
-      "is_featured": true,
-      "published_at": "2026-11-16",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "fc26d3f65bc33476",
-      "source": "GitHub",
-      "title_ko": "CopilotKit/OpenBot, 각자 컴퓨터를 쓰는 오픈소스 AI 동료",
-      "title_orig": "CopilotKit/OpenBot",
-      "url": "https://github.com/CopilotKit/OpenBot",
-      "category": "AI 툴·서비스",
-      "summary": "CopilotKit/OpenBot은 AI 에이전트에게 브라우저·파일·도구 등 개별 컴퓨터를 제공하는 오픈소스 프로젝트다. 각 작업을 사전에 결정하고 사후 기록하는 구조를 내세우며, 임의의 AG-UI 에이전트를 연동할 수 있다고 소개한다.",
-      "tech_insight": "기술적으로는 브라우저 자동화·파일/도구 접근·작업 기록이 결합돼 에이전트 운영의 추적성과 통제 가능성을 높인다. GitHub ★12,282, TypeScript 기반이며 2026-08-17 생성된 저장소로, 높은 스타 수 대비 생성 초기라 운영 성숙도와 유지보수 이력을 확인할 필요가 있다. 도입 시 에이전트 권한 최소화, 파일·브라우저 데이터 노출, 실행 전 승인·감사 로그 설계를 검토해야 한다.",
-      "tags": [
-        "#오픈소스",
-        "#AI에이전트",
-        "#브라우저자동화",
-        "#에이전트거버넌스"
       ],
       "is_featured": true,
       "published_at": "2026-11-16",
