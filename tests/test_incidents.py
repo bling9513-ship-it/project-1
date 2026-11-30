@@ -11,7 +11,7 @@
      - 연도만 알려진 사고, 금액 미공개 사고, 복구 확인·불복 같은 엣지 조합을 실제 데이터 또는
        합성 표본으로 검증
   2) 페이지(incidents.html)
-     - 카드·상세 215개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
+     - 카드·상세 217개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
      - 미확인 날짜가 임의 날짜로 채워지지 않음(None·0000년·0원 없음)
      - 검색창·연도 접기(최근 연도만 펼침)·접힌 연도 딥링크·필터 통계(전체/현재)
      - 연도 기준 전환(발생일 ↔ 처분·공개일): 카드의 두 기준 연도·임베드 연도 집계·토글 마크업
@@ -487,8 +487,8 @@ def check_2026_additions():
     # 연도 기준별 집계
     occ = bih.year_counts(data["incidents"], "occurred")
     evt = bih.year_counts(data["incidents"], "event")
-    check("발생일 기준 2026년 45건", occ.get("2026") == 45, occ.get("2026"))
-    check("처분·공개일 기준 2026년 105건", evt.get("2026") == 105, evt.get("2026"))
+    check("발생일 기준 2026년 46건", occ.get("2026") == 46, occ.get("2026"))
+    check("처분·공개일 기준 2026년 107건", evt.get("2026") == 107, evt.get("2026"))
     check("기준별 합계 일치",
           sum(occ.values()) == len(data["incidents"]) and sum(evt.values()) == len(data["incidents"]),
           (sum(occ.values()), sum(evt.values())))
@@ -1098,7 +1098,7 @@ def check_expansion_1129():
                "cdk-global-2024", "dell-2024", "uber-2016", "wannacry-nhs-2017")
     check("보강 24건 수록", all(i in by_id for i in new_ids),
           [i for i in new_ids if i not in by_id])
-    check("보강 후 총 215건", len(data["incidents"]) == 215, len(data["incidents"]))
+    check("보강 후 총 217건", len(data["incidents"]) == 217, len(data["incidents"]))
     check("보강 사례 모두 https 근거 2개 이상",
           all(len(i.get("sources") or []) >= 1 and all((s.get("url") or "").startswith("https://")
               for s in i["sources"]) for i in data["incidents"] if i["incident_id"] in new_ids))
@@ -1186,12 +1186,13 @@ def check_evidence_levels():
     press_only = {i["incident_id"] for i in incidents
                   if i.get("sources") and all(s.get("kind") == "언론" for s in i["sources"])}
     unconfirmed = {i["incident_id"] for i in incidents if bih.is_unconfirmed_report(i)}
-    check("확인 전 표기는 19건", unconfirmed == {
+    check("확인 전 표기는 18건", unconfirmed == {
         "usaf-cloud-one-2026", "sunchang-library-2026", "kla-library-assoc-2026", "naonow-2026",
         "samprotv-ebroadcasting-2026", "suhyup-bank-2026", "sap-github-2026",
         "boston-scientific-vishing-2026",
         # 2026-11-30 대폭 확충분(사용자 지정 PG·공급망 사건 + 2025년 JLR)
-        "nhn-dooray-2026", "nhn-kcp-2026", "welcome-payments-2026", "kis-info-comm-2026",
+        # 2026-11-30 밤 웰컴페이먼츠는 홈페이지 공지 팝업 원문을 확인해 official로 전환
+        "nhn-dooray-2026", "nhn-kcp-2026", "kis-info-comm-2026",
         "sk-innovation-2026", "lotte-chemical-2026", "sk-ens-2022",
         "korea-investment-savings-2026", "mirae-asset-securities-2026", "komsco-chak-2026",
         "jlr-2025"}, unconfirmed)
@@ -1202,7 +1203,7 @@ def check_evidence_levels():
         "sunchang-library-2026", "kla-library-assoc-2026", "naonow-2026",
         "samprotv-ebroadcasting-2026", "suhyup-bank-2026",
         "sap-github-2026", "boston-scientific-vishing-2026",
-        "nhn-dooray-2026", "nhn-kcp-2026", "welcome-payments-2026", "kis-info-comm-2026",
+        "nhn-dooray-2026", "nhn-kcp-2026", "kis-info-comm-2026",
         "sk-innovation-2026", "lotte-chemical-2026", "sk-ens-2022",
         "korea-investment-savings-2026", "mirae-asset-securities-2026", "komsco-chak-2026",
         "jlr-2025", "incruit-2025"},
@@ -1388,6 +1389,94 @@ def check_vector_basis_alignment():
     check("필터 시 차트 기준 안내", "아래 차트·표는 ' + basisText" in src)
 
 
+def check_20261130_chatgpt_corrections():
+    """2026-11-30 ChatGPT(Slack) 교차 검증 보완: 웰컴페이먼츠 공식 전환·KIS 인원 표기·해외 2건.
+
+    근거: 웰컴페이먼츠 홈페이지 공지 팝업(3차 수정 2026-11-26 08:35, 1,327명),
+    전자신문 2026-11-24(KIS 최대 862명 유출 가능),
+    매사추세츠 OCABR 통지서 2026-2078(Photoworks)·2026-2081(Lineage)와 2026년 신고 집계표.
+    """
+    data = load("incidents_data.json")
+    by_id = {i["incident_id"]: i for i in data["incidents"]}
+    check("보완 후 총 217건", len(data["incidents"]) == 217, len(data["incidents"]))
+
+    # 1) 웰컴페이먼츠 — 홈페이지 공지 원문을 확인해 공식 근거로 올린다.
+    wp = by_id.get("welcome-payments-2026") or {}
+    check("웰컴페이먼츠 근거 수준 official", wp.get("evidence_level") == "official",
+          wp.get("evidence_level"))
+    check("웰컴페이먼츠 공지 원문 근거", any("welcomepayments.co.kr" in (s.get("url") or "")
+                                             and s.get("kind") == "공식" for s in wp.get("sources") or []),
+          [(s.get("kind"), s.get("url")) for s in wp.get("sources") or []])
+    check("웰컴페이먼츠 1,327명 표기", "1,327" in (wp.get("impact") or {}).get("label", ""),
+          (wp.get("impact") or {}).get("label", "")[:60])
+    wp_stage_dates = [(s.get("key"), s.get("date")) for s in wp.get("stages") or []]
+    check("웰컴페이먼츠 2·3차 정정 단계 기록",
+          ("disclosed", "2026-11-24") in wp_stage_dates and ("disclosed", "2026-11-26") in wp_stage_dates,
+          wp_stage_dates)
+
+    # 2) KIS정보통신 — 화면 조회 특성상 대상자 특정이 불가하므로 '최대 862명 유출 가능'.
+    kis = by_id.get("kis-info-comm-2026") or {}
+    check("KIS 제목 최대 862명 유출 가능", "최대 862명" in (kis.get("headline") or "")
+          and "유출 가능" in (kis.get("headline") or ""), kis.get("headline"))
+    check("KIS 요약 최대 862명", "최대 862명" in (kis.get("summary") or ""), (kis.get("summary") or "")[:80])
+    check("KIS 영향 최대 862명", "최대 862명" in (kis.get("impact") or {}).get("label", ""),
+          (kis.get("impact") or {}).get("label", "")[:40])
+    check("KIS 건수 표기 잔존 없음", "862건" not in json.dumps(kis, ensure_ascii=False))
+    check("KIS 전자신문 근거", any("etnews.com/20261124000100" in (s.get("url") or "")
+                                    for s in kis.get("sources") or []),
+          [s.get("url") for s in kis.get("sources") or []])
+
+    # 3) 해외 2026년 2건 — 통지서 원문에서 확인한 사실만.
+    photo = by_id.get("photoworks-2026") or {}
+    check("Photoworks 수록", bool(photo))
+    if photo:
+        check("Photoworks 발생 2026-09-01", photo.get("occurred_date") == "2026-09-01",
+              photo.get("occurred_date"))
+        check("Photoworks 인지 2026-10-22", photo.get("discovered_date") == "2026-10-22",
+              photo.get("discovered_date"))
+        check("Photoworks 공개 2026-11-17", photo.get("disclosed_date") == "2026-11-17",
+              photo.get("disclosed_date"))
+        check("Photoworks 매사추세츠 통지서 근거",
+              any("2026-2078-photoworks-inc" in (s.get("url") or "") for s in photo.get("sources") or []),
+              [s.get("url") for s in photo.get("sources") or []])
+        check("Photoworks 해외 침해사고 분류",
+              photo.get("region") == "overseas" and photo.get("incident_category") == "breach",
+              (photo.get("region"), photo.get("incident_category")))
+        check("Photoworks 매사추세츠 3명 표기", "3명" in (photo.get("impact") or {}).get("label", ""),
+              (photo.get("impact") or {}).get("label", ""))
+
+    lineage = by_id.get("lineage-2026") or {}
+    check("Lineage 수록", bool(lineage))
+    if lineage:
+        check("Lineage 발생 미확인", lineage.get("occurred_date") is None
+              and lineage.get("occurred_precision") == "unknown",
+              (lineage.get("occurred_date"), lineage.get("occurred_precision")))
+        check("Lineage 인지 2026-08(월)", lineage.get("discovered_date") == "2026-08"
+              and lineage.get("discovered_precision") == "month",
+              (lineage.get("discovered_date"), lineage.get("discovered_precision")))
+        check("Lineage 통지 2026-11-18", lineage.get("disclosed_date") == "2026-11-18",
+              lineage.get("disclosed_date"))
+        check("Lineage 매사추세츠 통지서 근거",
+              any("2026-2081-lineage-inc" in (s.get("url") or "") for s in lineage.get("sources") or []),
+              [s.get("url") for s in lineage.get("sources") or []])
+        check("Lineage 주민번호·운전면허번호 표기",
+              "운전면허번호" in (lineage.get("impact") or {}).get("label", ""),
+              (lineage.get("impact") or {}).get("label", ""))
+        check("Lineage 매사추세츠 25명 표기", "25명" in (lineage.get("impact") or {}).get("label", ""),
+              (lineage.get("impact") or {}).get("label", ""))
+
+    # 집계: 침해사고 189 + 규제 28 = 217, 국내 120 · 해외 97
+    check("보완 후 분류·지역 집계",
+          (sum(1 for i in data["incidents"] if i["incident_category"] == "breach"),
+           sum(1 for i in data["incidents"] if i["incident_category"] == "regulatory"),
+           sum(1 for i in data["incidents"] if i["region"] == "domestic"),
+           sum(1 for i in data["incidents"] if i["region"] == "overseas")) == (189, 28, 120, 97),
+          (sum(1 for i in data["incidents"] if i["incident_category"] == "breach"),
+           sum(1 for i in data["incidents"] if i["region"] == "overseas")))
+    check("설명 문구 217건", "217건" in data["meta"]["description"] and "217건" in data["meta"]["curated_note"],
+          data["meta"]["description"][:60])
+
+
 def main():
     check_data()
     check_source_corrections()
@@ -1395,6 +1484,7 @@ def main():
     check_2026_additions()
     check_west_pharma_filing_date()
     check_expansion_1129()
+    check_20261130_chatgpt_corrections()
     check_evidence_levels()
     check_vector_basis_alignment()
     check_formatters()
