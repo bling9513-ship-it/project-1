@@ -43,6 +43,7 @@ import urllib.error
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from net_guard import MAX_HTML_BYTES, read_limited, safe_xml_fromstring
+import ai_usage  # 호출·토큰 계측 및 일일 예산/서킷 브레이커
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_FILE = os.path.join(BASE_DIR, "ai_tech_cache.json")
@@ -53,6 +54,8 @@ SEC_RUN_FILE = os.path.join(BASE_DIR, "ai_sec_run_items.json")
 SEC_MANUAL_FILE = os.path.join(BASE_DIR, "ai_sec_manual.json")
 
 KST = timezone(timedelta(hours=9))
+USAGE_SCRIPT = "ai_news"
+SRC_SUMMARY_CHARS = int(os.environ.get("AI_SRC_SUMMARY_CHARS", "500"))  # 프롬프트에 넣는 원문 요약 상한
 
 # 'AI 보안 툴'을 맨 앞에 두어 GitHub AI 보안 오픈소스 도구만 따로 모아볼 수 있게 한다.
 CATEGORIES = ["AI 보안 툴", "AI 보안·안전", "AI 툴·서비스", "LLM·에이전트", "모델·논문", "산업·트렌드"]
@@ -1089,31 +1092,30 @@ def build_prompt(chunk):
         lines.append(
             f"[{i}] 출처: {it['source']} | 날짜: {it.get('published_at') or '미상'} | 유형: {kind} {hint}\n"
             f"제목: {it['title_orig']}\n"
-            f"원문 요약: {(it.get('summary_orig') or '(원문 요약 없음)')[:650]}"
+            f"원문 요약: {(it.get('summary_orig') or '(원문 요약 없음)')[:SRC_SUMMARY_CHARS]}"
         )
     body = "\n\n".join(lines)
     return (
-        f"다음 AI 관련 자료 {len(chunk)}건을 분석해 JSON 배열로만 답하세요. "
-        "각 항목은 아래 키를 모두 포함해야 합니다.\n"
+        f"다음 AI 관련 자료 {len(chunk)}건을 분석해 JSON 배열로만 답하세요. 각 항목은 아래 키를 모두 포함합니다.\n"
         "- id: 입력 번호(정수)\n"
-        "- title_ko: 자연스러운 한국어 제목 (번역투 금지, 20~45자, 기술명·모델명·기관명·저장소명은 원문 표기 유지)\n"
+        "- title_ko: 한국어 제목 20~45자(번역투 금지, 기술명·모델명·기관명·저장소명은 원문 유지)\n"
         "- category: 다음 6개 중 정확히 1개\n"
-        "    \"AI 보안 툴\" = 실제 실행해 쓸 수 있는 AI 보안 오픈소스 도구·스캐너·가드레일·프레임워크 (GitHub 저장소)\n"
-        "    \"AI 보안·안전\" = AI/LLM 시스템의 공격·취특점·방어, 프롬프트 인젝션·탈옥, 에이전트 보안, 딥페이크, 모델 유출, AI 프라이버시·규제·안전\n"
-        "    \"AI 툴·서비스\" = 개발자·실무자가 바로 쓰는 AI 도구·오픈소스 저장소·CLI·SDK·플랫폼·서비스 출시 (모델 성능 자체 연구는 모델·논문)\n"
+        "    \"AI 보안 툴\" = 실행해 쓸 수 있는 AI 보안 오픈소스 도구·스캐너·가드레일·프레임워크(GitHub 저장소)\n"
+        "    \"AI 보안·안전\" = AI/LLM 공격·취약점·방어, 프롬프트 인젝션·탈옥, 에이전트 보안, 딥페이크, 모델 유출, AI 프라이버시·규제\n"
+        "    \"AI 툴·서비스\" = 개발자·실무자가 바로 쓰는 AI 도구·오픈소스 저장소·CLI·SDK·플랫폼·서비스 출시(모델 성능 연구는 모델·논문)\n"
         "    \"LLM·에이전트\" = LLM 활용 기법·에이전트 아키텍처·RAG·추론·프롬프트 설계\n"
-        "    \"모델·논문\" = 새 모델·모델 구조·학습·양자화·벤치마크·데이터셋 연구\n"
+        "    \"모델·논문\" = 새 모델·구조·학습·양자화·벤치마크·데이터셋 연구\n"
         "    \"산업·트렌드\" = 시장·조직·정책·도입 사례·투자 동향\n"
-        "- summary: 핵심 내용을 한국어 2~3문장으로 (무엇을 했고, 어떻게 했고, 결과가 무엇인지)\n"
-        "  · AI 보안 툴 항목: ①핵심 기능(스캔·프록시·가드레일·샌드박스·레드팀 자동화 등) ②탐지·방어 대상(프롬프트 인젝션·탈옥·MCP 도구 오남용·에이전트 권한·모델 유출 등)을 summary에 반드시 포함\n"
-        "  · AI 보안 항목: 어떤 공격·취특점인지, 무엇이 영향을 받았는지(제품·에이전트·데이터)를 summary에 반드시 포함\n"
-        "  · AI 툴 항목: 이 도구가 어떤 문제를 푸는지(핵심 기능·지원 범위)를 summary에 반드시 포함\n"
-        "- tech_insight: 기술적 포인트와 실무·보안 관점의 시사점 1~2문장\n"
-        "  · AI 보안 툴 항목: 실무 활용 포인트(CI·배포 파이프라인 게이트, 런타임 프록시·게이트웨이, 에이전트 툴 호출 검증, 레드팀 자동화 중 해당되는 것)를 반드시 제시\n"
-        "  · AI 보안 항목: 대응·완화 방안(패치·권한 최소화·입력 검증·모니터링·가드레일 중 해당되는 것)을 반드시 제시\n"
-        "  · AI 툴 항목: 실무 활용법 + 보안 유의점(에이전트 권한, 데이터 노출, 공급망·설치 리스크 중 해당되는 것)\n"
-        "  · GitHub 저장소 항목: 스타 수·언어·최근 업데이트를 참고해 성숙도와 도입 판단 포인트를 짚기\n"
-        "- tags: 핵심 키워드 2~4개 (예: \"#RAG\", \"#에이전트\", \"#프롬프트인젝션\", \"#오픈소스도구\")\n"
+        "- summary: 핵심 내용 2~3문장(무엇을 했고, 어떻게 했고, 결과가 무엇인지)\n"
+        "  · AI 보안 툴: ①핵심 기능(스캔·프록시·가드레일·샌드박스·레드팀 자동화) ②탐지 대상(프롬프트 인젝션·탈옥·MCP 오남용·에이전트 권한·모델 유출)을 포함\n"
+        "  · AI 보안: 어떤 공격·취약점이며 무엇이 영향받았는지(제품·에이전트·데이터)를 포함\n"
+        "  · AI 툴: 이 도구가 어떤 문제를 푸는지(핵심 기능·지원 범위)를 포함\n"
+        "- tech_insight: 기술적 포인트와 실무·보안 시사점 1~2문장\n"
+        "  · AI 보안 툴: 실무 활용 포인트(CI·배포 게이트, 런타임 프록시, 에이전트 툴 호출 검증, 레드팀 자동화 중 해당)를 포함\n"
+        "  · AI 보안: 대응·완화(패치·권한 최소화·입력 검증·모니터링·가드레일 중 해당)를 포함\n"
+        "  · AI 툴: 실무 활용법 + 보안 유의점(에이전트 권한, 데이터 노출, 공급망·설치 리스크 중 해당)을 포함\n"
+        "  · GitHub 저장소: 스타 수·언어·최근 업데이트로 성숙도·도입 판단 포인트를 짚기\n"
+        "- tags: 핵심 키워드 2~4개(예: \"#RAG\", \"#에이전트\", \"#프롬프트인젝션\", \"#오픈소스도구\")\n"
         "- is_featured: 실무에 바로 영향이 있거나 주목할 기술이면 true, 아니면 false\n\n"
         f"{body}\n\n"
         "출력 형식(설명·코드블록 없이 JSON 배열만):\n"
@@ -1236,6 +1238,9 @@ def call_exaone(prompt, api_key, max_tokens=3200, timeout=200):
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.loads(read_limited(resp).decode("utf-8"))
+    tokens_in, tokens_out = ai_usage.usage_tokens(data)
+    ai_usage.note_call(USAGE_SCRIPT, tokens_in, tokens_out)
+    ai_usage.note_success(USAGE_SCRIPT)
     return data["choices"][0]["message"]["content"]
 
 
@@ -1451,12 +1456,15 @@ def enforce_track_categories(items):
     return items
 
 
-def analyze_items(items, batch_size=3, max_calls=30, deadline=None, finalize=True):
+def analyze_items(items, batch_size=6, max_calls=16, deadline=None, finalize=True, caller=None):
     """EXAONE 배치 분석 + 캐시 + 폴백. 반환: 분석 완료 items 리스트
 
     deadline: time.monotonic() 기준 중단 시각. 넘으면 남은 배치는 다음 실행으로 넘긴다.
     finalize: False 면 폴백·트랙 보정을 생략한다(부분 실행 저장용).
+    batch_size 기본 6 · max_calls 16 → 고정 지시문 overhead 를 묶어 호출 수를 절반으로 줄이고,
+    예전(3건×30회)과 같은 96건까지 그대로 처리한다.
     """
+    caller = caller or call_exaone
     cache = normalize_cache_categories(load_cache())
     api_key = get_api_key()
 
@@ -1478,8 +1486,14 @@ def analyze_items(items, batch_size=3, max_calls=30, deadline=None, finalize=Tru
             pending.append(it)
 
     print(f"[2/3] 분석: 캐시 적중 {len(items) - len(pending)}건 / 신규 {len(pending)}건 (API 키 {'있음' if api_key else '없음'})")
+    if len(items) - len(pending):
+        ai_usage.note_cache_hit(USAGE_SCRIPT, len(items) - len(pending))
 
-    if api_key and pending:
+    if api_key and pending and not ai_usage.can_call(USAGE_SCRIPT):
+        print(f"  [중단] 호출 보류({ai_usage.blocked_reason(USAGE_SCRIPT)}) → 신규 {len(pending)}건은 원문 정제로 마감")
+        ai_usage.note_skip(USAGE_SCRIPT, len(pending))
+
+    if api_key and pending and ai_usage.can_call(USAGE_SCRIPT):
         calls = 0
         for start in range(0, min(len(pending), max_calls * batch_size), batch_size):
             if deadline and time.monotonic() > deadline:
@@ -1488,19 +1502,25 @@ def analyze_items(items, batch_size=3, max_calls=30, deadline=None, finalize=Tru
             chunk = pending[start:start + batch_size]
             if not chunk:
                 break
+            if not ai_usage.can_call(USAGE_SCRIPT):
+                print(f"  [중단] 호출 보류({ai_usage.blocked_reason(USAGE_SCRIPT)}) → 남은 건은 원문 정제로 마감")
+                ai_usage.note_skip(USAGE_SCRIPT, len(pending) - start)
+                break
             prompt = build_prompt(chunk)
             it_dbg = now_kst().strftime("%H%M%S")
             content = None
             MAX_ATTEMPT = 6
             _call_timeout = int(os.environ.get("AI_CALL_TIMEOUT") or 150)
+            _max_tokens = min(8192, 1000 * len(chunk) + 800)
             for attempt in range(MAX_ATTEMPT):
                 try:
-                    content = call_exaone(prompt, api_key, timeout=_call_timeout)
+                    content = caller(prompt, api_key, max_tokens=_max_tokens, timeout=_call_timeout)
                     if not (content or "").strip():
                         raise RuntimeError("빈 응답")
                     break
                 except urllib.error.HTTPError as e:
                     code = e.code
+                    ai_usage.note_http(USAGE_SCRIPT, code)
                     body = ""
                     try:
                         body = e.read().decode("utf-8", errors="ignore")[:160]
@@ -1537,11 +1557,13 @@ def analyze_items(items, batch_size=3, max_calls=30, deadline=None, finalize=Tru
                 break
             if not content:
                 print("  [API] 배치 실패 → 폴백 처리")
+                ai_usage.note_fallback(USAGE_SCRIPT, len(chunk))
                 continue
 
             results = parse_json_array(content, debug_tag=it_dbg)
             if not results:
                 print("  [API] JSON 파싱 실패 → 폴백 처리")
+                ai_usage.note_fallback(USAGE_SCRIPT, len(chunk))
                 continue
 
             by_id = {}
@@ -1568,6 +1590,8 @@ def analyze_items(items, batch_size=3, max_calls=30, deadline=None, finalize=Tru
                         "analyzed_by": "fallback",
                     }
                 it.update(analysis)
+                if analysis["analyzed_by"] != "exaone":
+                    ai_usage.note_fallback(USAGE_SCRIPT, 1)
                 if analysis["analyzed_by"] == "exaone":
                     cache[it["item_key"]] = {
                         "title_ko": analysis["title_ko"],
@@ -1609,6 +1633,7 @@ def analyze_items(items, batch_size=3, max_calls=30, deadline=None, finalize=Tru
         for it in items:
             if it["category"] not in CATEGORIES:
                 it["category"] = guess_category(it)
+    ai_usage.report(USAGE_SCRIPT)
     return items, cache
 
 
@@ -1842,7 +1867,7 @@ def run_sec_tools(budget=None):
         print("⚠ AI 보안 툴 수집 결과가 없습니다.")
         return None
     deadline = (time.monotonic() + budget) if budget and budget > 0 else None
-    items, _cache = analyze_items(items, batch_size=3, max_calls=14, deadline=deadline, finalize=True)
+    items, _cache = analyze_items(items, batch_size=6, max_calls=8, deadline=deadline, finalize=True)
     apply_manual_overrides(items)
 
     from db_manager import upsert_ai_insights
@@ -1898,7 +1923,7 @@ def sec_analyze(batch_budget=8, seconds=185):
 def sec_finish(seconds=230):
     """남은 항목을 폴백으로 마감하고 DB 적재·재분류·브리핑 갱신까지 마무리"""
     items = load_sec_items()
-    items, _cache = analyze_items(items, batch_size=3, max_calls=5,
+    items, _cache = analyze_items(items, batch_size=3, max_calls=4,
                                   deadline=time.monotonic() + seconds, finalize=True)
     apply_manual_overrides(items)
     from db_manager import upsert_ai_insights

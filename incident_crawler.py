@@ -39,6 +39,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
+import ai_usage  # 호출·토큰 계측 및 일일 예산/서킷 브레이커
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FEED_PATH = os.path.join(BASE_DIR, "incidents_feed.json")
 CACHE_PATH = os.path.join(BASE_DIR, "incidents_ai_cache.json")
@@ -544,6 +546,7 @@ def collect_news(limit_each=6):
 # EXAONE — 근거 있는 필드의 문장 다듬기만
 # ---------------------------------------------------------------------------
 SYSTEM_PROMPT = "주어진 정보 밖의 내용은 쓰지 마세요."
+USAGE_SCRIPT = "incidents"
 
 
 def get_api_key():
@@ -604,6 +607,9 @@ def call_exaone(prompt, api_key, timeout=60):
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
+    tokens_in, tokens_out = ai_usage.usage_tokens(data)
+    ai_usage.note_call(USAGE_SCRIPT, tokens_in, tokens_out)
+    ai_usage.note_success(USAGE_SCRIPT)
     return data["choices"][0]["message"]["content"].strip()
 
 
@@ -626,6 +632,13 @@ def ai_polish(items, api_key=None, max_calls=4, cache=None, caller=call_exaone, 
             item["summary_source"] = "extract"
             stats["fallback"] += 1
             continue
+        if not ai_usage.can_call(USAGE_SCRIPT):
+            # 일일 예산 소진·서킷 열림 — 호출 없이 정형 요약으로 마감
+            stats["stopped"] = ai_usage.blocked_reason(USAGE_SCRIPT)
+            item["summary"] = fallback_summary(item)
+            item["summary_source"] = "extract"
+            stats["fallback"] += 1
+            continue
         try:
             summary = clean(caller(prompt_for(item), api_key))
             if not summary:
@@ -637,6 +650,7 @@ def ai_polish(items, api_key=None, max_calls=4, cache=None, caller=call_exaone, 
             stats["polished"] += 1
             time.sleep(sleep_s)
         except urllib.error.HTTPError as exc:
+            ai_usage.note_http(USAGE_SCRIPT, exc.code)
             if exc.code in (429, 503):
                 stats["stopped"] = "HTTP %d" % exc.code
             item["summary"] = fallback_summary(item)
@@ -647,6 +661,11 @@ def ai_polish(items, api_key=None, max_calls=4, cache=None, caller=call_exaone, 
             item["summary_source"] = "extract"
             stats["fallback"] += 1
             stats.setdefault("last_error", "%s: %s" % (type(exc).__name__, str(exc)[:100]))
+    if stats["cached"]:
+        ai_usage.note_cache_hit(USAGE_SCRIPT, stats["cached"])
+    if stats["fallback"]:
+        ai_usage.note_fallback(USAGE_SCRIPT, stats["fallback"])
+    ai_usage.report(USAGE_SCRIPT)
     return stats
 
 
