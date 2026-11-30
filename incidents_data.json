@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "보안사고 아카이브",
-    "description": "기관·기업 공지와 공시, 교차 확인한 보도로 확인된 국내외 침해사고 187건과 규제·이전 위반 사례 28건(합계 215건, 국내 120건·해외 95건), 그리고 일일 공시 수집 결과를 함께 보는 아카이브.",
+    "description": "기관·기업 공지와 공시, 교차 확인한 보도로 확인된 국내외 침해사고 189건과 규제·이전 위반 사례 28건(합계 217건, 국내 120건·해외 97건), 그리고 일일 공시 수집 결과를 함께 보는 아카이브.",
     "curated_checked_on": "2026-11-30",
-    "curated_note": "수록 215건은 2026-11-30까지 기관 원문(보도자료·처분 고지서·8-K·감독기관 결정문·기업 공지)과 교차 확인한 언론 보도를 직접 열람해 확인했습니다. 원문에서 확인되지 않은 날짜·금액은 비워 두고 '미확인'으로 표시하며, 공식 확인 전인 보도 단계 사건은 근거 수준 '언론 보도 · 공식 확인 전'으로 구분합니다. 규제·이전 위반 사례 28건은 유출·침해 없이 법령상 의무 위반으로 처분된 건으로, 침해사고 집계와 나누어 표시합니다. 2026년에 조사가 시작돼 아직 처분 전인 사건은 규제 상태 '조사' 또는 '미확인'으로 두고 처분 금액을 비웠습니다.",
+    "curated_note": "수록 217건은 2026-11-30까지 기관 원문(보도자료·처분 고지서·8-K·감독기관 결정문·기업 공지)과 교차 확인한 언론 보도를 직접 열람해 확인했습니다. 원문에서 확인되지 않은 날짜·금액은 비워 두고 '미확인'으로 표시하며, 공식 확인 전인 보도 단계 사건은 근거 수준 '언론 보도 · 공식 확인 전'으로 구분합니다. 규제·이전 위반 사례 28건은 유출·침해 없이 법령상 의무 위반으로 처분된 건으로, 침해사고 집계와 나누어 표시합니다. 2026년에 조사가 시작돼 아직 처분 전인 사건은 규제 상태 '조사' 또는 '미확인'으로 두고 처분 금액을 비웠습니다.",
     "source_policy": "기관·규제기관의 처분 문서와 공시를 1차 근거로 씁니다. 언론 보도는 사건 발견과 원문 연결에만 쓰고 본문을 저장하지 않습니다.",
     "regions": [
       {
@@ -17380,28 +17380,28 @@
       "country": "KR",
       "industry": "전자지급결제(PG)",
       "case_number": null,
-      "case_number_note": "공개된 사건번호가 없습니다. 금융위·금감원·개인정보위 신고 단계이며(2026-11-26 보도 기준), 처분 전입니다.",
+      "case_number_note": "공개된 사건번호가 없습니다. 금융위·금감원·개인정보위 신고 단계이며(웰컴페이먼츠 공지 2026-11-26 3차 수정 기준), 처분 전입니다.",
       "vector_type": "web",
       "headline": "가맹점 관리자 페이지 약 45시간 비정상 접근 — 이용자 1,327명 결제정보·빌링키 유출",
-      "summary": "웰컴금융그룹 계열 PG사 웰컴페이먼츠의 가맹점 관리자 페이지에 2026년 11월 4일 오전 11시부터 6일 오전 8시까지 약 45시간 비정상 접근이 있었고, 회사는 11월 17일 오후 7시 52분에야 개인정보 유출을 확인했습니다. 유출 항목은 성명·휴대전화번호·이메일·가맹점명·주문번호·거래고유번호(TID)·빌링키·결제금액·상품명·거래일시·거래상태·결제방법·취소사유로 이용자별로 다릅니다. 카드번호·비밀번호·유효기간·CVC는 저장하지 않아 포함되지 않았습니다. 유출 규모는 최초 공지 1,388건에서 11월 24일 1,326건, 11월 26일 1,327건으로 두 차례 정정됐습니다. 최초 침입 경로와 악용된 취약점, 규모를 정정한 배경은 공개되지 않았습니다.",
+      "summary": "웰컴금융그룹 계열 PG사 웰컴페이먼츠는 가맹점 관리자 페이지에 2026년 11월 4일 오전 11시부터 6일 오전 8시까지 비정상 접근이 있었고, 11월 17일 오후 7시 52분에 결제서비스 이용자 1,327명의 개인(신용)정보 유출을 확인했습니다. 유출 항목은 성명·휴대전화번호·이메일과 결제내역(가맹점명·주문번호·TID·빌링키(자동결제를 위한 개별값)·결제금액·상품명·거래일시·거래상태·결제방법·취소사유 등)이며 이용자별로 다릅니다. 회사는 카드 비밀번호·CVC 등 추가 결제에 필요한 정보는 저장하지 않아 이번 유출에도 포함되지 않았다고 밝혔습니다. 유출 인원은 11월 20일 1차 공지 1,388명에서 11월 24일 1,326명, 11월 26일 1,327명으로 두 차례 정정됐습니다. 최초 침입 경로와 악용된 취약점, 인원을 정정한 배경은 공개되지 않았습니다.",
       "vector": {
-        "label": "가맹점 관리자 페이지에 외부에서 비정상 접근(약 45시간 지속)",
-        "source_url": "https://www.dailysecu.com/news/articleView.html?idxno=209773",
+        "label": "가맹점 관리자 페이지에 외부에서 비정상 접근(2026-11-04 11시~11-06 08시, 약 45시간)",
+        "source_url": "https://welcomepayments.co.kr/",
         "source_date": "2026-11-26"
       },
       "cause": {
-        "label": "최초 침입 경로·악용 취약점은 미공개. 비정상 접근이 끝난 뒤 11일 이상 지나 유출을 인지",
-        "source_url": "https://www.dailysecu.com/news/articleView.html?idxno=209773",
+        "label": "최초 침입 경로·악용 취약점은 미공개. 비정상 접근이 끝난 뒤 11일 이상 지나 유출을 인지(11-17 19:52)",
+        "source_url": "https://welcomepayments.co.kr/",
         "source_date": "2026-11-26"
       },
       "impact": {
-        "label": "결제서비스 이용자 1,327명(최초 1,388건 → 1,326건 → 1,327건 정정) — 성명·휴대전화·이메일·가맹점명·주문번호·TID·빌링키·결제금액·상품명·거래일시·거래상태·결제방법·취소사유. 카드번호·CVC 미포함",
-        "source_url": "https://www.dailysecu.com/news/articleView.html?idxno=209773",
+        "label": "결제서비스 이용자 1,327명(1,388명 → 1,326명 → 1,327명 정정) — 성명·휴대전화·이메일과 결제내역(가맹점명·주문번호·TID·빌링키·결제금액·상품명·거래일시·거래상태·결제방법·취소사유). 카드 비밀번호·CVC 등 추가 결제 정보는 미포함",
+        "source_url": "https://welcomepayments.co.kr/",
         "source_date": "2026-11-26"
       },
       "remediation": {
-        "label": "비정상 접근 경로 차단, 관련 계정·권한 회수, 취약점 전수점검·보완, 비정상 로그인·의심 거래 집중 감시, 11-17 금융위·금감원·개인정보위 신고, 11-20 1차 공지·개별 통지",
-        "source_url": "https://www.dailysecu.com/news/articleView.html?idxno=209773",
+        "label": "비정상 접근 경로 차단, 관련 계정·권한 회수, 취약점 전수점검·조치, 비정상 로그인·의심거래 집중 감시, 11-17 금융위·금감원·개인정보위 신고, 11-20 공지·개별 통지, 11-24·11-26 유출 인원 정정, 피해 구제 절차 안내",
+        "source_url": "https://welcomepayments.co.kr/",
         "source_date": "2026-11-26"
       },
       "occurred_date": "2026-11-04",
@@ -17413,12 +17413,11 @@
       "decision_date": null,
       "decision_precision": "unknown",
       "incident_status": "대응 중",
-      "incident_status_source_url": "https://www.dailysecu.com/news/articleView.html?idxno=209773",
+      "incident_status_source_url": "https://welcomepayments.co.kr/",
       "incident_status_checked_on": "2026-11-30",
-      "evidence_level": "press_unconfirmed",
-      "evidence_note": "웰컴페이먼츠 홈페이지 공지 원문을 직접 확인하지 못해 언론 보도(데일리시큐 2026-11-26, 전자신문·뉴데일리 2026-11-24)로 확인한 건입니다. 시각과 유출 규모는 회사 공지를 인용한 보도 기준입니다.",
+      "evidence_level": "official",
       "regulatory_status": "조사",
-      "regulatory_status_source_url": "https://www.dailysecu.com/news/articleView.html?idxno=209773",
+      "regulatory_status_source_url": "https://welcomepayments.co.kr/",
       "penalties": [],
       "stages": [
         {
@@ -17427,7 +17426,7 @@
           "date": "2026-11-04",
           "date_label": "2026-11-04",
           "detail": "오전 11시부터 6일 오전 8시까지 약 45시간 비정상 접근",
-          "source_url": "https://www.dailysecu.com/news/articleView.html?idxno=209773"
+          "source_url": "https://welcomepayments.co.kr/"
         },
         {
           "key": "discovered",
@@ -17435,30 +17434,50 @@
           "date": "2026-11-17",
           "date_label": "2026-11-17",
           "detail": "오후 7시 52분 유출 확인, 접근 경로 차단·계정 권한 회수, 관계기관 신고",
-          "source_url": "https://www.dailysecu.com/news/articleView.html?idxno=209773"
+          "source_url": "https://welcomepayments.co.kr/"
         },
         {
           "key": "disclosed",
           "label": "1차 공지·개별 통지",
           "date": "2026-11-20",
           "date_label": "2026-11-20",
-          "detail": "홈페이지에 유출 통지 및 사과문 게시(유출 1,388건으로 최초 발표)",
-          "source_url": "https://www.dailysecu.com/news/articleView.html?idxno=209773"
+          "detail": "홈페이지에 유출 통지 및 사과문 게시(유출 1,388명으로 최초 발표)",
+          "source_url": "https://welcomepayments.co.kr/"
         },
         {
           "key": "disclosed",
           "label": "유출 규모 2차 정정",
+          "date": "2026-11-24",
+          "date_label": "2026-11-24",
+          "detail": "08:35 수정 공지로 1,388명 → 1,326명 정정",
+          "source_url": "https://welcomepayments.co.kr/"
+        },
+        {
+          "key": "disclosed",
+          "label": "유출 규모 3차 정정",
           "date": "2026-11-26",
           "date_label": "2026-11-26",
-          "detail": "3차 수정 공지로 1,327건으로 정정, 빌링키·상품명·취소사유 포함 확인",
-          "source_url": "https://www.dailysecu.com/news/articleView.html?idxno=209773"
+          "detail": "08:35 수정 공지로 1,326명 → 1,327명 정정, 빌링키·상품명·취소사유 등 결제내역 항목 확인",
+          "source_url": "https://welcomepayments.co.kr/"
         }
       ],
       "sources": [
         {
+          "label": "웰컴페이먼츠 홈페이지 공지 — 개인(신용)정보 유출에 대한 사과 및 안내(3차 수정)",
+          "url": "https://welcomepayments.co.kr/",
+          "date": "2026-11-26",
+          "kind": "공식"
+        },
+        {
           "label": "데일리시큐 — 웰컴페이먼츠 해킹, 개인정보 유출 규모 또 수정…1,327명 결제정보 유출",
           "url": "https://www.dailysecu.com/news/articleView.html?idxno=209773",
           "date": "2026-11-26",
+          "kind": "언론"
+        },
+        {
+          "label": "전자신문 — NHN KCP·KIS정보통신·웰컴페이먼츠도 뚫렸다…금융위, PG사 긴급 소집",
+          "url": "https://www.etnews.com/20261124000100",
+          "date": "2026-11-24",
           "kind": "언론"
         },
         {
@@ -17473,7 +17492,8 @@
         "Welcome Payments",
         "웰컴금융그룹"
       ],
-      "incident_category": "breach"
+      "incident_category": "breach",
+      "source_note": "웰컴페이먼츠 홈페이지 공지 팝업 「개인(신용)정보 유출에 대한 사과 및 안내」(3차 수정 2026-11-26 08:35)를 직접 열람해 확인했습니다. 인원 정정 경과와 유출 항목은 공지 원문 기준이며, 언론 보도는 교차 확인용으로 함께 남겼습니다."
     },
     {
       "incident_id": "kis-info-comm-2026",
@@ -17485,8 +17505,8 @@
       "case_number": null,
       "case_number_note": "공개된 사건번호가 없습니다. 개인정보위·KISA·금감원 신고 단계이며(2026-11-24 보도 기준), 처분 전입니다.",
       "vector_type": "web",
-      "headline": "VAN 업무지원 웹서비스 서버 비정상 접근 — 가맹점·대리점 208명·임직원 654명 정보 유출",
-      "summary": "KIS정보통신은 2026년 11월 18일 오후 1시 10분경 권한 없는 자가 VAN 업무지원 웹서비스(UBMS) 서버에 비정상 접근했고, 다음 날 오전 6시 50분에 일부 고객·임직원 개인정보 유출을 확인해 11월 21일 홈페이지에 안내와 사과문을 게시했습니다. 유출 규모는 최대 862건으로 가맹점·대리점 관계자 208건, 본사 임직원 654건입니다. 자동이체출금서비스 이용 고객은 성명·전화번호·휴대전화번호·이메일·생년월일이, 입금정산서비스 문의 게시판 이용 고객은 연락처·이메일이, 임직원은 성명·사번·휴대전화번호·이메일이 노출됐습니다. 회사는 공격자가 조회한 화면 특성상 실제 유출 대상자를 기술적으로 특정할 수 없다며 대상 가능성이 있는 전원에게 개별 통지했고, 희망자에게 1년짜리 피싱·해킹 금융사기 보상보험 가입 비용을 지원하기로 했습니다.",
+      "headline": "VAN 업무지원 웹서비스 서버 비정상 접근 — 최대 862명 정보 유출 가능",
+      "summary": "KIS정보통신은 2026년 11월 18일 오후 1시 10분경 권한 없는 자가 VAN 업무지원 웹서비스(UBMS) 서버에 비정상 접근했고, 다음 날 오전 6시 50분에 일부 고객·임직원 개인정보 유출을 확인해 11월 21일 홈페이지에 안내와 사과문을 게시했습니다. 유출 가능성이 있는 대상은 가맹점·대리점 관계자 208명과 본사 임직원 654명 등 최대 862명입니다. 자동이체출금서비스 이용 고객은 성명·전화번호·휴대전화번호·이메일·생년월일이, 입금정산서비스 문의 게시판 이용 고객은 연락처·이메일이, 임직원은 성명·사번·휴대전화번호·이메일이 노출됐습니다. 회사는 공격자가 조회한 화면 특성상 실제 유출 대상자를 기술적으로 특정할 수 없다며 대상 가능성이 있는 전원에게 개별 통지했고, 희망자에게 1년짜리 피싱·해킹 금융사기 보상보험 가입 비용을 지원하기로 했습니다.",
       "vector": {
         "label": "권한 없는 자가 VAN 업무지원 웹서비스(UBMS) 서버에 비정상 접근해 고객·임직원 정보 조회",
         "source_url": "https://www.news2day.co.kr/article/20261124500165",
@@ -17498,7 +17518,7 @@
         "source_date": "2026-11-24"
       },
       "impact": {
-        "label": "최대 862건(가맹점·대리점 관계자 208건, 본사 임직원 654건) — CMS 이용 고객 성명·전화·휴대전화·이메일·생년월일, 셈플러스 문의 게시판 연락처·이메일, 임직원 성명·사번·휴대전화·이메일",
+        "label": "최대 862명(가맹점·대리점 관계자 208명, 본사 임직원 654명) 유출 가능 — CMS 이용 고객 성명·전화·휴대전화·이메일·생년월일, 셈플러스 문의 게시판 연락처·이메일, 임직원 성명·사번·휴대전화·이메일. 조회 화면 특성상 실제 대상자 특정 불가",
         "source_url": "https://www.boannews.com/news/articleView.html?idxno=147490",
         "source_date": "2026-11-24"
       },
@@ -17519,7 +17539,7 @@
       "incident_status_source_url": "https://www.news2day.co.kr/article/20261124500165",
       "incident_status_checked_on": "2026-11-30",
       "evidence_level": "press_unconfirmed",
-      "evidence_note": "KIS정보통신 홈페이지 공지 원문을 직접 열람하지 못했고, 회사 공지를 전문으로 인용한 언론 보도(보안뉴스·뉴스투데이 2026-11-24)로 확인한 건입니다. 실제 유출 대상자는 회사도 특정하지 못한 상태입니다.",
+      "evidence_note": "KIS정보통신 홈페이지 공지 원문을 직접 열람하지 못했고, 회사 공지를 전문으로 인용한 언론 보도(보안뉴스·전자신문·뉴스투데이 2026-11-24)로 확인한 건입니다. 유출 대상자는 회사도 특정하지 못해 '최대 862명 유출 가능'으로 적었습니다.",
       "regulatory_status": "조사",
       "regulatory_status_source_url": "https://www.boannews.com/news/articleView.html?idxno=147490",
       "penalties": [],
@@ -17553,6 +17573,12 @@
         {
           "label": "보안뉴스 — 웰컴페이먼츠·KIS정보통신서도 개인정보 유출",
           "url": "https://www.boannews.com/news/articleView.html?idxno=147490",
+          "date": "2026-11-24",
+          "kind": "언론"
+        },
+        {
+          "label": "전자신문 — NHN KCP·KIS정보통신·웰컴페이먼츠도 뚫렸다…금융위, PG사 긴급 소집",
+          "url": "https://www.etnews.com/20261124000100",
           "date": "2026-11-24",
           "kind": "언론"
         },
@@ -20387,6 +20413,226 @@
         "Logitech",
         "Cl0p",
         "Oracle EBS"
+      ],
+      "incident_category": "breach"
+    },
+    {
+      "incident_id": "photoworks-2026",
+      "org": "Photoworks, Inc.",
+      "org_en": "Photoworks, Inc.",
+      "region": "overseas",
+      "country": "US",
+      "industry": "사진 인화·이커머스",
+      "case_number": null,
+      "case_number_note": "사건번호는 없습니다. 매사추세츠 소비자보호·사업규제청(OCABR) 신고번호 2026-2078(2026-11-23 접수)과 캘리포니아 법무장관실 통지서 제출 건(2026-11-17)으로 확인한 건입니다.",
+      "vector_type": "system",
+      "headline": "이커머스 시스템 약 8주간 침해 — 고객 이름·주소·이메일, 일부는 결제카드 정보·비밀번호",
+      "summary": "Photoworks는 자사 이커머스 시스템에 대한 정교한 공격이 2026년 9월 1일경 시작됐고 10월 22일에 발견해 10월 28일 완전히 차단했다고 통지했습니다. 회사는 샌프란시스코 경찰과 FBI에 신고하고 보안·기술·개인정보 전문가를 투입해 조사했으며, 조사는 11월 6일 마무리됐습니다. 조사 결과 고객 이름·주소·이메일이 침해됐고, 일부 대상자는 신용카드 정보 및/또는 웹사이트 비밀번호도 유출된 것으로 확인됐습니다. 회사는 다른 정보는 침해되지 않았다고 밝혔습니다. 2026년 11월 6일 이후 웹사이트에 로그인하지 않은 대상자는 비밀번호를 재설정해야 하며, 회사는 신용 모니터링 서비스를 제공하지 않습니다. 매사추세츠주 거주 피해자는 3명으로 신고됐고 전체 피해 규모는 공개되지 않았습니다.",
+      "vector": {
+        "label": "외부 공격자가 이커머스 시스템에 침해(2026-09-01경 시작~10-28 차단)",
+        "source_url": "https://www.mass.gov/doc/2026-2078-photoworks-inc/download",
+        "source_date": "2026-11-23"
+      },
+      "cause": {
+        "label": "공격 경로와 악용된 취약점은 통지서에 나오지 않음. 침해 시작 후 약 7주 뒤 발견",
+        "source_url": "https://www.mass.gov/doc/2026-2078-photoworks-inc/download",
+        "source_date": "2026-11-23"
+      },
+      "impact": {
+        "label": "고객 이름·주소·이메일, 일부 대상자는 신용카드 정보 및/또는 웹사이트 비밀번호. 매사추세츠 거주자 3명(전체 규모 미공개)",
+        "source_url": "https://www.mass.gov/doc/2026-2078-photoworks-inc/download",
+        "source_date": "2026-11-23"
+      },
+      "remediation": {
+        "label": "침해 차단(10-28), 경찰·FBI 신고, 외부 전문가 조사(11-06 완료), 이커머스 시스템 보안 통제 강화, 비밀번호 재설정 안내, 신용정보기관·FTC 신고 절차 안내",
+        "source_url": "https://www.mass.gov/doc/2026-2078-photoworks-inc/download",
+        "source_date": "2026-11-23"
+      },
+      "occurred_date": "2026-09-01",
+      "occurred_precision": "day",
+      "discovered_date": "2026-10-22",
+      "discovered_precision": "day",
+      "disclosed_date": "2026-11-17",
+      "disclosed_precision": "day",
+      "decision_date": null,
+      "decision_precision": "unknown",
+      "incident_status": "복구 확인",
+      "incident_status_source_url": "https://www.mass.gov/doc/2026-2078-photoworks-inc/download",
+      "incident_status_checked_on": "2026-11-30",
+      "evidence_level": "official",
+      "source_note": "매사추세츠 OCABR에 제출된 통지서 사본과 캘리포니아 법무장관실 제출본, OCABR 2026년 신고 집계표를 직접 열람해 확인했습니다. 통지서 날짜는 'November __, 2026'으로 비어 있어 공개일은 캘리포니아 법무장관실이 통지서 샘플을 게시한 2026-11-17로 적었습니다.",
+      "regulatory_status": "미확인",
+      "regulatory_status_source_url": "https://www.mass.gov/doc/2026-2078-photoworks-inc/download",
+      "penalties": [],
+      "stages": [
+        {
+          "key": "occurred",
+          "label": "이커머스 시스템 침해 시작",
+          "date": "2026-09-01",
+          "date_label": "2026-09-01",
+          "detail": "정교한 공격이 2026년 9월 1일경 시작된 것으로 통지",
+          "source_url": "https://www.mass.gov/doc/2026-2078-photoworks-inc/download"
+        },
+        {
+          "key": "discovered",
+          "label": "침해 발견",
+          "date": "2026-10-22",
+          "date_label": "2026-10-22",
+          "detail": "이커머스 시스템 침해 발견, 조사 착수",
+          "source_url": "https://www.mass.gov/doc/2026-2078-photoworks-inc/download"
+        },
+        {
+          "key": "recovered",
+          "label": "침해 완전 차단",
+          "date": "2026-10-28",
+          "date_label": "2026-10-28",
+          "detail": "침해를 완전히 차단하고 샌프란시스코 경찰·FBI에 신고",
+          "source_url": "https://www.mass.gov/doc/2026-2078-photoworks-inc/download"
+        },
+        {
+          "key": "recovered",
+          "label": "조사 완료",
+          "date": "2026-11-06",
+          "date_label": "2026-11-06",
+          "detail": "외부 전문가 조사 완료, 유출 항목과 대상 범위 확인",
+          "source_url": "https://www.mass.gov/doc/2026-2078-photoworks-inc/download"
+        },
+        {
+          "key": "disclosed",
+          "label": "통지서 공개",
+          "date": "2026-11-17",
+          "date_label": "2026-11-17",
+          "detail": "캘리포니아 법무장관실이 통지서 샘플(11-16 작성본)을 게시",
+          "source_url": "https://oag.ca.gov/ecrime/databreach/reports/sb24-633042"
+        },
+        {
+          "key": "disclosed",
+          "label": "매사추세츠 OCABR 신고",
+          "date": "2026-11-23",
+          "date_label": "2026-11-23",
+          "detail": "신고번호 2026-2078, 매사추세츠 거주 피해자 3명으로 신고",
+          "source_url": "https://www.mass.gov/doc/data-breach-report-2026/download"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Photoworks 침해 통지서(매사추세츠 OCABR 제출본)",
+          "url": "https://www.mass.gov/doc/2026-2078-photoworks-inc/download",
+          "date": "2026-11-23",
+          "kind": "공식"
+        },
+        {
+          "label": "캘리포니아 법무장관실 — Photoworks Inc. 통지서 제출 건",
+          "url": "https://oag.ca.gov/ecrime/databreach/reports/sb24-633042",
+          "date": "2026-11-17",
+          "kind": "공식"
+        },
+        {
+          "label": "매사추세츠 OCABR — 2026년 데이터 침해 신고 집계 보고서(2026-2078)",
+          "url": "https://www.mass.gov/doc/data-breach-report-2026/download",
+          "date": "2026-11-30",
+          "kind": "공식"
+        }
+      ],
+      "aliases": [
+        "Photoworks",
+        "포토웍스",
+        "Photoworks Inc."
+      ],
+      "incident_category": "breach"
+    },
+    {
+      "incident_id": "lineage-2026",
+      "org": "Lineage, Inc.",
+      "org_en": "Lineage, Inc.",
+      "region": "overseas",
+      "country": "US",
+      "industry": "물류·콜드체인 창고",
+      "case_number": null,
+      "case_number_note": "사건번호는 없습니다. 매사추세츠 소비자보호·사업규제청(OCABR) 신고번호 2026-2081(2026-11-24 접수)로 확인한 건입니다.",
+      "vector_type": "system",
+      "headline": "IT 환경 일부 무단 접근 — 공급사·임직원 이름과 주민번호 또는 운전면허번호 유출",
+      "summary": "대형 저온 창고·물류 기업 Lineage는 2026년 8월 제3자가 자사 IT 환경의 일부에 무단 접근한 사실을 발견하고 즉시 기술적 보안 조치로 확산을 막고 외부 침해대응 업체를 투입했습니다. 회사는 사전 보안 통제 덕분에 영업 중단 없이 문제를 신속히 해결했다고 밝혔습니다. 조사 과정에서 제3자가 회사가 보관하던 파일과 기록에 무단 접근한 사실이 확인됐고, 검토 결과 일부 현·전직 공급사, 임직원, 독립계약자의 개인정보가 영향을 받았습니다. 유출된 정보는 이름과 주민등록번호(SSN) 또는 운전면허번호 가운데 하나이며 둘 다는 아니라고 회사는 설명했습니다. 회사는 정보가 오용됐다는 증거는 없다고 밝히고 대상자에게 12개월 무료 신용 모니터링을 제공하고 있습니다. 매사추세츠주 거주 피해자는 25명으로 신고됐고 전체 피해 규모는 공개되지 않았습니다.",
+      "vector": {
+        "label": "제3자가 IT 환경 일부에 무단 접근해 보관 파일·기록 열람",
+        "source_url": "https://www.mass.gov/doc/2026-2081-lineage-inc/download",
+        "source_date": "2026-11-24"
+      },
+      "cause": {
+        "label": "침입 경로와 취약점은 통지서에 나오지 않음. 2026년 8월 발견 후 즉시 차단",
+        "source_url": "https://www.mass.gov/doc/2026-2081-lineage-inc/download",
+        "source_date": "2026-11-24"
+      },
+      "impact": {
+        "label": "현·전직 공급사·임직원·독립계약자의 이름과 주민등록번호(SSN) 또는 운전면허번호 중 하나. 매사추세츠 거주자 25명(전체 규모 미공개)",
+        "source_url": "https://www.mass.gov/doc/2026-2081-lineage-inc/download",
+        "source_date": "2026-11-24"
+      },
+      "remediation": {
+        "label": "즉시 기술적 보안 조치·확산 차단, 외부 침해대응 업체 투입, 파일·기록 검토, 대상자 통지와 12개월 무료 신용 모니터링(Cyberscout), 보안 통제·기록 보존 관행 점검",
+        "source_url": "https://www.mass.gov/doc/2026-2081-lineage-inc/download",
+        "source_date": "2026-11-24"
+      },
+      "occurred_date": null,
+      "occurred_precision": "unknown",
+      "discovered_date": "2026-08",
+      "discovered_precision": "month",
+      "disclosed_date": "2026-11-18",
+      "disclosed_precision": "day",
+      "decision_date": null,
+      "decision_precision": "unknown",
+      "incident_status": "복구 확인",
+      "incident_status_source_url": "https://www.mass.gov/doc/2026-2081-lineage-inc/download",
+      "incident_status_checked_on": "2026-11-30",
+      "evidence_level": "official",
+      "source_note": "매사추세츠 OCABR에 제출된 Lineage 통지서 사본과 OCABR 2026년 신고 집계표를 직접 열람해 확인했습니다. 공개된 통지서에는 'Draft' 표시와 수신자 자리표시자('Jane Smith', 'USBFSTest 1')가 남아 있고 고유 코드·전화번호가 비어 있는 서식 상태여서, 본문에 적힌 사고 경위와 유출 항목만 반영했습니다.",
+      "regulatory_status": "미확인",
+      "regulatory_status_source_url": "https://www.mass.gov/doc/2026-2081-lineage-inc/download",
+      "penalties": [],
+      "stages": [
+        {
+          "key": "discovered",
+          "label": "무단 접근 발견·차단",
+          "date": "2026-08",
+          "date_label": "2026년 8월",
+          "detail": "제3자의 IT 환경 일부 무단 접근 발견, 즉시 보안 조치·외부 대응업체 투입",
+          "source_url": "https://www.mass.gov/doc/2026-2081-lineage-inc/download"
+        },
+        {
+          "key": "disclosed",
+          "label": "개인정보 영향 통지",
+          "date": "2026-11-18",
+          "date_label": "2026-11-18",
+          "detail": "파일·기록 검토 완료 후 대상자에게 통지서 발송, 12개월 신용 모니터링 안내",
+          "source_url": "https://www.mass.gov/doc/2026-2081-lineage-inc/download"
+        },
+        {
+          "key": "disclosed",
+          "label": "매사추세츠 OCABR 신고",
+          "date": "2026-11-24",
+          "date_label": "2026-11-24",
+          "detail": "신고번호 2026-2081, 매사추세츠 거주 피해자 25명으로 신고",
+          "source_url": "https://www.mass.gov/doc/data-breach-report-2026/download"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Lineage 침해 통지서(매사추세츠 OCABR 제출본)",
+          "url": "https://www.mass.gov/doc/2026-2081-lineage-inc/download",
+          "date": "2026-11-24",
+          "kind": "공식"
+        },
+        {
+          "label": "매사추세츠 OCABR — 2026년 데이터 침해 신고 집계 보고서(2026-2081)",
+          "url": "https://www.mass.gov/doc/data-breach-report-2026/download",
+          "date": "2026-11-30",
+          "kind": "공식"
+        }
+      ],
+      "aliases": [
+        "Lineage",
+        "라인리지",
+        "Lineage Logistics"
       ],
       "incident_category": "breach"
     }
