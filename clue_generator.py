@@ -22,6 +22,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from net_guard import read_limited
+import ai_usage  # 호출·토큰 계측 및 일일 예산/서킷 브레이커
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_FILE = os.path.join(BASE_DIR, ".env")
@@ -35,6 +36,7 @@ from db_manager import (  # noqa: E402
 KST = timezone(timedelta(hours=9))
 MODEL = "k-exaone_v2.5"
 API_URL = "https://api.exaone.ai/v1/chat/completions"
+USAGE_SCRIPT = "clue"
 
 CATEGORY_KO = {
     "tech": "기술(발명·인터넷·기기·소프트웨어)",
@@ -108,7 +110,14 @@ def call_exaone(system_prompt, user_prompt, api_key, max_tokens=3000, timeout=18
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(read_limited(resp).decode("utf-8"))
     except urllib.error.HTTPError as e:
+        try:
+            ai_usage.note_http(USAGE_SCRIPT, e.code)
+        except Exception:  # noqa: BLE001
+            pass
         raise ApiError(e.code, str(e.reason or "")) from e
+    tokens_in, tokens_out = ai_usage.usage_tokens(data)
+    ai_usage.note_call(USAGE_SCRIPT, tokens_in, tokens_out)
+    ai_usage.note_success(USAGE_SCRIPT)
     return data["choices"][0]["message"]["content"]
 
 
@@ -406,6 +415,12 @@ def generate(date_str, force=False, dry_run=False, max_attempts=4, category=None
         log("[오류] EXAONE_API_KEY 가 .env 또는 환경변수에 없습니다. 출제를 중단합니다(DB 변경 없음).")
         return 1
 
+    if not ai_usage.can_call(USAGE_SCRIPT):
+        log("[건너뜀] EXAONE 호출 보류(%s) — 오늘 문제는 기존 출제분으로 유지합니다."
+            % (ai_usage.blocked_reason(USAGE_SCRIPT) or "한도"))
+        ai_usage.report(USAGE_SCRIPT)
+        return 0
+
     existing_titles = _recent_titles()
     accepted = None
     attempt = 0
@@ -414,7 +429,7 @@ def generate(date_str, force=False, dry_run=False, max_attempts=4, category=None
         prompt = build_prompt(cat, date_str, existing_titles)
         log("[EXAONE] 시도 %d/%d — %s 문제 1개 요청" % (attempt, max_attempts, CATEGORY_KO.get(cat, cat)))
         try:
-            content = call_exaone(SYSTEM_PROMPT, prompt, api_key, max_tokens=6000, timeout=200,
+            content = call_exaone(SYSTEM_PROMPT, prompt, api_key, max_tokens=3000, timeout=200,
                                   temperature=min(0.9, 0.65 + 0.06 * (attempt - 1)))
         except ApiError as e:
             log("  [EXAONE] HTTP %s — %s" % (e.code, "혼잡, 잠시 대기 후 재시도" if e.code in (429, 500, 502, 503, 504) else "요청 거부"))
@@ -438,6 +453,7 @@ def generate(date_str, force=False, dry_run=False, max_attempts=4, category=None
 
     if accepted is None:
         log("[중단] 검증을 통과한 문제가 없어 DB에 아무것도 쓰지 않습니다.")
+        ai_usage.report(USAGE_SCRIPT)
         return 1
 
     accepted = spread_answer(accepted, date_str)
@@ -454,6 +470,7 @@ def generate(date_str, force=False, dry_run=False, max_attempts=4, category=None
         return 0
 
     n = insert_clue_questions([row])
+    ai_usage.report(USAGE_SCRIPT)
     log("[완료] %s 3단서 추리 문제 %d개를 archive.db(clue_questions)에 저장했습니다." % (date_str, n))
     log("  - %s | %s | %s | 정답 %s" % (accepted["id"], CATEGORY_KO.get(accepted["category"]), accepted["title"],
                                         "ABCD"[accepted["answer"]]))

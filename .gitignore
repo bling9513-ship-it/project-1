@@ -31,3 +31,7 @@ market_run.log
 
 # 개발용 임시 파일
 _work/
+
+# EXAONE 호출·토큰 계측 원장(런타임 상태)
+ai_usage.json
+tests/.ai_usage_test*.json

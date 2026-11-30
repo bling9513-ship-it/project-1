@@ -4500,7 +4500,7 @@ def main():
     try:
         from ai_enricher import enrich_jobs_batch
         print("\n[AI 배치] 엑사원(EXAONE) API 연동 직무 요약 및 정밀 태깅 진행 중...")
-        jobs = enrich_jobs_batch(jobs, max_calls=2, batch_size=4)
+        jobs = enrich_jobs_batch(jobs, max_calls=2, batch_size=8)
     except Exception as e:
         print(f"[AI 배치 경고] 엑사원 연동 중 오류 발생 (기본 크롤링 데이터로 계속 진행): {e}")
     
