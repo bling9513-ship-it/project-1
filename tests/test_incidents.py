@@ -11,7 +11,7 @@
      - 연도만 알려진 사고, 금액 미공개 사고, 복구 확인·불복 같은 엣지 조합을 실제 데이터 또는
        합성 표본으로 검증
   2) 페이지(incidents.html)
-     - 카드·상세 212개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
+     - 카드·상세 215개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
      - 미확인 날짜가 임의 날짜로 채워지지 않음(None·0000년·0원 없음)
      - 검색창·연도 접기(최근 연도만 펼침)·접힌 연도 딥링크·필터 통계(전체/현재)
      - 연도 기준 전환(발생일 ↔ 처분·공개일): 카드의 두 기준 연도·임베드 연도 집계·토글 마크업
@@ -1098,7 +1098,7 @@ def check_expansion_1129():
                "cdk-global-2024", "dell-2024", "uber-2016", "wannacry-nhs-2017")
     check("보강 24건 수록", all(i in by_id for i in new_ids),
           [i for i in new_ids if i not in by_id])
-    check("보강 후 총 212건", len(data["incidents"]) == 212, len(data["incidents"]))
+    check("보강 후 총 215건", len(data["incidents"]) == 215, len(data["incidents"]))
     check("보강 사례 모두 https 근거 2개 이상",
           all(len(i.get("sources") or []) >= 1 and all((s.get("url") or "").startswith("https://")
               for s in i["sources"]) for i in data["incidents"] if i["incident_id"] in new_ids))
@@ -1205,7 +1205,7 @@ def check_evidence_levels():
         "nhn-dooray-2026", "nhn-kcp-2026", "welcome-payments-2026", "kis-info-comm-2026",
         "sk-innovation-2026", "lotte-chemical-2026", "sk-ens-2022",
         "korea-investment-savings-2026", "mirae-asset-securities-2026", "komsco-chak-2026",
-        "jlr-2025"},
+        "jlr-2025", "incruit-2025"},
           sorted(press_only))
 
     # ② 스위스 NCSC — 공지 원문과 보도 수치의 분리
