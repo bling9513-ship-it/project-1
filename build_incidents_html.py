@@ -19,6 +19,7 @@ ui_shell 내비게이션 · html_guard CSP(SHA-256) · PC(1280)/모바일(390) �
 """
 import json
 import os
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from html import escape as esc
@@ -52,6 +53,15 @@ UNCONFIRMED_SERIES = "언론 보도(공식 확인 전)"
 
 def e(value):
     return esc(str(value), quote=True)
+
+
+# 수집 피드의 제목에는 매체가 붙인 그림문자(예: ⚡)가 섞여 온다. 페이지 규칙상 이모지를 쓰지 않으므로
+# 화면에 실을 때만 걷어내고 원본 JSON 값은 그대로 둔다.
+EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]")
+
+
+def plain_title(value):
+    return " ".join(EMOJI_RE.sub(" ", str(value or "")).split())
 
 
 def fmt_money(amount, currency):
@@ -729,7 +739,7 @@ def render_feed(feed):
                 '</div>%s'
                 '<p class="inc-feed-by">%s %s</p></li>'
                 % (cls, e(kind), region, e(item.get("published_at") or "날짜 미확인"),
-                   e(safe_url(item.get("url"))), e(item.get("title") or "(제목 없음)"), upd,
+                   e(safe_url(item.get("url"))), e(plain_title(item.get("title")) or "(제목 없음)"), upd,
                    sum_html, e(item.get("source_label") or ""), note))
 
     out.append('<ul class="inc-feed-list">')
