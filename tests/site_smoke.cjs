@@ -5427,7 +5427,7 @@ async function checkCardsLayout(page, width) {
       theme: document.getElementById('cdTheme').textContent.trim(),
       source: document.getElementById('cdSource').textContent.trim(),
       action: document.getElementById('cdActionText').textContent.trim(),
-      fields: document.querySelectorAll('input, textarea, select').length,
+      fields: Array.from(document.querySelectorAll('input, textarea, select')).filter((el) => !el.closest('#iaLpBackdrop')).length,
     };
   });
   assert.equal(state.overflow, 0, `${tag}: horizontal overflow ${state.overflow}px`);
@@ -5673,7 +5673,7 @@ async function checkWashLayout(page, width) {
       caution: document.getElementById('wsDescCaution').textContent.trim(),
       hasSvg: !!document.querySelector('#wsDescArt svg'),
       guideHidden: document.getElementById('wsPanelGuide').hidden,
-      fields: document.querySelectorAll('input, textarea, select').length,
+      fields: Array.from(document.querySelectorAll('input, textarea, select')).filter((el) => !el.closest('#iaLpBackdrop')).length,
       source: !!document.querySelector('.ws-foot a[href^="https://"]'),
       checked: document.querySelector('.ws-foot') ? document.querySelector('.ws-foot').textContent.indexOf('2026-11-22') >= 0 : false,
       meta: document.querySelector('.ws-meta') ? document.querySelector('.ws-meta').textContent.replace(/\s+/g, ' ') : '',
@@ -5920,7 +5920,7 @@ async function checkRecycleLayout(page, width) {
       caution: document.getElementById('rcDescCaution').textContent.trim(),
       hasSvg: !!document.querySelector('#rcDescArt svg'),
       guideHidden: document.getElementById('rcPanelGuide').hidden,
-      fields: document.querySelectorAll('input, textarea').length,
+      fields: Array.from(document.querySelectorAll('input, textarea')).filter((el) => !el.closest('#iaLpBackdrop')).length,
       sources: Array.from(document.querySelectorAll('.rc-foot a[href^="https://"]')).map((a) => a.getAttribute('href')),
       checked: document.querySelector('.rc-foot') ? document.querySelector('.rc-foot').textContent.indexOf('2026-11-22') >= 0 : false,
       meta: document.querySelector('.rc-meta') ? document.querySelector('.rc-meta').textContent.replace(/\s+/g, ' ') : '',
@@ -6186,7 +6186,7 @@ async function checkFoodLayout(page, width) {
       total: document.getElementById('fnDescTotal').textContent.trim(),
       hasSheet: !!document.querySelector('#fnPack .fn-sheet'),
       guideHidden: document.getElementById('fnPanelGuide').hidden,
-      formFields: document.querySelectorAll('input, textarea').length,
+      formFields: Array.from(document.querySelectorAll('input, textarea')).filter((el) => !el.closest('#iaLpBackdrop')).length,
       sources: Array.from(document.querySelectorAll('.fn-foot a[href^="https://"]')).map((a) => a.getAttribute('href')),
       foot: document.querySelector('.fn-foot') ? document.querySelector('.fn-foot').textContent.replace(/\s+/g, ' ') : '',
       meta: document.querySelector('.fn-meta') ? document.querySelector('.fn-meta').textContent.replace(/\s+/g, ' ') : '',
@@ -7648,8 +7648,8 @@ async function checkReferenceTextIntegrity(browser, base) {
         commandCopies: article.querySelectorAll('.sr-cmd .sr-cmd-copy').length,
       };
     });
-    // 테마 초기화·JSON 데이터·페이지 스크립트·공통 셸 = 4개. 표기 때문에 늘어나면 안 된다.
-    assert.equal(state.scripts, 4, `${tag}: script elements ${state.scripts}`);
+    // 테마 초기화·JSON 데이터·페이지 스크립트·공통 셸·내 기록 모달 = 5개. 표기 때문에 늘어나면 안 된다.
+    assert.equal(state.scripts, 5, `${tag}: script elements ${state.scripts}`);
     assert.equal(state.jsonBlocks, 1, `${tag}: json data block ${state.jsonBlocks}`);
     assert.equal(state.alertScripts, 0, `${tag}: payload became a script`);
     assert.equal(state.payloadElements, 0, `${tag}: payload became an element`);
