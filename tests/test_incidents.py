@@ -4,14 +4,14 @@
 
 빌더와 독립된 규칙으로 다음을 확인한다.
   1) 데이터(incidents_data.json)
-     - 160~200건, ID·사건번호 중복 없음, 지역·유형·상태 값이 정의 목록 안에 있음
+     - 160~400건, ID·사건번호 중복 없음, 지역·유형·상태 값이 정의 목록 안에 있음
      - 날짜 정밀도(day/month/year/unknown)와 표기 형식이 맞고 미래 날짜가 없음
      - 금액은 min<=max, 단계(제안/결정/확정)가 규제 상태와 어긋나지 않음
      - 유형·원인·영향·대처와 모든 단계에 https 근거 링크가 있음
      - 연도만 알려진 사고, 금액 미공개 사고, 복구 확인·불복 같은 엣지 조합을 실제 데이터 또는
        합성 표본으로 검증
   2) 페이지(incidents.html)
-     - 카드·상세 125~160개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
+     - 카드·상세 212개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
      - 미확인 날짜가 임의 날짜로 채워지지 않음(None·0000년·0원 없음)
      - 검색창·연도 접기(최근 연도만 펼침)·접힌 연도 딥링크·필터 통계(전체/현재)
      - 연도 기준 전환(발생일 ↔ 처분·공개일): 카드의 두 기준 연도·임베드 연도 집계·토글 마크업
@@ -169,7 +169,7 @@ def check_data():
     data = load("incidents_data.json")
     meta = data["meta"]
     incidents = data["incidents"]
-    check("사고 160~200건", 160 <= len(incidents) <= 200, len(incidents))
+    check("사고 160~400건", 160 <= len(incidents) <= 400, len(incidents))
     check("사고 ID 중복 없음", len({i["incident_id"] for i in incidents}) == len(incidents))
     case_numbers = [i.get("case_number") for i in incidents if i.get("case_number")]
     check("사건번호 중복 없음", len(set(case_numbers)) == len(case_numbers), case_numbers)
@@ -418,7 +418,7 @@ def check_source_corrections():
     counts = bih.category_counts(data["incidents"], categories)
     check("분류 합계 일치", counts.get("breach", 0) + counts.get("regulatory", 0) == len(data["incidents"]),
           counts)
-    check("규제 사례 27건", counts.get("regulatory") == 27, counts)
+    check("규제 사례 28건", counts.get("regulatory") == 28, counts)
 
 
 
@@ -487,8 +487,8 @@ def check_2026_additions():
     # 연도 기준별 집계
     occ = bih.year_counts(data["incidents"], "occurred")
     evt = bih.year_counts(data["incidents"], "event")
-    check("발생일 기준 2026년 25건", occ.get("2026") == 25, occ.get("2026"))
-    check("처분·공개일 기준 2026년 82건", evt.get("2026") == 82, evt.get("2026"))
+    check("발생일 기준 2026년 45건", occ.get("2026") == 45, occ.get("2026"))
+    check("처분·공개일 기준 2026년 105건", evt.get("2026") == 105, evt.get("2026"))
     check("기준별 합계 일치",
           sum(occ.values()) == len(data["incidents"]) and sum(evt.values()) == len(data["incidents"]),
           (sum(occ.values()), sum(evt.values())))
@@ -1098,7 +1098,7 @@ def check_expansion_1129():
                "cdk-global-2024", "dell-2024", "uber-2016", "wannacry-nhs-2017")
     check("보강 24건 수록", all(i in by_id for i in new_ids),
           [i for i in new_ids if i not in by_id])
-    check("보강 후 총 182건", len(data["incidents"]) == 182, len(data["incidents"]))
+    check("보강 후 총 212건", len(data["incidents"]) == 212, len(data["incidents"]))
     check("보강 사례 모두 https 근거 2개 이상",
           all(len(i.get("sources") or []) >= 1 and all((s.get("url") or "").startswith("https://")
               for s in i["sources"]) for i in data["incidents"] if i["incident_id"] in new_ids))
@@ -1146,7 +1146,7 @@ def check_expansion_1129():
     check("콜로니얼 공개일 보강 2021-05-07",
           by_id["colonial-pipeline-2021"]["disclosed_date"] == "2021-05-07",
           by_id["colonial-pipeline-2021"]["disclosed_date"])
-    check("연도 미확인 48건 이하", sum(1 for i in data["incidents"] if not i.get("occurred_date")) <= 48,
+    check("연도 미확인 55건 이하", sum(1 for i in data["incidents"] if not i.get("occurred_date")) <= 55,
           sum(1 for i in data["incidents"] if not i.get("occurred_date")))
 
 
@@ -1186,16 +1186,26 @@ def check_evidence_levels():
     press_only = {i["incident_id"] for i in incidents
                   if i.get("sources") and all(s.get("kind") == "언론" for s in i["sources"])}
     unconfirmed = {i["incident_id"] for i in incidents if bih.is_unconfirmed_report(i)}
-    check("확인 전 표기는 8건", unconfirmed == {"usaf-cloud-one-2026", "sunchang-library-2026",
-                                              "kla-library-assoc-2026", "naonow-2026",
-                                              "samprotv-ebroadcasting-2026", "suhyup-bank-2026",
-                                              "sap-github-2026", "boston-scientific-vishing-2026"}, unconfirmed)
-    check("보도만 있는 건 목록", press_only == {"samsung-securities-2026", "danawa-2026", "pcloud-pass-2026",
-                                                "usaf-cloud-one-2026", "coem-payments-2026", "yes24-2025",
-                                                "cdk-global-2024", "dell-2024", "coinrail-2018", "nexon-2011", "upbit-2019",
-                                                "sunchang-library-2026", "kla-library-assoc-2026", "naonow-2026",
-                                                "samprotv-ebroadcasting-2026", "suhyup-bank-2026",
-                                                "sap-github-2026", "boston-scientific-vishing-2026"},
+    check("확인 전 표기는 19건", unconfirmed == {
+        "usaf-cloud-one-2026", "sunchang-library-2026", "kla-library-assoc-2026", "naonow-2026",
+        "samprotv-ebroadcasting-2026", "suhyup-bank-2026", "sap-github-2026",
+        "boston-scientific-vishing-2026",
+        # 2026-11-30 대폭 확충분(사용자 지정 PG·공급망 사건 + 2025년 JLR)
+        "nhn-dooray-2026", "nhn-kcp-2026", "welcome-payments-2026", "kis-info-comm-2026",
+        "sk-innovation-2026", "lotte-chemical-2026", "sk-ens-2022",
+        "korea-investment-savings-2026", "mirae-asset-securities-2026", "komsco-chak-2026",
+        "jlr-2025"}, unconfirmed)
+    check("보도만 있는 건 목록", press_only == {
+        "samsung-securities-2026", "danawa-2026", "pcloud-pass-2026",
+        "usaf-cloud-one-2026", "coem-payments-2026", "yes24-2025",
+        "cdk-global-2024", "dell-2024", "coinrail-2018", "nexon-2011", "upbit-2019",
+        "sunchang-library-2026", "kla-library-assoc-2026", "naonow-2026",
+        "samprotv-ebroadcasting-2026", "suhyup-bank-2026",
+        "sap-github-2026", "boston-scientific-vishing-2026",
+        "nhn-dooray-2026", "nhn-kcp-2026", "welcome-payments-2026", "kis-info-comm-2026",
+        "sk-innovation-2026", "lotte-chemical-2026", "sk-ens-2022",
+        "korea-investment-savings-2026", "mirae-asset-securities-2026", "komsco-chak-2026",
+        "jlr-2025"},
           sorted(press_only))
 
     # ② 스위스 NCSC — 공지 원문과 보도 수치의 분리
