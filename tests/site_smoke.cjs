@@ -8184,7 +8184,23 @@ async function checkIndexDeadlineExpiry(browser, base) {
     assert.equal(parseInt(after.match, 10), after.live, `${tag}: 표시 건수 ${after.match} ≠ ${after.live}`);
     assert.ok(String(after.xpNote || '').startsWith(`전체 ${after.live}건`), `${tag}: 경력 현황 문구 ${after.xpNote}`);
     assert.ok(after.cards < before.cards, `${tag}: 자정 후에도 카드 수가 줄지 않음 (${before.cards} → ${after.cards})`);
-    assert.equal(after.todayBadges, 0, `${tag}: 자정 후에도 '오늘 마감' 배지 ${after.todayBadges}건`);
+
+    // 자정 뒤 '오늘 마감' 배지는 빌드일에 '내일 마감(D-1)'이던 공고가 날짜를 넘겨 붙는 경우만 남아야 한다.
+    // 빌드일 마감(D-Day) 공고의 배지가 남으면 회귀다.
+    const todayBadgeKeys = await page.evaluate(() => Array.from(document.querySelectorAll('.job-card'))
+      .filter((card) => {
+        const badge = card.querySelector('.badge-dl');
+        return badge && String(badge.textContent || '').trim().includes('오늘 마감');
+      })
+      .map((card) => String(card.getAttribute('data-key') || '')));
+    const rolloverKeys = await page.evaluate((keys) => {
+      const byKey = {};
+      (typeof JOBS !== 'undefined' ? JOBS : []).forEach((job) => { byKey[job.job_key] = job; });
+      return keys.filter((key) => /^D-1\b/.test(String((byKey[key] || {}).deadline_label || '')));
+    }, todayBadgeKeys);
+    assert.equal(todayBadgeKeys.length, rolloverKeys.length,
+      `${tag}: 자정 후에도 빌드일 '오늘 마감' 배지가 남음 ` +
+      `(${todayBadgeKeys.length - rolloverKeys.length}건 / D-1 넘김 ${rolloverKeys.length}건)`);
 
     const staleBadges = await page.evaluate((stamp) => {
       const re = new RegExp('~\\s*' + stamp.replace('/', '\\s*/\\s*'));
