@@ -672,6 +672,10 @@ html_content = """<!DOCTYPE html>
       background: var(--bg-surface);
     }
 
+    /* hidden 속성이 클래스의 display 값을 이기도록 고정 (한 문제씩 모드가 아닐 때 숨김) */
+    .focus-nav[hidden],
+    .quiz-toolbar[hidden] { display: none !important; }
+
     .focus-nav + .questions-list { margin-top: 12px; }
     .focus-nav-below { margin-top: 12px; }
 
