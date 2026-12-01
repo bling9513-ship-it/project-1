@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-t4vaYNcu2TEX9CjHIV+Hd6ZhP0VAazdk2MoVWyxOU+4=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-Lzz3OucaI4oXklZZqpqiBg6GayeARXhVrTJPutJxrKk='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-t4vaYNcu2TEX9CjHIV+Hd6ZhP0VAazdk2MoVWyxOU+4=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-VFVdZ+QSWZ/V5G27QRCsitF93V64Rf0GmtrojjwCQfM='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Infosec Archive · 오늘의 장바구니 리그</title>
   <meta name="description" content="aT KAMIS 서울 소매가격 8품목으로 오늘의 미션(목표 예산·최소 품목·분류 조건)에 맞는 장바구니를 담아 S/A/B/C 등급을 받는 데일리 게임. 조사일·규격·등급을 함께 표시합니다.">
@@ -1767,6 +1767,7 @@
     {key: "study_user_answers_v4", cat: "study", label: "푼 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "study_bookmarks_v1", cat: "study", label: "북마크한 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "study_review_queue_v1", cat: "study", label: "복습 대기", kind: "json", summary: true, count: function (v) { return n(v && v.items); }},
+    {key: "study_view_mode_v1", cat: "study", label: "풀이 보기 방식", kind: "text", summary: false, count: function (v) { return b(v); }},
     {key: "cve_saved_v1", cat: "study", label: "저장한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "cve_read_v1", cat: "study", label: "확인한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "ai_saved_v1", cat: "study", label: "저장한 AI 소식", kind: "json", summary: true, count: function (v) { return n(v); }},

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-NawizcxewIs6ohQl67EFI1jd7xHpc8WcZSXGo2T4jeg=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-Lzz3OucaI4oXklZZqpqiBg6GayeARXhVrTJPutJxrKk='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-NawizcxewIs6ohQl67EFI1jd7xHpc8WcZSXGo2T4jeg=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-VFVdZ+QSWZ/V5G27QRCsitF93V64Rf0GmtrojjwCQfM='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Infosec Archive · 자취방 입주 점검 카드</title>
   <meta name="description" content="원룸·자취방 계약 전 현장에서 한 손으로 훑는 구역별(현관·거실/방·주방·욕실·베란다) 입주 점검 카드. 항목별 3상태(확인필요·하자/정상/해당없음)와 메모, 진행률, 하자만 추린 텍스트 복사와 점검 리포트 PNG 내려받기. 입력은 이 기기에만 저장합니다.">
@@ -1814,6 +1814,7 @@
     {key: "study_user_answers_v4", cat: "study", label: "푼 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "study_bookmarks_v1", cat: "study", label: "북마크한 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "study_review_queue_v1", cat: "study", label: "복습 대기", kind: "json", summary: true, count: function (v) { return n(v && v.items); }},
+    {key: "study_view_mode_v1", cat: "study", label: "풀이 보기 방식", kind: "text", summary: false, count: function (v) { return b(v); }},
     {key: "cve_saved_v1", cat: "study", label: "저장한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "cve_read_v1", cat: "study", label: "확인한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "ai_saved_v1", cat: "study", label: "저장한 AI 소식", kind: "json", summary: true, count: function (v) { return n(v); }},

@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5qehTPUeGAaXwxJSjIp7Y5Kr4TBoVb8eR9GenIdzOu4=' 'sha256-gpFBchOtXsAPmLLGLy+Ap90awPUqIgbDrruq6oQCZL8=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-Lzz3OucaI4oXklZZqpqiBg6GayeARXhVrTJPutJxrKk='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5qehTPUeGAaXwxJSjIp7Y5Kr4TBoVb8eR9GenIdzOu4=' 'sha256-FVf+NSt35wVz44yjTSF9+a0vsBB0xkCiR+72RfHM6rM=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-VFVdZ+QSWZ/V5G27QRCsitF93V64Rf0GmtrojjwCQfM='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>시험 공부 &amp; 맞춤 AI 스터디 허브 | Infosec Archive</title>
-  <meta name="description" content="CPPG 실전 300제와 AI 개인정보보호 특강 30제, 정보보안기사(필기·실기), ISMS-P 인증심사원 기출 퀴즈와 전 과목 핵심 요약노트 및 파일/URL 맞춤 분석 학습 허브입니다.">
+  <meta name="description" content="CPPG 실전 모의고사 5회 400제와 AI 개인정보보호 특강 30제(총 430제), 문제 섞기·한 문제씩 풀기, 정보보안기사(필기·실기), ISMS-P 인증심사원 기출 퀴즈와 전 과목 핵심 요약노트 및 파일/URL 맞춤 분석 학습 허브입니다.">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" integrity="sha384-SN6A48CJQjx946+DRb8wsoifC4a8ur9ZS6R+HCTgnBHOKCa6GLXAR3Qn8d1jztxg" crossorigin="anonymous" />
@@ -595,6 +595,83 @@
 
     .tool-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
     .tool-btn.active { background: var(--urgent-bg); color: var(--urgent-text); border-color: var(--urgent-border); }
+
+    /* 풀이 도구 막대: 보기 방식 · 문제 섞기 (PC·모바일 공통, 항상 보임) */
+    .quiz-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .view-switch {
+      display: inline-flex;
+      padding: 3px;
+      gap: 2px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+    }
+
+    .view-btn {
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .view-btn.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--card-shadow); }
+
+    .quiz-toolbar .tool-btn { padding: 7px 11px; font-size: 12px; }
+    .toolbar-spacer { flex: 1 1 auto; }
+
+    .focus-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      background: var(--bg-surface);
+    }
+
+    .focus-nav + .questions-list { margin-top: 12px; }
+    .focus-nav-below { margin-top: 12px; }
+
+    .focus-progress {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .focus-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .focus-btn:disabled { opacity: 0.4; cursor: default; }
+
+    @media (max-width: 640px) {
+      .quiz-toolbar { gap: 6px; }
+      .view-btn { padding: 6px 10px; }
+      .quiz-toolbar .tool-btn { padding: 7px 9px; }
+      .focus-btn { padding: 7px 10px; }
+    }
 
     /* Question Cards */
     .questions-list {
@@ -2328,8 +2405,8 @@
     <section class="study-overview">
       <div class="study-overview-copy">
         <span class="hero-pill">자격증 시험 대비 · 핵심 문제 풀이</span>
-        <h1 class="hero-title" id="pageMainTitle">CPPG 실전 300제 &amp; AI 특강 30제 · 핵심 요약집 125선</h1>
-        <p class="hero-desc" id="pageMainDesc">실전 모의고사 1·2·3회 300문항 + AI 개인정보보호 특강 30문항 즉시 채점, 5과목 핵심정리 35선 + 공식 가이드라인 15선 + AI 특강 12선 + 용어·조문 사전 63선 검색 및 파일/URL 맞춤 분석</p>
+        <h1 class="hero-title" id="pageMainTitle">CPPG 실전 모의고사 5회 430제 · 핵심 요약집 125선</h1>
+        <p class="hero-desc" id="pageMainDesc">실전 모의고사 1~5회 400문항 + AI 개인정보보호 특강 30문항 즉시 채점, 문제 섞기·한 문제씩 풀기, 5과목 핵심정리 35선 + 공식 가이드라인 15선 + AI 특강 12선 + 용어·조문 사전 63선 검색 및 파일/URL 맞춤 분석</p>
       </div>
       <div class="study-progress" id="studyProgress">
         <div class="study-progress-head">
@@ -2374,8 +2451,8 @@
           <p class="study-rail-label">모드</p>
           <div class="mode-nav-grid" id="modeNavGrid">
             <button class="mode-btn active" data-mode="quiz" id="modeQuizBtn">
-              <span class="btn-text-full" id="modeQuizLabel">실전 모의고사 + AI 특강 (330제)</span>
-              <span class="btn-text-mobile" id="modeQuizLabelMobile">실전 330제</span>
+              <span class="btn-text-full" id="modeQuizLabel">실전 모의고사 5회 + AI 특강 (430제)</span>
+              <span class="btn-text-mobile" id="modeQuizLabelMobile">실전 430제</span>
             </button>
             <button class="mode-btn" data-mode="summary" id="modeSummaryBtn">
               <span class="btn-text-full" id="modeSummaryLabel">전 과목 핵심 요약노트</span>
@@ -2480,9 +2557,32 @@
       </div>
     </div>
 
+    <!-- QUIZ TOOLBAR: 보기 방식 · 문제 섞기 -->
+    <div class="quiz-toolbar" id="quizToolbar" aria-label="풀이 도구">
+      <div class="view-switch" role="group" aria-label="보기 방식">
+        <button type="button" class="view-btn active" id="viewAllBtn" data-action="view-mode" data-view="all" aria-pressed="true">전체 보기</button>
+        <button type="button" class="view-btn" id="viewFocusBtn" data-action="view-mode" data-view="focus" aria-pressed="false">한 문제씩</button>
+      </div>
+      <span class="toolbar-spacer"></span>
+      <button type="button" class="tool-btn" id="btnShuffle" data-action="shuffle-toggle" aria-pressed="false">문제 섞기</button>
+      <button type="button" class="tool-btn" id="btnReshuffle" data-action="shuffle-again">다시 섞기</button>
+    </div>
+
+    <div class="focus-nav" id="focusNavTop" hidden>
+      <button type="button" class="focus-btn" id="focusPrevBtn" data-action="focus-prev">이전</button>
+      <span class="focus-progress" id="focusProgressTop">1 / 1</span>
+      <button type="button" class="focus-btn" id="focusNextBtn" data-action="focus-next">다음</button>
+    </div>
+
     <!-- QUIZ VIEW -->
     <div class="questions-list" id="questionsList">
       <!-- Questions rendered dynamically -->
+    </div>
+
+    <div class="focus-nav focus-nav-below" id="focusNavBottom" hidden>
+      <button type="button" class="focus-btn" id="focusPrevBtnBottom" data-action="focus-prev">이전</button>
+      <span class="focus-progress" id="focusProgressBottom">1 / 1</span>
+      <button type="button" class="focus-btn" id="focusNextBtnBottom" data-action="focus-next">다음</button>
     </div>
 
     <!-- REVIEW QUEUE VIEW -->
@@ -2552,9 +2652,9 @@
 
   </div>
 
-  <script src="cppg_questions.js?v=202612010848"></script>
-  <script src="infosec_exam_data.js?v=202612010848"></script>
-  <script src="custom_study.js?v=202612010848"></script>
+  <script src="cppg_questions.js?v=202612010931"></script>
+  <script src="infosec_exam_data.js?v=202612010931"></script>
+  <script src="custom_study.js?v=202612010931"></script>
   <script>
     // Theme Engine (index.html과 100% 동일한 secjobs-theme 동기화)
     const themeToggle = document.getElementById('themeToggle');
@@ -2618,6 +2718,14 @@
     let bookmarks = {};
     let userAnswers = {};
 
+    // 한 문제씩 보기 · 문제 섞기 상태
+    let focusMode = false;
+    let focusId = null;
+    let focusIndex = 0;
+    let shuffleOn = false;
+    let shuffleOrder = {};   // scopeKey -> 섞은 문항 id 배열
+    const VIEW_MODE_KEY = 'study_view_mode_v1';
+
     try {
       const saved = localStorage.getItem('study_user_answers_v4');
       if (saved) userAnswers = JSON.parse(saved);
@@ -2626,6 +2734,10 @@
     try {
       const savedMarks = localStorage.getItem('study_bookmarks_v1');
       if (savedMarks) bookmarks = JSON.parse(savedMarks) || {};
+    } catch(e) {}
+
+    try {
+      if (localStorage.getItem(VIEW_MODE_KEY) === 'focus') focusMode = true;
     } catch(e) {}
 
     function saveBookmarks() {
@@ -2644,16 +2756,17 @@
     const CATEGORIES = {
       cppg: {
         title: "개인정보관리사 (CPPG)",
-        mainTitle: "CPPG 실전 300제 & AI 특강 30제 · 핵심 요약집 125선",
-        mainDesc: "실전 모의고사 1·2·3회 300문항 + AI 개인정보보호 특강 30문항 즉시 채점, 5과목 핵심정리 35선 + 공식 가이드라인 15선 + AI 특강 12선 + 용어·조문 사전 63선 검색 및 파일/URL AI 맞춤 분석",
-        quizLabel: "실전 모의고사 + AI 특강 (330제)",
-        quizLabelShort: "실전 330제",
+        mainTitle: "CPPG 실전 모의고사 5회 430제 · 핵심 요약집 125선",
+        mainDesc: "실전 모의고사 1~5회 400문항 + AI 개인정보보호 특강 30문항 즉시 채점, 문제 섞기·한 문제씩 풀기, 5과목 핵심정리 35선 + 공식 가이드라인 15선 + AI 특강 12선 + 용어·조문 사전 63선 검색 및 파일/URL AI 맞춤 분석",
+        quizLabel: "실전 모의고사 5회 + AI 특강 (430제)",
+        quizLabelShort: "실전 430제",
         exams: [
           { id: 1, full: "1회 실전 모의고사 (100문항)", short: "1회 (100제)" },
           { id: 2, full: "2회 실전 모의고사 (100문항)", short: "2회 (100제)" },
           { id: 3, full: "3회 실전 모의고사 (100문항)", short: "3회 (100제)" },
           { id: 4, full: "4회 AI 개인정보보호 특강 (30문항)", short: "AI 특강 (30제)" },
-          { id: 0, full: "전체 330제 집중 풀이", short: "전체 330제" }
+          { id: 5, full: "5회 실전 모의고사 (100문항)", short: "5회 (100제)" },
+          { id: 0, full: "전체 430제 집중 풀이", short: "전체 430제" }
         ],
         subjects: [
           { id: 0, name: "전체" },
@@ -2894,6 +3007,14 @@
         renderReview();
       }
       syncRailVisibility();
+      const quizToolbar = document.getElementById('quizToolbar');
+      if (quizToolbar) quizToolbar.hidden = mode !== 'quiz';
+      if (mode !== 'quiz') {
+        ['focusNavTop', 'focusNavBottom'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.hidden = true;
+        });
+      }
       updateFilterBadge();
     }
 
@@ -2994,14 +3115,130 @@
 
     const circles = ['①', '②', '③', '④', '⑤'];
 
-    function renderQuestions() {
+    // ---- 문제 섞기(Fisher-Yates) · 한 문제씩 풀기 ----
+    function shuffleScopeKey() {
+      return [currentCategory, currentExam, currentSubj].join('|');
+    }
+
+    function fisherYates(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function applyShuffleOrder(list) {
+      if (!shuffleOn) return list;
+      const key = shuffleScopeKey();
+      if (!shuffleOrder[key] || !shuffleOrder[key].length) {
+        shuffleOrder[key] = fisherYates(list.map(function (q) { return q.id; }));
+      }
+      const pos = {};
+      shuffleOrder[key].forEach(function (id, i) { pos[id] = i; });
+      // 새로 필터에 들어온 문항은 뒤로 보내고, 섞은 순서는 유지한다.
+      return list.slice().sort(function (x, y) {
+        const px = pos.hasOwnProperty(x.id) ? pos[x.id] : Number.MAX_SAFE_INTEGER;
+        const py = pos.hasOwnProperty(y.id) ? pos[y.id] : Number.MAX_SAFE_INTEGER;
+        return px - py;
+      });
+    }
+
+    function rebuildShuffleOrder(list) {
+      shuffleOrder[shuffleScopeKey()] = fisherYates(list.map(function (q) { return q.id; }));
+    }
+
+    // 현재 필터(회차·과목·오답만·북마크만)를 적용한 뒤 섞기 순서까지 반영한 목록
+    function collectQuizList() {
       let list = getFilteredQuestions();
-      if (wrongOnly) {
-        list = list.filter(q => userAnswers[q.id] && !userAnswers[q.id].isCorrect);
-      }
-      if (bookmarksOnly) {
-        list = list.filter(q => !!bookmarks[q.id]);
-      }
+      if (wrongOnly) list = list.filter(function (q) { return userAnswers[q.id] && !userAnswers[q.id].isCorrect; });
+      if (bookmarksOnly) list = list.filter(function (q) { return !!bookmarks[q.id]; });
+      return applyShuffleOrder(list);
+    }
+
+    function syncViewButtons() {
+      const all = document.getElementById('viewAllBtn');
+      const foc = document.getElementById('viewFocusBtn');
+      if (all) { all.classList.toggle('active', !focusMode); all.setAttribute('aria-pressed', String(!focusMode)); }
+      if (foc) { foc.classList.toggle('active', focusMode); foc.setAttribute('aria-pressed', String(focusMode)); }
+    }
+
+    function syncShuffleButton() {
+      const btn = document.getElementById('btnShuffle');
+      if (!btn) return;
+      btn.classList.toggle('active', shuffleOn);
+      btn.setAttribute('aria-pressed', String(shuffleOn));
+      btn.textContent = shuffleOn ? '섞기 해제' : '문제 섞기';
+      const again = document.getElementById('btnReshuffle');
+      if (again) again.disabled = !shuffleOn;
+    }
+
+    function updateFocusNav(list) {
+      const show = focusMode && currentMode === 'quiz' && list.length > 0;
+      ['focusNavTop', 'focusNavBottom'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.hidden = !show;
+      });
+      if (!show) return;
+      let idx = -1;
+      for (let i = 0; i < list.length; i++) { if (list[i].id === focusId) { idx = i; break; } }
+      if (idx < 0) idx = Math.min(Math.max(focusIndex, 0), list.length - 1);
+      focusIndex = idx;
+      focusId = list[idx].id;
+      const text = (idx + 1) + ' / ' + list.length;
+      ['focusProgressTop', 'focusProgressBottom'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      });
+      document.querySelectorAll('[data-action="focus-prev"]').forEach(function (b) { b.disabled = idx <= 0; });
+      document.querySelectorAll('[data-action="focus-next"]').forEach(function (b) { b.disabled = idx >= list.length - 1; });
+    }
+
+    window.setStudyViewMode = function (mode) {
+      focusMode = (mode === 'focus');
+      focusId = null;
+      focusIndex = 0;
+      try { localStorage.setItem(VIEW_MODE_KEY, focusMode ? 'focus' : 'all'); } catch(e) {}
+      syncViewButtons();
+      if (currentMode === 'quiz') renderQuestions();
+    };
+
+    window.toggleStudyShuffle = function () {
+      shuffleOn = !shuffleOn;
+      if (shuffleOn) rebuildShuffleOrder(collectQuizList());
+      focusId = null;
+      focusIndex = 0;
+      syncShuffleButton();
+      if (currentMode === 'quiz') renderQuestions();
+      updateFilterBadge();
+    };
+
+    window.reshuffleStudyQuestions = function () {
+      if (!shuffleOn) { return; }
+      rebuildShuffleOrder(collectQuizList());
+      focusId = null;
+      focusIndex = 0;
+      if (currentMode === 'quiz') renderQuestions();
+    };
+
+    window.moveStudyFocus = function (delta) {
+      if (!focusMode) { focusMode = true; syncViewButtons(); }
+      const list = collectQuizList();
+      if (!list.length) { renderQuestions(); return; }
+      let idx = -1;
+      for (let i = 0; i < list.length; i++) { if (list[i].id === focusId) { idx = i; break; } }
+      if (idx < 0) idx = Math.min(Math.max(focusIndex, 0), list.length - 1);
+      const next = Math.min(list.length - 1, Math.max(0, idx + delta));
+      focusIndex = next;
+      focusId = list[next].id;
+      renderQuestions();
+      const card = document.querySelector('#questionsList .q-card');
+      if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    };
+
+    function renderQuestions() {
+      const list = collectQuizList();
 
       questionsList.innerHTML = '';
       if (list.length === 0) {
@@ -3011,10 +3248,23 @@
             <div style="font-size:12px; margin-top:4px;">오답만 보기·북마크만 보기 필터나 과목 선택을 변경해 보세요.</div>
           </div>
         `;
+        updateFocusNav([]);
         return;
       }
 
-      list.forEach((q, idx) => {
+      let visible = list;
+      if (focusMode) {
+        let idx = -1;
+        for (let i = 0; i < list.length; i++) { if (list[i].id === focusId) { idx = i; break; } }
+        if (idx < 0) idx = Math.min(Math.max(focusIndex, 0), list.length - 1);
+        focusIndex = idx;
+        focusId = list[idx].id;
+        visible = [list[idx]];
+      }
+      updateFocusNav(list);
+
+      visible.forEach(function (q) {
+        const idx = list.indexOf(q);
         const uAns = userAnswers[q.id];
         const card = document.createElement('div');
         card.className = 'q-card';
@@ -3863,6 +4113,16 @@
         if (window.handleReviewChoice) window.handleReviewChoice(el.getAttribute('data-id'), parseInt(el.getAttribute('data-choice'), 10));
       } else if (action === 'review-tab') {
         if (window.setReviewTab) window.setReviewTab(el.getAttribute('data-tab'));
+      } else if (action === 'view-mode') {
+        if (window.setStudyViewMode) window.setStudyViewMode(el.getAttribute('data-view'));
+      } else if (action === 'shuffle-toggle') {
+        if (window.toggleStudyShuffle) window.toggleStudyShuffle();
+      } else if (action === 'shuffle-again') {
+        if (window.reshuffleStudyQuestions) window.reshuffleStudyQuestions();
+      } else if (action === 'focus-prev') {
+        if (window.moveStudyFocus) window.moveStudyFocus(-1);
+      } else if (action === 'focus-next') {
+        if (window.moveStudyFocus) window.moveStudyFocus(1);
       } else if (action === 'summary-filter') {
         if (window.setSummaryFilter) window.setSummaryFilter(el.getAttribute('data-filter'));
       } else if (action === 'ismsp-filter') {
@@ -3882,6 +4142,15 @@
       const el = e.target;
       if (!el || !el.getAttribute) return;
       if (el.getAttribute('data-action') === 'file-select') window.handleFileSelect(e);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      // 한 문제씩 모드에서 좌우 화살표로 이동(PC 키보드)
+      if (currentMode !== 'quiz' || !focusMode) return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); if (window.moveStudyFocus) window.moveStudyFocus(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); if (window.moveStudyFocus) window.moveStudyFocus(1); }
     });
 
     document.addEventListener('keydown', function (e) {
@@ -4012,6 +4281,8 @@
     syncReviewQueue();
     updateReviewBadges();
     switchCategory('cppg');
+    syncViewButtons();
+    syncShuffleButton();
     mountStudyControls();
   </script>
 <nav class="ia-tabbar" aria-label="빠른 이동"><a class="ia-tab" href="index.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"></rect><path d="M8.5 7V5.6A1.6 1.6 0 0 1 10.1 4h3.8a1.6 1.6 0 0 1 1.6 1.6V7"></path><path d="M3 12.5h18"></path></svg></span><span class="ia-tab-label">채용</span></a><a class="ia-tab is-active" href="study.html" aria-current="page"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2 2 0 0 1 6 4h5v16H6a2 2 0 0 1-2-1.5z"></path><path d="M20 5.5A2 2 0 0 0 18 4h-5v16h5a2 2 0 0 0 2-1.5z"></path></svg></span><span class="ia-tab-label">학습</span></a><a class="ia-tab" href="today.html"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="M7.5 15.5l3.5-4 3 2.4L19 8"></path></svg></span><span class="ia-tab-label">브리핑</span></a><button type="button" class="ia-tab" id="iaGameBtn" aria-haspopup="dialog" aria-controls="iaSheet" aria-expanded="false" data-sheet-target="iaSheetGroupGame"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="10" rx="4"></rect><path d="M8 11v2.6M6.7 12.3h2.6"></path><circle cx="16" cy="11.6" r="0.9" fill="currentColor" stroke="none"></circle><circle cx="17.8" cy="13.4" r="0.9" fill="currentColor" stroke="none"></circle></svg></span><span class="ia-tab-label">게임</span></button><button type="button" class="ia-tab" id="iaAllBtn" aria-expanded="false" aria-controls="iaSheet"><span class="ia-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"></rect></svg></span><span class="ia-tab-label">전체</span></button></nav><div class="ia-sheet-backdrop" id="iaSheetBackdrop" hidden></div><section class="ia-sheet" id="iaSheet" role="dialog" aria-modal="true" aria-labelledby="iaSheetTitle" hidden><div class="ia-sheet-head"><h2 class="ia-sheet-title" id="iaSheetTitle">전체 메뉴</h2><button type="button" class="ia-sheet-close" id="iaSheetClose" aria-label="전체 메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="ia-sheet-body"><button type="button" class="ia-lp-sheet-open" id="iaLpOpenSheet" aria-haspopup="dialog" aria-controls="iaLpSheet"><span class="ia-lp-sheet-label">내 기록</span><span class="ia-lp-sheet-sub">백업 · 복원 · 초기화</span></button><p class="ia-sheet-group">보안·채용</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="index.html"><span>채용공고</span><span class="ia-sheet-file">index.html</span></a><a class="ia-sheet-link is-current" href="study.html" aria-current="page"><span>시험 공부</span><span class="ia-sheet-file">study.html</span></a></div><p class="ia-sheet-group">브리핑·유틸</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="today.html"><span>오늘</span><span class="ia-sheet-file">today.html</span></a><a class="ia-sheet-link" href="market.html"><span>증시 이슈</span><span class="ia-sheet-file">market.html</span></a><a class="ia-sheet-link" href="ai.html"><span>AI 트렌드</span><span class="ia-sheet-file">ai.html</span></a><a class="ia-sheet-link" href="cve.html"><span>CVE 리포트</span><span class="ia-sheet-file">cve.html</span></a><a class="ia-sheet-link" href="incidents.html"><span>보안사고 아카이브</span><span class="ia-sheet-file">incidents.html</span></a><a class="ia-sheet-link" href="tools.html"><span>실무 유틸</span><span class="ia-sheet-file">tools.html</span></a><a class="ia-sheet-link" href="security-reference.html"><span>점검 백과사전</span><span class="ia-sheet-file">security-reference.html</span></a><a class="ia-sheet-link" href="radar.html"><span>피싱 레이더</span><span class="ia-sheet-file">radar.html</span></a></div><p class="ia-sheet-group">데일리·생활</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="outfit.html"><span>옷차림</span><span class="ia-sheet-file">outfit.html</span></a><a class="ia-sheet-link" href="pick.html"><span>오늘 뭐 먹지</span><span class="ia-sheet-file">pick.html</span></a><a class="ia-sheet-link" href="grocery.html"><span>장보기 타이밍</span><span class="ia-sheet-file">grocery.html</span></a><a class="ia-sheet-link" href="basket.html"><span>장바구니 리그</span><span class="ia-sheet-file">basket.html</span></a><a class="ia-sheet-link" href="paymeter.html"><span>월급 미터</span><span class="ia-sheet-file">paymeter.html</span></a><a class="ia-sheet-link" href="movein.html"><span>입주 점검</span><span class="ia-sheet-file">movein.html</span></a><a class="ia-sheet-link" href="nearby.html"><span>지금 갈 곳</span><span class="ia-sheet-file">nearby.html</span></a><a class="ia-sheet-link" href="cards.html"><span>오늘의 카드</span><span class="ia-sheet-file">cards.html</span></a><a class="ia-sheet-link" href="wash.html"><span>세탁 라벨 읽기</span><span class="ia-sheet-file">wash.html</span></a><a class="ia-sheet-link" href="recycle.html"><span>분리배출 읽기</span><span class="ia-sheet-file">recycle.html</span></a><a class="ia-sheet-link" href="food.html"><span>식품 라벨 읽기</span><span class="ia-sheet-file">food.html</span></a></div><p class="ia-sheet-group" id="iaSheetGroupGame" tabindex="-1">게임</p><p class="ia-sheet-sub">챌린지</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="wargame.html"><span>워게임</span><span class="ia-sheet-file">wargame.html</span></a><a class="ia-sheet-link" href="clue.html"><span>3단서 추리</span><span class="ia-sheet-file">clue.html</span></a><a class="ia-sheet-link" href="mystery90.html"><span>90초 추리</span><span class="ia-sheet-file">mystery90.html</span></a><a class="ia-sheet-link" href="mission.html"><span>퇴근길 미션</span><span class="ia-sheet-file">mission.html</span></a><a class="ia-sheet-link" href="chart.html"><span>차트 추리실</span><span class="ia-sheet-file">chart.html</span></a><a class="ia-sheet-link" href="subway.html"><span>지하철역 맞히기</span><span class="ia-sheet-file">subway.html</span></a></div><p class="ia-sheet-sub">미니게임</p><div class="ia-sheet-links"><a class="ia-sheet-link" href="arcade.html"><span>아케이드</span><span class="ia-sheet-file">arcade.html</span></a><a class="ia-sheet-link" href="ops.html"><span>60초 관제실</span><span class="ia-sheet-file">ops.html</span></a><a class="ia-sheet-link" href="seat.html"><span>막차 자리 배치</span><span class="ia-sheet-file">seat.html</span></a><a class="ia-sheet-link" href="load.html"><span>한 번 더 싣기</span><span class="ia-sheet-file">load.html</span></a><a class="ia-sheet-link" href="hangul.html"><span>한글 한 칸</span><span class="ia-sheet-file">hangul.html</span></a></div></div></section><script id="ia-shell-script">
@@ -4240,6 +4511,7 @@
     {key: "study_user_answers_v4", cat: "study", label: "푼 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "study_bookmarks_v1", cat: "study", label: "북마크한 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "study_review_queue_v1", cat: "study", label: "복습 대기", kind: "json", summary: true, count: function (v) { return n(v && v.items); }},
+    {key: "study_view_mode_v1", cat: "study", label: "풀이 보기 방식", kind: "text", summary: false, count: function (v) { return b(v); }},
     {key: "cve_saved_v1", cat: "study", label: "저장한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "cve_read_v1", cat: "study", label: "확인한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "ai_saved_v1", cat: "study", label: "저장한 AI 소식", kind: "json", summary: true, count: function (v) { return n(v); }},

@@ -53,6 +53,7 @@ ENTRIES = [
     ("study_user_answers_v4", "study", "푼 문항", "json", "n(v)", True),
     ("study_bookmarks_v1", "study", "북마크한 문항", "json", "n(v)", True),
     ("study_review_queue_v1", "study", "복습 대기", "json", "n(v && v.items)", True),
+    ("study_view_mode_v1", "study", "풀이 보기 방식", "text", "b(v)", False),
     ("cve_saved_v1", "study", "저장한 CVE", "json", "n(v)", True),
     ("cve_read_v1", "study", "확인한 CVE", "json", "n(v)", True),
     ("ai_saved_v1", "study", "저장한 AI 소식", "json", "n(v)", True),
