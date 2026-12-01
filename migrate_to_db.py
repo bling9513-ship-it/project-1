@@ -190,37 +190,23 @@ def migrate_study_questions():
         ))
         total_q_count += 1
 
-    # 1. CPPG 300문항 (cppg_questions.json)
+    # 1. CPPG 1~3회 300문항 (exam_builder/cppg_rounds_1_3_questions.py)
+    #    ※ 2026-12-01 재작성: 수험서 PDF 추출본 대신 자체 창작 문항 모듈이 원천이다.
+    #    ※ cppg_questions.json 은 DB → 내보내기 산출물이므로 더 이상 입력으로 쓰지 않는다.
     ai_q_count = 0
     cppg_base_count = 0
-    cppg_json_path = os.path.join(os.path.dirname(__file__), "cppg_questions.json")
-    if os.path.exists(cppg_json_path):
-        with open(cppg_json_path, "r", encoding="utf-8") as f:
-            cppg_data = json.load(f)
-
-        for idx, q in enumerate(cppg_data, 1):
-            raw_id = str(q.get("id", ""))
-            m = re.search(r"e(\d+)_q(\d+)", raw_id)
-            if m:
-                exam_num = int(m.group(1))
-                q_num = int(m.group(2))
-            else:
-                exam_num = 1 if idx <= 100 else (2 if idx <= 200 else 3)
-                q_num = (idx - 1) % 100 + 1
-
-            # r4(AI 개인정보보호 특강)는 cppg_ai_privacy_questions.py 가 원천이다.
-            # export_study_data_from_db()가 cppg_questions.json에 e4_*를 다시 써 두므로,
-            # 재마이그레이션 때 여기서 한 번 더 적재하면 키 중복이 된다.
-            if exam_num >= 4:
-                continue
-
-            norm = normalize_question(q, "개인정보보호 제도", exam_num,
-                                      f"{exam_num}회 실전 모의고사 (100제)")
-            insert_question("cppg", "개인정보관리사 (CPPG)", f"r{exam_num}",
-                            f"{exam_num}회 실전 모의고사 (100제)",
-                            norm["subject"], q_num, "choice", norm, shuffle=False)
-            cppg_base_count += 1
-        print(f"-> CPPG 문제 마이그레이션 완료: 1~3회 {cppg_base_count}문항 (r4 AI 특강은 별도 모듈)")
+    try:
+        import cppg_rounds_1_3_questions
+        rounds = cppg_rounds_1_3_questions.get_rounds()
+        for round_id, items in rounds.items():
+            for q in items:
+                norm = normalize_question(q, "개인정보보호의 이해", int(round_id[1:]), q["round_name"])
+                insert_question("cppg", "개인정보관리사 (CPPG)", round_id, q["round_name"],
+                                norm["subject"], q["question_num"], "choice", norm, shuffle=False)
+                cppg_base_count += 1
+        print(f"-> CPPG 1~3회 마이그레이션 완료: {cppg_base_count}문항")
+    except Exception as e:
+        raise SystemExit(f"[실패] CPPG 1~3회 마이그레이션 중 오류(문항 유실 방지로 중단): {e}")
 
     # 1-b. CPPG 4회 AI 개인정보보호 특강 30문항 (exam_builder/cppg_ai_privacy_questions.py)
     try:
@@ -233,8 +219,24 @@ def migrate_study_questions():
                             norm["subject"], q_num, "choice", norm, shuffle=False)
         print(f"-> CPPG 4회 AI 개인정보보호 특강 마이그레이션 완료: {len(ai_questions)}문항")
         ai_q_count = len(ai_questions)
+
     except Exception as e:
         raise SystemExit(f"[실패] CPPG AI 특강 마이그레이션 중 오류(문항 유실 방지로 중단): {e}")
+
+    # 1-c. CPPG 5회 실전 모의고사 100문항 (exam_builder/cppg_round5_questions.py)
+    try:
+        import cppg_round5_questions
+        r5_questions = cppg_round5_questions.get_round5_questions()
+        for q in r5_questions:
+            norm = normalize_question(q, "1과목: 개인정보보호의 이해", 5,
+                                      cppg_round5_questions.EXAM_NAME)
+            insert_question("cppg", "개인정보관리사 (CPPG)", "r5",
+                            cppg_round5_questions.EXAM_NAME,
+                            norm["subject"], q["question_num"], "choice", norm, shuffle=False)
+        print(f"-> CPPG 5회 실전 모의고사 마이그레이션 완료: {len(r5_questions)}문항")
+        ai_q_count += len(r5_questions)
+    except Exception as e:
+        raise SystemExit(f"[실패] CPPG 5회 마이그레이션 중 오류(문항 유실 방지로 중단): {e}")
 
     # 2. 정보보안기사 필기 200문항 (exam_builder/written_questions.py)
     sys.path.append(os.path.join(os.path.dirname(__file__), "exam_builder"))

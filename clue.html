@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-5qehTPUeGAaXwxJSjIp7Y5Kr4TBoVb8eR9GenIdzOu4=' 'sha256-uAgJcsf8BYaeVcv0sSUVc1F4F2ZqWnb804jbp++sLYs=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-Lzz3OucaI4oXklZZqpqiBg6GayeARXhVrTJPutJxrKk='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-5qehTPUeGAaXwxJSjIp7Y5Kr4TBoVb8eR9GenIdzOu4=' 'sha256-uAgJcsf8BYaeVcv0sSUVc1F4F2ZqWnb804jbp++sLYs=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-VFVdZ+QSWZ/V5G27QRCsitF93V64Rf0GmtrojjwCQfM='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Infosec Archive · 하루 한 판 3단서 추리</title>
   <meta name="description" content="매일 한 문제, 단서 세 개로 답을 맞히는 1분 추리 게임. 첫 단서만 열린 상태에서 시작해 필요할 때 다음 단서를 열고, 적게 열수록 좋은 기록입니다. 기술·생활·문화·과학·자연·역사 분야의 지난 문제를 다시 풀고 연속 해결 기록을 남길 수 있습니다.">
@@ -2015,7 +2015,7 @@
     <footer class="footer">
       Infosec Archive · 하루 한 판 · 3단서 추리<br>
       정답·단서는 학습과 오락을 위한 것으로, 사실 확인을 거친 소재를 짧게 각색했습니다. 풀이 기록은 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다.<br>
-      2026-12-01 08:48 KST 기준 · 매일 08:00 새 문제
+      2026-12-01 09:31 KST 기준 · 매일 08:00 새 문제
     </footer>
   </main>
 
@@ -2873,6 +2873,7 @@
     {key: "study_user_answers_v4", cat: "study", label: "푼 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "study_bookmarks_v1", cat: "study", label: "북마크한 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "study_review_queue_v1", cat: "study", label: "복습 대기", kind: "json", summary: true, count: function (v) { return n(v && v.items); }},
+    {key: "study_view_mode_v1", cat: "study", label: "풀이 보기 방식", kind: "text", summary: false, count: function (v) { return b(v); }},
     {key: "cve_saved_v1", cat: "study", label: "저장한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "cve_read_v1", cat: "study", label: "확인한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "ai_saved_v1", cat: "study", label: "저장한 AI 소식", kind: "json", summary: true, count: function (v) { return n(v); }},
