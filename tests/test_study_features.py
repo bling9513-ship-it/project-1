@@ -7,7 +7,8 @@
 3) 정답 분산: r1·r2·r3·r5 각 1~5번 20문항
 4) DB/JSON/JS 동기화: archive.db ↔ cppg_questions.json ↔ cppg_questions.js ↔ study.html
 5) study.html: 문제 섞기·한 문제씩 DOM/이벤트 위임/CSP 인라인 핸들러 부재, Fisher-Yates 로직 실행
-6) local_profile 화이트리스트 호환(study_view_mode_v1)
+6) study.html: 학습 진행 초기화(진행률 카드 2단계 인라인 확인) DOM·이벤트 위임·실제 초기화 로직 실행
+7) local_profile 화이트리스트 호환(study_view_mode_v1)
 
 실행: python3 tests/test_study_features.py
 """
@@ -281,6 +282,107 @@ def test_study_html():
         check("셔플 순서 유지(재렌더)", r["orderedMatches"], str(r))
 
 
+def test_study_reset():
+    print("[3-b] study.html 학습 진행 초기화(2단계 인라인 확인)")
+    with open(os.path.join(ROOT, "study.html"), encoding="utf-8") as f:
+        html = f.read()
+    p = StudyPage()
+    p.feed(html)
+
+    # 진행률 카드 안에 초기화 버튼과 확인 패널이 있어야 한다.
+    start = html.find('id="studyProgress"')
+    end = html.find('</section>', start)
+    card = html[start:end] if start >= 0 else ""
+    check("진행률 카드 존재", bool(card), "#studyProgress 없음")
+    for el_id in ("studyResetToggle", "studyResetPanel", "studyResetRoundTitle",
+                  "studyResetRoundDesc", "studyResetAllDesc", "studyResetStatus"):
+        check(f"진행률 카드 안 #{el_id}", f'id="{el_id}"' in card, "카드 밖 또는 없음")
+    check("진행 초기화 문구", "진행 초기화" in card, "없음")
+    check("회차/전체 선택 버튼 2개", len(re.findall(r'data-action="reset-scope"\s+data-scope="(?:round|all)"', card)) == 2,
+          str(re.findall(r'data-scope="(round|all)"', card)))
+    check("취소 버튼", 'data-action="reset-cancel"' in card, "없음")
+    check("초기화 패널은 기본 숨김", re.search(r'id="studyResetPanel"[^>]*\shidden', card) is not None, "hidden 없음")
+    check("트리거 aria-expanded/aria-controls",
+          re.search(r'id="studyResetToggle"[^>]*aria-expanded="false"[^>]*aria-controls="studyResetPanel"', card) is not None
+          or re.search(r'id="studyResetToggle"[^>]*aria-controls="studyResetPanel"[^>]*aria-expanded="false"', card) is not None,
+          "접근성 속성 누락")
+    for action in ("reset-open", "reset-scope", "reset-cancel"):
+        check(f"data-action {action}", p.actions[action] >= 1, "없음")
+    check("인라인 이벤트 핸들러 없음(CSP)", not p.inline_handlers, str(p.inline_handlers[:2]))
+    check("브라우저 confirm 미사용", "confirm(" not in html, "window.confirm 잔류")
+
+    js = "\n".join(p.scripts)
+    for token in ("scopeQuestionIds", "clearStudyRecords", "refreshStudyResetScope",
+                  "applyStudyReset", "toggleStudyResetPanel", "closeStudyResetPanel",
+                  "window.toggleStudyResetPanel", "window.applyStudyReset", "window.closeStudyResetPanel"):
+        check(f"JS {token}", token in js, "누락")
+    # local_profile.py 와 같은 localStorage 키를 그대로 사용해야 '내 기록' 모달과 호환된다.
+    m_keys = re.search(r"const STUDY_RESET_KEYS = \[(.*?)\];", js, re.S)
+    keys_text = m_keys.group(1) if m_keys else ""
+    for key in ("study_user_answers_v4", "study_bookmarks_v1", "study_review_queue_v1", "study_view_mode_v1"):
+        check(f"초기화 키 {key}", key in keys_text, "누락")
+    check("전체 초기화는 localStorage.removeItem", "localStorage.removeItem(key)" in js, "미구현")
+
+    try:
+        import quickjs
+    except ImportError:
+        print("  SKIP quickjs 없음(초기화 로직 실행 검증 생략)")
+        return
+    m_scope = re.search(r"function scopeQuestionIds\(questions, exam\) \{.*?\n    \}", js, re.S)
+    m_clear = re.search(r"function clearStudyRecords\(state, ids, wipeAll\) \{.*?\n    \}", js, re.S)
+    check("초기화 함수 추출", bool(m_scope and m_clear), "추출 실패")
+    if not (m_scope and m_clear):
+        return
+
+    ctx = quickjs.Context()
+    ctx.eval(m_scope.group(0))
+    ctx.eval(m_clear.group(0))
+    res = ctx.eval("""
+      (function () {
+        var questions = [
+          { id: 'e5_q1', exam: 5 }, { id: 'e5_q2', exam: 5 },
+          { id: 'e1_q1', exam: 1 }, { id: 'e1_q2', exam: 1 }
+        ];
+        var r5ids = scopeQuestionIds(questions, 5);
+        var allIds = scopeQuestionIds(questions, 0);
+        var state = {
+          userAnswers: { e5_q1: { isCorrect: true }, e5_q2: { isCorrect: false }, e1_q1: { isCorrect: true } },
+          bookmarks: { e5_q2: true, e1_q2: true },
+          items: { e5_q2: { stage: 0 }, e1_q1: { stage: 1 } },
+          dismissed: { e5_q2: true, e1_q1: true }
+        };
+        var round = clearStudyRecords(state, r5ids, false);
+        var wipe = clearStudyRecords(state, [], true);
+        return JSON.stringify({
+          r5ids: r5ids,
+          allIds: allIds,
+          roundAnswers: Object.keys(round.userAnswers).sort(),
+          roundBookmarks: Object.keys(round.bookmarks).sort(),
+          roundItems: Object.keys(round.items).sort(),
+          roundDismissed: Object.keys(round.dismissed).sort(),
+          wipeCounts: [Object.keys(wipe.userAnswers).length, Object.keys(wipe.bookmarks).length,
+                       Object.keys(wipe.items).length, Object.keys(wipe.dismissed).length],
+          originalAnswers: Object.keys(state.userAnswers).length,
+          originalItems: Object.keys(state.items).length
+        });
+      })()
+    """)
+    r = json.loads(res)
+    check("회차 범위는 그 회차 문항만", r["r5ids"] == ["e5_q1", "e5_q2"], str(r["r5ids"]))
+    check("전체(0) 범위는 종목 전체 문항", sorted(r["allIds"]) == ["e1_q1", "e1_q2", "e5_q1", "e5_q2"], str(r["allIds"]))
+    check("현재 회차만 초기화: 그 회차 풀이 삭제", r["roundAnswers"] == ["e1_q1"], str(r["roundAnswers"]))
+    check("현재 회차만 초기화: 그 회차 북마크 삭제", r["roundBookmarks"] == ["e1_q2"], str(r["roundBookmarks"]))
+    check("현재 회차만 초기화: 그 회차 복습 큐 삭제", r["roundItems"] == ["e1_q1"], str(r["roundItems"]))
+    check("현재 회차만 초기화: 그 회차 제외 처리만 삭제", r["roundDismissed"] == ["e1_q1"], str(r["roundDismissed"]))
+    check("현재 회차만 초기화: 다른 회차 기록 보존",
+          r["roundAnswers"] == ["e1_q1"] and r["roundBookmarks"] == ["e1_q2"] and r["roundItems"] == ["e1_q1"],
+          "다른 회차 기록 손실")
+    check("시험공부 전체 초기화: 풀이·북마크·복습·제외 전부 0", r["wipeCounts"] == [0, 0, 0, 0], str(r["wipeCounts"]))
+    check("원본 상태는 변경하지 않음(순수 함수)",
+          r["originalAnswers"] == 3 and r["originalItems"] == 2,
+          f"{r['originalAnswers']} / {r['originalItems']}")
+
+
 def test_local_profile():
     print("[4] local_profile 화이트리스트")
     import local_profile
@@ -295,6 +397,7 @@ def main():
     test_distractor_quality()
     test_db_and_exports()
     test_study_html()
+    test_study_reset()
     test_local_profile()
     print()
     if FAILED:
