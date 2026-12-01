@@ -113,6 +113,39 @@ def test_data_modules():
     check("4회(AI 특강) 지문과 중복 없음", not overlap, str(overlap[:2]))
 
 
+WEAK_DISTRACTOR = re.compile(
+    r"(무방하다|무관하다|관계없다|관계가 없다|필요가 없다|필요 없다|불필요하다|"
+    r"충분하다|충분히 가능하다|문제가 없다|문제없다|전혀 아니다|아무런 영향이 없다|"
+    r"자유롭게 할 수 있다|언제든지 할 수 있다)"
+)
+WEAK_DISTRACTOR_MAX_RATIO = 0.03
+
+
+def test_distractor_quality():
+    """단순 소거용 어미(무방하다·필요 없다 등) 비율 상한 검증."""
+    print("[1-b] 오답 선지 품질")
+    r13 = load_module("cppg_rounds_1_3_questions")
+    r5 = load_module("cppg_round5_questions")
+    items = []
+    for _, round_items in r13.get_rounds().items():
+        items += round_items
+    items += r5.get_round5_questions()
+
+    choices = [c for q in items for c in q["choices"]]
+    weak = [c for c in choices if WEAK_DISTRACTOR.search(c)]
+    ratio = len(weak) / len(choices) if choices else 0
+    check("단순 소거용 선지 비율 3% 이하",
+          ratio <= WEAK_DISTRACTOR_MAX_RATIO,
+          "%.1f%% (%d/%d) 예: %s" % (ratio * 100, len(weak), len(choices), weak[:1]))
+
+    avg_len = sum(len(c) for c in choices) / len(choices) if choices else 0
+    check("선지 평균 길이 25자 이상(서술형 선지)", avg_len >= 25, "%.1f자" % avg_len)
+
+    styles = collections.Counter(q.get("style", "-") for q in items)
+    check("<보기> 조합형 40문항 이상", styles.get("bogi", 0) >= 40, str(dict(styles)))
+    check("실무 시나리오형 80문항 이상", styles.get("scenario", 0) >= 80, str(dict(styles)))
+
+
 def test_db_and_exports():
     print("[2] DB·JSON·JS 동기화")
     conn = sqlite3.connect(os.path.join(ROOT, "archive.db"))
@@ -259,6 +292,7 @@ def test_local_profile():
 
 def main():
     test_data_modules()
+    test_distractor_quality()
     test_db_and_exports()
     test_study_html()
     test_local_profile()
