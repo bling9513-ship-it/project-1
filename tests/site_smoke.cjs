@@ -1495,6 +1495,47 @@ async function checkStudyHub(page, width, tag) {
   assert.ok(marked.on >= 1, `${tag}: bookmark state not shown on the card`);
   assert.ok(marked.stored >= 1, `${tag}: bookmark not saved`);
 
+  // 진행 초기화: 진행률 카드의 2단계 인라인 확인 → '현재 회차만 초기화'
+  // (window.confirm 대신 패널에서 범위를 고르고, 지운 뒤 진행률·채점 상태가 0 으로 돌아와야 한다)
+  await page.click('#studyResetToggle');
+  await page.waitForTimeout(150);
+  const resetPanel = await page.evaluate(() => ({
+    hidden: document.getElementById('studyResetPanel').hidden,
+    expanded: document.getElementById('studyResetToggle').getAttribute('aria-expanded'),
+    roundTitle: document.getElementById('studyResetRoundTitle').textContent.trim(),
+    roundDesc: document.getElementById('studyResetRoundDesc').textContent.trim(),
+    allDesc: document.getElementById('studyResetAllDesc').textContent.trim(),
+  }));
+  assert.equal(resetPanel.hidden, false, `${tag}: reset panel did not open`);
+  assert.equal(resetPanel.expanded, 'true', `${tag}: reset toggle aria-expanded`);
+  assert.equal(resetPanel.roundTitle, '현재 회차만 초기화', `${tag}: round scope label`);
+  assert.ok(resetPanel.roundDesc.includes('다른 회차 기록은 그대로'), `${tag}: round scope description "${resetPanel.roundDesc}"`);
+  assert.ok(resetPanel.allDesc.includes('모든 시험 종목'), `${tag}: all scope description "${resetPanel.allDesc}"`);
+
+  await page.click('[data-action="reset-scope"][data-scope="round"]');
+  await page.waitForTimeout(200);
+  const afterReset = await page.evaluate(() => ({
+    hidden: document.getElementById('studyResetPanel').hidden,
+    status: document.getElementById('studyResetStatus').hidden
+      ? '' : document.getElementById('studyResetStatus').textContent.trim(),
+    solved: Number(document.getElementById('topSolved').textContent),
+    correct: Number(document.getElementById('topCorrect').textContent),
+    pct: document.getElementById('progressPct').textContent.trim(),
+    answers: Object.keys(JSON.parse(localStorage.getItem('study_user_answers_v4') || '{}')).length,
+    bookmarks: Object.keys(JSON.parse(localStorage.getItem('study_bookmarks_v1') || '{}')).length,
+    graded: document.querySelectorAll('#questionsList .choice-row.correct, #questionsList .choice-row.wrong').length,
+    reviewBadge: document.getElementById('modeReviewCount').textContent.trim(),
+  }));
+  assert.equal(afterReset.hidden, true, `${tag}: reset panel must close after reset`);
+  assert.ok(afterReset.status.includes('초기화했습니다'), `${tag}: reset status message "${afterReset.status}"`);
+  assert.equal(afterReset.solved, 0, `${tag}: solved counter after reset`);
+  assert.equal(afterReset.correct, 0, `${tag}: correct counter after reset`);
+  assert.equal(afterReset.pct, '0%', `${tag}: progress after reset`);
+  assert.equal(afterReset.answers, 0, `${tag}: answers left in localStorage`);
+  assert.equal(afterReset.bookmarks, 0, `${tag}: bookmarks left in localStorage`);
+  assert.equal(afterReset.graded, 0, `${tag}: graded choice styles left on cards`);
+  assert.equal(afterReset.reviewBadge, '0', `${tag}: review badge after reset`);
+
   if (width >= 1024) return;
 
   const railState = () => page.evaluate(() => {
