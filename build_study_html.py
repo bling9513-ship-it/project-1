@@ -1209,6 +1209,88 @@ html_content = """<!DOCTYPE html>
     .study-kpi-label { display: block; font-size: 10.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .study-kpi-value { font-size: 16px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 
+    /* 진행 초기화: 진행률 카드 안에서 범위를 고르는 2단계 인라인 확인(브라우저 confirm 미사용) */
+    .study-progress-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-default);
+    }
+    .study-reset-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .study-reset-toggle:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .study-reset-toggle[aria-expanded="true"] { background: var(--bg-subtle); color: var(--text-primary); border-color: var(--text-muted); }
+    .study-reset-toggle:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+
+    .study-reset-panel { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border-default); }
+    .study-reset-panel[hidden] { display: none; }
+    .study-reset-title { font-size: 12px; font-weight: 700; color: var(--text-primary); margin: 0 0 3px; }
+    .study-reset-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; margin: 0 0 9px; }
+    .study-reset-options { display: flex; flex-direction: column; gap: 6px; }
+    .study-reset-opt {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      background: var(--bg-surface);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .study-reset-opt:hover { background: var(--bg-subtle); }
+    .study-reset-opt:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+    .study-reset-opt:disabled { cursor: default; background: var(--bg-subtle); }
+    .study-reset-opt-title { font-size: 12.5px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; }
+    .study-reset-opt-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.45; }
+    .study-reset-opt:disabled .study-reset-opt-title { color: var(--text-muted); }
+    .study-reset-opt:disabled .study-reset-opt-desc { color: var(--text-muted); }
+    .study-reset-opt.is-danger { border-color: var(--urgent-border); }
+    .study-reset-opt.is-danger .study-reset-opt-title { color: var(--urgent-text); }
+    .study-reset-opt.is-danger:hover { background: var(--urgent-bg); }
+    .study-reset-opt.is-danger:focus-visible { outline-color: var(--urgent-text); }
+    .study-reset-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+    .study-reset-cancel {
+      margin-left: auto;
+      padding: 4px 2px;
+      border: 0;
+      background: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .study-reset-cancel:hover { color: var(--text-primary); }
+    .study-reset-status {
+      margin: 8px 0 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--accent-primary);
+    }
+    .study-reset-status[hidden] { display: none; }
+
     .study-layout {
       display: grid;
       grid-template-columns: 272px minmax(0, 1fr);
@@ -1678,6 +1760,27 @@ html_content = """<!DOCTYPE html>
           <div class="study-kpi"><span class="study-kpi-label">정답</span><strong class="study-kpi-value" id="topCorrect">0</strong></div>
           <div class="study-kpi"><span class="study-kpi-label">정답률</span><strong class="study-kpi-value" id="topRate">0%</strong></div>
         </div>
+        <div class="study-progress-actions">
+          <button type="button" class="study-reset-toggle" id="studyResetToggle" data-action="reset-open" aria-expanded="false" aria-controls="studyResetPanel">진행 초기화</button>
+        </div>
+        <div class="study-reset-panel" id="studyResetPanel" hidden>
+          <p class="study-reset-title" id="studyResetTitle">어디까지 초기화할까요?</p>
+          <p class="study-reset-desc">기록은 이 브라우저에만 저장됩니다. 초기화한 기록은 되돌릴 수 없습니다.</p>
+          <div class="study-reset-options">
+            <button type="button" class="study-reset-opt" data-action="reset-scope" data-scope="round" aria-describedby="studyResetRoundDesc">
+              <span class="study-reset-opt-title" id="studyResetRoundTitle">현재 회차만 초기화</span>
+              <span class="study-reset-opt-desc" id="studyResetRoundDesc">현재 회차의 풀이·오답·북마크·복습 기록을 지웁니다.</span>
+            </button>
+            <button type="button" class="study-reset-opt is-danger" data-action="reset-scope" data-scope="all" aria-describedby="studyResetAllDesc">
+              <span class="study-reset-opt-title">시험공부 전체 초기화</span>
+              <span class="study-reset-opt-desc" id="studyResetAllDesc">모든 시험 종목의 풀이·북마크·복습 큐·보기 설정을 지웁니다.</span>
+            </button>
+          </div>
+          <div class="study-reset-foot">
+            <button type="button" class="study-reset-cancel" data-action="reset-cancel">취소</button>
+          </div>
+        </div>
+        <p class="study-reset-status" id="studyResetStatus" role="status" aria-live="polite" hidden></p>
       </div>
     </section>
 
@@ -1745,7 +1848,6 @@ html_content = """<!DOCTYPE html>
           <div class="tools-wrap">
             <button class="tool-btn" id="btnWrongOnly">오답만 보기</button>
             <button class="tool-btn" id="btnBookmarkOnly">북마크만</button>
-            <button class="tool-btn" id="btnReset">풀이 초기화</button>
           </div>
         </div>
 
@@ -2367,6 +2469,10 @@ html_content = """<!DOCTYPE html>
       if (fillEl) fillEl.style.width = pct + '%';
       const barEl = document.getElementById('progressBar');
       if (barEl) barEl.setAttribute('aria-valuenow', String(pct));
+
+      // 진행 초기화 패널이 열려 있으면 지울 건수·범위 문구를 최신 상태로 다시 계산한다.
+      const resetPanel = document.getElementById('studyResetPanel');
+      if (resetPanel && !resetPanel.hidden) refreshStudyResetScope();
     }
 
     const circles = ['①', '②', '③', '④', '⑤'];
@@ -2966,17 +3072,10 @@ html_content = """<!DOCTYPE html>
     };
 
     const btnReset = document.getElementById('btnReset');
-    btnReset.addEventListener('click', () => {
-      if (confirm('현재 시험의 풀이 기록을 모두 초기화하시겠습니까?')) {
-        const qList = getQuestionsForCurrentCategory();
-        qList.forEach(q => { delete userAnswers[q.id]; });
-        saveUserAnswers();
-        syncReviewQueue();
-        refreshReviewArea();
-        updateStats();
-        renderQuestions();
-      }
-    });
+    if (btnReset) {
+      // 레일 '보기' 영역의 옛 초기화 버튼은 진행률 카드의 '진행 초기화'로 통합됐다(구버전 HTML 호환용).
+      btnReset.addEventListener('click', () => { if (window.toggleStudyResetPanel) window.toggleStudyResetPanel(); });
+    }
 
     // ---- 복습 큐(간격 반복): 오답·북마크에서 자동으로 시작한다 ----
     // 복습 결과·일정은 일반 퀴즈 기록(study_user_answers_v4)과 분리해 study_review_queue_v1 에만 저장한다.
@@ -3130,6 +3229,206 @@ html_content = """<!DOCTYPE html>
       updateReviewBadges();
       if (currentMode === 'review') renderReview();
     }
+
+    // ---- 학습 진행 초기화(2단계 인라인 확인) ----
+    // 진행률 카드의 '진행 초기화' → 범위 선택(현재 회차만/시험공부 전체/취소).
+    // 브라우저 confirm 창을 쓰지 않고, 같은 localStorage 키(study_user_answers_v4 · study_bookmarks_v1 ·
+    // study_review_queue_v1 · study_view_mode_v1)를 그대로 유지해 '내 기록' 모달과 호환된다.
+    const STUDY_RESET_KEYS = ['study_user_answers_v4', 'study_bookmarks_v1', 'study_review_queue_v1', 'study_view_mode_v1'];
+    const STUDY_CATEGORY_IDS = ['cppg', 'infosec_written', 'infosec_practical', 'ismsp_auditor', 'custom'];
+
+    // 회차 필터: exam 0(전체)이면 종목 전체, 아니면 그 회차 문항만.
+    function scopeQuestionIds(questions, exam) {
+      return (questions || []).filter(function (q) {
+        return !!q && (exam === 0 || q.exam === exam);
+      }).map(function (q) { return q.id; });
+    }
+
+    // 순수 초기화 로직: ids 에 속한 기록만 지운 새 상태를 돌려준다(wipeAll 이면 전부 초기화).
+    function clearStudyRecords(state, ids, wipeAll) {
+      const next = {
+        userAnswers: wipeAll ? {} : Object.assign({}, (state && state.userAnswers) || {}),
+        bookmarks: wipeAll ? {} : Object.assign({}, (state && state.bookmarks) || {}),
+        items: wipeAll ? {} : Object.assign({}, (state && state.items) || {}),
+        dismissed: wipeAll ? {} : Object.assign({}, (state && state.dismissed) || {})
+      };
+      if (!wipeAll) {
+        (ids || []).forEach(function (id) {
+          delete next.userAnswers[id];
+          delete next.bookmarks[id];
+          delete next.items[id];
+          delete next.dismissed[id];
+        });
+      }
+      return next;
+    }
+
+    function currentScopeIds() {
+      return scopeQuestionIds(getQuestionsForCategory(currentCategory), currentExam);
+    }
+
+    function allScopeIds() {
+      let ids = [];
+      STUDY_CATEGORY_IDS.forEach(function (cat) {
+        ids = ids.concat(scopeQuestionIds(getQuestionsForCategory(cat), 0));
+      });
+      return ids;
+    }
+
+    // id 목록 기준(또는 전체)으로 지울 기록 건수를 센다.
+    function countStudyRecords(ids, limitToIds) {
+      const inIds = {};
+      (ids || []).forEach(function (id) { inIds[id] = true; });
+      const use = function (id) { return !limitToIds || !!inIds[id]; };
+      let solved = 0, marked = 0, review = 0;
+      Object.keys(userAnswers || {}).forEach(function (id) { if (use(id)) solved++; });
+      Object.keys(bookmarks || {}).forEach(function (id) { if (use(id)) marked++; });
+      Object.keys(reviewStore.items || {}).forEach(function (id) { if (use(id)) review++; });
+      return { solved: solved, marked: marked, review: review };
+    }
+
+    function studyResetExamLabel() {
+      const conf = CATEGORIES[currentCategory] || {};
+      const exams = conf.exams || [];
+      for (let i = 0; i < exams.length; i++) {
+        if (exams[i].id === currentExam) return exams[i].full;
+      }
+      return currentExam + '회';
+    }
+
+    function studyResetScopeLabel() {
+      const conf = CATEGORIES[currentCategory] || {};
+      const name = conf.title || '현재 종목';
+      return currentExam === 0 ? name : studyResetExamLabel();
+    }
+
+    function viewModeStored() {
+      try { return !!localStorage.getItem(VIEW_MODE_KEY); } catch (e) { return false; }
+    }
+
+    // 패널이 열릴 때·화면 상태가 바뀔 때 지울 건수를 다시 계산해 문구를 맞춘다.
+    function refreshStudyResetScope() {
+      const roundOpt = document.querySelector('[data-action="reset-scope"][data-scope="round"]');
+      const allOpt = document.querySelector('[data-action="reset-scope"][data-scope="all"]');
+      const roundTitle = document.getElementById('studyResetRoundTitle');
+      const roundDesc = document.getElementById('studyResetRoundDesc');
+      const allDesc = document.getElementById('studyResetAllDesc');
+      if (!roundOpt || !roundTitle) return;
+
+      const wholeCategory = currentExam === 0;
+      const label = studyResetScopeLabel();
+      const roundCount = countStudyRecords(currentScopeIds(), true);
+      const roundTotal = roundCount.solved + roundCount.marked + roundCount.review;
+      roundTitle.textContent = wholeCategory ? '현재 종목 전체 초기화' : '현재 회차만 초기화';
+      if (roundDesc) {
+        roundDesc.textContent = roundTotal > 0
+          ? label + '의 푼 문제 ' + roundCount.solved + ' · 북마크 ' + roundCount.marked + ' · 복습 ' + roundCount.review +
+            ' 기록을 지웁니다. ' + (wholeCategory ? '다른 시험 종목 기록은 그대로 남습니다.' : '다른 회차 기록은 그대로 남습니다.')
+          : label + '에는 지울 기록이 없습니다.';
+      }
+      roundOpt.disabled = roundTotal === 0;
+
+      const allCount = countStudyRecords(allScopeIds(), false);
+      const allTotal = allCount.solved + allCount.marked + allCount.review;
+      const hasViewMode = viewModeStored();
+      if (allDesc) {
+        allDesc.textContent = (allTotal > 0 || hasViewMode)
+          ? '모든 시험 종목의 푼 문제 ' + allCount.solved + ' · 북마크 ' + allCount.marked + ' · 복습 큐 ' + allCount.review + '건과 보기 설정을 지웁니다. 되돌릴 수 없습니다.'
+          : '지울 학습 기록이 없습니다.';
+      }
+      if (allOpt) allOpt.disabled = (allTotal === 0 && !hasViewMode);
+    }
+
+    const studyResetToggle = document.getElementById('studyResetToggle');
+    const studyResetPanel = document.getElementById('studyResetPanel');
+    const studyResetStatus = document.getElementById('studyResetStatus');
+    let studyResetStatusTimer = null;
+
+    function openResetPanel() {
+      if (!studyResetPanel || !studyResetToggle) return;
+      refreshStudyResetScope();
+      studyResetPanel.hidden = false;
+      studyResetToggle.setAttribute('aria-expanded', 'true');
+      const first = studyResetPanel.querySelector('[data-action="reset-scope"]:not([disabled])');
+      if (first) first.focus();
+    }
+
+    function closeResetPanel(focusBack) {
+      if (!studyResetPanel || !studyResetToggle) return;
+      studyResetPanel.hidden = true;
+      studyResetToggle.setAttribute('aria-expanded', 'false');
+      if (focusBack) studyResetToggle.focus();
+    }
+
+    window.toggleStudyResetPanel = function () {
+      if (!studyResetPanel) return;
+      if (studyResetPanel.hidden) openResetPanel();
+      else closeResetPanel(true);
+    };
+
+    window.closeStudyResetPanel = function () { closeResetPanel(true); };
+
+    function showStudyResetStatus(text) {
+      if (!studyResetStatus) return;
+      studyResetStatus.textContent = text;
+      studyResetStatus.hidden = false;
+      window.clearTimeout(studyResetStatusTimer);
+      studyResetStatusTimer = window.setTimeout(function () { studyResetStatus.hidden = true; }, 6000);
+    }
+
+    window.applyStudyReset = function (scope) {
+      if (scope !== 'round' && scope !== 'all') return;
+      const state = {
+        userAnswers: userAnswers,
+        bookmarks: bookmarks,
+        items: reviewStore.items,
+        dismissed: reviewStore.dismissed
+      };
+      let statusText = '';
+
+      if (scope === 'round') {
+        const next = clearStudyRecords(state, currentScopeIds(), false);
+        const label = studyResetScopeLabel();
+        userAnswers = next.userAnswers;
+        bookmarks = next.bookmarks;
+        reviewStore.items = next.items;
+        reviewStore.dismissed = next.dismissed;
+        saveUserAnswers();
+        saveBookmarks();
+        saveReviewStore();
+        focusId = null;
+        focusIndex = 0;
+        syncReviewQueue();
+        statusText = label + ' 학습 기록을 초기화했습니다.';
+      } else {
+        const next = clearStudyRecords(state, [], true);
+        userAnswers = next.userAnswers;
+        bookmarks = next.bookmarks;
+        reviewStore.items = next.items;
+        reviewStore.dismissed = next.dismissed;
+        try {
+          STUDY_RESET_KEYS.forEach(function (key) { localStorage.removeItem(key); });
+        } catch (e) {}
+        focusMode = false;
+        focusId = null;
+        focusIndex = 0;
+        shuffleOrder = {};
+        reviewTab = 'due';
+        syncViewButtons();
+        statusText = '시험공부 학습 기록을 모두 초기화했습니다.';
+      }
+
+      closeResetPanel(false);
+      updateStats();
+      refreshReviewArea();
+      renderQuestions();
+      updateFilterBadge();
+      showStudyResetStatus(statusText);
+    };
+
+    window.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && studyResetPanel && !studyResetPanel.hidden) closeResetPanel(true);
+    });
 
     function reviewCardHtml(q, item) {
       const answerable = reviewItemAnswerable(item);
@@ -3371,6 +3670,12 @@ html_content = """<!DOCTYPE html>
         if (window.setReviewTab) window.setReviewTab(el.getAttribute('data-tab'));
       } else if (action === 'view-mode') {
         if (window.setStudyViewMode) window.setStudyViewMode(el.getAttribute('data-view'));
+      } else if (action === 'reset-open') {
+        if (window.toggleStudyResetPanel) window.toggleStudyResetPanel();
+      } else if (action === 'reset-scope') {
+        if (window.applyStudyReset) window.applyStudyReset(el.getAttribute('data-scope'));
+      } else if (action === 'reset-cancel') {
+        if (window.closeStudyResetPanel) window.closeStudyResetPanel();
       } else if (action === 'shuffle-toggle') {
         if (window.toggleStudyShuffle) window.toggleStudyShuffle();
       } else if (action === 'shuffle-again') {
