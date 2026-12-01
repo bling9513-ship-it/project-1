@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-5qehTPUeGAaXwxJSjIp7Y5Kr4TBoVb8eR9GenIdzOu4=' 'sha256-CFhuQrYx4dfhDZ+5hTxl3X8qFa2uiPE9VKczL2sHUh0=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-Lzz3OucaI4oXklZZqpqiBg6GayeARXhVrTJPutJxrKk='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-5qehTPUeGAaXwxJSjIp7Y5Kr4TBoVb8eR9GenIdzOu4=' 'sha256-CFhuQrYx4dfhDZ+5hTxl3X8qFa2uiPE9VKczL2sHUh0=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-VFVdZ+QSWZ/V5G27QRCsitF93V64Rf0GmtrojjwCQfM='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Infosec Archive · 피싱·스미싱 판별 레이더</title>
   <meta name="description" content="문자·메일·메신저·QR로 오는 피싱과 스미싱을 실제 화면 모형으로 판별하는 16문항 퀴즈, Punycode·IP 링크·단축 URL·위험 확장자를 잡아내는 로컬 의심 신호 검사기, 최신 수법 6종과 긴급 대응 5단계 체크리스트.">
@@ -2184,7 +2184,7 @@ Re-authenticate: https://npmjs.com-verify.dev/audit</div><div class="mock-link">
     <footer class="footer">
       Infosec Archive · 피싱·스미싱 판별 레이더<br>
       문항과 모형은 실제 수법을 학습용으로 재구성한 것이며, 표시된 주소는 모두 예시 도메인입니다. 어떤 링크도 실제로 열지 않습니다.<br>
-      점수·체크 상태는 이 브라우저(localStorage)에만 저장되고 서버로 전송되지 않습니다 · 2026-12-01 08:48 KST 기준
+      점수·체크 상태는 이 브라우저(localStorage)에만 저장되고 서버로 전송되지 않습니다 · 2026-12-01 09:31 KST 기준
     </footer>
   </main>
 
@@ -3296,6 +3296,7 @@ Re-authenticate: https://npmjs.com-verify.dev/audit</div><div class="mock-link">
     {key: "study_user_answers_v4", cat: "study", label: "푼 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "study_bookmarks_v1", cat: "study", label: "북마크한 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "study_review_queue_v1", cat: "study", label: "복습 대기", kind: "json", summary: true, count: function (v) { return n(v && v.items); }},
+    {key: "study_view_mode_v1", cat: "study", label: "풀이 보기 방식", kind: "text", summary: false, count: function (v) { return b(v); }},
     {key: "cve_saved_v1", cat: "study", label: "저장한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "cve_read_v1", cat: "study", label: "확인한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "ai_saved_v1", cat: "study", label: "저장한 AI 소식", kind: "json", summary: true, count: function (v) { return n(v); }},

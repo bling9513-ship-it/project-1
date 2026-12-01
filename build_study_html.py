@@ -34,7 +34,7 @@ html_content = """<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>시험 공부 &amp; 맞춤 AI 스터디 허브 | Infosec Archive</title>
-  <meta name="description" content="CPPG 실전 300제와 AI 개인정보보호 특강 30제, 정보보안기사(필기·실기), ISMS-P 인증심사원 기출 퀴즈와 전 과목 핵심 요약노트 및 파일/URL 맞춤 분석 학습 허브입니다.">
+  <meta name="description" content="CPPG 실전 모의고사 5회 400제와 AI 개인정보보호 특강 30제(총 430제), 문제 섞기·한 문제씩 풀기, 정보보안기사(필기·실기), ISMS-P 인증심사원 기출 퀴즈와 전 과목 핵심 요약노트 및 파일/URL 맞춤 분석 학습 허브입니다.">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" integrity="sha384-SN6A48CJQjx946+DRb8wsoifC4a8ur9ZS6R+HCTgnBHOKCa6GLXAR3Qn8d1jztxg" crossorigin="anonymous" />
@@ -624,6 +624,83 @@ html_content = """<!DOCTYPE html>
 
     .tool-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
     .tool-btn.active { background: var(--urgent-bg); color: var(--urgent-text); border-color: var(--urgent-border); }
+
+    /* 풀이 도구 막대: 보기 방식 · 문제 섞기 (PC·모바일 공통, 항상 보임) */
+    .quiz-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .view-switch {
+      display: inline-flex;
+      padding: 3px;
+      gap: 2px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+    }
+
+    .view-btn {
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .view-btn.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--card-shadow); }
+
+    .quiz-toolbar .tool-btn { padding: 7px 11px; font-size: 12px; }
+    .toolbar-spacer { flex: 1 1 auto; }
+
+    .focus-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      background: var(--bg-surface);
+    }
+
+    .focus-nav + .questions-list { margin-top: 12px; }
+    .focus-nav-below { margin-top: 12px; }
+
+    .focus-progress {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .focus-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .focus-btn:disabled { opacity: 0.4; cursor: default; }
+
+    @media (max-width: 640px) {
+      .quiz-toolbar { gap: 6px; }
+      .view-btn { padding: 6px 10px; }
+      .quiz-toolbar .tool-btn { padding: 7px 9px; }
+      .focus-btn { padding: 7px 10px; }
+    }
 
     /* Question Cards */
     .questions-list {
@@ -1580,8 +1657,8 @@ html_content = """<!DOCTYPE html>
     <section class="study-overview">
       <div class="study-overview-copy">
         <span class="hero-pill">자격증 시험 대비 · 핵심 문제 풀이</span>
-        <h1 class="hero-title" id="pageMainTitle">CPPG 실전 300제 &amp; AI 특강 30제 · 핵심 요약집 125선</h1>
-        <p class="hero-desc" id="pageMainDesc">실전 모의고사 1·2·3회 300문항 + AI 개인정보보호 특강 30문항 즉시 채점, 5과목 핵심정리 35선 + 공식 가이드라인 15선 + AI 특강 12선 + 용어·조문 사전 63선 검색 및 파일/URL 맞춤 분석</p>
+        <h1 class="hero-title" id="pageMainTitle">CPPG 실전 모의고사 5회 430제 · 핵심 요약집 125선</h1>
+        <p class="hero-desc" id="pageMainDesc">실전 모의고사 1~5회 400문항 + AI 개인정보보호 특강 30문항 즉시 채점, 문제 섞기·한 문제씩 풀기, 5과목 핵심정리 35선 + 공식 가이드라인 15선 + AI 특강 12선 + 용어·조문 사전 63선 검색 및 파일/URL 맞춤 분석</p>
       </div>
       <div class="study-progress" id="studyProgress">
         <div class="study-progress-head">
@@ -1626,8 +1703,8 @@ html_content = """<!DOCTYPE html>
           <p class="study-rail-label">모드</p>
           <div class="mode-nav-grid" id="modeNavGrid">
             <button class="mode-btn active" data-mode="quiz" id="modeQuizBtn">
-              <span class="btn-text-full" id="modeQuizLabel">실전 모의고사 + AI 특강 (330제)</span>
-              <span class="btn-text-mobile" id="modeQuizLabelMobile">실전 330제</span>
+              <span class="btn-text-full" id="modeQuizLabel">실전 모의고사 5회 + AI 특강 (430제)</span>
+              <span class="btn-text-mobile" id="modeQuizLabelMobile">실전 430제</span>
             </button>
             <button class="mode-btn" data-mode="summary" id="modeSummaryBtn">
               <span class="btn-text-full" id="modeSummaryLabel">전 과목 핵심 요약노트</span>
@@ -1732,9 +1809,32 @@ html_content = """<!DOCTYPE html>
       </div>
     </div>
 
+    <!-- QUIZ TOOLBAR: 보기 방식 · 문제 섞기 -->
+    <div class="quiz-toolbar" id="quizToolbar" aria-label="풀이 도구">
+      <div class="view-switch" role="group" aria-label="보기 방식">
+        <button type="button" class="view-btn active" id="viewAllBtn" data-action="view-mode" data-view="all" aria-pressed="true">전체 보기</button>
+        <button type="button" class="view-btn" id="viewFocusBtn" data-action="view-mode" data-view="focus" aria-pressed="false">한 문제씩</button>
+      </div>
+      <span class="toolbar-spacer"></span>
+      <button type="button" class="tool-btn" id="btnShuffle" data-action="shuffle-toggle" aria-pressed="false">문제 섞기</button>
+      <button type="button" class="tool-btn" id="btnReshuffle" data-action="shuffle-again">다시 섞기</button>
+    </div>
+
+    <div class="focus-nav" id="focusNavTop" hidden>
+      <button type="button" class="focus-btn" id="focusPrevBtn" data-action="focus-prev">이전</button>
+      <span class="focus-progress" id="focusProgressTop">1 / 1</span>
+      <button type="button" class="focus-btn" id="focusNextBtn" data-action="focus-next">다음</button>
+    </div>
+
     <!-- QUIZ VIEW -->
     <div class="questions-list" id="questionsList">
       <!-- Questions rendered dynamically -->
+    </div>
+
+    <div class="focus-nav focus-nav-below" id="focusNavBottom" hidden>
+      <button type="button" class="focus-btn" id="focusPrevBtnBottom" data-action="focus-prev">이전</button>
+      <span class="focus-progress" id="focusProgressBottom">1 / 1</span>
+      <button type="button" class="focus-btn" id="focusNextBtnBottom" data-action="focus-next">다음</button>
     </div>
 
     <!-- REVIEW QUEUE VIEW -->
@@ -1870,6 +1970,14 @@ html_content = """<!DOCTYPE html>
     let bookmarks = {};
     let userAnswers = {};
 
+    // 한 문제씩 보기 · 문제 섞기 상태
+    let focusMode = false;
+    let focusId = null;
+    let focusIndex = 0;
+    let shuffleOn = false;
+    let shuffleOrder = {};   // scopeKey -> 섞은 문항 id 배열
+    const VIEW_MODE_KEY = 'study_view_mode_v1';
+
     try {
       const saved = localStorage.getItem('study_user_answers_v4');
       if (saved) userAnswers = JSON.parse(saved);
@@ -1878,6 +1986,10 @@ html_content = """<!DOCTYPE html>
     try {
       const savedMarks = localStorage.getItem('study_bookmarks_v1');
       if (savedMarks) bookmarks = JSON.parse(savedMarks) || {};
+    } catch(e) {}
+
+    try {
+      if (localStorage.getItem(VIEW_MODE_KEY) === 'focus') focusMode = true;
     } catch(e) {}
 
     function saveBookmarks() {
@@ -1896,16 +2008,17 @@ html_content = """<!DOCTYPE html>
     const CATEGORIES = {
       cppg: {
         title: "개인정보관리사 (CPPG)",
-        mainTitle: "CPPG 실전 300제 & AI 특강 30제 · 핵심 요약집 125선",
-        mainDesc: "실전 모의고사 1·2·3회 300문항 + AI 개인정보보호 특강 30문항 즉시 채점, 5과목 핵심정리 35선 + 공식 가이드라인 15선 + AI 특강 12선 + 용어·조문 사전 63선 검색 및 파일/URL AI 맞춤 분석",
-        quizLabel: "실전 모의고사 + AI 특강 (330제)",
-        quizLabelShort: "실전 330제",
+        mainTitle: "CPPG 실전 모의고사 5회 430제 · 핵심 요약집 125선",
+        mainDesc: "실전 모의고사 1~5회 400문항 + AI 개인정보보호 특강 30문항 즉시 채점, 문제 섞기·한 문제씩 풀기, 5과목 핵심정리 35선 + 공식 가이드라인 15선 + AI 특강 12선 + 용어·조문 사전 63선 검색 및 파일/URL AI 맞춤 분석",
+        quizLabel: "실전 모의고사 5회 + AI 특강 (430제)",
+        quizLabelShort: "실전 430제",
         exams: [
           { id: 1, full: "1회 실전 모의고사 (100문항)", short: "1회 (100제)" },
           { id: 2, full: "2회 실전 모의고사 (100문항)", short: "2회 (100제)" },
           { id: 3, full: "3회 실전 모의고사 (100문항)", short: "3회 (100제)" },
           { id: 4, full: "4회 AI 개인정보보호 특강 (30문항)", short: "AI 특강 (30제)" },
-          { id: 0, full: "전체 330제 집중 풀이", short: "전체 330제" }
+          { id: 5, full: "5회 실전 모의고사 (100문항)", short: "5회 (100제)" },
+          { id: 0, full: "전체 430제 집중 풀이", short: "전체 430제" }
         ],
         subjects: [
           { id: 0, name: "전체" },
@@ -2146,6 +2259,14 @@ html_content = """<!DOCTYPE html>
         renderReview();
       }
       syncRailVisibility();
+      const quizToolbar = document.getElementById('quizToolbar');
+      if (quizToolbar) quizToolbar.hidden = mode !== 'quiz';
+      if (mode !== 'quiz') {
+        ['focusNavTop', 'focusNavBottom'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.hidden = true;
+        });
+      }
       updateFilterBadge();
     }
 
@@ -2246,14 +2367,130 @@ html_content = """<!DOCTYPE html>
 
     const circles = ['①', '②', '③', '④', '⑤'];
 
-    function renderQuestions() {
+    // ---- 문제 섞기(Fisher-Yates) · 한 문제씩 풀기 ----
+    function shuffleScopeKey() {
+      return [currentCategory, currentExam, currentSubj].join('|');
+    }
+
+    function fisherYates(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function applyShuffleOrder(list) {
+      if (!shuffleOn) return list;
+      const key = shuffleScopeKey();
+      if (!shuffleOrder[key] || !shuffleOrder[key].length) {
+        shuffleOrder[key] = fisherYates(list.map(function (q) { return q.id; }));
+      }
+      const pos = {};
+      shuffleOrder[key].forEach(function (id, i) { pos[id] = i; });
+      // 새로 필터에 들어온 문항은 뒤로 보내고, 섞은 순서는 유지한다.
+      return list.slice().sort(function (x, y) {
+        const px = pos.hasOwnProperty(x.id) ? pos[x.id] : Number.MAX_SAFE_INTEGER;
+        const py = pos.hasOwnProperty(y.id) ? pos[y.id] : Number.MAX_SAFE_INTEGER;
+        return px - py;
+      });
+    }
+
+    function rebuildShuffleOrder(list) {
+      shuffleOrder[shuffleScopeKey()] = fisherYates(list.map(function (q) { return q.id; }));
+    }
+
+    // 현재 필터(회차·과목·오답만·북마크만)를 적용한 뒤 섞기 순서까지 반영한 목록
+    function collectQuizList() {
       let list = getFilteredQuestions();
-      if (wrongOnly) {
-        list = list.filter(q => userAnswers[q.id] && !userAnswers[q.id].isCorrect);
-      }
-      if (bookmarksOnly) {
-        list = list.filter(q => !!bookmarks[q.id]);
-      }
+      if (wrongOnly) list = list.filter(function (q) { return userAnswers[q.id] && !userAnswers[q.id].isCorrect; });
+      if (bookmarksOnly) list = list.filter(function (q) { return !!bookmarks[q.id]; });
+      return applyShuffleOrder(list);
+    }
+
+    function syncViewButtons() {
+      const all = document.getElementById('viewAllBtn');
+      const foc = document.getElementById('viewFocusBtn');
+      if (all) { all.classList.toggle('active', !focusMode); all.setAttribute('aria-pressed', String(!focusMode)); }
+      if (foc) { foc.classList.toggle('active', focusMode); foc.setAttribute('aria-pressed', String(focusMode)); }
+    }
+
+    function syncShuffleButton() {
+      const btn = document.getElementById('btnShuffle');
+      if (!btn) return;
+      btn.classList.toggle('active', shuffleOn);
+      btn.setAttribute('aria-pressed', String(shuffleOn));
+      btn.textContent = shuffleOn ? '섞기 해제' : '문제 섞기';
+      const again = document.getElementById('btnReshuffle');
+      if (again) again.disabled = !shuffleOn;
+    }
+
+    function updateFocusNav(list) {
+      const show = focusMode && currentMode === 'quiz' && list.length > 0;
+      ['focusNavTop', 'focusNavBottom'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.hidden = !show;
+      });
+      if (!show) return;
+      let idx = -1;
+      for (let i = 0; i < list.length; i++) { if (list[i].id === focusId) { idx = i; break; } }
+      if (idx < 0) idx = Math.min(Math.max(focusIndex, 0), list.length - 1);
+      focusIndex = idx;
+      focusId = list[idx].id;
+      const text = (idx + 1) + ' / ' + list.length;
+      ['focusProgressTop', 'focusProgressBottom'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      });
+      document.querySelectorAll('[data-action="focus-prev"]').forEach(function (b) { b.disabled = idx <= 0; });
+      document.querySelectorAll('[data-action="focus-next"]').forEach(function (b) { b.disabled = idx >= list.length - 1; });
+    }
+
+    window.setStudyViewMode = function (mode) {
+      focusMode = (mode === 'focus');
+      focusId = null;
+      focusIndex = 0;
+      try { localStorage.setItem(VIEW_MODE_KEY, focusMode ? 'focus' : 'all'); } catch(e) {}
+      syncViewButtons();
+      if (currentMode === 'quiz') renderQuestions();
+    };
+
+    window.toggleStudyShuffle = function () {
+      shuffleOn = !shuffleOn;
+      if (shuffleOn) rebuildShuffleOrder(collectQuizList());
+      focusId = null;
+      focusIndex = 0;
+      syncShuffleButton();
+      if (currentMode === 'quiz') renderQuestions();
+      updateFilterBadge();
+    };
+
+    window.reshuffleStudyQuestions = function () {
+      if (!shuffleOn) { return; }
+      rebuildShuffleOrder(collectQuizList());
+      focusId = null;
+      focusIndex = 0;
+      if (currentMode === 'quiz') renderQuestions();
+    };
+
+    window.moveStudyFocus = function (delta) {
+      if (!focusMode) { focusMode = true; syncViewButtons(); }
+      const list = collectQuizList();
+      if (!list.length) { renderQuestions(); return; }
+      let idx = -1;
+      for (let i = 0; i < list.length; i++) { if (list[i].id === focusId) { idx = i; break; } }
+      if (idx < 0) idx = Math.min(Math.max(focusIndex, 0), list.length - 1);
+      const next = Math.min(list.length - 1, Math.max(0, idx + delta));
+      focusIndex = next;
+      focusId = list[next].id;
+      renderQuestions();
+      const card = document.querySelector('#questionsList .q-card');
+      if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    };
+
+    function renderQuestions() {
+      const list = collectQuizList();
 
       questionsList.innerHTML = '';
       if (list.length === 0) {
@@ -2263,10 +2500,23 @@ html_content = """<!DOCTYPE html>
             <div style="font-size:12px; margin-top:4px;">오답만 보기·북마크만 보기 필터나 과목 선택을 변경해 보세요.</div>
           </div>
         `;
+        updateFocusNav([]);
         return;
       }
 
-      list.forEach((q, idx) => {
+      let visible = list;
+      if (focusMode) {
+        let idx = -1;
+        for (let i = 0; i < list.length; i++) { if (list[i].id === focusId) { idx = i; break; } }
+        if (idx < 0) idx = Math.min(Math.max(focusIndex, 0), list.length - 1);
+        focusIndex = idx;
+        focusId = list[idx].id;
+        visible = [list[idx]];
+      }
+      updateFocusNav(list);
+
+      visible.forEach(function (q) {
+        const idx = list.indexOf(q);
         const uAns = userAnswers[q.id];
         const card = document.createElement('div');
         card.className = 'q-card';
@@ -3115,6 +3365,16 @@ html_content = """<!DOCTYPE html>
         if (window.handleReviewChoice) window.handleReviewChoice(el.getAttribute('data-id'), parseInt(el.getAttribute('data-choice'), 10));
       } else if (action === 'review-tab') {
         if (window.setReviewTab) window.setReviewTab(el.getAttribute('data-tab'));
+      } else if (action === 'view-mode') {
+        if (window.setStudyViewMode) window.setStudyViewMode(el.getAttribute('data-view'));
+      } else if (action === 'shuffle-toggle') {
+        if (window.toggleStudyShuffle) window.toggleStudyShuffle();
+      } else if (action === 'shuffle-again') {
+        if (window.reshuffleStudyQuestions) window.reshuffleStudyQuestions();
+      } else if (action === 'focus-prev') {
+        if (window.moveStudyFocus) window.moveStudyFocus(-1);
+      } else if (action === 'focus-next') {
+        if (window.moveStudyFocus) window.moveStudyFocus(1);
       } else if (action === 'summary-filter') {
         if (window.setSummaryFilter) window.setSummaryFilter(el.getAttribute('data-filter'));
       } else if (action === 'ismsp-filter') {
@@ -3134,6 +3394,15 @@ html_content = """<!DOCTYPE html>
       const el = e.target;
       if (!el || !el.getAttribute) return;
       if (el.getAttribute('data-action') === 'file-select') window.handleFileSelect(e);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      // 한 문제씩 모드에서 좌우 화살표로 이동(PC 키보드)
+      if (currentMode !== 'quiz' || !focusMode) return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); if (window.moveStudyFocus) window.moveStudyFocus(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); if (window.moveStudyFocus) window.moveStudyFocus(1); }
     });
 
     document.addEventListener('keydown', function (e) {
@@ -3264,6 +3533,8 @@ html_content = """<!DOCTYPE html>
     syncReviewQueue();
     updateReviewBadges();
     switchCategory('cppg');
+    syncViewButtons();
+    syncShuffleButton();
     mountStudyControls();
   </script>
 </body>

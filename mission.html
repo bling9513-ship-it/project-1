@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-CSJUAAgqJNC9CeliK7t7Tq53xm1z4s9sD+keTBwPX+Y=' 'sha256-grkEqr3Zvg+BdFBIpFxKiIxnhKCu/I5g8YZAovz2ykw=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-Lzz3OucaI4oXklZZqpqiBg6GayeARXhVrTJPutJxrKk='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1SZp0z7c+BTLIzZke8RIVCk/HN9F8AB/tnY2kdnVPlQ=' 'sha256-CSJUAAgqJNC9CeliK7t7Tq53xm1z4s9sD+keTBwPX+Y=' 'sha256-grkEqr3Zvg+BdFBIpFxKiIxnhKCu/I5g8YZAovz2ykw=' 'sha256-aVMCKdkAyMoLQssh0ndX7UQ2p69scTfKPz10EJ7G3Ao=' 'sha256-VFVdZ+QSWZ/V5G27QRCsitF93V64Rf0GmtrojjwCQfM='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Infosec Archive · 퇴근길 미션</title>
   <meta name="description" content="회사에서 출발해 편의점·카페 같은 경유지를 들르고 제한 이동 수 안에 집에 도착하는 1분 경로 퍼즐. 매일 같은 지도로 열리는 오늘의 미션과 초급·중급·고급 연습 스테이지, 최고 기록과 연속 클리어를 제공합니다.">
@@ -2038,7 +2038,7 @@
     <footer class="footer">
       Infosec Archive · 퇴근길 미션<br>
       지도는 날짜를 시드로 고른 검증된 퍼즐이며, 모든 스테이지는 BFS 최단 경로로 클리어 가능함을 빌드 단계에서 확인합니다. 플레이 기록은 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다.<br>
-      2026-12-01 08:48 KST 기준 · 매일 00:00 새 지도
+      2026-12-01 09:31 KST 기준 · 매일 00:00 새 지도
     </footer>
   </main>
 
@@ -3104,6 +3104,7 @@
     {key: "study_user_answers_v4", cat: "study", label: "푼 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "study_bookmarks_v1", cat: "study", label: "북마크한 문항", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "study_review_queue_v1", cat: "study", label: "복습 대기", kind: "json", summary: true, count: function (v) { return n(v && v.items); }},
+    {key: "study_view_mode_v1", cat: "study", label: "풀이 보기 방식", kind: "text", summary: false, count: function (v) { return b(v); }},
     {key: "cve_saved_v1", cat: "study", label: "저장한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "cve_read_v1", cat: "study", label: "확인한 CVE", kind: "json", summary: true, count: function (v) { return n(v); }},
     {key: "ai_saved_v1", cat: "study", label: "저장한 AI 소식", kind: "json", summary: true, count: function (v) { return n(v); }},
