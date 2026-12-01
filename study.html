@@ -643,6 +643,10 @@
       background: var(--bg-surface);
     }
 
+    /* hidden 속성이 클래스의 display 값을 이기도록 고정 (한 문제씩 모드가 아닐 때 숨김) */
+    .focus-nav[hidden],
+    .quiz-toolbar[hidden] { display: none !important; }
+
     .focus-nav + .questions-list { margin-top: 12px; }
     .focus-nav-below { margin-top: 12px; }
 
@@ -2652,9 +2656,9 @@
 
   </div>
 
-  <script src="cppg_questions.js?v=202612010931"></script>
-  <script src="infosec_exam_data.js?v=202612010931"></script>
-  <script src="custom_study.js?v=202612010931"></script>
+  <script src="cppg_questions.js?v=202612010944"></script>
+  <script src="infosec_exam_data.js?v=202612010944"></script>
+  <script src="custom_study.js?v=202612010944"></script>
   <script>
     // Theme Engine (index.html과 100% 동일한 secjobs-theme 동기화)
     const themeToggle = document.getElementById('themeToggle');
