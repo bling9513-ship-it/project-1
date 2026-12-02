@@ -1356,11 +1356,26 @@ def upsert_cve_reports(items, db_path=DB_PATH):
             severity = excluded.severity,
             epss_score = excluded.epss_score,
             epss_percentile = excluded.epss_percentile,
-            is_kev = excluded.is_kev,
-            kev_date_added = excluded.kev_date_added,
-            kev_due_date = excluded.kev_due_date,
-            kev_required_action = excluded.kev_required_action,
-            kev_ransomware = excluded.kev_ransomware,
+            is_kev = CASE WHEN excluded.is_kev = 1 THEN 1 ELSE COALESCE(cve_reports.is_kev, 0) END,
+            -- KEV 표기는 한 번 붙으면 수집 경로(NVD·CIRCL·경보)가 다시 가져와 False/빈 값으로
+            -- 덮어써도 지워지지 않는다. (2026-12-02 CVE-2026-40217 기한 유실 회귀 방지)
+            -- 카탈로그 값이 바뀜면 cve_crawler --kev-sync 가 is_kev=1 로 최신 값을 넣어 갱신한다.
+            kev_date_added = CASE
+                WHEN excluded.is_kev = 1 AND COALESCE(excluded.kev_date_added, '') <> ''
+                THEN excluded.kev_date_added
+                ELSE COALESCE(NULLIF(cve_reports.kev_date_added, ''), excluded.kev_date_added, '') END,
+            kev_due_date = CASE
+                WHEN excluded.is_kev = 1 AND COALESCE(excluded.kev_due_date, '') <> ''
+                THEN excluded.kev_due_date
+                ELSE COALESCE(NULLIF(cve_reports.kev_due_date, ''), excluded.kev_due_date, '') END,
+            kev_required_action = CASE
+                WHEN excluded.is_kev = 1 AND COALESCE(excluded.kev_required_action, '') <> ''
+                THEN excluded.kev_required_action
+                ELSE COALESCE(NULLIF(cve_reports.kev_required_action, ''), excluded.kev_required_action, '') END,
+            kev_ransomware = CASE
+                WHEN excluded.is_kev = 1 AND COALESCE(excluded.kev_ransomware, '') <> ''
+                THEN excluded.kev_ransomware
+                ELSE COALESCE(NULLIF(cve_reports.kev_ransomware, ''), excluded.kev_ransomware, '') END,
             vendor = excluded.vendor,
             product = excluded.product,
             affected_products = excluded.affected_products,
