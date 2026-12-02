@@ -35,6 +35,8 @@ cve_crawler.py — CVE 취약점 수집·분석 파이프라인
   python3 cve_crawler.py --finish         # 분석 결과를 DB에 적재
   python3 cve_crawler.py --ai-only        # DB에 적재된 항목 중 폴백 항목만 재분석
   python3 cve_crawler.py --curated-sync    # cve_curated.json 에만 있는 CVE 를 DB 에 적재
+  python3 cve_crawler.py --kev-sync        # KEV 카탈로그 전체로 is_kev·조치기한 동기화(유실 복구)
+  python3 cve_crawler.py --kev-sync --since 2026-10-01  # 색인에만 있던 최근 KEV 도 DB 에 보충
 """
 import os
 import re
@@ -117,7 +119,10 @@ ALERT_FEED_DAYS = 14        # CISA 피드에서 볼 최근 발행 범위(일)
 NEWS_CVE_DAYS = 7           # 뉴스 RSS 에서 볼 최근 발행 범위(일)
 ALERT_CANDIDATE_LIMIT = 10  # 경보·뉴스에서만 확인된 CVE 를 새로 수집할 최대 건수
 
-KEV_LIMIT = 25          # KEV 최근 추가분
+KEV_LIMIT = 25          # KEV 최근 추가분 (신규 카드로 세울 건수)
+KEV_INDEX_MAX_AGE_H = 6 # KEV 전체 카탈로그 색인 재사용 시간(시간)
+KEV_IMPORT_DAYS = 90    # 색인에만 있고 DB에 없는 KEV 항목을 보충할 최근 등재 범위(일)
+KEV_FIELDS = ("kev_date_added", "kev_due_date", "kev_required_action", "kev_ransomware")
 NVD_DAYS = 3            # NVD 최근 공개 범위(일)
 NVD_LIMIT = 25          # NVD 신규 CVE 최대 건수
 CIRCL_EXTRA_LIMIT = 10  # CIRCL 피드 보강 건수
@@ -247,29 +252,121 @@ def classify_severity(score):
     return "UNKNOWN"
 
 
-def fetch_kev(limit=KEV_LIMIT):
-    data = http_json(KEV_URL, timeout=60, retries=1)
-    vulns = data.get("vulnerabilities", [])
-    vulns.sort(key=lambda v: (v.get("dateAdded") or "", v.get("cveID") or ""), reverse=True)
-    picked = []
-    for v in vulns[:limit]:
-        picked.append({
-            "cve_id": v.get("cveID"),
-            "source": "CISA KEV",
-            "vendor": clean(v.get("vendorProject")),
-            "product": clean(v.get("product")),
-            "published_at": v.get("dateAdded") or "",
-            "is_kev": True,
+def fetch_kev_catalog(timeout=90):
+    """CISA KEV 카탈로그 **전체**를 받아 cve_id → KEV 메타 색인으로 만든다.
+
+    기존 fetch_kev() 는 '최근 추가 25건'만 레코드로 세웠기 때문에, 등재 후 25건 밖으로
+    밀려난 KEV 항목은 NVD·CIRCL·경보 경로로 다시 수집될 때 is_kev=False 로 들어왔고,
+    --finish 의 upsert 가 그 값을 그대로 덮어써 KEV 표기·조치기한이 사라졌다
+    (2026-12-02 CVE-2026-40217 · 기한 2026-12-02 유실 사례).
+    수집 건수와 무관하게 전체 카탈로그(2026-12 기준 1,810건)를 대조 기준으로 둔다.
+    """
+    data = http_json(KEV_URL, timeout=timeout, retries=1)
+    entries = {}
+    for v in data.get("vulnerabilities") or []:
+        cid = v.get("cveID")
+        if not cid:
+            continue
+        entries[cid] = {
             "kev_date_added": v.get("dateAdded") or "",
             "kev_due_date": v.get("dueDate") or "",
             "kev_required_action": clean(v.get("requiredAction")),
             "kev_ransomware": clean(v.get("knownRansomwareCampaignUse")),
-            "description_orig": clean(v.get("shortDescription")),
+            "vendor": clean(v.get("vendorProject")),
+            "product": clean(v.get("product")),
+            "kev_description": clean(v.get("shortDescription")),
+        }
+    print(f"  [KEV] 카탈로그 {data.get('catalogVersion', '?')} · {len(entries)}건 색인")
+    return {"catalog_version": data.get("catalogVersion", ""),
+            "fetched_at": now_str(), "entries": entries}
+
+
+def kev_index(cache=None, max_age_h=KEV_INDEX_MAX_AGE_H, force=False):
+    """KEV 전체 색인을 돌려준다. cve_cache.json 의 'kev' 항목을 max_age_h 동안 재사용한다.
+
+    --collect-only → --finish 처럼 나눠 실행해도 같은 날은 한 번만 내려받고,
+    수집이 실패하면 보관된 색인으로 계속 진행한다(빈 색인보다 직전 색인이 낫다).
+    """
+    cache = cache if cache is not None else load_cache()
+    cached = cache.get("kev") if isinstance(cache, dict) else None
+    if not force and isinstance(cached, dict) and cached.get("entries"):
+        ts = parse_cache_time(cached.get("fetched_at"))
+        if ts is not None and (now_kst().replace(tzinfo=None) - ts) < timedelta(hours=max_age_h):
+            return cached
+    try:
+        fresh = fetch_kev_catalog()
+    except Exception as e:  # noqa: BLE001
+        print(f"  [KEV] 카탈로그 수집 실패({type(e).__name__}) — 보관된 색인으로 대체")
+        if isinstance(cached, dict) and cached.get("entries"):
+            return cached
+        return {"entries": {}, "fetched_at": ""}
+    if isinstance(cache, dict):
+        cache["kev"] = fresh
+        save_cache(cache)
+    return fresh
+
+
+def apply_kev_index(records, index):
+    """수집·DB 레코드를 KEV 카탈로그 전체와 대조해 is_kev·조치 정보를 맞춘다.
+
+    · 카탈로그에 있는 CVE → is_kev=1, kev_date_added/due_date/required_action/ransomware 동기화
+    · 카탈로그에 없는 CVE → 기존 값을 **지우지 않고** 그대로 둔다(카탈로그 일시 장애 대비)
+    반환값: 실제로 바뀐 cve_id 목록
+    """
+    entries = (index or {}).get("entries") or {}
+    changed = []
+    matched = 0
+    for r in records:
+        e = entries.get(r.get("cve_id"))
+        if not e:
+            continue
+        matched += 1
+        touched = False
+        if not r.get("is_kev"):
+            r["is_kev"] = True
+            touched = True
+        for k in KEV_FIELDS:
+            if e.get(k) and r.get(k) != e[k]:
+                r[k] = e[k]
+                touched = True
+        for k in ("vendor", "product"):
+            if not r.get(k) and e.get(k):
+                r[k] = e[k]
+                touched = True
+        if not (r.get("description_orig") or "").strip() and e.get("kev_description"):
+            r["description_orig"] = e["kev_description"]
+            touched = True
+        if touched:
+            changed.append(r["cve_id"])
+    print(f"  [KEV] 카탈로그 대조 — 대상 {len(records)}건 중 KEV {matched}건 · 표기 복구·갱신 {len(changed)}건")
+    return changed
+
+
+def fetch_kev(limit=KEV_LIMIT, index=None):
+    """KEV 최근 추가분을 '신규 카드'용 레코드로 만든다(전체 표기는 apply_kev_index 담당)."""
+    index = index if index is not None else kev_index()
+    entries = index.get("entries") or {}
+    vulns = sorted(entries.items(),
+                   key=lambda kv: (kv[1].get("kev_date_added") or "", kv[0]), reverse=True)
+    picked = []
+    for cid, e in vulns[:limit]:
+        picked.append({
+            "cve_id": cid,
+            "source": "CISA KEV",
+            "vendor": e.get("vendor", ""),
+            "product": e.get("product", ""),
+            "published_at": e.get("kev_date_added") or "",
+            "is_kev": True,
+            "kev_date_added": e.get("kev_date_added", ""),
+            "kev_due_date": e.get("kev_due_date", ""),
+            "kev_required_action": e.get("kev_required_action", ""),
+            "kev_ransomware": e.get("kev_ransomware", ""),
+            "description_orig": e.get("kev_description", ""),
             "affected_products": [],
             "references": [],
             "cwe": [],
         })
-    print(f"  [KEV] 최근 추가 {len(picked)}건 수집 (피드 전체 {data.get('count', len(vulns))}건)")
+    print(f"  [KEV] 최근 추가 {len(picked)}건 수집 (카탈로그 전체 {len(entries)}건)")
     return picked
 
 
@@ -1620,7 +1717,8 @@ def collect_all():
     init_db()
     cache = load_cache()
     print("=== [CVE] 수집 시작 ===")
-    kev = fetch_kev()
+    kev_catalog = kev_index(cache)
+    kev = fetch_kev(index=kev_catalog)
     nvd = fetch_nvd()
     circl = fetch_circl()
     records = merge_records(kev, nvd, circl)
@@ -1635,6 +1733,9 @@ def collect_all():
         records = merge_records(records, extra)
         print(f"  [통합] 경보·뉴스에서 추가된 CVE {len(extra)}건 반영")
     print(f"  [통합] 중복 제거 후 CVE {len(records)}건")
+
+    # 수집 경로와 무관하게 KEV 카탈로그 전체와 대조 (최근 25건 밖으로 밀린 KEV 복원)
+    apply_kev_index(records, kev_catalog)
 
     epss = fetch_epss([r["cve_id"] for r in records])
     for r in records:
@@ -1663,6 +1764,8 @@ def finish(records=None):
     if not records:
         print("수집 결과가 없습니다. 먼저 수집을 실행하세요.")
         return 0
+    # 나눠 실행(--collect-only → --finish)에서도 KEV 표기가 지워지지 않도록 마지막에 한 번 더 대조
+    apply_kev_index(records, kev_index())
     for r in records:
         if not r.get("title_ko"):
             r.update(fallback_korean(r, "pending"))
@@ -1707,6 +1810,7 @@ def run_ai_only(ai_limit=None):
     if not records:
         print("DB에 CVE 리포트가 없습니다. 먼저 수집을 실행하세요.")
         return 0
+    apply_kev_index(records, kev_index())
     analyze_records(records, cache, ai_limit=ai_limit, patient=True)
     save_cache(cache)
     for r in records:
@@ -1717,6 +1821,74 @@ def run_ai_only(ai_limit=None):
     exa = sum(1 for r in records if r.get("analyzed_by") == "exaone")
     print(f"=== [CVE] 재분석 완료 — EXAONE {exa}건 / 전체 {count}건 ===")
     return count
+
+
+def run_kev_sync(backfill_days=0, cache=None, since=None):
+    """KEV 카탈로그 전체와 DB 를 대조해 표기를 복구하고, 카탈로그에만 있는 최근 KEV 를 보충한다.
+
+    · 1단계: DB 전체 레코드의 is_kev·조치기한을 카탈로그 값으로 맞춘다(바뀜 것만 upsert).
+    · 2단계: backfill_days > 0 이면, 카탈로그에 등재된 지 그 안쪽인데 DB 에 없는 CVE 를
+      KEV 메타데이터로 카드를 만들어 넣는다(한국어는 구조화 폴백, 이후 --ai-only 로 재분석 가능).
+    """
+    init_db()
+    cache = cache if cache is not None else load_cache()
+    index = kev_index(cache, force=True)
+    save_cache(cache)
+    entries = index.get("entries") or {}
+    records = get_cve_reports()
+    before = {r["cve_id"]: bool(r.get("is_kev")) for r in records}
+    changed_ids = apply_kev_index(records, index)
+    by_id = {r["cve_id"]: r for r in records}
+    updated = []
+    for cid in changed_ids:
+        r = by_id.get(cid)
+        if not r:
+            continue
+        r["updated_at"] = now_str()
+        updated.append(r)
+    count = upsert_cve_reports(updated) if updated else 0
+    print(f"=== [KEV] DB 표기 동기화 — 변경 {count}건 / DB 전체 {len(records)}건 ===")
+    recovered = [cid for cid in changed_ids if not before.get(cid)]
+    if recovered:
+        print(f"  - 유실에서 복구된 KEV 표기 {len(recovered)}건: {', '.join(sorted(recovered))}")
+
+    backfilled = 0
+    cutoff = ""
+    if since:
+        cutoff = str(since)
+    elif backfill_days and int(backfill_days) > 0:
+        cutoff = (now_kst().date() - timedelta(days=int(backfill_days))).isoformat()
+    if cutoff:
+        missing = [(cid, e) for cid, e in entries.items()
+                   if cid not in by_id and (e.get("kev_date_added") or "") >= cutoff]
+        missing.sort(key=lambda kv: (kv[1].get("kev_date_added") or "", kv[0]))
+        new_records = []
+        for cid, e in missing:
+            rec = {
+                "cve_id": cid,
+                "source": "CISA KEV",
+                "vendor": e.get("vendor", ""),
+                "product": e.get("product", ""),
+                "published_at": e.get("kev_date_added") or "",
+                "is_kev": True,
+                "description_orig": e.get("kev_description", ""),
+                "affected_products": [],
+                "references": [],
+                "cwe": [],
+                "severity": "UNKNOWN",
+                "analyzed_by": "fallback:kev-backfill",
+                "updated_at": now_str(),
+            }
+            rec.update({k: e.get(k, "") for k in KEV_FIELDS})
+            rec.update(fallback_korean(rec, "kev-backfill"))
+            new_records.append(rec)
+        if new_records:
+            backfilled = upsert_cve_reports(new_records)
+            print(f"=== [KEV] DB에 없던 KEV {backfilled}건 보충 ({cutoff} 이후 등재) ===")
+            print(f"  - {', '.join(r['cve_id'] for r in new_records)}")
+        else:
+            print(f"  [KEV] {cutoff} 이후 등재된 항목 중 DB에 없는 KEV 없음")
+    return count, backfilled
 
 
 def main():
@@ -1734,6 +1906,21 @@ def main():
         except (IndexError, ValueError):
             budget = AI_TIME_BUDGET
 
+    if "--kev-sync" in args:
+        days = 0
+        if "--backfill-days" in args:
+            try:
+                days = int(args[args.index("--backfill-days") + 1])
+            except (IndexError, ValueError):
+                days = KEV_IMPORT_DAYS
+        since = None
+        if "--since" in args:
+            try:
+                since = args[args.index("--since") + 1]
+            except IndexError:
+                since = None
+        run_kev_sync(days, since=since)
+        return
     if "--ai-only" in args:
         run_ai_only(limit_ai)
         return
