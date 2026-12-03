@@ -11,7 +11,7 @@
      - 연도만 알려진 사고, 금액 미공개 사고, 복구 확인·불복 같은 엣지 조합을 실제 데이터 또는
        합성 표본으로 검증
   2) 페이지(incidents.html)
-     - 카드·상세 235개, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
+     - 카드·상세 건수 일치, 연도 그룹, '일일 갱신 · 최신 원문 확인' 표기(실시간 금지)
      - 미확인 날짜가 임의 날짜로 채워지지 않음(None·0000년·0원 없음)
      - 검색창·연도 접기(최근 연도만 펼침)·접힌 연도 딥링크·필터 통계(전체/현재)
      - 연도 기준 전환(발생일 ↔ 처분·공개일): 카드의 두 기준 연도·임베드 연도 집계·토글 마크업
@@ -490,12 +490,12 @@ def check_2026_additions():
     # 연도 기준별 집계
     occ = bih.year_counts(data["incidents"], "occurred")
     evt = bih.year_counts(data["incidents"], "event")
-    check("발생일 기준 2026년 59건", occ.get("2026") == 59, occ.get("2026"))
-    check("처분·공개일 기준 2026년 125건", evt.get("2026") == 125, evt.get("2026"))
+    check("발생일 기준 2026년 66건", occ.get("2026") == 66, occ.get("2026"))
+    check("처분·공개일 기준 2026년 131건", evt.get("2026") == 131, evt.get("2026"))
     check("기준별 합계 일치",
           sum(occ.values()) == len(data["incidents"]) and sum(evt.values()) == len(data["incidents"]),
           (sum(occ.values()), sum(evt.values())))
-    check("처분·공개일 기준 연도 미확인 1건", evt.get("0000") == 1, evt.get("0000"))
+    check("처분·공개일 기준 연도 미확인 3건", evt.get("0000") == 3, evt.get("0000"))
 
     # event_date_of: 결정일·공개일 중 더 늦은 날짜
     probe = {"decision_date": "2026-01-28", "decision_precision": "day",
@@ -1103,7 +1103,7 @@ def check_expansion_1129():
                "cdk-global-2024", "dell-2024", "uber-2016", "wannacry-nhs-2017")
     check("보강 24건 수록", all(i in by_id for i in new_ids),
           [i for i in new_ids if i not in by_id])
-    check("보강 후 총 235건", len(data["incidents"]) == 235, len(data["incidents"]))
+    check("보강 후 총 243건", len(data["incidents"]) == 243, len(data["incidents"]))
     check("보강 사례 모두 https 근거 2개 이상",
           all(len(i.get("sources") or []) >= 1 and all((s.get("url") or "").startswith("https://")
               for s in i["sources"]) for i in data["incidents"] if i["incident_id"] in new_ids))
@@ -1191,7 +1191,7 @@ def check_evidence_levels():
     press_only = {i["incident_id"] for i in incidents
                   if i.get("sources") and all(s.get("kind") == "언론" for s in i["sources"])}
     unconfirmed = {i["incident_id"] for i in incidents if bih.is_unconfirmed_report(i)}
-    check("확인 전 표기는 28건", unconfirmed == {
+    check("확인 전 표기는 36건", unconfirmed == {
         "usaf-cloud-one-2026", "sunchang-library-2026", "kla-library-assoc-2026", "naonow-2026",
         "samprotv-ebroadcasting-2026", "suhyup-bank-2026", "sap-github-2026",
         "boston-scientific-vishing-2026",
@@ -1207,7 +1207,11 @@ def check_evidence_levels():
         # 해외 Pacific Blue Cross는 회사 사이트가 503이라 성명 원문을 확인하지 못함
         "goodoc-2026", "kakao-vx-vxmall-2026", "boram-sangjo-leaders-2026",
         "hanwha-life-2026", "nh-investment-2026", "dong-a-univ-ebook-2026",
-        "publog-2026", "pacific-blue-cross-2026"}, unconfirmed)
+        "publog-2026", "pacific-blue-cross-2026",
+        # 2026-12-03 추가분: 회사 홈페이지 공지·안내문을 인용한 보도만 확인한 국내 6건과
+        # 회사 통지서·법무장관 포털·다크웹 게시를 인용한 해외 2건
+        "nc-dinos-2026", "torder-2026", "serveone-2026", "opsnow-2026",
+        "minbyoungchul-ufone-2026", "mangopay-2026", "osaic-wealth-2026", "foxconn-whitearmor-2026"}, unconfirmed)
     check("보도만 있는 건 목록", press_only == {
         "samsung-securities-2026", "danawa-2026", "pcloud-pass-2026",
         "usaf-cloud-one-2026", "coem-payments-2026", "yes24-2025",
@@ -1222,7 +1226,9 @@ def check_evidence_levels():
         "krx-disclosure-2026", "kofia-2026",
         "goodoc-2026", "kakao-vx-vxmall-2026", "boram-sangjo-leaders-2026",
         "hanwha-life-2026", "nh-investment-2026", "dong-a-univ-ebook-2026",
-        "publog-2026", "pacific-blue-cross-2026"},
+        "publog-2026", "pacific-blue-cross-2026",
+        "nc-dinos-2026", "torder-2026", "serveone-2026", "opsnow-2026",
+        "minbyoungchul-ufone-2026", "mangopay-2026", "osaic-wealth-2026", "foxconn-whitearmor-2026"},
           sorted(press_only))
 
     # ② 스위스 NCSC — 공지 원문과 보도 수치의 분리
@@ -1414,7 +1420,7 @@ def check_20261130_chatgpt_corrections():
     """
     data = load("incidents_data.json")
     by_id = {i["incident_id"]: i for i in data["incidents"]}
-    check("보완 후 총 235건", len(data["incidents"]) == 235, len(data["incidents"]))
+    check("보완 후 총 243건", len(data["incidents"]) == 243, len(data["incidents"]))
 
     # 1) 웰컴페이먼츠 — 홈페이지 공지 원문을 확인해 공식 근거로 올린다.
     wp = by_id.get("welcome-payments-2026") or {}
@@ -1481,15 +1487,15 @@ def check_20261130_chatgpt_corrections():
         check("Lineage 매사추세츠 25명 표기", "25명" in (lineage.get("impact") or {}).get("label", ""),
               (lineage.get("impact") or {}).get("label", ""))
 
-    # 집계: 침해사고 207 + 규제 28 = 235, 국내 130 · 해외 105 (2026-12-02 10건 추가 후)
+    # 집계: 침해사고 215 + 규제 28 = 243, 국내 136 · 해외 107 (2026-12-03 8건 추가 후)
     check("보완 후 분류·지역 집계",
           (sum(1 for i in data["incidents"] if i["incident_category"] == "breach"),
            sum(1 for i in data["incidents"] if i["incident_category"] == "regulatory"),
            sum(1 for i in data["incidents"] if i["region"] == "domestic"),
-           sum(1 for i in data["incidents"] if i["region"] == "overseas")) == (207, 28, 130, 105),
+           sum(1 for i in data["incidents"] if i["region"] == "overseas")) == (215, 28, 136, 107),
           (sum(1 for i in data["incidents"] if i["incident_category"] == "breach"),
            sum(1 for i in data["incidents"] if i["region"] == "overseas")))
-    check("설명 문구 235건", "235건" in data["meta"]["description"] and "235건" in data["meta"]["curated_note"],
+    check("설명 문구 243건", "243건" in data["meta"]["description"] and "243건" in data["meta"]["curated_note"],
           data["meta"]["description"][:60])
 
 
