@@ -24,16 +24,26 @@ PLATFORM_SLUGS = {
     "리멤버": "remember",
     "잡코리아": "jobkorea",
     "인크루트": "incruit",
+    "알리오": "alio",
+    "나라일터": "gojobs",
+    "랠릿": "rallit",
+    "링커리어": "linkareer",
+    "고용24": "work24",
 }
 
 # 플랫폼 공고 상세 URL의 ID 부분 (플랫폼별 표기)
 EXTERNAL_ID_PATTERNS = (
     (r"/wd/(\d+)", "wanted"),
     (r"/position/(\d+)", "jumpit"),
+    (r"/positions/(\d+)", "rallit"),
     (r"[?&]rec_idx=(\d+)", "saramin"),
     (r"/posting/(\d+)", "remember"),
     (r"/GI_Read/(\d+)", "jobkorea"),
     (r"[?&]job=(\d+)", "incruit"),
+    (r"[?&]idx=(\d+)", "alio"),
+    (r"[?&]empmnsn=(\d+)", "gojobs"),
+    (r"/activity/(\d+)", "linkareer"),
+    (r"[?&]wantedAuthNo=([A-Za-z0-9]+)", "work24"),
 )
 
 JOB_KEY_PREFIX_RE = re.compile(

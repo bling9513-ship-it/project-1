@@ -6,6 +6,7 @@ import urllib.error
 import re
 
 import ai_usage  # 호출·토큰 계측 및 일일 예산/서킷 브레이커
+import exaone_client
 
 CACHE_FILE = os.path.join(os.path.dirname(__file__), 'ai_cache.json')
 ENV_FILE = os.path.join(os.path.dirname(__file__), '.env')
@@ -100,31 +101,20 @@ def enrich_jobs_batch(jobs, api_key=None, max_calls=10, batch_size=8):
             "]"
         )
         
-        payload = {
-            'model': 'k-exaone_v2.5',
-            'messages': [
-                {'role': 'system', 'content': '당신은 정보보안 전문 채용 분석 AI입니다. 지정된 JSON 배열 포맷으로만 답변합니다.'},
-                {'role': 'user', 'content': prompt}
-            ],
-            'max_tokens': min(4096, 260 * len(chunk) + 400),
-            'temperature': 0.2,
-            'reasoning_effort': 'low'
-        }
-        
         success = False
         for retry in range(3):
             try:
-                req = urllib.request.Request(
-                    'https://api.exaone.ai/v1/chat/completions',
-                    data=json.dumps(payload).encode('utf-8'),
-                    headers=headers
+                # 생각 과정(reasoning_content)이 예산을 다 쓰면 본문이 비므로
+                # exaone_client 가 예산(최소 8192)과 재요청을 맡는다.
+                content, _finish = exaone_client.complete(
+                    prompt, api_key,
+                    system='당신은 정보보안 전문 채용 분석 AI입니다. 지정된 JSON 배열 포맷으로만 답변합니다.',
+                    max_tokens=min(4096, 260 * len(chunk) + 400),
+                    temperature=0.2, timeout=120, usage_script=USAGE_SCRIPT,
                 )
-                with urllib.request.urlopen(req, timeout=40) as resp:
-                    data = json.loads(resp.read().decode('utf-8'))
-                    tokens_in, tokens_out = ai_usage.usage_tokens(data)
-                    ai_usage.note_call(USAGE_SCRIPT, tokens_in, tokens_out)
-                    ai_usage.note_success(USAGE_SCRIPT)
-                    content = data['choices'][0]['message']['content'].strip()
+                content = (content or '').strip()
+                if not content:
+                    raise ValueError('빈 본문(생각 과정이 예산을 소진)')
                     
                     if '```' in content:
                         match = re.search(r'```(?:json)?\s*(\[.*?\])\s*```', content, re.DOTALL)
