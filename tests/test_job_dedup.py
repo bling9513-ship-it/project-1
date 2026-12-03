@@ -56,7 +56,8 @@ def make_job(platform, ext, title, url, deadline="D-3"):
 def run_collect(jobs_by_platform):
     """플랫폼 수집 함수를 고정 데이터로 바꾸고 collect_all_jobs()를 돌린다."""
     names = ["fetch_wanted", "fetch_jumpit", "fetch_saramin", "fetch_remember",
-             "fetch_jobkorea", "fetch_incruit"]
+             "fetch_jobkorea", "fetch_incruit", "fetch_alio", "fetch_gojobs",
+             "fetch_rallit", "fetch_linkareer", "fetch_work24"]
     originals = {name: getattr(crawler, name) for name in names}
     try:
         for name in names:
@@ -69,6 +70,11 @@ def run_collect(jobs_by_platform):
                 "리멤버": "fetch_remember",
                 "잡코리아": "fetch_jobkorea",
                 "인크루트": "fetch_incruit",
+                "알리오": "fetch_alio",
+                "나라일터": "fetch_gojobs",
+                "랠릿": "fetch_rallit",
+                "링커리어": "fetch_linkareer",
+                "고용24": "fetch_work24",
             }[platform]
             setattr(crawler, attr, (lambda data: (lambda *args, **kwargs: list(data)))(jobs))
         return crawler.collect_all_jobs()

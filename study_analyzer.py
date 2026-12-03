@@ -13,6 +13,8 @@ import re
 import urllib.request
 import urllib.error
 
+import exaone_client
+
 ENV_FILE = os.path.join(os.path.dirname(__file__), '.env')
 CUSTOM_STUDY_FILE = os.path.join(os.path.dirname(__file__), 'custom_study.json')
 CUSTOM_STUDY_JS = os.path.join(os.path.dirname(__file__), 'custom_study.js')
@@ -71,30 +73,12 @@ def call_exaone(prompt, system_prompt=None, max_tokens=2500, temperature=0.2):
     if not system_prompt:
         system_prompt = "당신은 국가공인 정보보안 및 개인정보보호 전문 수석 연구원입니다. 주어진 지침에 따라 정확하고 실무적인 분석과 문제를 생성합니다."
         
-    payload = {
-        'model': 'k-exaone_v2.5',
-        'messages': [
-            {'role': 'system', 'content': system_prompt},
-            {'role': 'user', 'content': prompt}
-        ],
-        'max_tokens': max_tokens,
-        'temperature': temperature,
-        'reasoning_effort': 'low'
-    }
-    
-    req = urllib.request.Request(
-        'https://api.exaone.ai/v1/chat/completions',
-        data=json.dumps(payload).encode('utf-8'),
-        headers={
-            'Authorization': f'Bearer {api_key}',
-            'Content-Type': 'application/json'
-        }
+    # 생각 과정(reasoning_content)이 본문 예산을 다 먹는 문제는 exaone_client 가 처리한다.
+    content, _finish = exaone_client.complete(
+        prompt, api_key, system=system_prompt, max_tokens=max_tokens,
+        temperature=temperature, timeout=120,
     )
-    
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        res_data = json.loads(resp.read().decode('utf-8'))
-        content = res_data['choices'][0]['message']['content'].strip()
-        return content
+    return content.strip()
 
 def analyze_and_generate_quiz(text, source_title="보안 학습 자료", source_type="문서"):
     """

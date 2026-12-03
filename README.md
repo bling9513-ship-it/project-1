@@ -1,28 +1,28 @@
 # 🛡️ Infosec Archive · 정보보안 포지션 아카이브
 
 > **🌐 공식 아카이브 웹사이트**: [https://bling9513-ship-it.github.io/project-1/](https://bling9513-ship-it.github.io/project-1/)
-> **마지막 업데이트**: `2026-12-03 08:57:52 KST` (매일 08:00 KST 자동 수집)
-> **아카이빙된 보안 공고**: 총 **612**개 (직무 검증 및 중복 제거 완료)
-> **마감 임박 공고**: 총 **92**개 (D-Day 및 마감 기한 순 정렬)
-> **경력 분포**: 신입 22건 · 신입·경력 37건 · 경력 506건 · 경력무관 41건 · 미표기 6건
+> **마지막 업데이트**: `2026-12-03 10:50:52 KST` (매일 08:00 KST 자동 수집)
+> **아카이빙된 보안 공고**: 총 **651**개 (직무 검증 및 중복 제거 완료)
+> **마감 임박 공고**: 총 **95**개 (D-Day 및 마감 기한 순 정렬)
+> **경력 분포**: 신입 28건 · 신입·경력 43건 · 경력 527건 · 경력무관 43건 · 인턴 3건 · 미표기 7건
 > **오늘 한 번에**: [today.html](https://bling9513-ship-it.github.io/project-1/today.html) (오늘 마감 · KEV · 복습 · AI 브리핑 · 날씨 · 게임)
 > **AI 기술·트렌드 브리핑**: [ai.html](https://bling9513-ship-it.github.io/project-1/ai.html) (Hugging Face · arXiv · Hacker News · GeekNews 수집·분석)
 > **CVE 취약점 리포트**: [cve.html](https://bling9513-ship-it.github.io/project-1/cve.html) (CISA KEV · NVD · EPSS · 공개 PoC · 한국어 조치 방안)
 > **시험 공부 허브**: [study.html](https://bling9513-ship-it.github.io/project-1/study.html) (CPPG · 정보보안기사 · ISMS-P)
 
-원티드, 점핏, 사람인, 리멤버, 잡코리아, 인크루트의 정보보안 포지션을 정밀 직무 필터링을 거쳐 선별하고 공유하는 정보 아카이브 레포지토리입니다.
+원티드, 점핏, 사람인, 리멤버, 잡코리아, 인크루트, 알리오, 나라일터, 랠릿, 링커리어, 고용24의 정보보안 포지션을 정밀 직무 필터링을 거쳐 선별하고 공유하는 정보 아카이브 레포지토리입니다.
 
 ### 분야별 바로가기
 | 분야 | 등록 공고 | 바로가기 |
 | :--- | :---: | :--- |
-| **정보보안** | **432개** | [목록 바로가기](#정보보안-432건) |
-| **정보보호** | **185개** | [목록 바로가기](#정보보호-185건) |
-| **취약점 진단** | **86개** | [목록 바로가기](#취약점-진단-86건) |
-| **모의해킹** | **67개** | [목록 바로가기](#모의해킹-67건) |
+| **정보보안** | **467개** | [목록 바로가기](#정보보안-467건) |
+| **정보보호** | **187개** | [목록 바로가기](#정보보호-187건) |
+| **취약점 진단** | **88개** | [목록 바로가기](#취약점-진단-88건) |
+| **모의해킹** | **69개** | [목록 바로가기](#모의해킹-69건) |
 
 ---
 
-## 정보보안 (432건)
+## 정보보안 (467건)
 
 | 회사명 | 공고명 | 근무지 | 경력 | 플랫폼 | 마감 일정 | 상세 분야 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -58,19 +58,20 @@
 | **(주)유니코써치** | [[대기업계열사] Security Engineer](https://career.rememberapp.co.kr/job/posting/352922) | 경기 성남시 | 경력 5~10년 | 리멤버 | **D-6 (~12/09 수)** | `정보보안` |
 | **에스케이쉴더스㈜** | [Cloud 보안운영 경력직 채용](https://www.jobkorea.co.kr/Recruit/GI_Read/50388089) | 서울 강남구 | 경력 6년↑ | 잡코리아, 인크루트 | **D-7** | `정보보안` |
 | **한화자산운용(주)** | [경력직 채용_IT보안팀 (보안 엔지니어)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611200002758) | 서울 영등포구 | 경력 3년↑ | 인크루트 | **D-1 (내일 마감)** | `정보보안` |
+| **(주)아모레퍼시픽** | [[경력] '26년 AMOREPACIFIC 전문직 경력채용_정보보안센터 보안 담당](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611200002834) | 서울 | 경력 3년↑ | 인크루트, 링커리어 | **D-3 (~12/06 일)** | `정보보안` |
 | **패스트레인(여신티켓)** | [정보보안 담당자(팀장, 팀원)](https://www.wanted.co.kr/wd/373016) | 서울 강남구 | 경력 5~15년 | 원티드, 점핏, 사람인 | **D-2 (~12/05 토)** | `정보보안` |
 | **센트비** | [Cybersecurity GRC Manager](https://www.jumpit.co.kr/position/55502773) | 서울 영등포구 | 경력 1~3년 | 점핏 | **D-2 (~12/05 토)** | `정보보호`, `정보보안` |
 | **그레이스앤파트너스** | [Cyber Security(Senior)/(7~ 12년) - 반도체 (코스닥)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611050001977) | 경기 성남시 | 경력 7~12년 | 인크루트 | **D-2 (~12/05 토)** | `정보보안` |
 | **크몽(kmong)** | [정보보안 담당자 (5년 이상)](https://www.wanted.co.kr/wd/399573) | 서울 서초구 | 경력 5~8년 | 원티드, 리멤버 | **D-3 (~12/06 일)** | `정보보안` |
 | **메가스터디교육(주)** | [정보보안 담당자 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55645323&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 서초구 | 경력 5년↑ | 사람인, 인크루트 | **D-3 (~ 12/06(일))** | `정보보안` |
 | **(주)유니코써치** | [[외국계/사이버보안 플랫폼] IT Global Sales Manager](https://career.rememberapp.co.kr/job/posting/356175) | 서울 금천구 | 경력 3~12년 | 리멤버 | **D-3 (~12/06 일)** | `정보보안` |
-| **(주)디비글로벌칩** | [[DB글로벌칩] IT인프라/보안 경력채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611240000092) | 경기 성남시 | 경력 3년↑ | 인크루트 | **D-3 (~12/06 일)** | `정보보안` |
+| **(주)디비글로벌칩** | [[DB글로벌칩] IT인프라/보안 경력채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611240000092) | 경기 성남시 | 경력 3년↑ | 인크루트, 고용24 | **D-3 (~12/06 일)** | `정보보안` |
 | **지에스비아이 주식회사** | [[남태령/대기업] 클라우드 보안, 모의해킹(취약점) 구인](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55660546&location=ts&searchword=%EB%AA%A8%EC%9D%98%ED%95%B4%ED%82%B9) | 서울 서초구 | 경력 5~9년 | 사람인 | **D-1 (~ 12/04(금))** | `모의해킹`, `취약점 진단`, `정보보안` |
 | **에스케이쉴더스** | [물리보안 인프라 운영 경력직 채용(SK하이닉스 근무)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611240004321) | 경기 용인시 | 경력 1년↑ | 인크루트 | **D-3 (~12/06 일)** | `정보보안` |
 | **아이마켓코리아** | [정보보안정책 담당자 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55661469&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 강남구 | 경력 7년↑ | 사람인, 잡코리아 | **D-4 (~ 12/07(월))** | `정보보안` |
-| **푸본현대생명보험 (주)** | [정보보안팀(보안 기획) 인재 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611250000049) | 서울 | 경력 5년↑ | 인크루트 | **D-5 (~12/08 화)** | `정보보안` |
-| **푸본현대생명보험 (주)** | [정보보안팀(보안 관리 운영) 인재 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611250000050) | 서울 영등포구 | 경력 4년↑ | 인크루트, 리멤버 | **D-5 (~12/08 화)** | `정보보안` |
-| **푸본현대생명보험 (주)** | [정보보안팀 단기계약직 인재 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611250000051) | 서울 | 경력무관 | 인크루트 | **D-5 (~12/08 화)** | `정보보안` |
+| **푸본현대생명보험 (주)** | [정보보안팀(보안 기획) 인재 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611250000049) | 서울 | 경력 5년↑ | 인크루트, 링커리어, 고용24 | **D-5 (~12/08 화)** | `정보보안` |
+| **푸본현대생명보험 (주)** | [정보보안팀(보안 관리 운영) 인재 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611250000050) | 서울 영등포구 | 경력 4년↑ | 인크루트, 리멤버, 링커리어, 고용24 | **D-5 (~12/08 화)** | `정보보안` |
+| **푸본현대생명보험 (주)** | [정보보안팀 단기계약직 인재 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611250000051) | 서울 | 경력무관 | 인크루트, 고용24 | **D-5 (~12/08 화)** | `정보보안` |
 | **(주)유니코써치** | [서비스보안팀장](https://career.rememberapp.co.kr/job/posting/356786) | 서울 영등포구 | 경력 12~20년 | 리멤버 | **D-1 (내일 마감)** | `정보보안` |
 | **(주)아모레퍼시픽** | [[경력] 정보보안센터 보안 담당](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55668663&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 | 경력 3년↑ | 사람인 | **D-3 (~ 12/06(일))** | `정보보안` |
 | **삼성문화재단** | [경력사원 채용(개인정보보호, AI·IT보안)](https://www.jobkorea.co.kr/Recruit/GI_Read/50432534) | 서울 용산구 | 경력 | 잡코리아 | **D-4** | `정보보호`, `정보보안` |
@@ -92,15 +93,16 @@
 | **(주)키스템프그룹** | [[정규직/기숙사] 유명 대기업 계열사 정보보안 담당자 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55682820&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 전남 | 경력 3년↑ | 사람인 | **D-4 (~ 12/07(월))** | `정보보안` |
 | **메타넷엑스** | [[경력] 보안 아키텍트 (Security Architect) 채용](https://www.jumpit.co.kr/position/55543008) | 서울 종로구 | 경력 3~20년 | 점핏 | **D-7 (~12/10 목)** | `정보보안` |
 | **㈜토마토파트너** | [(주)토마토증권통 정보보안담당자 채용 공고](https://www.jobkorea.co.kr/Recruit/GI_Read/50124445) | 서울 마포구 | 경력무관 | 잡코리아 | **D-3** | `정보보안` |
-| **(주)티빙** | [[티빙] 클라우드 보안(Cloud Security) 경력채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611300000194) | 서울 강남구 | 경력 7년↑ | 인크루트 | **D-3 (~12/06 일)** | `정보보안` |
+| **(주)티빙** | [[티빙] 클라우드 보안(Cloud Security) 경력채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611300000194) | 서울 강남구 | 경력 7년↑ | 인크루트, 링커리어 | **D-3 (~12/06 일)** | `정보보안` |
 | **한국항공대학교** | [한국항공대학교 전산정보전략팀 정보보안담당(계약직원) 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55731798&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 경기 고양시 덕양구 | 경력무관 | 사람인 | **D-5 (~ 12/08(화))** | `정보보안` |
 | **금호석유화학㈜** | [일반직 경력사원 모집 - IT(보안-해킹대응))](https://www.jobkorea.co.kr/Recruit/GI_Read/50461820) | 서울 중구 | 경력 | 잡코리아 | **D-6** | `모의해킹`, `정보보안` |
+| **DN오토모티브** | [[DN오토모티브] [경력] IT-보안관리자 경력사원 모집](https://linkareer.com/activity/367453) | 양산시 | 경력 | 링커리어 | **D-3 (~12/06 일)** | `정보보안` |
+| **주성엔지니어링** | [[주성엔지니어링] 정보보안 직무 신입 채용](https://linkareer.com/activity/368372) | 경기 기흥구 | 신입 | 링커리어 | **D-6 (~12/09 수)** | `정보보안` |
 | **(주)대신저축은행** | [IT 정보보안 부문 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55393054&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 중구 | 경력 3년↑ | 사람인 | **채용시 마감** | `정보보안` |
 | **(주)한국갤럽조사연구소** | [[한국갤럽] 정보보호팀 / 인프라 및 시스템 보안 담당자 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55504589&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 종로구 | 경력 3~10년 | 사람인 | **채용시 마감** | `정보보호`, `정보보안` |
 | **(주)아도스** | [모의해킹·취약점 진단 보안전문가 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55546877&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 경기 용인시 기흥구 | 경력 1년↑ | 사람인 | **채용시 마감** | `모의해킹`, `취약점 진단`, `정보보안` |
 | **오씨아이홀딩스** | [[OCI정보통신] 보안담당 채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611050000023) | 서울 중구 | 경력 7년↑ | 인크루트 | **채용시 마감** | `정보보안` |
 | **(주)신세계아이앤씨** | [[신세계아이앤씨] 정보보안 분야 인재모집(채용 시 마감)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2608240001109) | 경기 김포시 | 경력 3년↑ | 인크루트 | **채용시 마감** | `정보보안` |
-| **(주)JYP엔터테인먼트** | [[JYP ENTERTAINMENT] IT 보안 (경력)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2610270001083) | 서울 강동구 | 경력 5년↑ | 인크루트 | **채용시 마감** | `정보보안` |
 | **에스케이쉴더스** | [Cloud 보안 컨설팅 PM 경력직 채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2610150004218) | 경기 성남시 | 경력 7년↑ | 인크루트 | **채용시 마감** | `정보보안` |
 | **(주)신한디에스** | [보안운영 경력직 수시채용 (~채용 시 마감)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611040002165) | 서울 중구 | 경력 3년↑ | 인크루트 | **채용시 마감** | `정보보안` |
 | **(주)CJ ENM** | [[CJ ENM] Security Manager (DevSecOps)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611120003051) | 서울 마포구 | 경력 5년↑ | 인크루트 | **채용시 마감** | `정보보안` |
@@ -112,9 +114,7 @@
 | **(주)아센디아** | [[IT보안팀] 전산 관리 및 정보보안 담당자 채용 (대리~과장급)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55605597&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 경기 평택시 | 경력 3년↑ | 사람인 | **채용시 마감** | `정보보안` |
 | **(주)유비소시어스** | [[유명 금융그룹 지주사] 정보보안 담당 (과장~차장급)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611180003434) | 서울 금천구 | 경력 8년↑ | 인크루트 | **채용시 마감** | `정보보안` |
 | **한국마이크로소프트(유)** | [Datacenter Security Operations Manager](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611170004657) | 서울 | 경력 4년↑ | 인크루트 | **채용시 마감** | `정보보안` |
-| **(주)아모레퍼시픽** | [[경력] '26년 AMOREPACIFIC 전문직 경력채용_정보보안센터 보안 담당](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611200002834) | 서울 | 경력 3년↑ | 인크루트 | **채용시 마감** | `정보보안` |
 | **(주)텔레칩스** | [[판교 사옥] Junior Cyber Security Manager](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611200002761) | 서울 송파구 | 경력 7년 | 인크루트 | **채용시 마감** | `정보보안` |
-| **(주)바텍** | [정보보안 담당자](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55608617&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 경기 화성시 | 경력 5년↑ | 사람인 | **채용시 마감** | `정보보안` |
 | **(주)골프존** | [[골프존] 보안 취약점 진단 담당자](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55584526&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 서울 강남구 | 경력 4~8년 | 사람인 | **채용시 마감** | `취약점 진단`, `정보보안` |
 | **(주)케인앤클루컨설팅** | [정보보호(보안기획/진단) 대리(과장)급 경력사원 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611170003656) | 서울 중구 | 경력 3~12년 | 인크루트 | **채용시 마감** | `취약점 진단`, `정보보호`, `정보보안` |
 | **베스트네트워크(주)** | [37. 정보보안 컴플라이언스 담당자 [글로벌 럭셔리 그룹]](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611200001819) | 서울 | 경력 6~11년 | 인크루트 | **채용시 마감** | `정보보호`, `정보보안` |
@@ -149,7 +149,6 @@
 | **(주)하이브** | [[HYBE] 정보보호 (클라우드 보안운영)](https://career.rememberapp.co.kr/job/posting/352104) | 서울 | 경력 5~10년 | 원티드, 리멤버 | **상시채용** | `정보보호`, `정보보안` |
 | **뮤직카우(MUSICOW)** | [뮤직카우인베스트 정보보안팀 보안기술 담당자](https://www.wanted.co.kr/wd/397908) | 서울 마포구 | 경력 3년↑ | 원티드 | **상시채용** | `정보보안` |
 | **에스케이그룹 (SK)** | [[SK signet] 정보보안 담당 (7년이상)](https://www.wanted.co.kr/wd/396353) | 경기 성남시 | 경력 7년↑ | 원티드 | **상시채용** | `정보보안` |
-| **콘텐츠웨이브(wavve)** | [[정보보안팀] 정보보호 담당자 (ISMS 인증, 클라우드 보안)](https://www.wanted.co.kr/wd/394156) | 서울 영등포구 | 경력 4~13년 | 원티드 | **상시채용** | `정보보호`, `정보보안` |
 | **프라이빗에이아이** | [정보보안 프로젝트 수행 시니어(10년 이상)](https://www.wanted.co.kr/wd/393155) | 서울 마포구 | 경력 10~19년 | 원티드 | **상시채용** | `정보보안` |
 | **웰로** | [정보보안 담당자 (ISMS-P·보안 운영 및 컴플라이언스)](https://www.wanted.co.kr/wd/393053) | 서울 영등포구 | 경력 5년↑ | 원티드 | **상시채용** | `정보보호`, `정보보안` |
 | **소만사** | [정보보안 소프트웨어 인증 담당자](https://www.wanted.co.kr/wd/389980) | 경기 성남시 | 경력 1년↑ | 원티드 | **상시채용** | `정보보안` |
@@ -166,7 +165,6 @@
 | **미디어로그** | [정보보안](https://www.wanted.co.kr/wd/336281) | 서울 마포구 | 경력 5~15년 | 원티드, 점핏 | **상시채용** | `정보보안` |
 | **마이리얼트립** | [정보보안실 보안 분석&대응 매니저](https://www.wanted.co.kr/wd/327277) | 서울 서초구 | 경력 3년↑ | 원티드, 인크루트 | **상시채용** | `정보보안` |
 | **마이리얼트립** | [정보보안실 보안취약점 진단 매니저](https://www.wanted.co.kr/wd/327262) | 서울 서초구 | 경력 3년↑ | 원티드, 인크루트 | **상시채용** | `취약점 진단`, `정보보안` |
-| **하이컨시** | [정보보안 담당자](https://www.wanted.co.kr/wd/321892) | 서울 강남구 | 경력 5년↑ | 원티드, 리멤버 | **상시채용** | `정보보안` |
 | **파인더갭** | [보안 엔지니어(취약점 연구 자동화) 7년 이상](https://www.wanted.co.kr/wd/395962) | 서울 강남구 | 경력 7~11년 | 원티드, 리멤버 | **상시채용** | `취약점 진단`, `정보보안` |
 | **티시스아이티** | [정보보호(보안기획/진단)](https://www.wanted.co.kr/wd/393832) | 서울 중구 | 경력 4~12년 | 원티드 | **상시채용** | `취약점 진단`, `정보보호`, `정보보안` |
 | **어니스트에이아이** | [정보보호 및 보안 담당자](https://www.wanted.co.kr/wd/390803) | 서울 강남구 | 경력 3~12년 | 원티드, 리멤버 | **상시채용** | `정보보호`, `정보보안` |
@@ -183,7 +181,6 @@
 | **(주)여기어때컴퍼니** | [EndPoint Security & Data Loss Prevention Manager](https://career.rememberapp.co.kr/job/posting/348635) | 서울 강남구 | 경력 1~5년 | 리멤버, 인크루트 | **상시채용** | `정보보안` |
 | **(주)유니코써치** | [국내 OTT 기업 :정보보안 엔지니어(취약점 및 모의해킹)](https://career.rememberapp.co.kr/job/posting/349497) | 서울 마포구 | 경력 8~20년 | 리멤버 | **상시채용** | `모의해킹`, `취약점 진단`, `정보보안` |
 | **(주)모니터랩** | [정보(네트워크) 보안 기술지원 엔지니어 채용](https://career.rememberapp.co.kr/job/posting/336417) | 서울 구로구 | 경력 6~12년 | 리멤버 | **상시채용** | `정보보안` |
-| **콘텐츠웨이브(주)** | [정보보호 담당(ISMS인증, 클라우드 보안)](https://career.rememberapp.co.kr/job/posting/345080) | 서울 영등포구 | 경력 4~13년 | 리멤버 | **상시채용** | `정보보호`, `정보보안` |
 | **(주)유니코써치** | [[대기업 계열사] 정보보안 컨설팅](https://career.rememberapp.co.kr/job/posting/327248) | 서울 | 경력 5~12년 | 리멤버 | **상시채용** | `정보보안` |
 | **(주)무신사** | [CERT/취약점진단 (무신사페이먼츠)](https://career.rememberapp.co.kr/job/posting/350364) | 서울 성동구 | 경력 7년↑ | 리멤버, 인크루트 | **상시채용** | `취약점 진단`, `정보보안` |
 | **(주)써니즈** | [[써니즈][IT정보보안]기술적(웹/앱/인프라) 취약점진단 선임 컨설턴트](https://career.rememberapp.co.kr/job/posting/308145) | 서울 영등포구 | 경력 2~8년 | 리멤버 | **상시채용** | `취약점 진단`, `정보보안` |
@@ -196,13 +193,11 @@
 | **소만사** | [정보보안 SW솔루션 운영 관리자(SM)](https://www.wanted.co.kr/wd/398160) | 경기 수원시 | 경력 1년↑ | 원티드, 잡코리아 | **상시채용** | `정보보안` |
 | **크림(주)** | [IT 보안 기술 담당자 모집](https://www.jobkorea.co.kr/Recruit/GI_Read/50363946) | 경기 성남시 분당구 | 경력 | 잡코리아 | **상시채용** | `정보보안` |
 | **현대오토에버** | [퍼블릭클라우드 보안 Technical Architect](https://www.wanted.co.kr/wd/398513) | 서울 강남구 | 경력 3~10년 | 원티드 | **상시채용** | `정보보안` |
-| **티맵모빌리티** | [보안 기술 엔지니어](https://www.wanted.co.kr/wd/398468) | 서울 중구 | 경력 2~7년 | 원티드 | **상시채용** | `정보보안` |
 | **메리츠증권** | [정보보호부문 - Security Engineering (정보보호)](https://www.wanted.co.kr/wd/398383) | 서울 영등포구 | 경력 3년↑ | 원티드 | **상시채용** | `정보보호`, `정보보안` |
 | **시선에이아이** | [Windows C++ 개발자 (보안 솔루션)](https://www.wanted.co.kr/wd/398801) | 서울 강남구 | 경력 5~7년 | 원티드 | **상시채용** | `정보보안` |
 | **(주)에버브레인써치** | [정보보호/침해대응 팀장~임원](https://career.rememberapp.co.kr/job/posting/354983) | 서울 | 경력 10~25년 | 리멤버 | **상시채용** | `정보보호`, `정보보안` |
 | **(주)에버브레인써치** | [[유명금융사] 침해대응/정보보안 과장~팀장](https://career.rememberapp.co.kr/job/posting/354978) | 서울 | 경력 5~20년 | 리멤버 | **상시채용** | `정보보안` |
 | **(주)카카오엔터프라이즈** | [[정보보안실] 보안정책/인증 담당자](https://career.rememberapp.co.kr/job/posting/355126) | 경기 성남시 | 경력 5년↑ | 리멤버 | **상시채용** | `정보보안` |
-| **더파운더즈** | [정보 보안 담당자](https://www.wanted.co.kr/wd/398958) | 서울 강남구 | 경력 5~11년 | 원티드 | **상시채용** | `정보보안` |
 | **인포시즈** | [보안 솔루션 엔지니어(Palo Alto·AlgoSec)](https://www.wanted.co.kr/wd/398873) | 서울 강남구 | 경력 3년↑ | 원티드 | **상시채용** | `정보보안` |
 | **지에스파워** | [IT 보안 담당자](https://www.wanted.co.kr/wd/398653) | 경기 안양시 | 경력 4~10년 | 원티드 | **상시채용** | `정보보안` |
 | **다온기술㈜** | [[다온기술] 리스크맵(RISKMAP) 정보보안 엔지니어 채용공고 (경력)](https://www.jobkorea.co.kr/Recruit/GI_Read/50400893) | 경기 성남시 분당구 | 신입·경력 | 잡코리아 | **상시채용** | `정보보안` |
@@ -212,7 +207,6 @@
 | **프라이빗에이아이** | [보안솔루션 기술지원 리더/팀장급](https://www.wanted.co.kr/wd/399175) | 서울 마포구 | 경력 10~19년 | 원티드 | **상시채용** | `정보보안` |
 | **인지그룹** | [[인지그룹] G/W 및 보안 담당자](https://career.rememberapp.co.kr/job/posting/355735) | 경기 과천시 | 경력 9~17년 | 리멤버 | **상시채용** | `정보보안` |
 | **웰컴페이먼츠(주)** | [[웰컴페이먼츠] 정보보안 담당자 경력직](https://career.rememberapp.co.kr/job/posting/355599) | 서울 용산구 | 경력 8년↑ | 리멤버 | **상시채용** | `정보보안` |
-| **(주)큐픽스** | [DevSecOps 엔지니어(클라우드 보안)](https://career.rememberapp.co.kr/job/posting/355412) | 경기 성남시 | 경력 5~12년 | 리멤버 | **상시채용** | `정보보안` |
 | **현대오토에버** | [[HMG AI 팩토리] 정보보호 및 IT 보안 관리](https://www.wanted.co.kr/wd/399436) | 서울 금천구 | 경력 5~11년 | 원티드 | **상시채용** | `정보보호`, `정보보안` |
 | **(주)에버브레인써치** | [IT보안솔루션 PM](https://career.rememberapp.co.kr/job/posting/355874) | 경기 | 경력 5~10년 | 리멤버 | **상시채용** | `정보보안` |
 | **하이브(HYBE)** | [[HYBE] 보안정책(물리보안)](https://www.wanted.co.kr/wd/398257) | 서울 용산구 | 경력 3~7년 | 원티드 | **상시채용** | `정보보안` |
@@ -238,7 +232,7 @@
 | **(주)버킷플레이스** | [AI 보안전문가(Red)](https://career.rememberapp.co.kr/job/posting/356418) | 서울 강남구 | 경력 5~10년 | 리멤버 | **상시채용** | `정보보안` |
 | **(주)이투마스** | [이투마스 인사총무팀 총무 및 정보보안 담당자(경력직)](https://career.rememberapp.co.kr/job/posting/356374) | 서울 강서구 | 경력 5~10년 | 리멤버 | **상시채용** | `정보보안` |
 | **인더포레스트** | [[보안 컨설팅] AI Security & AI SOC, 취약점 점검 및 모의해킹 컨설팅](https://www.jobkorea.co.kr/Recruit/GI_Read/50421760) | 서울 서초구 | 경력 1년↑ | 잡코리아 | **상시채용** | `모의해킹`, `취약점 진단`, `정보보안` |
-| **몬드리안에이아이** | [정보보안 전문가](https://www.wanted.co.kr/wd/400185) | 인천 연수구 | 경력 5~10년 | 원티드, 리멤버 | **상시채용** | `정보보안` |
+| **몬드리안에이아이** | [정보보안 전문가](https://www.wanted.co.kr/wd/400185) | 인천 연수구 | 경력 5~10년 | 리멤버, 원티드 | **상시채용** | `정보보안` |
 | **퍼플아이오** | [정보보안 관리자(7년 이상)](https://www.wanted.co.kr/wd/400115) | 서울 강남구 | 경력 7~14년 | 원티드 | **상시채용** | `정보보안` |
 | **휴젤** | [[보안1팀] 정보보안 운영/개인정보보호](https://www.wanted.co.kr/wd/400292) | 서울 강남구 | 경력 4~9년 | 원티드 | **상시채용** | `정보보호`, `정보보안` |
 | **엔도로보틱스** | [IT 인프라·보안 리드](https://www.wanted.co.kr/wd/400500) | 서울 종로구 | 경력 3년↑ | 원티드, 리멤버 | **상시채용** | `정보보안` |
@@ -255,7 +249,6 @@
 | **쿠팡(주)** | [Security Architect (Global Operations & Transportation)](https://career.rememberapp.co.kr/job/posting/357320) | 서울 | 경력 10년↑ | 리멤버 | **상시채용** | `정보보안` |
 | **쿠팡(주)** | [Staff, Security Architect(Authentication & Access)](https://career.rememberapp.co.kr/job/posting/357310) | 서울 | 경력 10~30년 | 리멤버 | **상시채용** | `정보보안` |
 | **현대캐피탈(주)** | [해외법인 정보보안 관리](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611270003586) | 서울 영등포구 | 경력 7~12년 | 인크루트 | **상시채용** | `정보보안` |
-| **현대캐피탈(주)** | [사이버 보안 전문가](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611270003585) | 서울 영등포구 | 경력 10~12년 | 인크루트 | **상시채용** | `정보보안` |
 | **현대오토에버(주)** | [북미 기술 보안 주재원 (네트웍 보안)](https://career.rememberapp.co.kr/job/posting/333862) | 해외 | 경력 7~15년 | 리멤버 | **상시채용** | `정보보안` |
 | **슈프리마** | [얼굴인식 보안 솔루션 Global Sales Manager](https://www.wanted.co.kr/wd/400875) | 경기 성남시 | 신입 | 원티드 | **상시채용** | `정보보안` |
 | **오케이포스** | [인프라운영팀 사내 보안 및 IT 기획 담당자](https://www.wanted.co.kr/wd/400840) | 서울 강남구 | 경력 3~8년 | 원티드 | **상시채용** | `정보보안` |
@@ -276,6 +269,16 @@
 | **Altus (알투스)** | [Security Engineer](https://career.rememberapp.co.kr/job/posting/358433) | 서울 강남구 | 경력 1~15년 | 리멤버 | **상시채용** | `정보보안` |
 | **㈜오픈네트워크엔터프라이즈** | [2027년 서버보안솔루션 지원 경력사원 채용](https://www.jobkorea.co.kr/Recruit/GI_Read/50472624) | 서울 금천구 | 경력 3년↑ | 잡코리아 | **상시채용** | `정보보안` |
 | **엔아이티서비스** | [[네이버계열사][NIT Service] NAVER 사내보안시스템 운영](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612020002257) | 경기 성남시 | 경력무관 | 인크루트 | **상시채용** | `정보보안` |
+| **쿠팡(주)** | [Security Architect - AppSec & Code Security (Global Operations & Transportation)](https://career.rememberapp.co.kr/job/posting/358865) | 서울 | 경력 8년↑ | 리멤버 | **상시채용** | `정보보안` |
+| **팀스파르타** | [[대규모 모집/재택근무] 2026 정보보안 · 클라우드 보안 튜터 모집](https://www.rallit.com/positions/4468) | 서울 강남구 | 경력무관 | 랠릿 | **상시채용** | `정보보안` |
+| **주식회사 엔키화이트햇** | [연구 2팀 : iOS 보안 연구원](https://www.rallit.com/positions/4441) | 서울 송파구 | 경력 미표기 | 랠릿 | **상시채용** | `정보보안` |
+| **펜타시큐리티(주)** | [보안 네트워크 개발자 (10년 이상)](https://www.rallit.com/positions/4392) | 서울 영등포구 | 경력 | 랠릿 | **상시채용** | `정보보안` |
+| **크립토랩** | [제품 보안 엔지니어](https://www.rallit.com/positions/4464) | 서울 관악구 | 신입·경력 | 랠릿 | **상시채용** | `정보보안` |
+| **주식회사 그린에스씨에이** | [산업제어시스템 보안 엔지니어 (3년이상)](https://www.rallit.com/positions/4433) | 서울 금천구 | 신입 | 랠릿 | **상시채용** | `정보보안` |
+| **이스트소프트** | [[ESTsoft] 보안운영/관제지원 과정 교강사 모집 - 보안, 정보 보안 (프리랜서)](https://www.rallit.com/positions/4208) | 서울 서초구 | 경력 | 랠릿 | **상시채용** | `정보보안` |
+| **주식회사 엔키화이트햇** | [연구 2팀 Android 보안 연구원(경력)](https://www.rallit.com/positions/4440) | 서울 송파구 | 신입 | 랠릿 | **상시채용** | `정보보안` |
+| **주식회사 파수** | [윈도우(Windows) 보안프로그램 개발자](https://www.rallit.com/positions/1687) | 서울 마포구 | 경력 | 랠릿 | **상시채용** | `정보보안` |
+| **주식회사 퍼포먼스플러스** | [정보보안 분야 강사 채용](https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=K163012611160002&infoTypeCd=VALIDATION&infoTypeGroup=tb_workinfoworknet) | 제주 제주시 | 경력 | 고용24 | **상시채용** | `정보보안` |
 | **알라딘커뮤니케이션** | [정보보호팀 정보보호담당자 (기술보안)](https://www.wanted.co.kr/wd/392825) | 서울 중구 | 신입·경력 | 원티드, 사람인, 잡코리아 | **D-10 (~ 12/13(일))** | `정보보호`, `정보보안` |
 | **파이오링크** | [WEBFRONT-K 웹보안기능 / 시그니처개발](https://www.jumpit.co.kr/position/55285701) | 서울 금천구 | 경력 3~13년 | 점핏 | **D-10 (~12/13 일)** | `정보보안` |
 | **스콥정보통신** | [네트워크 보안 R&D 담당자 채용](https://www.jumpit.co.kr/position/55311034) | 서울 서초구 | 경력 7~20년 | 점핏 | **D-12 (~12/15 화)** | `정보보안` |
@@ -316,10 +319,13 @@
 | **(주)핀시큐리티** | [정보보안 컨설팅 모의해킹 채용 - 신입/경력](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55536813&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 구로구 | 경력무관 | 사람인, 잡코리아 | **D-37 (~ 01/09(토))** | `모의해킹`, `정보보안` |
 | **(주)비이아이** | [[BEI] IT 인프라 및 정보보안 담당 정규직 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55531000&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 경기 안산시 단원구 | 경력 5년↑ | 사람인 | **D-37 (~ 01/09(토))** | `정보보안` |
 | **에이치케이시큐리티** | [보안컨설팅 관리/취약점진단/모의해킹 경력 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55542050&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 서울 영등포구 | 경력 2~15년 | 사람인 | **D-38 (~ 01/10(일))** | `모의해킹`, `취약점 진단`, `정보보안` |
+| **(주)JYP엔터테인먼트** | [[JYP ENTERTAINMENT] IT 보안 (경력)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2610270001083) | 서울 강동구 | 경력 5년↑ | 인크루트, 링커리어 | **D-59 (~01/31 일)** | `정보보안` |
+| **하이컨시** | [정보보안 담당자](https://www.wanted.co.kr/wd/321892) | 서울 강남구 | 경력 5년↑ | 원티드, 리멤버, 링커리어 | **D-26 (~12/29 화)** | `정보보안` |
 | **와탭랩스(WhaTapLabs)** | [정보보안 엔지니어](https://www.wanted.co.kr/wd/294992) | 서울 서초구 | 경력 3~8년 | 원티드, 점핏 | **D-9 (~12/12 토)** | `정보보안` |
 | **한진정보통신** | [[보안]정보보호 전략 기획 및 보안 진단 (6년차 이상)](https://www.wanted.co.kr/wd/393337) | 서울 | 경력 미표기 | 사람인, 잡코리아 | **D-17 (~ 12/20(일))** | `취약점 진단`, `정보보호`, `정보보안` |
 | **토스뱅크** | [Security Researcher (취약점 진단 & 모의해킹)](https://www.wanted.co.kr/wd/375078) | 서울 강남구 | 경력 1~5년 | 원티드, 사람인 | **D-12 (~ 12/15(화))** | `모의해킹`, `취약점 진단`, `정보보안` |
 | **인라이플** | [Security Engineer - 모의해킹](https://www.wanted.co.kr/wd/395937) | 서울 구로구 | 경력 5~10년 | 원티드, 사람인 | **D-15 (~ 12/18(금))** | `모의해킹`, `정보보안` |
+| **콘텐츠웨이브(주)** | [정보보호 담당(ISMS인증, 클라우드 보안)](https://career.rememberapp.co.kr/job/posting/345080) | 서울 영등포구 | 경력 4~13년 | 리멤버, 링커리어 | **D-76 (~02/17 수)** | `정보보호`, `정보보안` |
 | **(주)소프트아이텍** | [공공 부문 SI 사업 네트워크,정보보안](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55271331&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 대전 유성구 | 경력 1년↑ | 사람인 | **D-9 (~ 12/12(토))** | `정보보안` |
 | **(주)지오다노** | [(주)지오다노 정보운영팀 경력사원 채용(IT인프라/정보보안)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55573454&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 강남구 | 경력 3~10년 | 사람인 | **D-10 (~ 12/13(일))** | `정보보안` |
 | **(주)하이라이트브랜즈** | [[하이라이트브랜즈] 정보보안 담당 경력직 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55331711&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 경기 성남시 분당구 | 경력 8~12년 | 사람인 | **D-15 (~ 12/18(금))** | `정보보안` |
@@ -329,14 +335,16 @@
 | **(주)이나인페이** | [[E9pay] 정보보호실 보안 담당자 모집 (경력)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55580823&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 관악구 | 경력 5년↑ | 사람인 | **D-13 (~ 12/16(수))** | `정보보호`, `정보보안` |
 | **㈜현대퓨처넷** | [2027년 신입사원 채용(정보보안)](https://www.jobkorea.co.kr/Recruit/GI_Read/50375992) | 서울 서초구 | 신입 | 잡코리아 | **D-41 (~ 01/13(수))** | `정보보안` |
 | **㈜현대퓨처넷** | [2027년 경력사원 채용(정보보안) - 모의해킹](https://www.jobkorea.co.kr/Recruit/GI_Read/50375956) | 서울 서초구 | 경력 | 잡코리아 | **D-41 (~ 01/13(수))** | `모의해킹`, `정보보안` |
-| **㈜현대퓨처넷** | [2027년 경력사원 채용(정보보안)](https://www.jobkorea.co.kr/Recruit/GI_Read/50374893) | 서울 서초구 | 경력 | 잡코리아 | **D-41 (~ 01/13(수))** | `정보보안` |
+| **㈜현대퓨처넷** | [2027년 경력사원 채용(정보보안)](https://www.jobkorea.co.kr/Recruit/GI_Read/50374893) | 서울 서초구 | 경력 | 잡코리아, 링커리어 | **D-70 (~02/11 목)** | `정보보안` |
+| **티맵모빌리티** | [보안 기술 엔지니어](https://www.wanted.co.kr/wd/398468) | 서울 중구 | 경력 2~7년 | 원티드, 링커리어 | **D-28 (~12/31 목)** | `정보보안` |
 | **주식회사 지오시스템** | [[안산] 방산기업 정보보안 담당자 채용(방산경력자 우대)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55587539&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 경기 안산시 단원구 | 경력 5~12년 | 사람인 | **D-13 (~ 12/16(수))** | `정보보안` |
 | **베스트네트워크(주)** | [37. 개인 정보 보안 담당자 [글로벌 럭셔리 기업]](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611170003786) | 서울 | 경력 6년↑ | 인크루트 | **D-15 (~12/18 금)** | `정보보안` |
 | **에이엠에스(주)** | [전산/보안담당자 모집](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55591461&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 경남 창원시 성산구 | 신입·경력 | 사람인 | **D-14 (~ 12/17(목))** | `정보보안` |
 | **에스케이쉴더스(주)** | [[채용연계형]클라우드 기반 스마트 융합보안 양성과정 37기](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55598928&location=ts&searchword=%EB%AA%A8%EC%9D%98%ED%95%B4%ED%82%B9) | 서울 | 신입 | 사람인 | **D-17 (~ 12/20(일))** | `정보보안` |
-| **카카오게임즈** | [[경력] 서비스보안 담당자 영입](https://www.jobkorea.co.kr/Recruit/GI_Read/50385767) | 경기 성남시 분당구 | 경력 5년↑ | 잡코리아, 인크루트 | **D-12** | `정보보안` |
+| **카카오게임즈** | [[경력] 서비스보안 담당자 영입](https://www.jobkorea.co.kr/Recruit/GI_Read/50385767) | 경기 성남시 분당구 | 경력 5년↑ | 잡코리아, 인크루트, 링커리어 | **D-12 (~12/15 화)** | `정보보안` |
 | **이지케어텍(주)** | [[의료IT 1위 이지케어텍] 정보보안 담당자](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55598261&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 중구 | 경력 1~5년 | 사람인 | **D-14 (~ 12/17(목))** | `정보보안` |
 | **(주)다비치안경체인** | [[다비치안경체인] 정보보안 담당(정보보안팀) 경력직 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55597744&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 종로구 | 경력 3~6년 | 사람인 | **D-44 (~ 01/16(토))** | `정보보안` |
+| **더파운더즈** | [정보 보안 담당자](https://www.wanted.co.kr/wd/398958) | 서울 강남구 | 경력 5~11년 | 원티드, 링커리어 | **D-75 (~02/16 화)** | `정보보안` |
 | **서울평가정보(주)** | [[서울평가정보] 정보보안 담당자 경력 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55619341&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 영등포구 | 경력 2년↑ | 사람인, 잡코리아 | **D-16 (~ 12/19(토))** | `정보보안` |
 | **(주)에픽스** | [(주)에픽스 정보보안 분석 및 취약점 진단 경력 채용 공고](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55617241&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 세종 | 경력 | 사람인 | **D-16 (~ 12/19(토))** | `취약점 진단`, `정보보안` |
 | **(주)콘텐츠브릿지** | [[경력] 정보보안 담당자 모집](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55630271&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 강남구 | 경력 1년↑ | 사람인 | **D-17 (~ 12/20(일))** | `정보보안` |
@@ -348,10 +356,10 @@
 | **(주)부드러운돌멩이** | [전자금융 정보보안전문가](https://career.rememberapp.co.kr/job/posting/323262) | 서울 | 경력 3~10년 | 리멤버 | **D-8 (~12/11 금)** | `정보보안` |
 | **(주) 케인앤클루컨설팅** | [보안진단(취약점진단/보안성검토) 대리급 경력사원 모집](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55610681&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 서울 중구 | 경력 4~8년 | 사람인, 인크루트 | **D-14 (~ 12/17(목))** | `취약점 진단`, `정보보안` |
 | **라닉스** | [펌웨어 개발자-보안IC, 보안모듈/신입](https://www.jumpit.co.kr/position/55568635) | 서울 강남구 | 신입 | 점핏 | **D-9 (~12/12 토)** | `정보보안` |
-| **(주)헥토파이낸셜** | [[헥토파이낸셜] 정보보안 담당자 (팀장급)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55555554&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 강남구 | 경력 10년↑ | 사람인 | **D-9 (~ 12/12(토))** | `정보보안` |
+| **(주)헥토파이낸셜** | [[헥토파이낸셜] 정보보안 담당자 (팀장급)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55555554&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 강남구 | 경력 | 링커리어, 사람인 | **D-74 (~02/15 월)** | `정보보안` |
 | **㈜하이브** | [[HYBE] 정보보호 (서비스 보안)](https://www.jobkorea.co.kr/Recruit/GI_Read/50167942) | 서울 | 경력 5년↑ | 원티드, 리멤버, 잡코리아, 사람인 | **D-10 (~ 12/13(일))** | `정보보호`, `정보보안` |
 | **㈜에픽스** | [(주)에픽스(EPICS) 정보보안 분석 및 취약점 진단 경력 채용 공고](https://www.jobkorea.co.kr/Recruit/GI_Read/50400274) | 세종 | 경력 | 잡코리아 | **D-16** | `취약점 진단`, `정보보안` |
-| **한진정보통신(주)** | [[보안]정보보호 전략 기획 및 보안 진단(6년 이상)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55604789&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 강서구 | 경력 6년↑ | 사람인, 잡코리아 | **D-17 (~ 12/20(일))** | `취약점 진단`, `정보보호`, `정보보안` |
+| **한진정보통신(주)** | [[보안]정보보호 전략 기획 및 보안 진단(6년 이상)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55604789&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 강서구 | 경력 6년↑ | 사람인, 잡코리아, 고용24 | **D-17 (~ 12/20(일))** | `취약점 진단`, `정보보호`, `정보보안` |
 | **연세IT미래교육원** | [IT인프라,네트워크,서버,정보보안,AWS,클라우드,모의해킹 등 시간강사 모집](https://www.jobkorea.co.kr/Recruit/GI_Read/50401356) | 경기 수원시 장안구 | 경력 2년↑ | 잡코리아 | **D-17** | `모의해킹`, `정보보안` |
 | **㈜에버스핀** | [취약점분석 및 정보보안 모의해킹 컨설턴트 신입](https://www.jobkorea.co.kr/Recruit/GI_Read/50401831) | 서울 동작구 | 신입 | 잡코리아 | **D-17** | `모의해킹`, `취약점 진단`, `정보보안` |
 | **(주)부릉** | [인프라·보안 운영 담당자](https://career.rememberapp.co.kr/job/posting/355822) | 서울 서초구 | 경력 3~5년 | 리멤버 | **D-18 (~12/21 월)** | `정보보안` |
@@ -402,6 +410,7 @@
 | **시큐코리아 주식회사** | [공공기관 상주 보안장비 등 인프라운영 인력 모집(경력, 서울 종로구)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611270002849) | 서울 종로구 | 경력 3~7년 | 인크루트 | **D-24 (~12/27 일)** | `정보보안` |
 | **에이피써치** | [[유명 SI 솔루션 중견기업] Techical Architect(보안솔루션)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611270001925) | 서울 | 경력 4~11년 | 인크루트 | **D-24 (~12/27 일)** | `정보보안` |
 | **(주)케이엔비씨** | [정보보안제품 기술지원 엔지니어 모집합니다.](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55686294&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 대전 유성구 | 신입·경력 | 사람인 | **D-54 (~ 01/26(화))** | `정보보안` |
+| **현대캐피탈(주)** | [사이버 보안 전문가](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611270003585) | 서울 영등포구 | 경력 10~12년 | 인크루트, 링커리어 | **D-87 (~02/28 일)** | `정보보안` |
 | **(주)하나금융티아이** | [2027년 상반기 하나금융TI 신입공채 (금융 보안 전문가 모집)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55689698&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 인천 서해구 | 신입 | 사람인 | **D-10 (~ 12/13(일))** | `정보보안` |
 | **이스트시큐리티** | [보안S/W 기술지원 신입 채용](https://www.jumpit.co.kr/position/55660454) | 서울 서초구 | 신입 | 점핏 | **D-20 (~12/23 수)** | `정보보안` |
 | **반석써치(주)** | [[메이저 제약사] 정보보안팀장](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611280000280) | 서울 강남구 | 경력 8년↑ | 인크루트 | **D-25 (~12/28 월)** | `정보보안` |
@@ -436,7 +445,7 @@
 | **에스케이쉴더스㈜** | [[사이버보안AI랩스그룹] AI Labs Team Lead(팀장) 채용](https://www.jobkorea.co.kr/Recruit/GI_Read/50466756) | 경기 성남시 분당구 | 경력 8년↑ | 잡코리아 | **D-12** | `정보보안` |
 | **시큐어트리(주)** | [IT인프라 네트워크 보안 엔지니어](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612010000312) | 경기 평택시 | 경력무관 | 인크루트 | **D-12 (~12/15 화)** | `정보보안` |
 | **NC** | [[NC][계약직] 보안 취약점 분석(모의해킹) 담당자 모집(육아휴직 대체)](https://www.jobkorea.co.kr/Recruit/GI_Read/50457081) | 경기 성남시 분당구 | 신입·경력 | 잡코리아 | **D-17** | `모의해킹`, `취약점 진단`, `정보보안` |
-| **파인더갭㈜** | [[경력] 보안 취약점 검증 엔지니어(4년이상)](https://www.jobkorea.co.kr/Recruit/GI_Read/50454690) | 서울 강남구 | 경력 4년↑ | 잡코리아, 원티드 | **D-22** | `취약점 진단`, `정보보안` |
+| **파인더갭㈜** | [[경력] 보안 취약점 검증 엔지니어(4년이상)](https://www.jobkorea.co.kr/Recruit/GI_Read/50454690) | 서울 강남구 | 경력 4년↑ | 잡코리아, 원티드, 리멤버 | **D-22 (~12/25 금)** | `취약점 진단`, `정보보안` |
 | **부릉** | [인프라·보안 운영 담당자 (신입~5년)](https://www.wanted.co.kr/wd/401035) | 서울 서초구 | 신입·경력 | 원티드, 리멤버 | **D-28 (~12/31 목)** | `정보보안` |
 | **(주)원익에이치앤엑스** | [[원익H&X] 정보보안 담당자 (3~7년차)](https://career.rememberapp.co.kr/job/posting/358106) | 서울 강남구 | 경력 3~7년 | 리멤버 | **D-28 (~12/31 목)** | `정보보안` |
 | **신세계I&C** | [정보보안 분야 인재모집(보안솔루션운영)](https://www.jobkorea.co.kr/Recruit/GI_Read/50087413) | 서울 강남구 | 경력 | 잡코리아 | **D-28** | `정보보안` |
@@ -444,8 +453,8 @@
 | **에스케이온 주식회사** | [SK온 시스템 보안 경력 채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612010003770) | 서울 | 경력 10년↑ | 인크루트 | **D-28 (~12/31 목)** | `정보보안` |
 | **삼양데이타시스템(주)** | [[삼양데이타시스템] 삼양그룹 보안 시스템 운영(계약직)](https://career.rememberapp.co.kr/job/posting/358439) | 서울 종로구 | 경력 3~7년 | 리멤버 | **D-31 (~01/03 일)** | `정보보안` |
 | **㈜티앤디소프트** | [정보보안 컨설팅 인력 채용](https://www.jobkorea.co.kr/Recruit/GI_Read/50453264) | 경기 성남시 수정구 | 경력 1년↑ | 잡코리아 | **D-56** | `정보보안` |
-| **데상트코리아(주)** | [[경력] 정보보안실장 (CISO / CPO) 경력사원 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612010004057) | 서울 송파구 | 경력 | 잡코리아, 인크루트 | **D-28** | `정보보호`, `정보보안` |
-| **삼성서울병원** | [정보보안팀 경력직 채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612030000044) | 서울 강남구 | 경력 2년↑ | 인크루트 | **D-13 (~12/16 수)** | `정보보안` |
+| **데상트코리아(주)** | [[경력] 정보보안실장 (CISO / CPO) 경력사원 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612010004057) | 서울 송파구 | 경력 10년↑ | 인크루트, 잡코리아, 링커리어 | **D-28 (~12/31 목)** | `정보보호`, `정보보안` |
+| **삼성서울병원** | [정보보안팀 경력직 채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612030000044) | 서울 강남구 | 경력 2년↑ | 인크루트, 링커리어 | **D-13 (~12/16 수)** | `정보보안` |
 | **(주)프라임시큐** | [네트워크보안(정보보안) 엔지니어 신입 정규직 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55732919&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 성동구 | 신입 | 사람인 | **D-14 (~ 12/17(목))** | `정보보안` |
 | **현대오토에버(주)** | [[Tech] Service Security Engineer - 글로벌 보안 취약점 진단 관리](https://career.rememberapp.co.kr/job/posting/358693) | 서울 강남구 | 경력 4~12년 | 리멤버 | **D-25 (~12/28 월)** | `취약점 진단`, `정보보안` |
 | **현대오토에버(주)** | [​Security ​Strategy - ​글로벌 ​보안 ​체계 고도화](https://career.rememberapp.co.kr/job/posting/358689) | 서울 강남구 | 경력 8~15년 | 리멤버 | **D-25 (~12/28 월)** | `정보보안` |
@@ -458,12 +467,38 @@
 | **파워에이치알** | [[코스피-신용평가업체] 정보보안기획담당(경력 3년 - 7년)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612020000872) | 서울 영등포구 | 신입·경력 | 인크루트 | **D-29 (~01/01 금)** | `정보보안` |
 | **라인서치** | [유명 반도체 팹리스 Cyber Security 담당 (Junior) (S)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612020004588) | 경기 성남시 | 경력 1~7년 | 인크루트 | **D-29 (~01/01 금)** | `정보보안` |
 | **라인서치** | [유명 반도체 팹리스 Cyber Security Manager (Senior) (S)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612020004590) | 경기 성남시 | 경력 7~20년 | 인크루트 | **D-29 (~01/01 금)** | `정보보안` |
+| **하나금융티아이** | [2027년 상반기 신입공채 (차세대 금융 보안 전문가 모집)](https://linkareer.com/activity/367523) | 인천 | 신입 | 링커리어 | **D-10 (~12/13 일)** | `정보보안` |
+| **카카오게임즈** | [[카카오게임즈] [경력] 게임보안 담당자 영입](https://linkareer.com/activity/365782) | 경기 분당구 | 경력 | 링커리어 | **D-12 (~12/15 화)** | `정보보안` |
+| **바텍** | [[바텍] [바텍이우홀딩스] 정보보안](https://linkareer.com/activity/351444) | 경기 화성시 | 경력 | 링커리어 | **D-13 (~12/16 수)** | `정보보안` |
+| **한국조선해양(주)** | [[HD한국조선해양] AI Security Governance & Architecture](https://career.rememberapp.co.kr/job/posting/358892) | 경기 성남시 | 경력 5년↑ | 리멤버 | **D-17 (~12/20 일)** | `정보보안` |
+| **슈어소프트테크** | [[슈어소프트테크] [사이버보안검증팀] SW검증 (신입/경력)](https://linkareer.com/activity/354175) | 대전 유성구 | 신입·경력 | 링커리어 | **D-27 (~12/30 수)** | `정보보안` |
+| **(주)웨일시큐리티** | [관리체계 컨설턴트(정보보안 컨설팅) 신입 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55722319&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 구로구 | 경력무관 | 사람인 | **D-28 (~ 12/31(목))** | `정보보호`, `정보보안` |
+| **김앤장법률사무소** | [[김앤장법률사무소] IT 부문 (개발, IT 운영, IT 지원, 정보보안) 상시 채용](https://linkareer.com/activity/360440) | 서울 종로구 | 신입·경력 | 링커리어 | **D-28 (~12/31 목)** | `정보보안` |
+| **Deloitte 안진회계법인** | [[딜로이트 안진회계법인] T&T부문 정보보안 컨설팅 인턴](https://linkareer.com/activity/339219) | 서울 영등포구 | 인턴 | 링커리어 | **D-28 (~12/31 목)** | `정보보안` |
+| **티맵모빌리티** | [[티맵모빌리티] 보안 진단 엔지니어](https://linkareer.com/activity/363992) | 서울 중구 | 경력 | 링커리어 | **D-28 (~12/31 목)** | `취약점 진단`, `정보보안` |
+| **SK ON** | [[SK ON] 시스템 보안 경력 채용](https://linkareer.com/activity/368324) | 서울 종로구 | 경력 | 링커리어 | **D-28 (~12/31 목)** | `정보보안` |
+| **(주)안랩** | [[안랩] 보안 분석](https://linkareer.com/activity/316650) | 경기 분당구 | 신입 | 링커리어 | **D-28 (~12/31 목)** | `정보보안` |
+| **NHN** | [[NHN Cloud] 보안 AI엔지니어](https://linkareer.com/activity/357765) | 경기 분당구 | 경력 | 링커리어 | **D-45 (~01/17 일)** | `정보보안` |
+| **이스트시큐리티** | [[ESTsecurity] B2B본부 솔루션 컨설턴트(팀장급)](https://linkareer.com/activity/360113) | 서울 서초구 | 경력 | 링커리어 | **D-53 (~01/25 월)** | `정보보안` |
+| **현대오토에버** | [[현대오토에버] [Tech] Security Engineer - 인도 법인 보안&인프라 주재원](https://linkareer.com/activity/361754) | 서울 강남구 | 경력 | 링커리어 | **D-60 (~02/01 월)** | `정보보안` |
+| **현대오토에버** | [[현대오토에버] [Tech] Infra Security Engineer - 북미 기술 보안 주재원(네트웍 보안)](https://linkareer.com/activity/361749) | 해외 | 경력 | 링커리어 | **D-60 (~02/01 월)** | `정보보안` |
+| **현대오토에버** | [[현대오토테크] [Tech] Infra Security Engineer - 북미 기술 보안 주재원(Endpoint)](https://linkareer.com/activity/361743) | 해외 | 경력 | 링커리어 | **D-60 (~02/01 월)** | `정보보안` |
+| **이스트시큐리티** | [[ESTsecurity] 시스템 엔지니어 (경력)](https://linkareer.com/activity/361688) | 서울 서초구 | 경력 | 링커리어 | **D-60 (~02/01 월)** | `정보보안` |
+| **NIT서비스** | [[NIT서비스] NAVER 서비스 보안진단](https://linkareer.com/activity/368701) | 경기 분당구 | 신입 | 링커리어 | **D-61 (~02/02 화)** | `취약점 진단`, `정보보안` |
+| **OCI정보통신** | [[OCI정보통신] 보안담당[파트리더] 채용](https://linkareer.com/activity/362377) | 서울 중구 | 경력 | 링커리어 | **D-62 (~02/03 수)** | `정보보안` |
+| **OCI정보통신** | [[OCI정보통신] 보안담당 채용](https://linkareer.com/activity/362382) | 서울 중구 | 경력 | 링커리어 | **D-62 (~02/03 수)** | `정보보안` |
+| **이스트시큐리티** | [[ESTsecurity] 악성코드 분석가](https://linkareer.com/activity/363618) | 서울 서초구 | 경력 | 링커리어 | **D-68 (~02/09 화)** | `정보보안` |
+| **서북** | [[서북] [포토이즘] 정보보안 업무 보조 및 지원 (인턴) 채용](https://linkareer.com/activity/363925) | 서울 강남구 | 인턴 | 링커리어 | **D-69 (~02/10 수)** | `정보보안` |
+| **바텍이우홀딩스** | [[바텍이우홀딩스] 정보보안](https://linkareer.com/activity/366533) | 경기 화성시 | 경력 | 링커리어 | **D-81 (~02/22 월)** | `정보보안` |
+| **트레이스포스** | [[Traceforce] 백엔드 엔지니어 인턴 모집 (AI 보안)](https://linkareer.com/activity/366472) | 서울 마포구 | 인턴 | 링커리어 | **D-81 (~02/22 월)** | `정보보안` |
+| **펄어비스** | [[펄어비스] [신입/경력] 정보보안 담당자 모집](https://linkareer.com/activity/368708) | 경기 과천시 | 신입·경력 | 링커리어 | **D-89 (~03/02 화)** | `정보보안` |
+| **NIT서비스** | [[NIT서비스] NAVER 사내보안시스템 운영](https://linkareer.com/activity/368494) | 경기 분당구 | 신입·경력 | 링커리어 | **D-89 (~03/02 화)** | `정보보안` |
 
 [맨 위로 이동](#️-infosec-archive--정보보안-포지션-아카이브)
 
 ---
 
-## 정보보호 (185건)
+## 정보보호 (187건)
 
 | 회사명 | 공고명 | 근무지 | 경력 | 플랫폼 | 마감 일정 | 상세 분야 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -506,11 +541,9 @@
 | **베스트네트워크(주)** | [37. 정보보안 컴플라이언스 담당자 [글로벌 럭셔리 그룹]](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611200001819) | 서울 | 경력 6~11년 | 인크루트 | **채용시 마감** | `정보보호`, `정보보안` |
 | **파워에이치알** | [[코스닥-보안업체] 정보보호 컨설팅 PM 또는 PL](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611190003806) | 서울 영등포구 | 경력 7~18년 | 인크루트 | **채용시 마감** | `정보보호`, `정보보안` |
 | **주식회사 라피플코리아리미티드** | [국내 대기업 계열사 - 개인정보보호 업무 경력자 포지션](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611200000843) | 서울 | 경력 5~10년 | 인크루트 | **채용시 마감** | `정보보호` |
-| **(주)동원홈푸드** | [[동원홈푸드] 정보보호실 정보보호 담당 채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611040000914) | 서울 서초구 | 경력 5년↑ | 인크루트 | **채용시 마감** | `정보보호` |
 | **디어유** | [정보보호/개인정보보호 분야](https://www.wanted.co.kr/wd/388492) | 서울 강남구 | 경력 3~8년 | 원티드, 점핏 | **상시채용** | `정보보호` |
 | **중고나라** | [정보보안 담당자 (ISMS·보안 운영 및 컴플라이언스)](https://www.wanted.co.kr/wd/389366) | 서울 강남구 | 경력 2~5년 | 원티드, 잡코리아, 리멤버 | **상시채용** | `정보보호`, `정보보안` |
 | **(주)하이브** | [[HYBE] 정보보호 (클라우드 보안운영)](https://career.rememberapp.co.kr/job/posting/352104) | 서울 | 경력 5~10년 | 원티드, 리멤버 | **상시채용** | `정보보호`, `정보보안` |
-| **콘텐츠웨이브(wavve)** | [[정보보안팀] 정보보호 담당자 (ISMS 인증, 클라우드 보안)](https://www.wanted.co.kr/wd/394156) | 서울 영등포구 | 경력 4~13년 | 원티드 | **상시채용** | `정보보호`, `정보보안` |
 | **웰로** | [정보보안 담당자 (ISMS-P·보안 운영 및 컴플라이언스)](https://www.wanted.co.kr/wd/393053) | 서울 영등포구 | 경력 5년↑ | 원티드 | **상시채용** | `정보보호`, `정보보안` |
 | **딜로이트(Deloitte)** | [T&T부문 정보보안 및 개인정보보호 컨설팅](https://www.wanted.co.kr/wd/386716) | 서울 영등포구 | 경력무관 | 원티드 | **상시채용** | `정보보호`, `정보보안` |
 | **버킷플레이스(오늘의집)** | [정보보안·컴플라이언스 담당자](https://www.wanted.co.kr/wd/382885) | 서울 서초구 | 경력 6년↑ | 원티드, 리멤버 | **상시채용** | `정보보호`, `정보보안` |
@@ -540,7 +573,6 @@
 | **쿠팡(주)** | [[쿠팡페이] 개인(신용)정보 보호 최고책임자 (CPO)](https://career.rememberapp.co.kr/job/posting/351532) | 서울 광진구 | 경력 15~25년 | 리멤버 | **상시채용** | `정보보호` |
 | **(주)비바리퍼블리카** | [[토스] Internal Auditor (개인정보)](https://career.rememberapp.co.kr/job/posting/349653) | 서울 강남구 | 경력 10~25년 | 리멤버 | **상시채용** | `정보보호` |
 | **(주)유니코써치** | [대형증권사 정보보호](https://career.rememberapp.co.kr/job/posting/348680) | 서울 영등포구 | 경력 4~9년 | 리멤버 | **상시채용** | `정보보호` |
-| **콘텐츠웨이브(주)** | [정보보호 담당(ISMS인증, 클라우드 보안)](https://career.rememberapp.co.kr/job/posting/345080) | 서울 영등포구 | 경력 4~13년 | 리멤버 | **상시채용** | `정보보호`, `정보보안` |
 | **한화오션(주)** | [[경영지원] 정보보호 경력사원](https://career.rememberapp.co.kr/job/posting/344846) | 경남 거제시 | 경력 5~15년 | 리멤버 | **상시채용** | `정보보호` |
 | **(주)에이피알** | [정보보호 리더](https://career.rememberapp.co.kr/job/posting/344769) | 서울 송파구 | 경력 8~15년 | 리멤버 | **상시채용** | `정보보호` |
 | **㈜에프원시큐리티** | [정보보호컨설턴트 인재채용](https://www.jobkorea.co.kr/Recruit/GI_Read/50177762) | 서울 금천구 | 신입·경력 | 잡코리아 | **상시채용** | `정보보호` |
@@ -549,8 +581,6 @@
 | **(주)한국온체인인프라** | [정보보호 최고책임자(CISO)](https://career.rememberapp.co.kr/job/posting/349630) | 서울 강남구 | 경력 12~20년 | 리멤버 | **상시채용** | `정보보호` |
 | **(주)에버브레인써치** | [정보보호/침해대응 팀장~임원](https://career.rememberapp.co.kr/job/posting/354983) | 서울 | 경력 10~25년 | 리멤버 | **상시채용** | `정보보호`, `정보보안` |
 | **현대오토에버** | [[HMG AI 팩토리] 정보보호 및 IT 보안 관리](https://www.wanted.co.kr/wd/399436) | 서울 금천구 | 경력 5~11년 | 원티드 | **상시채용** | `정보보호`, `정보보안` |
-| **페이타랩(패스오더)** | [정보보호 담당자(전자금융 규제 대응)_5년 이상](https://www.wanted.co.kr/wd/390475) | 서울 강남구 | 경력 5~7년 | 원티드, 사람인 | **상시채용** | `정보보호` |
-| **페이타랩(패스오더)** | [정보보호 담당자(전자금융 규제 대응)](https://www.wanted.co.kr/wd/377888) | 서울 강남구 | 경력 2~4년 | 원티드, 사람인 | **상시채용** | `정보보호` |
 | **소만사** | [정보보호 및 개인정보보호 컨설턴트](https://www.wanted.co.kr/wd/398153) | 경기 성남시 | 경력 5~11년 | 원티드, 잡코리아 | **상시채용** | `정보보호` |
 | **(주)보령** | [[보령] 정보보호 거버넌스 및 컴플라이언스(ISMS/개인정보보호) 팀장](https://career.rememberapp.co.kr/job/posting/340012) | 서울 종로구 | 경력 10년↑ | 리멤버 | **상시채용** | `정보보호` |
 | **(주)두꺼비세상** | [[두꺼비세상] 정보보호 담당자 (경력)](https://career.rememberapp.co.kr/job/posting/352621) | 서울 구로구 | 경력 4년↑ | 리멤버 | **상시채용** | `정보보호` |
@@ -593,13 +623,14 @@
 | **㈜휴먼센스** | [증권사 정보보호 인프라취약점진단](https://www.jobkorea.co.kr/Recruit/GI_Read/50343241) | 서울 중구 | 경력 5년↑ | 잡코리아 | **D-37** | `취약점 진단`, `정보보호` |
 | **(주)싸이버원** | [[싸이버원] 관리체계/인프라 정보보호 컨설팅 신입/경력 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55038257&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 서초구 | 신입·경력 | 사람인 | **D-13 (~ 12/16(수))** | `정보보호` |
 | **한진정보통신** | [[보안]정보보호 전략 기획 및 보안 진단 (6년차 이상)](https://www.wanted.co.kr/wd/393337) | 서울 | 경력 미표기 | 사람인, 잡코리아 | **D-17 (~ 12/20(일))** | `취약점 진단`, `정보보호`, `정보보안` |
+| **콘텐츠웨이브(주)** | [정보보호 담당(ISMS인증, 클라우드 보안)](https://career.rememberapp.co.kr/job/posting/345080) | 서울 영등포구 | 경력 4~13년 | 리멤버, 링커리어 | **D-76 (~02/17 수)** | `정보보호`, `정보보안` |
 | **㈜핀시큐리티** | [핀시큐리티 정보보호 컨설팅 관리체계진단 채용(경력)](https://www.jobkorea.co.kr/Recruit/GI_Read/50342738) | 서울 구로구 | 경력 2년↑ | 잡코리아 | **D-37 (~ 01/09(토))** | `취약점 진단`, `정보보호` |
 | **(주)한국디지털거래소** | [[한국디지털거래소] 정보보호 필수 인력 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55568592&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 강남구 | 경력 1년↑ | 사람인 | **D-10 (~ 12/13(일))** | `정보보호` |
 | **㈜큐브네트웍스** | [정보보호 컨설턴트 채용 공고 (모의해킹/기술진단)](https://www.jobkorea.co.kr/Recruit/GI_Read/50364810) | 서울 금천구 | 신입 | 잡코리아 | **D-28** | `모의해킹`, `정보보호` |
 | **링크정보통신(주)** | [정보보호 및 네트워크 엔지니어[신입/경력] 모집](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55297992&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 구로구 | 신입·경력 | 사람인 | **D-8 (~ 12/11(금))** | `정보보호` |
 | **(주)스트리미** | [[GOPAX] 정보보호팀 정보보호 담당자 (보안 기술, 운영)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55583614&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 강남구 | 경력 2~10년 | 사람인, 잡코리아 | **D-13 (~ 12/16(수))** | `정보보호`, `정보보안` |
 | **(주)이나인페이** | [[E9pay] 정보보호실 보안 담당자 모집 (경력)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55580823&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 관악구 | 경력 5년↑ | 사람인 | **D-13 (~ 12/16(수))** | `정보보호`, `정보보안` |
-| **(주)카카오게임즈** | [[경력]개인정보보호 담당자 영입](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55599450&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 경기 성남시 분당구 | 경력 5년↑ | 잡코리아, 인크루트, 사람인 | **D-12 (~ 12/15(화))** | `정보보호` |
+| **(주)카카오게임즈** | [[경력]개인정보보호 담당자 영입](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55599450&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 경기 성남시 | 경력 5년↑ | 인크루트, 잡코리아, 사람인, 링커리어 | **D-12 (~12/15 화)** | `정보보호` |
 | **㈜나인시큐리티** | [정보보호 컨설턴트(관리부문) 신입 및 경력](https://www.jobkorea.co.kr/Recruit/GI_Read/50371691) | 서울 강남구 | 신입·경력 | 잡코리아 | **D-13 (~ 12/16(수))** | `정보보호` |
 | **(주)SPC GFS** | [[SPC GFS] 개인정보보호 담당자 모집(경력)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55599129&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 서초구 | 경력 8~12년 | 사람인 | **D-14 (~ 12/17(목))** | `정보보호` |
 | **(주)슈프리마** | [[슈프리마_경영정보] 개인정보보호 담당자 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611180002079) | 경기 성남시 | 경력 7년↑ | 인크루트 | **D-28 (~12/31 목)** | `정보보호` |
@@ -611,7 +642,7 @@
 | **㈜소만사** | [정보보호 및 개인정보보호 컨설턴트 채용](https://www.jobkorea.co.kr/Recruit/GI_Read/50345395) | 경기 성남시 수정구 | 경력 | 잡코리아 | **D-8** | `정보보호` |
 | **㈜하이브** | [[HYBE] 정보보호 (서비스 보안)](https://www.jobkorea.co.kr/Recruit/GI_Read/50167942) | 서울 | 경력 5년↑ | 원티드, 리멤버, 잡코리아, 사람인 | **D-10 (~ 12/13(일))** | `정보보호`, `정보보안` |
 | **디어유** | [정보보호/개인정보보호 분야 경력직 채용](https://www.jumpit.co.kr/position/55580140) | 서울 강남구 | 경력 5~10년 | 점핏 | **D-13 (~12/16 수)** | `정보보호` |
-| **한진정보통신(주)** | [[보안]정보보호 전략 기획 및 보안 진단(6년 이상)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55604789&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 강서구 | 경력 6년↑ | 사람인, 잡코리아 | **D-17 (~ 12/20(일))** | `취약점 진단`, `정보보호`, `정보보안` |
+| **한진정보통신(주)** | [[보안]정보보호 전략 기획 및 보안 진단(6년 이상)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55604789&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 강서구 | 경력 6년↑ | 사람인, 잡코리아, 고용24 | **D-17 (~ 12/20(일))** | `취약점 진단`, `정보보호`, `정보보안` |
 | **(주)페퍼저축은행** | [정보보호 담당자 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55621402&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 경기 성남시 분당구 | 경력 7년↑ | 사람인 | **D-8 (~ 12/11(금))** | `정보보호` |
 | **한화오션(주)** | [[경영지원] 정보보호 경력사원 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55233392&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 경남 거제시 | 경력 5년↑ | 사람인, 인크루트 | **D-12 (~ 12/15(화))** | `정보보호` |
 | **(주)에듀윌** | [[에듀윌] 정보보호 담당 및 네트워크 엔지니어 모집](https://www.jobkorea.co.kr/Recruit/GI_Read/50418320) | 서울 구로구 | 경력 7년↑ | 잡코리아, 사람인 | **D-19 (~ 12/22(화))** | `정보보호` |
@@ -640,11 +671,12 @@
 | **(주)에이피알** | [[경영지원] 정보보호 리더 경력사원 모집](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55688184&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 송파구 | 경력 8~15년 | 사람인, 인크루트 | **D-27 (~ 12/30(수))** | `정보보호` |
 | **(주)씨드젠** | [[신입/경력]정보보호 및 개인정보보호 컨설턴트 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55708785&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 영등포구 | 경력무관 | 사람인 | **D-27 (~ 12/30(수))** | `정보보호` |
 | **㈜비즈테크온** | [[LG CNS 자회사] 비즈테크온 사내 정보보호 ·개인정보보호 담당](https://www.jobkorea.co.kr/Recruit/GI_Read/50456057) | 서울 마포구 | 경력 3년↑ | 잡코리아 | **D-27** | `정보보호` |
+| **(주)동원홈푸드** | [[동원홈푸드] 정보보호실 정보보호 담당 채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611040000914) | 서울 서초구 | 경력 5년↑ | 인크루트, 링커리어 | **D-62 (~02/03 수)** | `정보보호` |
 | **국립중앙의료원** | [기술직 6급 전산행정(정보보호팀) 채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612020000020) | 서울 중구 | 경력무관 | 인크루트 | **D-13 (~12/16 수)** | `정보보호` |
 | **(주)데크카본** | [(주)데크카본 정보보호 및 전산 담당자 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55722907&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 전북 전주시 덕진구 | 경력무관 | 사람인 | **D-28 (~ 12/31(목))** | `정보보호` |
 | **(주)테라정보보호** | [2026년 테라정보보호 SIEM 신입/경력 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55717074&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 영등포구 | 경력무관 | 사람인 | **D-28 (~ 12/31(목))** | `정보보호` |
 | **(주)다비치안경체인** | [[다비치안경체인] 개인정보보호 담당(컴플라이언스실) 경력직](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55718074&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 종로구 | 경력 5년↑ | 사람인 | **D-28 (~ 12/31(목))** | `정보보호` |
-| **데상트코리아(주)** | [[경력] 정보보안실장 (CISO / CPO) 경력사원 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612010004057) | 서울 송파구 | 경력 | 잡코리아, 인크루트 | **D-28** | `정보보호`, `정보보안` |
+| **데상트코리아(주)** | [[경력] 정보보안실장 (CISO / CPO) 경력사원 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612010004057) | 서울 송파구 | 경력 10년↑ | 인크루트, 잡코리아, 링커리어 | **D-28 (~12/31 목)** | `정보보호`, `정보보안` |
 | **주식회사 윈스테크넷** | [[정보보호전문기업 윈스테크넷] 12월 월간채용(경력)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612020002211) | 경기 성남시 | 경력 1년↑ | 인크루트 | **D-12 (~12/15 화)** | `정보보호` |
 | **케이비라이프생명보험** | [[KB라이프생명] 정보보호파트 경력 정규직 채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612020000875) | 서울 | 경력 5년 | 인크루트 | **D-12 (~12/15 화)** | `정보보호` |
 | **(주)케이지파이낸셜** | [[KG파이낸셜] 정보보호 및 개인정보보호 담당 경력직 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55728728&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 중구 | 경력 5년↑ | 사람인, 잡코리아 | **D-17 (~ 12/20(일))** | `정보보호` |
@@ -652,12 +684,17 @@
 | **(주)시큐아이** | [[삼성SDS자회사] (주)시큐아이 CISO 정보보호최고책임자 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55733509&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 종로구 | 경력 10년↑ | 사람인 | **D-29 (~ 01/01(금))** | `정보보호` |
 | **주식회사 윈스테크넷** | [[정보보호전문기업 윈스테크넷] 12월 월간채용(신입)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612020002227) | 경기 성남시 | 신입 | 인크루트 | **D-29 (~01/01 금)** | `정보보호` |
 | **㈔대한산업보건협회** | [개인정보보호(CPO) 채용](https://www.jobkorea.co.kr/Recruit/GI_Read/50468095) | 충북 청주시 흥덕구 | 경력무관 | 잡코리아 | **D-59** | `정보보호` |
+| **쿠팡(주)** | [[쿠팡] 개인정보보호 컴플라이언스 담당자](https://career.rememberapp.co.kr/job/posting/358808) | 서울 광진구 | 경력 10~20년 | 리멤버 | **D-10 (~12/13 일)** | `정보보호` |
+| **국립중앙의료원** | [기술직 6급 전산행정(정보보호팀) 채용 공고](https://job.alio.go.kr/recruitview.do?idx=307675) | 서울 | 신입·경력 | 알리오, 링커리어 | **D-13 (~12/16 수)** | `정보보호` |
+| **SK쉴더스** | [[SK쉴더스] 개인정보팀 팀장 채용](https://linkareer.com/activity/351421) | 경기 분당구 | 경력 | 링커리어 | **D-13 (~12/16 수)** | `정보보호` |
+| **(주)웨일시큐리티** | [관리체계 컨설턴트(정보보안 컨설팅) 신입 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55722319&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 구로구 | 경력무관 | 사람인 | **D-28 (~ 12/31(목))** | `정보보호`, `정보보안` |
+| **티맵모빌리티** | [[티맵모빌리티] 정보보호 정책 담당자](https://linkareer.com/activity/336013) | 서울 중구 | 경력 | 링커리어 | **D-28 (~12/31 목)** | `정보보호` |
 
 [맨 위로 이동](#️-infosec-archive--정보보안-포지션-아카이브)
 
 ---
 
-## 취약점 진단 (86건)
+## 취약점 진단 (88건)
 
 | 회사명 | 공고명 | 근무지 | 경력 | 플랫폼 | 마감 일정 | 상세 분야 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -697,8 +734,6 @@
 | **LG AI연구원** | [IT 보안취약점 진단 (계약직)](https://career.rememberapp.co.kr/job/posting/356309) | 서울 강서구 | 경력 미표기 | 리멤버 | **상시채용** | `취약점 진단`, `정보보안` |
 | **인더포레스트** | [[보안 컨설팅] AI Security & AI SOC, 취약점 점검 및 모의해킹 컨설팅](https://www.jobkorea.co.kr/Recruit/GI_Read/50421760) | 서울 서초구 | 경력 1년↑ | 잡코리아 | **상시채용** | `모의해킹`, `취약점 진단`, `정보보안` |
 | **카카오페이증권(kakaopay증권)** | [보안 리스크·취약점 관리 담당자(시니어)](https://www.wanted.co.kr/wd/400645) | 경기 성남시 | 경력 7~14년 | 원티드, 리멤버 | **상시채용** | `취약점 진단`, `정보보안` |
-| **파인더갭** | [취약점 운영 프로그램 PM(10년이상)](https://www.wanted.co.kr/wd/401409) | 서울 강남구 | 경력 10년↑ | 원티드 | **상시채용** | `취약점 진단` |
-| **파인더갭** | [취약점 대응 매니저(2년 이상)](https://www.wanted.co.kr/wd/401353) | 서울 강남구 | 경력 2~7년 | 원티드 | **상시채용** | `취약점 진단` |
 | **티시스아이티** | [보안진단(취약점진단/보안성검토)](https://www.jumpit.co.kr/position/55342793) | 서울 중구 | 경력 4~8년 | 점핏, 사람인 | **D-15 (~12/18 금)** | `취약점 진단`, `정보보안` |
 | **(주)써니즈** | [[써니즈] [IT정보보안] 취약점진단 서비스 운영지원](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55554465&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 경기 성남시 수정구 | 경력무관 | 사람인, 잡코리아 | **D-8 (~ 12/11(금))** | `취약점 진단`, `정보보안` |
 | **(주)써니즈** | [[써니즈][IT정보보안] 소스코드 취약점 진단(SAST) 경력 2년](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55559131&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 서울 영등포구 | 경력 1~6년 | 사람인, 잡코리아 | **D-8 (~ 12/11(금))** | `취약점 진단`, `정보보안` |
@@ -722,7 +757,7 @@
 | **(주)테라시큐어** | [(주)테라시큐어 인프라 및 웹(모바일) 취약점 진단 경력 모집](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55622217&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 서울 영등포구 | 경력 1년↑ | 사람인 | **D-46 (~ 01/18(월))** | `취약점 진단` |
 | **(주) 케인앤클루컨설팅** | [보안진단(취약점진단/보안성검토) 대리급 경력사원 모집](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55610681&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 서울 중구 | 경력 4~8년 | 사람인, 인크루트 | **D-14 (~ 12/17(목))** | `취약점 진단`, `정보보안` |
 | **㈜에픽스** | [(주)에픽스(EPICS) 정보보안 분석 및 취약점 진단 경력 채용 공고](https://www.jobkorea.co.kr/Recruit/GI_Read/50400274) | 세종 | 경력 | 잡코리아 | **D-16** | `취약점 진단`, `정보보안` |
-| **한진정보통신(주)** | [[보안]정보보호 전략 기획 및 보안 진단(6년 이상)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55604789&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 강서구 | 경력 6년↑ | 사람인, 잡코리아 | **D-17 (~ 12/20(일))** | `취약점 진단`, `정보보호`, `정보보안` |
+| **한진정보통신(주)** | [[보안]정보보호 전략 기획 및 보안 진단(6년 이상)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55604789&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 강서구 | 경력 6년↑ | 사람인, 잡코리아, 고용24 | **D-17 (~ 12/20(일))** | `취약점 진단`, `정보보호`, `정보보안` |
 | **㈜에버스핀** | [취약점분석 및 정보보안 모의해킹 컨설턴트 신입](https://www.jobkorea.co.kr/Recruit/GI_Read/50401831) | 서울 동작구 | 신입 | 잡코리아 | **D-17** | `모의해킹`, `취약점 진단`, `정보보안` |
 | **파인더갭(주)** | [[경력] 보안 엔지니어(취약점 연구 자동화)](https://career.rememberapp.co.kr/job/posting/335867) | 서울 강남구 | 경력 7년↑ | 리멤버 | **D-28 (~12/31 목)** | `취약점 진단`, `정보보안` |
 | **신세계I&C** | [정보보안 분야 인재모집(보안진단)](https://www.jobkorea.co.kr/Recruit/GI_Read/50087392) | 서울 강남구 | 경력 | 잡코리아 | **D-28** | `취약점 진단`, `정보보안` |
@@ -742,17 +777,21 @@
 | **(주)써니즈** | [[써니즈][IT정보보안] 소스코드 취약점 진단(SAST)(경력)](https://career.rememberapp.co.kr/job/posting/332131) | 서울 영등포구 | 경력 2년↑ | 사람인, 잡코리아, 리멤버 | **D-8 (~ 12/11(금))** | `취약점 진단`, `정보보안` |
 | **넷마블** | [[넷마블] 취약점 진단 및 모의해킹 담당자 모집](https://www.jobkorea.co.kr/Recruit/GI_Read/50292765) | 서울 구로구 | 경력 5년↑ | 원티드, 사람인, 잡코리아 | **D-22 (~ 12/25(금))** | `모의해킹`, `취약점 진단` |
 | **NC** | [[NC][계약직] 보안 취약점 분석(모의해킹) 담당자 모집(육아휴직 대체)](https://www.jobkorea.co.kr/Recruit/GI_Read/50457081) | 경기 성남시 분당구 | 신입·경력 | 잡코리아 | **D-17** | `모의해킹`, `취약점 진단`, `정보보안` |
-| **파인더갭㈜** | [[경력] 보안 취약점 검증 엔지니어(4년이상)](https://www.jobkorea.co.kr/Recruit/GI_Read/50454690) | 서울 강남구 | 경력 4년↑ | 잡코리아, 원티드 | **D-22** | `취약점 진단`, `정보보안` |
+| **파인더갭㈜** | [[경력] 보안 취약점 검증 엔지니어(4년이상)](https://www.jobkorea.co.kr/Recruit/GI_Read/50454690) | 서울 강남구 | 경력 4년↑ | 잡코리아, 원티드, 리멤버 | **D-22 (~12/25 금)** | `취약점 진단`, `정보보안` |
 | **현대오토에버(주)** | [[Tech] Service Security Engineer - 글로벌 보안 취약점 진단 관리](https://career.rememberapp.co.kr/job/posting/358693) | 서울 강남구 | 경력 4~12년 | 리멤버 | **D-25 (~12/28 월)** | `취약점 진단`, `정보보안` |
 | **현대오토에버㈜** | [글로벌 보안 취약점 진단 관리](https://www.jobkorea.co.kr/Recruit/GI_Read/50473203) | 서울 강남구 | 경력 4년↑ | 잡코리아 | **D-25** | `취약점 진단`, `정보보안` |
 | **현대오토에버㈜** | [DAST 솔루션 운영 및 피싱 모의해킹 플랫폼 운영](https://www.jobkorea.co.kr/Recruit/GI_Read/50473013) | 서울 강남구 | 경력 2년↑ | 잡코리아 | **D-25** | `모의해킹`, `취약점 진단` |
 | **(주식회사)앤토르시큐리티** | [정보보안컨설팅(취약점진단, 모의해킹) 신입 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55731714&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 서울 금천구 | 경력무관 | 사람인 | **D-29 (~ 01/01(금))** | `모의해킹`, `취약점 진단`, `정보보안` |
+| **파인더갭** | [취약점 운영 프로그램 PM(10년이상)](https://www.wanted.co.kr/wd/401409) | 서울 강남구 | 경력 10년↑ | 원티드, 리멤버 | **D-22 (~12/25 금)** | `취약점 진단` |
+| **파인더갭** | [취약점 대응 매니저(2년 이상)](https://www.wanted.co.kr/wd/401353) | 서울 강남구 | 경력 2~7년 | 원티드, 리멤버 | **D-22 (~12/25 금)** | `취약점 진단` |
+| **티맵모빌리티** | [[티맵모빌리티] 보안 진단 엔지니어](https://linkareer.com/activity/363992) | 서울 중구 | 경력 | 링커리어 | **D-28 (~12/31 목)** | `취약점 진단`, `정보보안` |
+| **NIT서비스** | [[NIT서비스] NAVER 서비스 보안진단](https://linkareer.com/activity/368701) | 경기 분당구 | 신입 | 링커리어 | **D-61 (~02/02 화)** | `취약점 진단`, `정보보안` |
 
 [맨 위로 이동](#️-infosec-archive--정보보안-포지션-아카이브)
 
 ---
 
-## 모의해킹 (67건)
+## 모의해킹 (69건)
 
 | 회사명 | 공고명 | 근무지 | 경력 | 플랫폼 | 마감 일정 | 상세 분야 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -823,6 +862,8 @@
 | **NC** | [[NC][계약직] 보안 취약점 분석(모의해킹) 담당자 모집(육아휴직 대체)](https://www.jobkorea.co.kr/Recruit/GI_Read/50457081) | 경기 성남시 분당구 | 신입·경력 | 잡코리아 | **D-17** | `모의해킹`, `취약점 진단`, `정보보안` |
 | **현대오토에버㈜** | [DAST 솔루션 운영 및 피싱 모의해킹 플랫폼 운영](https://www.jobkorea.co.kr/Recruit/GI_Read/50473013) | 서울 강남구 | 경력 2년↑ | 잡코리아 | **D-25** | `모의해킹`, `취약점 진단` |
 | **(주식회사)앤토르시큐리티** | [정보보안컨설팅(취약점진단, 모의해킹) 신입 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55731714&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 서울 금천구 | 경력무관 | 사람인 | **D-29 (~ 01/01(금))** | `모의해킹`, `취약점 진단`, `정보보안` |
+| **SK쉴더스** | [[SK쉴더스] 모의해킹 경력직 채용](https://linkareer.com/activity/351424) | 경기 분당구 | 경력 | 링커리어 | **D-13 (~12/16 수)** | `모의해킹` |
+| **NHN** | [[NHN Cloud] 모의해킹 및 Red Team 운영](https://linkareer.com/activity/363100) | 경기 분당구 | 경력 | 링커리어 | **D-66 (~02/07 일)** | `모의해킹` |
 
 [맨 위로 이동](#️-infosec-archive--정보보안-포지션-아카이브)
 
