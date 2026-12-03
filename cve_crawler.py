@@ -52,6 +52,7 @@ import subprocess
 from datetime import datetime, timezone, timedelta
 from net_guard import MAX_HTML_BYTES, read_limited, safe_xml_fromstring
 import ai_usage  # 호출·토큰 계측 및 일일 예산/서킷 브레이커
+import exaone_client
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_FILE = os.path.join(BASE_DIR, ".env")
@@ -1254,27 +1255,12 @@ def build_ai_prompt(batch, desc_chars=AI_DESC_CHARS):
 
 
 def call_exaone(prompt, api_key, max_tokens=2600, timeout=180):
-    payload = {
-        "model": "k-exaone_v2.5",
-        "messages": [
-            {"role": "system", "content": AI_SYSTEM_PROMPT},
-            {"role": "user", "content": prompt},
-        ],
-        "max_tokens": max_tokens,
-        "temperature": 0.2,
-        "reasoning_effort": "low",
-    }
-    req = urllib.request.Request(
-        "https://api.exaone.ai/v1/chat/completions",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+    # 생각 과정(reasoning_content)이 본문 예산을 다 먹는 문제는 exaone_client 가 처리한다.
+    content, _finish = exaone_client.complete(
+        prompt, api_key, system=AI_SYSTEM_PROMPT, max_tokens=max_tokens,
+        temperature=0.2, timeout=timeout, usage_script=USAGE_SCRIPT,
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        data = json.loads(read_limited(resp).decode("utf-8"))
-    tokens_in, tokens_out = ai_usage.usage_tokens(data)
-    ai_usage.note_call(USAGE_SCRIPT, tokens_in, tokens_out)
-    ai_usage.note_success(USAGE_SCRIPT)
-    return data["choices"][0]["message"]["content"]
+    return content
 
 
 def parse_ai_json(text):

@@ -40,6 +40,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
 import ai_usage  # 호출·토큰 계측 및 일일 예산/서킷 브레이커
+import exaone_client
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FEED_PATH = os.path.join(BASE_DIR, "incidents_feed.json")
@@ -594,23 +595,13 @@ def cache_key(item):
 
 
 def call_exaone(prompt, api_key, timeout=60):
-    payload = {
-        "model": MODEL,
-        "messages": [{"role": "user", "content": prompt}],
-        "max_tokens": 700,
-        "temperature": 0.1,
-    }
-    req = urllib.request.Request(
-        "https://api.exaone.ai/v1/chat/completions",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Authorization": "Bearer %s" % api_key, "Content-Type": "application/json"},
+    # 한 문장 요약이라도 생각 과정(reasoning_content)이 예산을 다 쓰면 본문이 비므로
+    # exaone_client 가 예산(최소 8192)과 재요청을 맡는다.
+    content, _finish = exaone_client.complete(
+        prompt, api_key, max_tokens=700, temperature=0.1, timeout=timeout,
+        usage_script=USAGE_SCRIPT, model=MODEL,
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    tokens_in, tokens_out = ai_usage.usage_tokens(data)
-    ai_usage.note_call(USAGE_SCRIPT, tokens_in, tokens_out)
-    ai_usage.note_success(USAGE_SCRIPT)
-    return data["choices"][0]["message"]["content"].strip()
+    return content.strip()
 
 
 def ai_polish(items, api_key=None, max_calls=4, cache=None, caller=call_exaone, sleep_s=1.8):

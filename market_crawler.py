@@ -57,6 +57,7 @@ from zoneinfo import ZoneInfo
 
 from net_guard import MAX_HTML_BYTES, read_limited, safe_xml_fromstring
 import ai_usage  # 호출·토큰 계측 및 일일 예산/서킷 브레이커
+import exaone_client
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_JSON = os.path.join(BASE_DIR, "market_data.json")
@@ -874,29 +875,11 @@ MARKET_SYSTEM_PROMPT = (
 
 
 def call_exaone(prompt, api_key, max_tokens=3000, timeout=150):
-    payload = {
-        "model": "k-exaone_v2.5",
-        "messages": [
-            {"role": "system", "content": MARKET_SYSTEM_PROMPT},
-            {"role": "user", "content": prompt},
-        ],
-        "max_tokens": max_tokens,
-        "temperature": 0.2,
-        "reasoning_effort": "low",
-    }
-    req = urllib.request.Request(
-        "https://api.exaone.ai/v1/chat/completions",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Authorization": "Bearer %s" % api_key, "Content-Type": "application/json"},
+    # 생각 과정(reasoning_content)이 본문 예산을 다 먹는 문제는 exaone_client 가 처리한다.
+    return exaone_client.complete(
+        prompt, api_key, system=MARKET_SYSTEM_PROMPT, max_tokens=max_tokens,
+        temperature=0.2, timeout=timeout, usage_script=USAGE_SCRIPT,
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        data = json.loads(read_limited(resp).decode("utf-8"))
-    tokens_in, tokens_out = ai_usage.usage_tokens(data)
-    ai_usage.note_call(USAGE_SCRIPT, tokens_in, tokens_out)
-    ai_usage.note_success(USAGE_SCRIPT)
-    choice = (data.get("choices") or [{}])[0]
-    content = (choice.get("message") or {}).get("content") or ""
-    return content, choice.get("finish_reason")
 
 
 def parse_json_block(content):
