@@ -22,7 +22,8 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from net_guard import read_limited
-import ai_usage  # 호출·토큰 계측 및 일일 예산/서킷 브레이커
+import ai_usage
+import exaone_client  # 호출·토큰 계측 및 일일 예산/서킷 브레이커
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_FILE = os.path.join(BASE_DIR, ".env")
@@ -91,34 +92,19 @@ class ApiError(Exception):
 
 
 def call_exaone(system_prompt, user_prompt, api_key, max_tokens=3000, timeout=180, temperature=0.7):
-    payload = {
-        "model": MODEL,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-        "max_tokens": max_tokens,
-        "temperature": temperature,
-        "reasoning_effort": "low",
-    }
-    req = urllib.request.Request(
-        API_URL,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-    )
+    # 생각 과정(reasoning_content)이 본문 예산을 다 먹는 문제는 exaone_client 가 처리한다.
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            data = json.loads(read_limited(resp).decode("utf-8"))
+        content, _finish = exaone_client.complete(
+            user_prompt, api_key, system=system_prompt, max_tokens=max_tokens,
+            temperature=temperature, timeout=timeout, usage_script=USAGE_SCRIPT,
+        )
     except urllib.error.HTTPError as e:
         try:
             ai_usage.note_http(USAGE_SCRIPT, e.code)
         except Exception:  # noqa: BLE001
             pass
         raise ApiError(e.code, str(e.reason or "")) from e
-    tokens_in, tokens_out = ai_usage.usage_tokens(data)
-    ai_usage.note_call(USAGE_SCRIPT, tokens_in, tokens_out)
-    ai_usage.note_success(USAGE_SCRIPT)
-    return data["choices"][0]["message"]["content"]
+    return content
 
 
 # ---------------------------------------------------------------------------

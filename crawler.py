@@ -479,6 +479,36 @@ def parse_saramin_deadline(text, today_date):
             return f"D-{diff} ({t})"
     return t
 
+def _parse_date_any(text):
+    """'26.12.16' · '2026.12.16' · '2026-12-16' · '26/12/16' → date. 없으면 None."""
+    m = re.search(r"(\d{2,4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})", str(text or ""))
+    if not m:
+        return None
+    year, month, day = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if year < 100:
+        year += 2000
+    try:
+        return date(year, month, day)
+    except ValueError:
+        return None
+
+
+def _deadline_from_date(target, today_date):
+    """명시적 마감일 → 다른 플랫폼과 같은 'D-12 (~12/16 수)' 표기."""
+    if not target:
+        return "상시채용"
+    diff = (target - today_date).days
+    weekday = "월화수목금토일"[target.weekday()]
+    day_str = f"{target.month:02d}/{target.day:02d}"
+    if diff < 0:
+        return f"마감 (~{day_str})"
+    if diff == 0:
+        return f"D-Day (~{day_str} {weekday})"
+    if diff == 1:
+        return "D-1 (내일 마감)"
+    return f"D-{diff} (~{day_str} {weekday})"
+
+
 def format_jumpit_deadline(p, today_date):
     if p.get("alwaysOpen"):
         return "상시채용"
@@ -869,9 +899,405 @@ def fetch_incruit(today_date):
                 pass
     return results
 
+# ---------------------------------------------------------------------------
+# 추가 5곳 — 알리오 · 나라일터 · 랠릿 · 링커리어 · 고용24
+#   2026-12-03 블링손 님 승인으로 붙인 공공·IT·정부 채용 사이트.
+#   네 곳(알리오·나라일터·랠릿·링커리어)은 공개 목록/API 로 수집하고,
+#   고용24는 다른 6개 플랫폼(원티드·사람인 등)의 공고를 그대로 중계하므로
+#   이미 직접 수집하는 출처는 건너뛰고 고유 출처(고용24 자체·공채속보 등)만 담는다.
+# ---------------------------------------------------------------------------
+ALIO_HEADERS = {**HEADERS_BASE, "Referer": "https://job.alio.go.kr/recruit.do"}
+GOJOBS_HEADERS = {**HEADERS_BASE, "Referer": "https://www.gojobs.go.kr/apmList.do?menuNo=401"}
+RALLIT_HEADERS = {**HEADERS_BASE, "Referer": "https://www.rallit.com/", "Accept": "application/json"}
+LINKAREER_HEADERS = {
+    **HEADERS_BASE,
+    "Referer": "https://linkareer.com/",
+    "Origin": "https://linkareer.com",
+    "Accept": "application/json",
+    "Content-Type": "application/json",
+}
+WORK24_HEADERS = {**HEADERS_BASE, "Referer": "https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do"}
+
+# 고용24가 중계하는 출처 중 이미 우리가 직접 수집하는 플랫폼 — 같은 공고를 두 번 담지 않는다.
+WORK24_SKIP_SOURCES = {"원티드", "사람인", "인크루트", "잡코리아", "리멤버", "점핏"}
+
+
+def fetch_alio(today_date):
+    """알리오(공공기관 채용정보시스템) — 제목 검색 + 진행중(ing=2)만."""
+    results = []
+    seen = set()
+    start = (today_date - timedelta(days=365)).strftime("%Y.%m.%d")
+    end = today_date.strftime("%Y.%m.%d")
+    for q in KEYWORDS:
+        payload = {
+            "pageNo": "1", "s_date": start, "e_date": end,
+            "search_type": "title", "keyword": q, "ing": "2",
+        }
+        try:
+            req = urllib.request.Request(
+                "https://job.alio.go.kr/recruit.do",
+                data=urllib.parse.urlencode(payload).encode("utf-8"),
+                headers={**ALIO_HEADERS, "Content-Type": "application/x-www-form-urlencoded"},
+            )
+            with urllib.request.urlopen(req, timeout=15) as res:
+                page = read_limited(res).decode("utf-8", errors="ignore")
+            table_at = page.find("tbl type_03")
+            if table_at < 0:
+                continue
+            body_at = page.find("<tbody>", table_at)
+            body_end = page.find("</tbody>", body_at)
+            for row in page[body_at:body_end].split("<tr>")[1:]:
+                link_m = re.search(r'href="(/recruitview\.do\?idx=(\d+))"', row)
+                cells = [clean_text(c) for c in re.split(r"</td>", row)]
+                if not link_m or len(cells) < 8:
+                    continue
+                title, comp = cells[2], cells[3]
+                if not title or not comp or not is_security(title):
+                    continue
+                jid = link_m.group(2)
+                if jid in seen:
+                    continue
+                close_at = _parse_date_any(cells[7])
+                if close_at and close_at < today_date:
+                    continue  # ing=2 가 무시된 경우 대비 — 마감 지난 공고 제외
+                seen.add(jid)
+                results.append({
+                    "platform": "알리오",
+                    "external_id": jid,
+                    "company": comp,
+                    "title": title,
+                    "url": "https://job.alio.go.kr" + link_m.group(1),
+                    "location": normalize_location(cells[4]),
+                    "experience": "",
+                    "deadline": _deadline_from_date(close_at, today_date),
+                })
+        except Exception:
+            pass
+
+    def _alio_experience(jid):
+        # 목록에는 경력이 없고 상세의 '채용구분'(신입/경력/신입+경력)에 있다.
+        try:
+            req = urllib.request.Request(f"https://job.alio.go.kr/recruitview.do?idx={jid}", headers=ALIO_HEADERS)
+            with urllib.request.urlopen(req, timeout=15) as res:
+                detail = clean_text(read_limited(res).decode("utf-8", errors="ignore"))
+            m = re.search(r"채용구분\s*([가-힣+·\s]{1,12})", detail)
+            return normalize_experience(m.group(1)) if m else ""
+        except Exception:
+            return ""
+
+    if results:
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            experiences = list(executor.map(_alio_experience, [r["external_id"] for r in results]))
+        for row, exp in zip(results, experiences):
+            row["experience"] = exp
+    return results
+
+
+def fetch_gojobs(today_date):
+    """나라일터(인사혁신처 공공 채용) — 공고명 검색 → 접수 마감일이 지나지 않은 건만."""
+    results = []
+    seen = set()
+    for q in KEYWORDS:
+        payload = {
+            "menuNo": "401", "mngrMenuYn": "N", "selMenuNo": "400", "upperMenuNo": "",
+            "searchKeyword": q, "pageIndex": "1",
+        }
+        try:
+            req = urllib.request.Request(
+                "https://www.gojobs.go.kr/apmList.do",
+                data=urllib.parse.urlencode(payload).encode("utf-8"),
+                headers={**GOJOBS_HEADERS, "Content-Type": "application/x-www-form-urlencoded"},
+            )
+            with urllib.request.urlopen(req, timeout=15) as res:
+                page = read_limited(res).decode("utf-8", errors="ignore")
+            marker = page.find("<!-- DATA -->")
+            if marker < 0:
+                continue
+            body_at = page.find("<tbody>", marker)
+            body_end = page.find("</tbody>", body_at)
+            for row in page[body_at:body_end].split("<tr")[1:]:
+                view_m = re.search(r"fn_apmView\('(\d+)',\s*'(\d+)'\)", row)
+                title_m = re.search(r"fn_apmView\([^)]*\)\">([^<]*)<", row)
+                cells = [clean_text(c) for c in re.split(r"</td>", row)]
+                if not view_m or not title_m or len(cells) < 5:
+                    continue
+                title, comp = clean_text(html.unescape(title_m.group(1))), cells[2]
+                if not title or not comp or not is_security(title):
+                    continue
+                close_at = _parse_date_any(cells[4])
+                if not close_at or close_at < today_date:
+                    continue
+                empmnsn = view_m.group(2)
+                if empmnsn in seen:
+                    continue
+                seen.add(empmnsn)
+                results.append({
+                    "platform": "나라일터",
+                    "external_id": empmnsn,
+                    "company": comp,
+                    "title": title,
+                    # 상세는 POST 폼이지만 flag=U·empmnsn 으로 GET 상세가 열린다(2026-12-03 확인).
+                    "url": ("https://www.gojobs.go.kr/apmView.do?menuNo=401&mngrMenuYn=N"
+                            f"&selMenuNo=400&upperMenuNo=&flag=U&empmnsn={empmnsn}"
+                            f"&searchJobsecode={view_m.group(1)}"),
+                    "location": "",
+                    "experience": "",
+                    "deadline": _deadline_from_date(close_at, today_date),
+                })
+        except Exception:
+            pass
+
+    def _gojobs_detail(item):
+        try:
+            req = urllib.request.Request(item["url"], headers=GOJOBS_HEADERS)
+            with urllib.request.urlopen(req, timeout=15) as res:
+                detail = read_limited(res).decode("utf-8", errors="ignore")
+            loc_m = re.search(r"근무지역</th>\s*<td[^>]*>(.*?)</td>", detail, re.DOTALL)
+            return normalize_location(clean_text(loc_m.group(1))) if loc_m else ""
+        except Exception:
+            return ""
+
+    if results:
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            locations = list(executor.map(_gojobs_detail, results))
+        for row, loc in zip(results, locations):
+            row["location"] = loc
+    return results
+
+
+def fetch_rallit(today_date):
+    """랠릿(인프랩 IT 채용) — 공개 검색 API + 상세로 근무지 확인."""
+    results = []
+    seen = set()
+    queries = KEYWORDS + ["보안"]
+    for q in queries:
+        url = ("https://www.rallit.com/client/api/v1/position?pageNumber=1&pageSize=50&keyword="
+               + urllib.parse.quote(q))
+        try:
+            req = urllib.request.Request(url, headers=RALLIT_HEADERS)
+            with urllib.request.urlopen(req, timeout=15) as res:
+                data = json.loads(read_limited(res).decode("utf-8", errors="ignore"))
+            for it in (data.get("data") or {}).get("items") or []:
+                jid = str(it.get("id"))
+                if jid in seen:
+                    continue
+                title = clean_text(it.get("title", ""))
+                if not title or not is_security(title):
+                    continue
+                status = (it.get("status") or {}).get("code")
+                if status and status != "HIRING":
+                    continue
+                seen.add(jid)
+                results.append({
+                    "platform": "랠릿",
+                    "external_id": jid,
+                    "company": clean_text(it.get("companyName", "")),
+                    "title": title,
+                    "url": it.get("url") or f"https://www.rallit.com/positions/{jid}",
+                    "location": "",
+                    "experience": _rallit_experience(it.get("jobLevels") or it.get("jobLevel")),
+                    "deadline": "상시채용",
+                })
+        except Exception:
+            pass
+
+    def _rallit_detail(item):
+        try:
+            req = urllib.request.Request(
+                f"https://www.rallit.com/client/api/v1/position/{item['external_id']}",
+                headers=RALLIT_HEADERS)
+            with urllib.request.urlopen(req, timeout=15) as res:
+                detail = (json.loads(read_limited(res).decode("utf-8", errors="ignore")) or {}).get("data") or {}
+            loc = normalize_location(detail.get("addressMain") or "")
+            deadline = "상시채용"
+            if not detail.get("isAlwaysHiring"):
+                close_at = _parse_date_any(detail.get("endedAt"))
+                if close_at and close_at.year < 2099:
+                    deadline = _deadline_from_date(close_at, today_date)
+            exp = _rallit_experience(detail.get("jobLevels") or detail.get("jobLevel"))
+            return loc, deadline, exp
+        except Exception:
+            return "", "상시채용", ""
+
+    if results:
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            details = list(executor.map(_rallit_detail, results))
+        for row, (loc, deadline, exp) in zip(results, details):
+            row["location"] = loc
+            row["deadline"] = deadline
+            row["experience"] = exp or row["experience"]
+    return results
+
+
+def _rallit_experience(levels):
+    """랠릿 jobLevel(s) → 경력 라벨."""
+    if isinstance(levels, str):
+        levels = [levels]
+    values = [str(v).upper() for v in (levels or [])]
+    if not values:
+        return ""
+    if any(v in ("IRRELEVANT", "ANY") for v in values):
+        return "경력무관"
+    has_new = any(v in ("NEW", "JUNIOR", "ENTRY") for v in values)
+    has_career = any(v in ("MIDDLE", "SENIOR", "LEAD", "EXPERT") for v in values)
+    if has_new and has_career:
+        return "신입·경력"
+    if has_new:
+        return "신입"
+    if has_career:
+        return "경력"
+    return ""
+
+
+# 링커리어 GraphQL — 검색 결과에서 채용(type 5)만 받고 화면에 필요한 필드만 고른다.
+LINKAREER_QUERY = """query gqlActivitySearchResult($filterBy: ActivitySearchFilter!, $pageSize: Int!, $page: Int!, $activityOrder: ActivitySearchOrder) {
+  activitySearch(filterBy: $filterBy, pagination: {page: $page, pageSize: $pageSize}, orderBy: $activityOrder) {
+    totalCount
+    nodes {
+      source {
+        id
+        activityTypeID
+        title
+        organizationName
+        recruitCloseAt
+        recruitType
+        jobTypes
+        regions { name }
+        regionDistricts { name }
+      }
+    }
+  }
+}"""
+
+
+def fetch_linkareer(today_date):
+    """링커리어 — GraphQL 검색(진행중) + 채용(type 5)만. 대기업·신입/인턴 공고가 많다."""
+    results = []
+    seen = set()
+    queries = KEYWORDS + ["보안"]
+    for q in queries:
+        for page in (1, 2):
+            body = json.dumps({
+                "query": LINKAREER_QUERY,
+                "operationName": "gqlActivitySearchResult",
+                "variables": {
+                    "filterBy": {"query": q, "isClosed": False},
+                    "pageSize": 50, "page": page,
+                    "activityOrder": {"field": "RELEVANCE", "direction": "DESC"},
+                },
+            }).encode("utf-8")
+            try:
+                req = urllib.request.Request("https://api.linkareer.com/graphql", data=body,
+                                             headers=LINKAREER_HEADERS)
+                with urllib.request.urlopen(req, timeout=15) as res:
+                    data = json.loads(read_limited(res).decode("utf-8", errors="ignore"))
+                nodes = (((data.get("data") or {}).get("activitySearch") or {}).get("nodes")) or []
+            except Exception:
+                continue
+            if not nodes:
+                break  # 마지막 페이지
+            for node in nodes:
+                src = node.get("source") or {}
+                if str(src.get("activityTypeID")) != "5":
+                    continue  # 6은 국비교육·부트캠프 홍보
+                jid = str(src.get("id") or "")
+                title = clean_text(src.get("title", ""))
+                if not jid or jid in seen or not title or not is_security(title):
+                    continue
+                seen.add(jid)
+                stamp = src.get("recruitCloseAt")
+                close_at = None
+                if stamp:
+                    try:
+                        close_at = datetime.fromtimestamp(int(stamp) / 1000, timezone(timedelta(hours=9))).date()
+                    except (TypeError, ValueError, OSError):
+                        close_at = None
+                regions = [r.get("name", "") for r in (src.get("regions") or [])]
+                districts = [d.get("name", "") for d in (src.get("regionDistricts") or [])]
+                results.append({
+                    "platform": "링커리어",
+                    "external_id": jid,
+                    "company": clean_text(src.get("organizationName", "")),
+                    "title": title,
+                    "url": f"https://linkareer.com/activity/{jid}",
+                    "location": normalize_location(" ".join([
+                        regions[0] if regions else "", districts[0] if districts else ""])),
+                    "experience": normalize_experience(" ".join(
+                        {"NEW": "신입", "EXPERIENCED": "경력", "INTERN": "인턴"}.get(t, "")
+                        for t in (src.get("jobTypes") or []))),
+                    "deadline": _deadline_from_date(close_at, today_date),
+                })
+    return results
+
+
+def fetch_work24(today_date):
+    """고용24(정부 취업포털) — 공고명 검색. 이미 직접 수집하는 플랫폼 중계분은 건너뛴다."""
+    import http.cookiejar
+    results = []
+    seen = set()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    opener.addheaders = [("User-Agent", HEADERS_BASE["User-Agent"])]
+    try:
+        # 첫 화면을 한 번 열어 세션 쿠키를 받아야 검색 결과가 같은 세션으로 돌아온다.
+        opener.open("https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do", timeout=20).read()
+    except Exception:
+        pass
+    for q in KEYWORDS:
+        params = {
+            "srcKeyword": q, "siteClcd": "all", "empTpGbcd": "1", "resultCnt": "50",
+            "pageIndex": "1", "currentPageNo": "1", "searchMode": "Y",
+            "sortField": "DATE", "sortOrderBy": "DESC",
+            "codeDepth1Info": "11000", "codeDepth2Info": "11000", "academicGbnoEdu": "noEdu",
+        }
+        url = ("https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?"
+               + urllib.parse.urlencode(params))
+        try:
+            with opener.open(url, timeout=25) as res:
+                page = read_limited(res).decode("utf-8", errors="ignore")
+        except Exception:
+            continue
+        for row in re.split(r'<tr id="list\d+">', page)[1:]:
+            title_m = re.search(r"data-emp-detail[^>]*>\s*([^<]+)</a>", row)
+            comp_m = re.search(r'class="cp_name[^>]*>\s*([^<]+)</a>', row)
+            link_m = re.search(r'href="(/wk/a/b/1500/[^"]+)"', row)
+            source_m = re.search(r'alt="정보제공처 ([^"]+)"', row)
+            if not title_m or not comp_m or not link_m:
+                continue
+            source = clean_text(source_m.group(1)) if source_m else ""
+            if source in WORK24_SKIP_SOURCES:
+                continue
+            title = clean_text(html.unescape(title_m.group(1)))
+            if not title or not is_security(title):
+                continue
+            ext_m = re.search(r"wantedAuthNo=([^&]+)", link_m.group(1))
+            ext = ext_m.group(1) if ext_m else ""
+            if not ext or ext in seen:
+                continue
+            date_m = re.search(r"var date = '(\d{4}-\d{2}-\d{2})'", row)
+            close_at = _parse_date_any(date_m.group(1)) if date_m else None
+            if close_at and close_at.year >= 2099:
+                close_at = None  # 2099-12-31 = 채용시까지
+            if close_at and close_at < today_date:
+                continue
+            member_m = re.search(r'<li class="member">(.*?)</li>', row, re.DOTALL)
+            site_m = re.search(r'<li class="site">\s*<p>(.*?)</p>', row, re.DOTALL)
+            seen.add(ext)
+            results.append({
+                "platform": "고용24",
+                "external_id": ext,
+                "company": clean_text(html.unescape(comp_m.group(1))),
+                "title": title,
+                "url": "https://www.work24.go.kr" + html.unescape(link_m.group(1)),
+                "location": normalize_location(clean_text(site_m.group(1))) if site_m else "",
+                "experience": normalize_experience(clean_text(member_m.group(1))) if member_m else "",
+                "deadline": _deadline_from_date(close_at, today_date),
+            })
+    return results
+
+
 def collect_all_jobs():
     today_date = get_today_kst()
-    print("=== 정보보안 채용 정보 정밀 수집 시작 (6대 플랫폼 병렬) ===")
+    print("=== 정보보안 채용 정보 정밀 수집 시작 (11대 플랫폼 병렬) ===")
     
     tasks = {
         "원티드": lambda: fetch_wanted(),
@@ -880,15 +1306,20 @@ def collect_all_jobs():
         "리멤버": lambda: fetch_remember(today_date),
         "잡코리아": lambda: fetch_jobkorea(today_date),
         "인크루트": lambda: fetch_incruit(today_date),
+        "알리오": lambda: fetch_alio(today_date),
+        "나라일터": lambda: fetch_gojobs(today_date),
+        "랠릿": lambda: fetch_rallit(today_date),
+        "링커리어": lambda: fetch_linkareer(today_date),
+        "고용24": lambda: fetch_work24(today_date),
     }
     
     platform_results = {}
-    with ThreadPoolExecutor(max_workers=6) as executor:
+    with ThreadPoolExecutor(max_workers=11) as executor:
         futures = {executor.submit(fn): name for name, fn in tasks.items()}
         for future in futures:
             name = futures[future]
             try:
-                platform_results[name] = future.result(timeout=40)
+                platform_results[name] = future.result(timeout=150)
             except Exception as e:
                 print(f"[수집 경고] {name} 수집 실패 또는 타임아웃: {e}")
                 platform_results[name] = []
@@ -899,9 +1330,16 @@ def collect_all_jobs():
     remember_jobs = platform_results.get("리멤버", [])
     jobkorea_jobs = platform_results.get("잡코리아", [])
     incruit_jobs = platform_results.get("인크루트", [])
+    alio_jobs = platform_results.get("알리오", [])
+    gojobs_jobs = platform_results.get("나라일터", [])
+    rallit_jobs = platform_results.get("랠릿", [])
+    linkareer_jobs = platform_results.get("링커리어", [])
+    work24_jobs = platform_results.get("고용24", [])
     
-    print(f"-> 플랫폼별 검증 수집 결과: 원티드 {len(wanted_jobs)}건, 점핏 {len(jumpit_jobs)}건, 사람인 {len(saramin_jobs)}건, 리멤버 {len(remember_jobs)}건, 잡코리아 {len(jobkorea_jobs)}건, 인크루트 {len(incruit_jobs)}건")
-    raw_jobs = wanted_jobs + jumpit_jobs + saramin_jobs + remember_jobs + jobkorea_jobs + incruit_jobs
+    print(f"-> 플랫폼별 검증 수집 결과: 원티드 {len(wanted_jobs)}건, 점핏 {len(jumpit_jobs)}건, 사람인 {len(saramin_jobs)}건, 리멤버 {len(remember_jobs)}건, 잡코리아 {len(jobkorea_jobs)}건, 인크루트 {len(incruit_jobs)}건, "
+          f"알리오 {len(alio_jobs)}건, 나라일터 {len(gojobs_jobs)}건, 랠릿 {len(rallit_jobs)}건, 링커리어 {len(linkareer_jobs)}건, 고용24 {len(work24_jobs)}건")
+    raw_jobs = (wanted_jobs + jumpit_jobs + saramin_jobs + remember_jobs + jobkorea_jobs + incruit_jobs
+                + alio_jobs + gojobs_jobs + rallit_jobs + linkareer_jobs + work24_jobs)
     print(f"-> 유효 보안 공고 총합: {len(raw_jobs)}건")
     
     # 중복 제거 및 직무 기반 정확한 카테고리 태깅
@@ -1807,7 +2245,7 @@ def generate_html(jobs, update_time_str):
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Infosec Archive · 정보보안 포지션 아카이브</title>
-  <meta name="description" content="원티드 · 점핏 · 사람인 · 리멤버 · 잡코리아 · 인크루트의 보안 포지션을 직무 검증을 거쳐 선별하고 중복 없이 아카이빙하는 정보공유 플랫폼입니다.">
+  <meta name="description" content="원티드 · 점핏 · 사람인 · 리멤버 · 잡코리아 · 인크루트 · 알리오 · 나라일터 · 랠릿 · 링커리어 · 고용24의 보안 포지션을 직무 검증을 거쳐 선별하고 중복 없이 아카이빙하는 정보공유 플랫폼입니다.">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" integrity="sha384-SN6A48CJQjx946+DRb8wsoifC4a8ur9ZS6R+HCTgnBHOKCa6GLXAR3Qn8d1jztxg" crossorigin="anonymous" />
@@ -1859,6 +2297,26 @@ def generate_html(jobs, update_time_str):
       --incruit-bg: #fff1f2;
       --incruit-text: #e11d48;
       --incruit-border: #fecdd3;
+
+      --alio-bg: #eef2ff;
+      --alio-text: #4f46e5;
+      --alio-border: #c7d2fe;
+
+      --gojobs-bg: #f0fdfa;
+      --gojobs-text: #0d9488;
+      --gojobs-border: #99f6e4;
+
+      --rallit-bg: #faf5ff;
+      --rallit-text: #9333ea;
+      --rallit-border: #e9d5ff;
+
+      --linkareer-bg: #fefce8;
+      --linkareer-text: #a16207;
+      --linkareer-border: #fef08a;
+
+      --work24-bg: #f0fdf4;
+      --work24-text: #15803d;
+      --work24-border: #bbf7d0;
       
       --urgent-bg: #fef2f2;
       --urgent-text: #dc2626;
@@ -1917,6 +2375,26 @@ def generate_html(jobs, update_time_str):
       --incruit-bg: rgba(225, 29, 72, 0.15);
       --incruit-text: #fb7185;
       --incruit-border: rgba(225, 29, 72, 0.3);
+
+      --alio-bg: rgba(79, 70, 229, 0.15);
+      --alio-text: #a5b4fc;
+      --alio-border: rgba(79, 70, 229, 0.3);
+
+      --gojobs-bg: rgba(13, 148, 136, 0.15);
+      --gojobs-text: #5eead4;
+      --gojobs-border: rgba(13, 148, 136, 0.3);
+
+      --rallit-bg: rgba(147, 51, 234, 0.15);
+      --rallit-text: #d8b4fe;
+      --rallit-border: rgba(147, 51, 234, 0.3);
+
+      --linkareer-bg: rgba(202, 138, 4, 0.15);
+      --linkareer-text: #facc15;
+      --linkareer-border: rgba(202, 138, 4, 0.3);
+
+      --work24-bg: rgba(21, 128, 61, 0.15);
+      --work24-text: #86efac;
+      --work24-border: rgba(21, 128, 61, 0.3);
       
       --warning-bg: rgba(234, 88, 12, 0.15);
       --warning-text: #fb923c;
@@ -2544,6 +3022,36 @@ def generate_html(jobs, update_time_str):
       background: var(--incruit-bg);
       color: var(--incruit-text);
       border: 1px solid var(--incruit-border);
+    }}
+
+    .badge-platform-알리오 {{
+      background: var(--alio-bg);
+      color: var(--alio-text);
+      border: 1px solid var(--alio-border);
+    }}
+
+    .badge-platform-나라일터 {{
+      background: var(--gojobs-bg);
+      color: var(--gojobs-text);
+      border: 1px solid var(--gojobs-border);
+    }}
+
+    .badge-platform-랠릿 {{
+      background: var(--rallit-bg);
+      color: var(--rallit-text);
+      border: 1px solid var(--rallit-border);
+    }}
+
+    .badge-platform-링커리어 {{
+      background: var(--linkareer-bg);
+      color: var(--linkareer-text);
+      border: 1px solid var(--linkareer-border);
+    }}
+
+    .badge-platform-고용24 {{
+      background: var(--work24-bg);
+      color: var(--work24-text);
+      border: 1px solid var(--work24-border);
     }}
 
     .job-title {{
@@ -3326,7 +3834,7 @@ def generate_html(jobs, update_time_str):
     <section class="ia-overview">
       <div class="ia-overview-copy">
         <h1 class="hero-title">정보보안 직무 & 포지션 아카이브</h1>
-        <p class="hero-desc">원티드 · 점핏 · 사람인 · 리멤버 · 잡코리아 · 인크루트의 보안 포지션을 직무 검증을 거쳐 선별하고 중복 없이 아카이빙하는 정보공유 플랫폼입니다.</p>
+        <p class="hero-desc">원티드 · 점핏 · 사람인 · 리멤버 · 잡코리아 · 인크루트 · 알리오 · 나라일터 · 랠릿 · 링커리어 · 고용24의 보안 포지션을 직무 검증을 거쳐 선별하고 중복 없이 아카이빙하는 정보공유 플랫폼입니다.</p>
         <a class="ia-quick-link" href="today.html">
           <span class="ia-quick-kicker">오늘 한 번에</span>
           <span class="ia-quick-text">마감 공고 · KEV · 복습 · 브리핑 · 날씨</span>
@@ -3427,6 +3935,11 @@ def generate_html(jobs, update_time_str):
             <button class="filter-pill" data-filter="platform" data-val="리멤버">리멤버</button>
             <button class="filter-pill" data-filter="platform" data-val="잡코리아">잡코리아</button>
             <button class="filter-pill" data-filter="platform" data-val="인크루트">인크루트</button>
+            <button class="filter-pill" data-filter="platform" data-val="알리오">알리오</button>
+            <button class="filter-pill" data-filter="platform" data-val="나라일터">나라일터</button>
+            <button class="filter-pill" data-filter="platform" data-val="랠릿">랠릿</button>
+            <button class="filter-pill" data-filter="platform" data-val="링커리어">링커리어</button>
+            <button class="filter-pill" data-filter="platform" data-val="고용24">고용24</button>
           </div>
         </div>
 
@@ -4319,7 +4832,7 @@ def generate_readme(jobs, update_time_str):
         "> **CVE 취약점 리포트**: [cve.html](https://bling9513-ship-it.github.io/project-1/cve.html) (CISA KEV · NVD · EPSS · 공개 PoC · 한국어 조치 방안)",
         "> **시험 공부 허브**: [study.html](https://bling9513-ship-it.github.io/project-1/study.html) (CPPG · 정보보안기사 · ISMS-P)",
         "",
-        "원티드, 점핏, 사람인, 리멤버, 잡코리아, 인크루트의 정보보안 포지션을 정밀 직무 필터링을 거쳐 선별하고 공유하는 정보 아카이브 레포지토리입니다.",
+        "원티드, 점핏, 사람인, 리멤버, 잡코리아, 인크루트, 알리오, 나라일터, 랠릿, 링커리어, 고용24의 정보보안 포지션을 정밀 직무 필터링을 거쳐 선별하고 공유하는 정보 아카이브 레포지토리입니다.",
         "",
         "### 분야별 바로가기",
         "| 분야 | 등록 공고 | 바로가기 |",
