@@ -1,10 +1,10 @@
 {
   "meta": {
-    "collectedAt": "2026-12-02 08:39:10 KST",
-    "collectedAtIso": "2026-12-02T08:39:10+09:00",
+    "collectedAt": "2026-12-03 08:42:37 KST",
+    "collectedAtIso": "2026-12-03T08:42:37+09:00",
     "ai": {
       "used": true,
-      "analyzed": 6,
+      "analyzed": 1,
       "fallback": 23,
       "model": "k-exaone_v2.5"
     },
@@ -14,28 +14,28 @@
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
         "status": "ok",
-        "count": 17
+        "count": 15
       },
       {
         "name": "CNBC Markets",
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html",
         "status": "ok",
-        "count": 5
+        "count": 3
       },
       {
         "name": "CNBC World Markets",
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
         "status": "ok",
-        "count": 0
+        "count": 1
       },
       {
         "name": "MarketWatch Top Stories",
         "kind": "뉴스",
         "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
         "status": "ok",
-        "count": 7
+        "count": 5
       },
       {
         "name": "연방준비제도 보도자료",
@@ -95,7 +95,7 @@
       "장 상태는 거래소 캘린더(휴장·조기 마감) 기준입니다. 임시 휴장·거래시간 변경은 거래소 공지를 확인하세요.",
       "일정의 한국시간은 서머타임에 따라 1시간 달라질 수 있습니다(현지 시각을 함께 적었습니다)."
     ],
-    "newsCount": 29,
+    "newsCount": 24,
     "calendarCount": 7
   },
   "sessions": {
@@ -106,14 +106,14 @@
       "marketName": "한국거래소(KRX)",
       "timezone": "Asia/Seoul",
       "tzLabel": "KST",
-      "localNow": "12-02 08:39",
-      "localDate": "2026-12-02",
+      "localNow": "12-03 08:42",
+      "localDate": "2026-12-03",
       "sessionText": "09:00~15:30",
       "earlyClose": false,
-      "lastTradingDate": "2026-12-01",
-      "lastTradingLabel": "12월 1일(화)",
-      "nextTradingDate": "2026-12-02",
-      "nextTradingLabel": "12월 2일(수)",
+      "lastTradingDate": "2026-12-02",
+      "lastTradingLabel": "12월 2일(수)",
+      "nextTradingDate": "2026-12-03",
+      "nextTradingLabel": "12월 3일(목)",
       "outsideCalendar": false,
       "calendarName": "한국거래소 증시일정(휴장일)",
       "calendarUrl": "https://www.krx.co.kr/main/main.jsp"
@@ -125,14 +125,14 @@
       "marketName": "NYSE·Nasdaq",
       "timezone": "America/New_York",
       "tzLabel": "ET",
-      "localNow": "12-01 18:39",
-      "localDate": "2026-12-01",
+      "localNow": "12-02 18:42",
+      "localDate": "2026-12-02",
       "sessionText": "09:30~16:00",
       "earlyClose": false,
-      "lastTradingDate": "2026-12-01",
-      "lastTradingLabel": "12월 1일(화)",
-      "nextTradingDate": "2026-12-02",
-      "nextTradingLabel": "12월 2일(수)",
+      "lastTradingDate": "2026-12-02",
+      "lastTradingLabel": "12월 2일(수)",
+      "nextTradingDate": "2026-12-03",
+      "nextTradingLabel": "12월 3일(목)",
       "outsideCalendar": false,
       "calendarName": "NYSE 거래시간·휴장일",
       "calendarUrl": "https://www.nyse.com/trade/hours-calendars"
@@ -195,23 +195,23 @@
     },
     "global": {
       "issues": [
-        "CNBC: Microsoft Outlook outage could cost nearly $500 million in lost revenue, e…",
-        "CNBC: GOP Sen. says he’d subpoena Lutnick if he refuses to testify on Nvidia",
-        "MarketWatch: Treasury yields and oil prices are surging: Why this time it could…"
+        "CNBC: Salesforce stock sinks 10% on weak earnings and revenue forecast",
+        "MarketWatch: Why Warren Buffett thought Berkshire Hathaway’s stock would rise wh…",
+        "CNBC: Jensen Huang accused of ‘willful blindness’ by lawmaker as another says he…"
       ],
       "next": [
         "현재 오늘 장 마감 · 거래 시간 09:30~16:00 ET",
-        "다음 일정 12/03 시간 미정 Salesforce, Inc. 실적 발표",
-        "그다음 일정 12/04 22:30 미 고용보고서(비농업 고용)"
+        "다음 일정 12/04 22:30 미 고용보고서(비농업 고용)",
+        "그다음 일정 12/10 04:00 FOMC 회의·금리 결정"
       ]
     }
   },
   "issues": [
     {
-      "id": "6d5898c73e36020a",
+      "id": "134441fbc1eff79d",
       "market": "global",
-      "title": "Microsoft Outlook outage could cost nearly $500 million in lost revenue, exec says",
-      "titleOriginal": "Microsoft Outlook outage could cost nearly $500 million in lost revenue, exec says",
+      "title": "Salesforce stock sinks 10% on weak earnings and revenue forecast",
+      "titleOriginal": "Salesforce stock sinks 10% on weak earnings and revenue forecast",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -220,15 +220,32 @@
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/microsoft-outlook-outage-revenue-impact.html",
-      "publishedKst": "12-02 07:40",
+      "url": "https://www.cnbc.com/2026/12/02/salesforce-crm-q3-earnings-report-2027.html",
+      "publishedKst": "12-03 08:09",
       "analyzedBy": "fallback"
     },
     {
-      "id": "a668399b5e73fedf",
+      "id": "0e3a88eeafa5577e",
       "market": "global",
-      "title": "GOP Sen. says he’d subpoena Lutnick if he refuses to testify on Nvidia",
-      "titleOriginal": "GOP Sen. says he’d subpoena Lutnick if he refuses to testify on Nvidia",
+      "title": "Why Warren Buffett thought Berkshire Hathaway’s stock would rise when he died",
+      "titleOriginal": "Why Warren Buffett thought Berkshire Hathaway’s stock would rise when he died",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/berkshire-hathaways-stock-falls-why-buffett-thought-it-would-actually-rise-after-his-passing-567864cf?mod=mw_rss_topstories",
+      "publishedKst": "12-03 08:03",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "c5848df488c3dcf5",
+      "market": "global",
+      "title": "Jensen Huang accused of ‘willful blindness’ by lawmaker as another says he admitted Nvidia chips were smuggled to China",
+      "titleOriginal": "Jensen Huang accused of ‘willful blindness’ by lawmaker as another says he admitted Nvidia chips were smuggled to China",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -237,32 +254,83 @@
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/lutnick-senate-testimony-nvidia-huang.html",
-      "publishedKst": "12-02 07:36",
+      "url": "https://www.cnbc.com/2026/12/01/jensen-huang-had-willful-blindness-on-chips-and-national-security-gop-rep-says-after-nvidia-ceo-testimony.html",
+      "publishedKst": "12-03 07:46",
       "analyzedBy": "fallback"
     },
     {
-      "id": "a68ab926936bedf3",
+      "id": "cba5ac696b478ca4",
       "market": "global",
-      "title": "Treasury yields and oil prices are surging: Why this time it could actually signal good news for the economy",
-      "titleOriginal": "Treasury yields and oil prices are surging: Why this time it could actually signal good news for the economy",
+      "title": "Nvidia not under investigation for illegal chip sales, Blanche says as general counsel testifies",
+      "titleOriginal": "Nvidia not under investigation for illegal chip sales, Blanche says as general counsel testifies",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
-        "에너지·화학"
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/02/jensen-huang-nvidia-tim-teter-congress.html",
+      "publishedKst": "12-03 07:41",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "4fb36911725d5e71",
+      "market": "global",
+      "title": "Snowflake’s stock pops as blowout sales forecast outweighs earnings miss",
+      "titleOriginal": "Snowflake’s stock pops as blowout sales forecast outweighs earnings miss",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
       ],
       "source": "MarketWatch",
       "sourceSection": "Top Stories",
       "official": false,
-      "url": "https://www.marketwatch.com/story/treasury-yields-and-oil-prices-are-surging-why-this-time-it-could-actually-signal-good-news-for-the-economy-e1fbd1fc?mod=mw_rss_topstories",
-      "publishedKst": "12-02 07:22",
+      "url": "https://www.marketwatch.com/story/snowflakes-stock-pops-as-blowout-sales-forecast-outweighs-earnings-miss-d5003983?mod=mw_rss_topstories",
+      "publishedKst": "12-03 06:53",
       "analyzedBy": "fallback"
     },
     {
-      "id": "93ed800ea085e5e6",
+      "id": "be4fe6fd20461200",
       "market": "global",
-      "title": "Crypto may have grown up, but the Trump token crash shows a Wild West flavor remains",
-      "titleOriginal": "Crypto may have grown up, but the Trump token crash shows a Wild West flavor remains",
+      "title": "Salesforce’s stock sinks as earnings stoke Wall Street’s fears about AI growth",
+      "titleOriginal": "Salesforce’s stock sinks as earnings stoke Wall Street’s fears about AI growth",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/salesforces-stock-sinks-as-earnings-stoke-wall-streets-fears-about-ai-growth-a0e1d438?mod=mw_rss_topstories",
+      "publishedKst": "12-03 06:49",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "88185a1c476db331",
+      "market": "global",
+      "title": "Sandisk’s stock may be ‘underestimated’ even after this year’s big rally",
+      "titleOriginal": "Sandisk’s stock may be ‘underestimated’ even after this year’s big rally",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/sandisks-stock-may-be-underestimated-even-after-this-years-big-rally-484ccd01?mod=mw_rss_topstories",
+      "publishedKst": "12-03 06:40",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "b96b9bcb996a2346",
+      "market": "global",
+      "title": "Snowflake pops 10% on Q3 revenue beat, strong forecast",
+      "titleOriginal": "Snowflake pops 10% on Q3 revenue beat, strong forecast",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -271,49 +339,15 @@
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/crypto-may-have-grown-up-but-the-trump-token-crash-shows-a-wild-west-flavor-remains-.html",
-      "publishedKst": "12-02 07:08",
+      "url": "https://www.cnbc.com/2026/12/02/snowflake-snow-q3-earnings-report-2027.html",
+      "publishedKst": "12-03 06:37",
       "analyzedBy": "fallback"
     },
     {
-      "id": "bb53d6e427ca43bc",
+      "id": "713f186a19940cd5",
       "market": "global",
-      "title": "Jensen Huang tells lawmakers Nvidia didn’t believe its restricted chips would go to China",
-      "titleOriginal": "Jensen Huang tells lawmakers Nvidia didn’t believe its restricted chips would go to China",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/jensen-huang-tells-lawmakers-nvidia-didnt-believe-it-was-selling-chips-that-would-go-to-china-and-he-says-the-government-didnt-warn-him-about-potential-spy-04d7e375?mod=mw_rss_topstories",
-      "publishedKst": "12-02 07:03",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "7c23bade30769c25",
-      "market": "global",
-      "title": "Shares of neocloud companies are soaring amid promising news in the AI infrastructure space",
-      "titleOriginal": "Shares of neocloud companies are soaring amid promising news in the AI infrastructure space",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/shares-of-neocloud-companies-are-soaring-amid-promising-news-in-the-ai-infrastructure-space-8d875e21?mod=mw_rss_topstories",
-      "publishedKst": "12-02 06:58",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "14acee28e10f259a",
-      "market": "global",
-      "title": "NVIDIA, 젠슨 황 컨퍼런스 증언에 새 시대",
-      "titleOriginal": "It's a new era for Nvidia as Jensen Huang testifies during the chipmaker's splashy conference",
+      "title": "NSA urges faster encryption upgrades as AI discovery raises security risks",
+      "titleOriginal": "NSA urges faster encryption upgrades as AI discovery raises security risks",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -322,94 +356,196 @@
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/investingclub/2026/12/01/its-a-new-era-for-nvidia-as-jensen-huang-testifies-during-the-chipmakers-splashy-conference.html",
-      "publishedKst": "12-02 06:55",
-      "analyzedBy": "exaone"
+      "url": "https://www.cnbc.com/2026/12/02/nsa-post-quantum-cryptography-ai-risk.html",
+      "publishedKst": "12-03 06:28",
+      "analyzedBy": "fallback"
     },
     {
-      "id": "6ad34430a4a8a101",
+      "id": "fe34c3fcaa96e040",
       "market": "global",
-      "title": "Marvell, Lumentum 인수 불확실성에 주가 하락",
-      "titleOriginal": "Marvell’s stock falls as pending Lumentum deal clouds over upbeat earnings",
-      "why": "Lumentum 인수 대기 불확실성이 실적 호조를 가림",
-      "confidence": "원문 근거",
+      "title": "Amazon's Twitch CEO plans to leave livestreaming site after nearly four years",
+      "titleOriginal": "Amazon's Twitch CEO plans to leave livestreaming site after nearly four years",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
       "sectors": [
-        "AI·반도체"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/marvells-stock-falls-as-pending-lumentum-deal-clouds-over-upbeat-earnings-88fb1948?mod=mw_rss_topstories",
-      "publishedKst": "12-02 06:47",
-      "analyzedBy": "exaone"
-    },
-    {
-      "id": "f12074d591ac760c",
-      "market": "global",
-      "title": "Cerebras, NVIDIA 파트너십 후 주가 급등",
-      "titleOriginal": "Cerebras’s stock posts big gains following Nvidia partnership",
-      "why": "NVIDIA와의 파트너십 체결로 주가 상승",
-      "confidence": "원문 근거",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/cerebrass-stock-soars-toward-best-day-ever-following-nvidia-partnership-96e0d121?mod=mw_rss_topstories",
-      "publishedKst": "12-02 06:44",
-      "analyzedBy": "exaone"
-    },
-    {
-      "id": "b2532c89a8636a1f",
-      "market": "global",
-      "title": "Okta, 3분기 실적 호조에도 가이던스 부진에 8% 하락",
-      "titleOriginal": "Okta sinks 8% as Q3 earnings beat but guidance comes in light",
-      "why": "3분기 실적은 예상 상회했으나 가이던스가 부진",
-      "confidence": "원문 근거",
-      "sectors": [
-        "인터넷·플랫폼"
+        "매크로"
       ],
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/okta-okta-earnings-q3-2027-.html",
-      "publishedKst": "12-02 06:33",
-      "analyzedBy": "exaone"
+      "url": "https://www.cnbc.com/2026/12/02/amazons-twitch-ceo-to-step-down-from-livestreamer.html",
+      "publishedKst": "12-03 06:05",
+      "analyzedBy": "fallback"
     },
     {
-      "id": "17f727185c2b24eb",
+      "id": "b43de9c237e1bb10",
       "market": "global",
-      "title": "Bloom Energy, SpaceX 거래 기대에 주가 급등",
-      "titleOriginal": "Bloom Energy’s stock is surging as investors cheer a possible SpaceX deal",
-      "why": "SpaceX와의 거래 가능성에 투자자 기대",
-      "confidence": "원문 근거",
+      "title": "Huang jokes about his ouster on stage from GTC DC: ‘I missed Nvidia for like two weeks’",
+      "titleOriginal": "Huang jokes about his ouster on stage from GTC DC: ‘I missed Nvidia for like two weeks’",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/02/jensen-huang-nvidia-gtc.html",
+      "publishedKst": "12-03 06:04",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "d34411403bff721e",
+      "market": "global",
+      "title": "What’s at stake as Nvidia CEO Jensen Huang faces public Senate grilling on Thursday",
+      "titleOriginal": "What’s at stake as Nvidia CEO Jensen Huang faces public Senate grilling on Thursday",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/whats-at-stake-as-nvidia-ceo-jensen-huang-faces-public-senate-grilling-on-thursday-fa83a16e?mod=mw_rss_topstories",
+      "publishedKst": "12-03 05:33",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "66e018dfe46b1fcf",
+      "market": "global",
+      "title": "Warren, Wyden question whether Nvidia changed accounting practices to hide suspect chip sales",
+      "titleOriginal": "Warren, Wyden question whether Nvidia changed accounting practices to hide suspect chip sales",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/02/warren-wyden-nvidia-accounting-china-chip-smuggling.html",
+      "publishedKst": "12-03 05:08",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "6e781a0fdcf0915a",
+      "market": "global",
+      "title": "Allegiant Air to install Amazon Leo Wi-Fi, the last major U.S. carrier to add in-flight internet",
+      "titleOriginal": "Allegiant Air to install Amazon Leo Wi-Fi, the last major U.S. carrier to add in-flight internet",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/02/allegiant-air-amazon-leo-wifi.html",
+      "publishedKst": "12-03 04:07",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "a4030ca65b2a0353",
+      "market": "global",
+      "title": "Macy's stock drops 15% as guidance underwhelms Wall Street",
+      "titleOriginal": "Macy's stock drops 15% as guidance underwhelms Wall Street",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/02/macys-m-q3-2026-earnings.html",
+      "publishedKst": "12-03 02:39",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "62f4f702e2765b87",
+      "market": "global",
+      "title": "Senate Democrats move to curb Iran war funds as oil slips past U.S. blockade",
+      "titleOriginal": "Senate Democrats move to curb Iran war funds as oil slips past U.S. blockade",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
       "sectors": [
         "에너지·화학"
       ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
+      "source": "CNBC",
+      "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.marketwatch.com/story/bloom-energys-stock-is-surging-as-investors-cheer-a-possible-spacex-deal-4c777ca1?mod=mw_rss_topstories",
-      "publishedKst": "12-02 06:27",
-      "analyzedBy": "exaone"
+      "url": "https://www.cnbc.com/2026/12/02/iran-trump-hormuz-oil-.html",
+      "publishedKst": "12-03 02:02",
+      "analyzedBy": "fallback"
     },
     {
-      "id": "342585fcd46f2351",
+      "id": "8886630bad2e3dae",
       "market": "global",
-      "title": "Amazon, AI 투자 자금에 닷컴식 금융 도입",
-      "titleOriginal": "Amazon turns to a dot-com-era financing move to fund its AI push",
-      "why": "AI 투자 자금 조달을 위해 닷컴 시대 금융 방식 활용",
-      "confidence": "원문 근거",
+      "title": "BlackRock unveils hybrid ETFs to expand access to private markets",
+      "titleOriginal": "BlackRock unveils hybrid ETFs to expand access to private markets",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
       "sectors": [
-        "인터넷·플랫폼"
+        "매크로"
       ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
+      "source": "CNBC",
+      "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.marketwatch.com/story/amazon-turns-to-a-dot-com-era-financing-move-to-fund-its-ai-push-7597dc02?mod=mw_rss_topstories",
-      "publishedKst": "12-02 06:20",
-      "analyzedBy": "exaone"
+      "url": "https://www.cnbc.com/2026/12/02/blackrock-exchange-traded-interval-fund.html",
+      "publishedKst": "12-03 00:07",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "a278b4c7d559217f",
+      "market": "global",
+      "title": "Rubio warns Ukraine war ‘metastasizing’ across Europe as Russia’s neighbors tighten borders",
+      "titleOriginal": "Rubio warns Ukraine war ‘metastasizing’ across Europe as Russia’s neighbors tighten borders",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/02/rubio-ukraine-war-nato-border-security.html",
+      "publishedKst": "12-02 23:40",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "52488453af4067e8",
+      "market": "global",
+      "title": "젠슨 황 엔비디아 복귀, 미중 AI 경쟁은 칩 이상",
+      "titleOriginal": "Jensen Huang's Nvidia return shows the U.S.-China AI race is about more than chips",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "World Markets",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/11/25/jensen-huang-nvidia-ai-talent-race.html",
+      "publishedKst": "12-02 22:21",
+      "analyzedBy": "cache"
+    },
+    {
+      "id": "a0a0ad929b875bcc",
+      "market": "global",
+      "title": "MLB begins player lockout after failing to reach new labor deal",
+      "titleOriginal": "MLB begins player lockout after failing to reach new labor deal",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/02/mlb-agreement-players-lockout.html",
+      "publishedKst": "12-02 14:34",
+      "analyzedBy": "fallback"
     },
     {
       "id": "52117bbbda4a6d52",
@@ -446,193 +582,6 @@
       "analyzedBy": "fallback"
     },
     {
-      "id": "770683f95d9d63ab",
-      "market": "global",
-      "title": "Nvidia’s Jensen Huang says he didn’t believe Alice Huang was a Chinese spy",
-      "titleOriginal": "Nvidia’s Jensen Huang says he didn’t believe Alice Huang was a Chinese spy",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/nvidia-jensen-huang-congress-china-testimony.html",
-      "publishedKst": "12-02 04:51",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "c5d85651b175b137",
-      "market": "global",
-      "title": "Disney shares are nearing a once-improbable milestone",
-      "titleOriginal": "Disney shares are nearing a once-improbable milestone",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/disney-shares-are-nearing-a-once-improbable-milestone.html",
-      "publishedKst": "12-02 04:27",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "bd51a59857413944",
-      "market": "global",
-      "title": "Salesforce options are doing something unusual ahead of earnings",
-      "titleOriginal": "Salesforce options are doing something unusual ahead of earnings",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/salesforce-options-are-doing-something-unusual-ahead-of-earnings.html",
-      "publishedKst": "12-02 04:15",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "6814d2a6c317d8c2",
-      "market": "global",
-      "title": "SpaceX, CoreWeave tap structured deals as AI financing shifts beyond bonds",
-      "titleOriginal": "SpaceX, CoreWeave tap structured deals as AI financing shifts beyond bonds",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/spacex-coreweave-ai-financing.html",
-      "publishedKst": "12-02 03:37",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "2f038c6e9b4396d0",
-      "market": "global",
-      "title": "Black Friday and Cyber Monday spending stays strong despite inflation",
-      "titleOriginal": "Black Friday and Cyber Monday spending stays strong despite inflation",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/black-friday-cyber-monday-spending.html",
-      "publishedKst": "12-02 03:16",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "f80dc3f1c137c52b",
-      "market": "global",
-      "title": "Amazon releases open-weight AI model as potential China crackdown looms",
-      "titleOriginal": "Amazon releases open-weight AI model as potential China crackdown looms",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/aws-ergo-open-weight-ai-model.html",
-      "publishedKst": "12-02 02:45",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "b298189e5ba7aba4",
-      "market": "global",
-      "title": "Anthropic says cryptography standards are vulnerable, but it poses no immediate threat",
-      "titleOriginal": "Anthropic says cryptography standards are vulnerable, but it poses no immediate threat",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/anthropic-ai-math-security-shortcut.html",
-      "publishedKst": "12-01 23:32",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "e3d34cb0e3ce1930",
-      "market": "global",
-      "title": "Prada rebrands as 1913 Group after Versace acquisition",
-      "titleOriginal": "Prada rebrands as 1913 Group after Versace acquisition",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/prada-1913-group-name-change.html",
-      "publishedKst": "12-01 23:14",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "7a1b4e82f539ef5d",
-      "market": "global",
-      "title": "Comeback quandary: Why this market bounce may have trouble keeping momentum",
-      "titleOriginal": "Comeback quandary: Why this market bounce may have trouble keeping momentum",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/comeback-quandary-why-this-market-bounce-may-have-trouble-keeping-momentum.html",
-      "publishedKst": "12-01 22:19",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "0b69838dd848c078",
-      "market": "global",
-      "title": "Nvidia develops GPU system for space that will launch next year with SpaceX",
-      "titleOriginal": "Nvidia develops GPU system for space that will launch next year with SpaceX",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/nvidia-kyber-galaxy-spacex-space.html",
-      "publishedKst": "12-01 22:12",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "6ff51d0662d60b89",
-      "market": "global",
-      "title": "Anthropic shares are returning to their IPO highs. Traders are betting on even bigger gains",
-      "titleOriginal": "Anthropic shares are returning to their IPO highs. Traders are betting on even bigger gains",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/01/anthropic-stock-options-traders.html",
-      "publishedKst": "12-01 21:45",
-      "analyzedBy": "fallback"
-    },
-    {
       "id": "585500f848072623",
       "market": "global",
       "title": "Euro zone inflation eases from three-year high — but rate hike still looms",
@@ -665,61 +614,27 @@
       "url": "https://www.cnbc.com/2026/12/01/south-korea-exports-double-as-chip-shipments-surge-265percent.html",
       "publishedKst": "12-01 17:27",
       "analyzedBy": "fallback"
-    },
-    {
-      "id": "6e051f9c0d78f019",
-      "market": "global",
-      "title": "India’s economy expands 7.9%, making room for a central bank rate hike",
-      "titleOriginal": "India’s economy expands 7.9%, making room for a central bank rate hike",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/11/30/india-gdp-q2-growth-economy.html",
-      "publishedKst": "11-30 20:06",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "062b3db810d4c298",
-      "market": "global",
-      "title": "Bank of Japan flags monthly core inflation could exceed 3% in 2027, raising rate hike expectations",
-      "titleOriginal": "Bank of Japan flags monthly core inflation could exceed 3% in 2027, raising rate hike expectations",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/11/30/japan-inflation-boj-kazuo-ueda.html",
-      "publishedKst": "11-30 15:43",
-      "analyzedBy": "fallback"
     }
   ],
   "sectors": [
     {
       "name": "AI·반도체",
-      "count": 11,
+      "count": 9,
       "items": [
         {
-          "title": "GOP Sen. says he’d subpoena Lutnick if he refuses to testify on Nvidia",
+          "title": "Jensen Huang accused of ‘willful blindness’ by lawmaker as another says he admitted Nvidia chips were smuggled to China",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/01/lutnick-senate-testimony-nvidia-huang.html"
+          "url": "https://www.cnbc.com/2026/12/01/jensen-huang-had-willful-blindness-on-chips-and-national-security-gop-rep-says-after-nvidia-ceo-testimony.html"
         },
         {
-          "title": "Jensen Huang tells lawmakers Nvidia didn’t believe its restricted chips would go to China",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/jensen-huang-tells-lawmakers-nvidia-didnt-believe-it-was-selling-chips-that-would-go-to-china-and-he-says-the-government-didnt-warn-him-about-potential-spy-04d7e375?mod=mw_rss_topstories"
+          "title": "Nvidia not under investigation for illegal chip sales, Blanche says as general counsel testifies",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/02/jensen-huang-nvidia-tim-teter-congress.html"
         },
         {
-          "title": "Shares of neocloud companies are soaring amid promising news in the AI infrastructure space",
+          "title": "Salesforce’s stock sinks as earnings stoke Wall Street’s fears about AI growth",
           "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/shares-of-neocloud-companies-are-soaring-amid-promising-news-in-the-ai-infrastructure-space-8d875e21?mod=mw_rss_topstories"
+          "url": "https://www.marketwatch.com/story/salesforces-stock-sinks-as-earnings-stoke-wall-streets-fears-about-ai-growth-a0e1d438?mod=mw_rss_topstories"
         }
       ]
     },
@@ -740,22 +655,12 @@
     },
     {
       "name": "금융",
-      "count": 3,
+      "count": 1,
       "items": [
         {
           "title": "Federal Reserve Board finalizes rule that will allow U.S. banks and credit unions to use intermediaries to transfer funds through the FedNow® Service, the Federal Reserve’s instant payments infrastructure",
           "source": "연방준비제도",
           "url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261201a.htm"
-        },
-        {
-          "title": "India’s economy expands 7.9%, making room for a central bank rate hike",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/11/30/india-gdp-q2-growth-economy.html"
-        },
-        {
-          "title": "Bank of Japan flags monthly core inflation could exceed 3% in 2027, raising rate hike expectations",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/11/30/japan-inflation-boj-kazuo-ueda.html"
         }
       ]
     },
@@ -771,17 +676,12 @@
     },
     {
       "name": "에너지·화학",
-      "count": 2,
+      "count": 1,
       "items": [
         {
-          "title": "Treasury yields and oil prices are surging: Why this time it could actually signal good news for the economy",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/treasury-yields-and-oil-prices-are-surging-why-this-time-it-could-actually-signal-good-news-for-the-economy-e1fbd1fc?mod=mw_rss_topstories"
-        },
-        {
-          "title": "Bloom Energy, SpaceX 거래 기대에 주가 급등",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/bloom-energys-stock-is-surging-as-investors-cheer-a-possible-spacex-deal-4c777ca1?mod=mw_rss_topstories"
+          "title": "Senate Democrats move to curb Iran war funds as oil slips past U.S. blockade",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/02/iran-trump-hormuz-oil-.html"
         }
       ]
     },
@@ -792,55 +692,32 @@
     },
     {
       "name": "인터넷·플랫폼",
-      "count": 2,
-      "items": [
-        {
-          "title": "Okta, 3분기 실적 호조에도 가이던스 부진에 8% 하락",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/01/okta-okta-earnings-q3-2027-.html"
-        },
-        {
-          "title": "Amazon, AI 투자 자금에 닷컴식 금융 도입",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/amazon-turns-to-a-dot-com-era-financing-move-to-fund-its-ai-push-7597dc02?mod=mw_rss_topstories"
-        }
-      ]
+      "count": 0,
+      "items": []
     },
     {
       "name": "매크로",
-      "count": 11,
+      "count": 13,
       "items": [
         {
-          "title": "Microsoft Outlook outage could cost nearly $500 million in lost revenue, exec says",
+          "title": "Salesforce stock sinks 10% on weak earnings and revenue forecast",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/01/microsoft-outlook-outage-revenue-impact.html"
+          "url": "https://www.cnbc.com/2026/12/02/salesforce-crm-q3-earnings-report-2027.html"
         },
         {
-          "title": "Crypto may have grown up, but the Trump token crash shows a Wild West flavor remains",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/01/crypto-may-have-grown-up-but-the-trump-token-crash-shows-a-wild-west-flavor-remains-.html"
+          "title": "Why Warren Buffett thought Berkshire Hathaway’s stock would rise when he died",
+          "source": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/berkshire-hathaways-stock-falls-why-buffett-thought-it-would-actually-rise-after-his-passing-567864cf?mod=mw_rss_topstories"
         },
         {
-          "title": "Trump’s immigration crackdown is slowing the economy and shrinking the population, report says",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/01/trump-immigration-gdp-population-growth.html"
+          "title": "Snowflake’s stock pops as blowout sales forecast outweighs earnings miss",
+          "source": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/snowflakes-stock-pops-as-blowout-sales-forecast-outweighs-earnings-miss-d5003983?mod=mw_rss_topstories"
         }
       ]
     }
   ],
   "calendar": [
-    {
-      "id": "earn-2026-12-02-CRM",
-      "date": "2026-12-03",
-      "timeKst": "",
-      "title": "Salesforce, Inc. 실적 발표",
-      "category": "실적",
-      "region": "해외",
-      "note": "현지 장 마감 후(한국 다음 날 새벽)",
-      "source": "Nasdaq 실적 캘린더",
-      "sourceUrl": "https://www.nasdaq.com/market-activity/earnings",
-      "localDate": "2026-12-02"
-    },
     {
       "id": "jobs-2026-12-04",
       "date": "2026-12-04",
@@ -916,6 +793,18 @@
       "source": "Nasdaq 실적 캘린더",
       "sourceUrl": "https://www.nasdaq.com/market-activity/earnings",
       "localDate": "2026-12-14"
+    },
+    {
+      "id": "earn-2026-12-17-MU",
+      "date": "2026-12-18",
+      "timeKst": "",
+      "title": "Micron Technology, Inc. 실적 발표",
+      "category": "실적",
+      "region": "해외",
+      "note": "현지 장 마감 후(한국 다음 날 새벽)",
+      "source": "Nasdaq 실적 캘린더",
+      "sourceUrl": "https://www.nasdaq.com/market-activity/earnings",
+      "localDate": "2026-12-17"
     }
   ]
 }
