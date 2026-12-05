@@ -928,7 +928,7 @@ def _fetch_poc_query(query, use_gh=True):
     if use_gh:
         try:
             r = subprocess.run(
-                ["gh", "api", f"search/repositories?q={cve_id}+in:name,description&sort=stars&per_page=3",
+                ["gh", "api", f"search/repositories?q={q}+in:name,description&sort=stars&per_page=3",
                  "--jq", "[.items[] | {name: .full_name, url: .html_url, stars: .stargazers_count, description: (.description // \"\"), updated: (.updated_at // \"\")}]"],
                 capture_output=True, text=True, timeout=45)
             if r.returncode == 0:
