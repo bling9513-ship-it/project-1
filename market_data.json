@@ -1,10 +1,10 @@
 {
   "meta": {
-    "collectedAt": "2026-12-05 09:04:33 KST",
-    "collectedAtIso": "2026-12-05T09:04:33+09:00",
+    "collectedAt": "2026-12-06 09:04:51 KST",
+    "collectedAtIso": "2026-12-06T09:04:51+09:00",
     "ai": {
       "used": true,
-      "analyzed": 33,
+      "analyzed": 22,
       "fallback": 0,
       "model": "k-exaone_v2.5"
     },
@@ -14,7 +14,7 @@
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
         "status": "ok",
-        "count": 18
+        "count": 14
       },
       {
         "name": "CNBC Markets",
@@ -28,14 +28,14 @@
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
         "status": "ok",
-        "count": 6
+        "count": 2
       },
       {
         "name": "MarketWatch Top Stories",
         "kind": "뉴스",
         "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
         "status": "ok",
-        "count": 4
+        "count": 2
       },
       {
         "name": "연방준비제도 보도자료",
@@ -95,8 +95,8 @@
       "장 상태는 거래소 캘린더(휴장·조기 마감) 기준입니다. 임시 휴장·거래시간 변경은 거래소 공지를 확인하세요.",
       "일정의 한국시간은 서머타임에 따라 1시간 달라질 수 있습니다(현지 시각을 함께 적었습니다)."
     ],
-    "newsCount": 33,
-    "calendarCount": 7
+    "newsCount": 22,
+    "calendarCount": 6
   },
   "sessions": {
     "domestic": {
@@ -106,8 +106,8 @@
       "marketName": "한국거래소(KRX)",
       "timezone": "Asia/Seoul",
       "tzLabel": "KST",
-      "localNow": "12-05 09:04",
-      "localDate": "2026-12-05",
+      "localNow": "12-06 09:04",
+      "localDate": "2026-12-06",
       "sessionText": "09:00~15:30",
       "earlyClose": false,
       "lastTradingDate": "2026-12-04",
@@ -119,14 +119,14 @@
       "calendarUrl": "https://www.krx.co.kr/main/main.jsp"
     },
     "global": {
-      "state": "closed",
-      "stateLabel": "오늘 장 마감",
-      "reason": "",
+      "state": "holiday",
+      "stateLabel": "휴장",
+      "reason": "주말",
       "marketName": "NYSE·Nasdaq",
       "timezone": "America/New_York",
       "tzLabel": "ET",
-      "localNow": "12-04 19:04",
-      "localDate": "2026-12-04",
+      "localNow": "12-05 19:04",
+      "localDate": "2026-12-05",
       "sessionText": "09:30~16:00",
       "earlyClose": false,
       "lastTradingDate": "2026-12-04",
@@ -195,69 +195,86 @@
     },
     "global": {
       "issues": [
-        "MarketWatch: 주식 거의 종일 거래…새 23/5 거래 안내",
-        "MarketWatch: S&P500, 에너지·헬스케어 종목 추가 편입",
-        "MarketWatch: NVIDIA 주가, 10-Q 지연으로 추가 하락"
+        "CNBC: 보안주 급등, NVIDIA 하락, Salesforce 실망",
+        "CNBC: 비트코인 4만1000달러 하회, AI 암호화 우려로 반토막",
+        "CNBC: AI 회의록 도구 확산, 법적 리스크 커져"
       ],
       "next": [
-        "현재 오늘 장 마감 · 거래 시간 09:30~16:00 ET",
-        "다음 일정 12/04 22:30 미 고용보고서(비농업 고용)",
-        "그다음 일정 12/10 04:00 FOMC 회의·금리 결정"
+        "현재 휴장(주말) · 거래 시간 09:30~16:00 ET",
+        "다음 일정 12/10 04:00 FOMC 회의·금리 결정",
+        "그다음 일정 12/10 22:30 미 소비자물가지수(CPI)"
       ]
     }
   },
   "issues": [
     {
-      "id": "035033cb8f87aab5",
+      "id": "c5ea725a6eb85210",
       "market": "global",
-      "title": "주식 거의 종일 거래…새 23/5 거래 안내",
-      "titleOriginal": "You will soon be able to trade stocks almost all day long. What to know about the new 23/5 trading.",
+      "title": "보안주 급등, NVIDIA 하락, Salesforce 실망",
+      "titleOriginal": "Cybersecurity stocks surge, Nvidia sinks, and Salesforce fails to impress",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
-        "매크로"
+        "AI·반도체",
+        "인터넷·플랫폼"
       ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
+      "source": "CNBC",
+      "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.marketwatch.com/story/you-will-soon-be-able-to-trade-stocks-almost-all-day-long-what-to-know-about-the-new-23-5-trading-ed3cc239?mod=mw_rss_topstories",
-      "publishedKst": "12-05 08:55",
-      "analyzedBy": "cache"
+      "url": "https://www.cnbc.com/investingclub/2026/12/05/cybersecurity-stocks-surge-nvidia-sinks-and-salesforce-fails-to-impress.html",
+      "publishedKst": "12-06 04:16",
+      "analyzedBy": "exaone"
     },
     {
-      "id": "a6211589cb1c8378",
+      "id": "4915c749afe1a293",
       "market": "global",
-      "title": "S&P500, 에너지·헬스케어 종목 추가 편입",
-      "titleOriginal": "The S&P 500 is shaking up its ranks, adding these stocks from the energy and healthcare sectors",
-      "why": "S&P500 구성 종목에 에너지·헬스케어주 추가",
+      "title": "비트코인 4만1000달러 하회, AI 암호화 우려로 반토막",
+      "titleOriginal": "Bitcoin trades below $41,000, cut in half in one month from AI encryption fears",
+      "why": "AI 암호화 우려로 한 달 만에 반토막",
       "confidence": "원문 근거",
       "sectors": [
-        "에너지·화학",
-        "바이오"
+        "매크로"
       ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
+      "source": "CNBC",
+      "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.marketwatch.com/story/the-s-p-500-is-shaking-up-its-ranks-adding-these-stocks-from-the-energy-and-healthcare-sectors-70dc83f4?mod=mw_rss_topstories",
-      "publishedKst": "12-05 08:38",
-      "analyzedBy": "cache"
+      "url": "https://www.cnbc.com/2026/12/05/bitcoin-ai-encryption-quantum-risk.html",
+      "publishedKst": "12-06 00:23",
+      "analyzedBy": "exaone"
     },
     {
-      "id": "ec5f358cabe938f8",
+      "id": "1e1fa72ef3adddd2",
       "market": "global",
-      "title": "NVIDIA 주가, 10-Q 지연으로 추가 하락",
-      "titleOriginal": "Nvidia’s stock falls further as 10-Q filing is delayed due to ‘material weaknesses’ in its protocols",
-      "why": "10-Q 제출 지연과 프로토콜의 중대한 약점",
-      "confidence": "원문 근거",
+      "title": "AI 회의록 도구 확산, 법적 리스크 커져",
+      "titleOriginal": "AI notetakers are spreading at work. The legal risks are growing",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "인터넷·플랫폼"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/05/ai-notetaker-workplace-legal-risks.html",
+      "publishedKst": "12-05 23:00",
+      "analyzedBy": "exaone"
+    },
+    {
+      "id": "8fde173d014b2ecd",
+      "market": "global",
+      "title": "AI 변동성에 지쳤나? 펀드매니저가 꼽은 4개 병목주",
+      "titleOriginal": "Tired of AI whiplash? Buy these 4 ‘chokepoint’ stocks instead, according to one fund manager.",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
       "sectors": [
         "AI·반도체"
       ],
       "source": "MarketWatch",
       "sourceSection": "Top Stories",
       "official": false,
-      "url": "https://www.marketwatch.com/story/nvidias-stock-slides-as-report-says-the-company-may-miss-its-10-q-filing-deadline-2075860f?mod=mw_rss_topstories",
-      "publishedKst": "12-05 08:08",
-      "analyzedBy": "cache"
+      "url": "https://www.marketwatch.com/story/tired-of-ai-whiplash-buy-these-4-chokepoint-stocks-instead-according-to-one-fund-manager-49d48298?mod=mw_rss_topstories",
+      "publishedKst": "12-05 22:31",
+      "analyzedBy": "exaone"
     },
     {
       "id": "1aaf39090c836988",
@@ -273,8 +290,93 @@
       "sourceSection": "Top Stories",
       "official": false,
       "url": "https://www.marketwatch.com/story/heres-what-lies-ahead-for-berkshire-hathaway-after-the-passing-of-warren-buffett-legendary-investor-and-marketwatch-fan-302e0a6f?mod=mw_rss_topstories",
-      "publishedKst": "12-05 08:07",
+      "publishedKst": "12-05 22:24",
       "analyzedBy": "cache"
+    },
+    {
+      "id": "d9f3b7b6ec1e3fc6",
+      "market": "global",
+      "title": "AI가 노동시장 바꾸고 있다, 일자리 소멸은 아냐",
+      "titleOriginal": "AI is changing the labor market — even if it’s not killing jobs",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/05/ai-job-market-hiring-workplace-changes.html",
+      "publishedKst": "12-05 22:00",
+      "analyzedBy": "exaone"
+    },
+    {
+      "id": "573f8c57b1a31475",
+      "market": "global",
+      "title": "호르무즈 차질로 카타르 수십억 달러 손실",
+      "titleOriginal": "Hormuz disruption has cost Qatar 'billions and billions of dollars,' energy minister tells CNBC",
+      "why": "호르무즈 해협 차질로 카타르가 수십억 달러 손실",
+      "confidence": "원문 근거",
+      "sectors": [
+        "에너지·화학"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/05/hormuz-disruption-cost-qatar-billions-of-dollars-energy-minister.html",
+      "publishedKst": "12-05 21:15",
+      "analyzedBy": "exaone"
+    },
+    {
+      "id": "4ec10e83a757b842",
+      "market": "global",
+      "title": "젠슨 황 워싱턴 질타에 오픈소스 AI 개발자들 불안",
+      "titleOriginal": "Jensen Huang’s drubbing in Washington has open-source AI developers on edge",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/05/jensen-huang-dc-hearings-china-open-weight-ai-models.html",
+      "publishedKst": "12-05 21:00",
+      "analyzedBy": "exaone"
+    },
+    {
+      "id": "02f3c05513c276a4",
+      "market": "global",
+      "title": "‘할머니 코어’, ‘펀플레이션’ 속 취미경제 인기 트렌드",
+      "titleOriginal": "'Granny core' is the hobby economy's hottest new trend as 'funflation' bites",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "유통·소비"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/05/funflation-hobby-granny-core-gen-z.html",
+      "publishedKst": "12-05 15:00",
+      "analyzedBy": "exaone"
+    },
+    {
+      "id": "aee257998c4cb2e1",
+      "market": "global",
+      "title": "NVIDIA, 10-Q 지연·전 영업책임자 조사",
+      "titleOriginal": "Nvidia delays 10-Q report, investigates ex-sales chief for relationship with customer",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/04/nvidia-says-quarterly-earnings-filing-will-be-delayed.html",
+      "publishedKst": "12-05 09:09",
+      "analyzedBy": "exaone"
     },
     {
       "id": "42ce56e44b0d4f8f",
@@ -287,7 +389,7 @@
         "AI·반도체"
       ],
       "source": "CNBC",
-      "sourceSection": "World Markets",
+      "sourceSection": "Top News",
       "official": false,
       "url": "https://www.cnbc.com/2026/12/04/odds-jensen-huang-departs-nvidia-again-rise-after-testimony.html",
       "publishedKst": "12-05 07:49",
@@ -308,40 +410,6 @@
       "official": false,
       "url": "https://www.cnbc.com/2026/12/04/tsmc-arizona-groundbreaking-trump-su.html",
       "publishedKst": "12-05 07:03",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "3b65e9c6303d45d2",
-      "market": "global",
-      "title": "정크본드 수익률 18% 상회…CCC 스트레스 확대",
-      "titleOriginal": "Junk bond yields top 18% as CCC stress grows. What it means for fund investors",
-      "why": "CCC 스트레스 확대로 정크본드 수익률이 18%를 넘어섰기 때문",
-      "confidence": "원문 근거",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/04/junk-bond-ccc-yields-bond-funds.html",
-      "publishedKst": "12-05 06:42",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "f2ef497672439407",
-      "market": "global",
-      "title": "비트코인, 양자 위협 대비 시간과의 경쟁",
-      "titleOriginal": "Bitcoin faces a race against time to prepare for quantum threat",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/04/bitcoin-faces-a-race-against-time-to-prepare-for-quantum-threat.html",
-      "publishedKst": "12-05 06:28",
       "analyzedBy": "cache"
     },
     {
@@ -379,23 +447,6 @@
       "analyzedBy": "cache"
     },
     {
-      "id": "36d1e1770d1c607b",
-      "market": "global",
-      "title": "CFTC, 예측시장 이벤트 계약 심사 규칙 확정",
-      "titleOriginal": "CFTC finalizes rules for reviewing prediction-market event contracts",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/04/cftc-prediction-market-event-contract-rule.html",
-      "publishedKst": "12-05 06:05",
-      "analyzedBy": "cache"
-    },
-    {
       "id": "61a325d44115fed1",
       "market": "global",
       "title": "비트코인, AI 해독 우려에 2년 만에 5만 달러 붕괴",
@@ -410,91 +461,6 @@
       "official": false,
       "url": "https://www.cnbc.com/2026/12/04/bitcoin-price-today-quantum-fears.html",
       "publishedKst": "12-05 05:52",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "cede64a63cb40049",
-      "market": "global",
-      "title": "비트코인 가격 하락, 투자자 세금 혜택…유의점",
-      "titleOriginal": "As bitcoin price falls, investors can get a tax break — but there are key things to know",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/04/bitcoin-tax-loss-harvesting-year-end.html",
-      "publishedKst": "12-05 05:25",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "278be4d2350dea1f",
-      "market": "global",
-      "title": "AI주 하락, OpenAI 성장 우려…Salesforce 소식",
-      "titleOriginal": "AI stocks slide on OpenAI growth jitters. Plus, the latest on Salesforce",
-      "why": "OpenAI 성장 우려로 AI주 하락",
-      "confidence": "원문 근거",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/investingclub/2026/12/04/ai-stocks-slide-on-openai-growth-jitters-plus-the-latest-on-salesforce-.html",
-      "publishedKst": "12-05 04:49",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "7e47c7d073e8faa2",
-      "market": "global",
-      "title": "정부 셧다운 가능성, 연휴 여행 차질 우려",
-      "titleOriginal": "Potential government shutdown could derail holiday travel",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/04/government-shutdown-holiday-travel.html",
-      "publishedKst": "12-05 04:44",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "057ad6670f2bb836",
-      "market": "global",
-      "title": "칼 아이칸 주식, 채권자 조치 요구 보도에 약 20% 급락",
-      "titleOriginal": "Carl Icahn's stock tumbles nearly 20% on report creditors seeking action",
-      "why": "채권자 조치 요구 보도로 주가가 급락",
-      "confidence": "원문 근거",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/04/carl-icahns-stock-tumbles-on-credit-report.html",
-      "publishedKst": "12-05 04:28",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "cc529626cb65d7b8",
-      "market": "global",
-      "title": "코네티컷 법무장관, 예일대에 예측시장 연계 공개 요구",
-      "titleOriginal": "Connecticut attorney general asks Yale to disclose prediction market ties",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/04/yale-university-asked-to-disclose-prediction-market-ties-.html",
-      "publishedKst": "12-05 03:21",
       "analyzedBy": "cache"
     },
     {
@@ -525,44 +491,10 @@
         "매크로"
       ],
       "source": "CNBC",
-      "sourceSection": "Top News",
+      "sourceSection": "Markets",
       "official": false,
       "url": "https://www.cnbc.com/2026/12/04/jobs-report-november-2026-.html",
       "publishedKst": "12-05 00:52",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "e4d208e42c653a7c",
-      "market": "global",
-      "title": "비트코인 매도세, Trump Media 2억달러 대출 시험",
-      "titleOriginal": "Bitcoin sell-off tests Trump Media’s new $200 million loan",
-      "why": "비트코인 매도세가 Trump Media의 2억달러 대출을 시험대에 올렸다",
-      "confidence": "원문 근거",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/04/bitcoin-sell-off-tests-trump-media-new-200-million-loan.html",
-      "publishedKst": "12-05 00:02",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "257b793fe9c41924",
-      "market": "global",
-      "title": "사이버 업계 '공공연한 비밀': AI 공격이 방어 기업 압도",
-      "titleOriginal": "The cyber industry’s 'open secret': AI attacks are overwhelming the firms meant to stop them",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/03/ai-cybersecurity-post-quantum-encryption.html",
-      "publishedKst": "12-04 22:58",
       "analyzedBy": "cache"
     },
     {
@@ -584,23 +516,6 @@
       "analyzedBy": "cache"
     },
     {
-      "id": "02385898c26c4d49",
-      "market": "global",
-      "title": "크레이머 의원, 엔비디아 CEO 대중국 밀착 비판",
-      "titleOriginal": "Sen. Kevin Cramer says Nvidia CEO Jensen Huang is ‘too cozy’ with China",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/04/kevin-cramer-jensen-huang-china-chip-risks.html",
-      "publishedKst": "12-04 22:39",
-      "analyzedBy": "exaone"
-    },
-    {
       "id": "2f7865f36427e064",
       "market": "global",
       "title": "트럼프, 연준 회의 앞두고 워시와 통화 언급",
@@ -616,23 +531,6 @@
       "url": "https://www.cnbc.com/2026/12/03/trump-says-he-received-phone-call-from-warsh-ahead-of-fed-meeting.html",
       "publishedKst": "12-04 22:25",
       "analyzedBy": "cache"
-    },
-    {
-      "id": "fca72ce6572eaa57",
-      "market": "global",
-      "title": "F1 팀 가치: 페라리 100억 달러, 평균 54억 달러",
-      "titleOriginal": "CNBC’s Official Formula 1 Team Valuations 2026: Ferrari leads the pack at $10 billion, average team worth $5.4 billion",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "자동차"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/04/formula-1-team-valuations-2026-ferrari-leads-at-10-billion.html",
-      "publishedKst": "12-04 20:57",
-      "analyzedBy": "exaone"
     },
     {
       "id": "cb7a8189d15dbad5",
@@ -666,7 +564,7 @@
       "official": false,
       "url": "https://www.cnbc.com/2026/12/04/rbi-india-rates-economy-inflation.html",
       "publishedKst": "12-04 15:03",
-      "analyzedBy": "exaone"
+      "analyzedBy": "cache"
     },
     {
       "id": "087d87e84f7b6437",
@@ -683,113 +581,28 @@
       "official": false,
       "url": "https://www.cnbc.com/2026/12/04/china-golf-course-shutdown.html",
       "publishedKst": "12-04 14:17",
-      "analyzedBy": "exaone"
-    },
-    {
-      "id": "8ff1b82776d090b4",
-      "market": "global",
-      "title": "11월 고용보고서, 금요일 발표 예정",
-      "titleOriginal": "The big November jobs report will be released Friday. Here's what to expect",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/03/jobs-report-november-2026-expectation.html",
-      "publishedKst": "12-04 06:28",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "75169096ff99d341",
-      "market": "global",
-      "title": "암호화 패닉에 비트코인 급락, 금 3% 가까이 급등",
-      "titleOriginal": "Gold jumps almost 3% as bitcoin slides on latest encryption panic",
-      "why": "암호화 패닉으로 비트코인이 하락하자 금이 3% 가까이 급등",
-      "confidence": "원문 근거",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "World Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/03/gold-jumps-2percent-as-bitcoin-slides-on-latest-encryption-panic-.html",
-      "publishedKst": "12-04 05:04",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "a6224f64c2ad64b8",
-      "market": "global",
-      "title": "규제당국, 예측시장 인센티브·마케팅 관행 규제 추진",
-      "titleOriginal": "Regulator wants to rein in prediction markets' incentive programs, marketing practices",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "World Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/03/cftc-prediction-markets-incentives-marketing.html",
-      "publishedKst": "12-04 04:08",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "89ccdad23a1ba1f4",
-      "market": "global",
-      "title": "암호화폐 정치기부자들, Trump Media에 4.5억달러 대출",
-      "titleOriginal": "Major crypto political donors lend Trump Media $450 million to help repay debt",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "인터넷·플랫폼"
-      ],
-      "source": "CNBC",
-      "sourceSection": "World Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/03/trump-media-coinbase-blockchain-crypto-loans.html",
-      "publishedKst": "12-04 01:13",
-      "analyzedBy": "cache"
-    },
-    {
-      "id": "56c0e8ba258e79f0",
-      "market": "global",
-      "title": "비트코인 대 AI, 자본 확보 경쟁의 내막",
-      "titleOriginal": "Bitcoin vs. AI: Inside the high-stakes competition for capital",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "World Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/03/bitcoin-vs-ai-inside-the-high-stakes-competition-for-capital.html",
-      "publishedKst": "12-03 21:00",
       "analyzedBy": "cache"
     }
   ],
   "sectors": [
     {
       "name": "AI·반도체",
-      "count": 9,
+      "count": 8,
       "items": [
         {
-          "title": "NVIDIA 주가, 10-Q 지연으로 추가 하락",
+          "title": "보안주 급등, NVIDIA 하락, Salesforce 실망",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/investingclub/2026/12/05/cybersecurity-stocks-surge-nvidia-sinks-and-salesforce-fails-to-impress.html"
+        },
+        {
+          "title": "AI 변동성에 지쳤나? 펀드매니저가 꼽은 4개 병목주",
           "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/nvidias-stock-slides-as-report-says-the-company-may-miss-its-10-q-filing-deadline-2075860f?mod=mw_rss_topstories"
+          "url": "https://www.marketwatch.com/story/tired-of-ai-whiplash-buy-these-4-chokepoint-stocks-instead-according-to-one-fund-manager-49d48298?mod=mw_rss_topstories"
         },
         {
-          "title": "젠슨 황 NVIDIA 사임 가능성, 의회 증언 후 상승",
+          "title": "젠슨 황 워싱턴 질타에 오픈소스 AI 개발자들 불안",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/04/odds-jensen-huang-departs-nvidia-again-rise-after-testimony.html"
-        },
-        {
-          "title": "TSMC, 트럼프 연설 전 애리조나 투자 1000억 달러 추가",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/04/tsmc-arizona-groundbreaking-trump-su.html"
+          "url": "https://www.cnbc.com/2026/12/05/jensen-huang-dc-hearings-china-open-weight-ai-models.html"
         }
       ]
     },
@@ -805,18 +618,12 @@
     },
     {
       "name": "바이오",
-      "count": 1,
-      "items": [
-        {
-          "title": "S&P500, 에너지·헬스케어 종목 추가 편입",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/the-s-p-500-is-shaking-up-its-ranks-adding-these-stocks-from-the-energy-and-healthcare-sectors-70dc83f4?mod=mw_rss_topstories"
-        }
-      ]
+      "count": 0,
+      "items": []
     },
     {
       "name": "금융",
-      "count": 8,
+      "count": 2,
       "items": [
         {
           "title": "워런 버핏 별세 후 Berkshire Hathaway 향방",
@@ -824,27 +631,16 @@
           "url": "https://www.marketwatch.com/story/heres-what-lies-ahead-for-berkshire-hathaway-after-the-passing-of-warren-buffett-legendary-investor-and-marketwatch-fan-302e0a6f?mod=mw_rss_topstories"
         },
         {
-          "title": "정크본드 수익률 18% 상회…CCC 스트레스 확대",
+          "title": "비트코인, AI 해독 우려에 2년 만에 5만 달러 붕괴",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/04/junk-bond-ccc-yields-bond-funds.html"
-        },
-        {
-          "title": "비트코인, 양자 위협 대비 시간과의 경쟁",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/04/bitcoin-faces-a-race-against-time-to-prepare-for-quantum-threat.html"
+          "url": "https://www.cnbc.com/2026/12/04/bitcoin-price-today-quantum-fears.html"
         }
       ]
     },
     {
       "name": "자동차",
-      "count": 1,
-      "items": [
-        {
-          "title": "F1 팀 가치: 페라리 100억 달러, 평균 54억 달러",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/04/formula-1-team-valuations-2026-ferrari-leads-at-10-billion.html"
-        }
-      ]
+      "count": 0,
+      "items": []
     },
     {
       "name": "조선",
@@ -856,16 +652,21 @@
       "count": 1,
       "items": [
         {
-          "title": "S&P500, 에너지·헬스케어 종목 추가 편입",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/the-s-p-500-is-shaking-up-its-ranks-adding-these-stocks-from-the-energy-and-healthcare-sectors-70dc83f4?mod=mw_rss_topstories"
+          "title": "호르무즈 차질로 카타르 수십억 달러 손실",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/05/hormuz-disruption-cost-qatar-billions-of-dollars-energy-minister.html"
         }
       ]
     },
     {
       "name": "유통·소비",
-      "count": 1,
+      "count": 2,
       "items": [
+        {
+          "title": "‘할머니 코어’, ‘펀플레이션’ 속 취미경제 인기 트렌드",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/05/funflation-hobby-granny-core-gen-z.html"
+        },
         {
           "title": "중국 주요 골프장, 최대 규모 단속에 전격 폐쇄",
           "source": "CNBC",
@@ -875,52 +676,43 @@
     },
     {
       "name": "인터넷·플랫폼",
-      "count": 1,
+      "count": 2,
       "items": [
         {
-          "title": "암호화폐 정치기부자들, Trump Media에 4.5억달러 대출",
+          "title": "보안주 급등, NVIDIA 하락, Salesforce 실망",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/03/trump-media-coinbase-blockchain-crypto-loans.html"
+          "url": "https://www.cnbc.com/investingclub/2026/12/05/cybersecurity-stocks-surge-nvidia-sinks-and-salesforce-fails-to-impress.html"
+        },
+        {
+          "title": "AI 회의록 도구 확산, 법적 리스크 커져",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/05/ai-notetaker-workplace-legal-risks.html"
         }
       ]
     },
     {
       "name": "매크로",
-      "count": 13,
+      "count": 9,
       "items": [
         {
-          "title": "주식 거의 종일 거래…새 23/5 거래 안내",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/you-will-soon-be-able-to-trade-stocks-almost-all-day-long-what-to-know-about-the-new-23-5-trading-ed3cc239?mod=mw_rss_topstories"
+          "title": "비트코인 4만1000달러 하회, AI 암호화 우려로 반토막",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/05/bitcoin-ai-encryption-quantum-risk.html"
+        },
+        {
+          "title": "AI가 노동시장 바꾸고 있다, 일자리 소멸은 아냐",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/05/ai-job-market-hiring-workplace-changes.html"
         },
         {
           "title": "10년물 국채금리, 예상 밖 11월 고용 감소에 하락",
           "source": "CNBC",
           "url": "https://www.cnbc.com/2026/12/04/treasury-yields-bonds-fed.html"
-        },
-        {
-          "title": "정부 셧다운 가능성, 연휴 여행 차질 우려",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/04/government-shutdown-holiday-travel.html"
         }
       ]
     }
   ],
   "calendar": [
-    {
-      "id": "jobs-2026-12-04",
-      "date": "2026-12-04",
-      "timeKst": "22:30",
-      "title": "미 고용보고서(비농업 고용)",
-      "category": "고용",
-      "region": "해외",
-      "note": "현지 08:30 발표",
-      "source": "미 노동통계국(BLS)",
-      "sourceUrl": "https://www.bls.gov/schedule/news_release/empsit.htm",
-      "localDate": "2026-12-04",
-      "snapshotDate": "2026-12-03",
-      "archiveUrl": "https://web.archive.org/web/20261203011946/https://www.bls.gov/schedule/news_release/empsit.htm"
-    },
     {
       "id": "fomc-2026-12-9",
       "date": "2026-12-10",
