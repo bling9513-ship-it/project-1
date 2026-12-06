@@ -139,7 +139,14 @@ def check_data():
                       for src in data["meta"]["sources"])
     check("FOMC 일정", "FOMC" in titles, titles[:60])
     check("CPI 일정", "CPI" in titles)
-    check("고용보고서 일정", "고용보고서" in titles)
+    # BLS 일정은 21일 창 안에 발표일이 있을 때만 화면에 올라간다(예: 고용보고서 12-04 발표 뒤
+    # 다음 발표가 2027-01-08 이면 창 밖). 수집 자체가 정상인지로 판단한다.
+    jobs_src = next((src for src in data["meta"]["sources"] if "고용보고서" in (src.get("name") or "")), None)
+    jobs_read_ok = bool(jobs_src) and jobs_src.get("status") in ("ok", "보관 사본") \
+        and (jobs_src.get("count") or 0) >= 1
+    check("고용보고서 일정", "고용보고서" in titles or jobs_read_ok,
+          "BLS 고용보고서 일정 %s · 21일 창 안 발표 %s" % ("수집 정상" if jobs_read_ok else "수집 실패",
+                                              "있음" if "고용보고서" in titles else "없음"))
     check("금통위 일정", "금통위" in titles or bok_read_ok,
           "한국은행 일정 조회 %s · 창(전후 120일) 내 회의 %s" % ("정상" if bok_read_ok else "실패",
                                                 "있음" if "금통위" in titles else "없음(연말 미공표)"))
