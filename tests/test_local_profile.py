@@ -91,7 +91,7 @@ def check_registry_shape():
 
 def check_key_coverage():
     found = scan_keys()
-    missing = sorted(key for key in found if key not in lp.ENTRY_BY_KEY)
+    missing = sorted(key for key in found if key not in lp.ENTRY_BY_KEY and key not in lp.SESSION_ONLY_KEYS)
     check("빌더 키 전부 화이트리스트에 있음", not missing, missing)
     dead = sorted(key for key in lp.KEYS if key not in found)
     check("화이트리스트에 죽은 키 없음", not dead, dead)

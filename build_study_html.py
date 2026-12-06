@@ -15,18 +15,14 @@ import monetization
 import ui_shell
 
 base_dir = os.path.dirname(os.path.abspath(__file__))
-json_path = os.path.join(base_dir, 'cppg_questions.json')
-js_path = os.path.join(base_dir, 'cppg_questions.js')
 # 미리보기 빌드(테스트)에서만 다른 경로로 쓸 수 있게 열어 둔다.
 out_path = os.environ.get('STUDY_OUT_HTML') or os.path.join(base_dir, 'study.html')
 
-with open(json_path, 'r', encoding='utf-8') as f:
-    questions = json.load(f)
-
-# Write cppg_questions.js with safe escaping
-safe_json = json.dumps(questions, ensure_ascii=False).replace('</script>', '<\\/script>')
-with open(js_path, 'w', encoding='utf-8') as f:
-    f.write('window.ALL_QUESTIONS = ' + safe_json + ';\n')
+# CPPG 문항·요약은 평문 JS(cppg_questions.js)로 내보내지 않는다.
+# 로컬 원본(cppg_local/) + .env 의 CPPG_ACCESS_PASSWORD 가 있으면 AES-256-GCM 암호문만
+# 갱신하고, 없으면(공개 체크아웃·GitHub Actions) 커밋된 암호문을 그대로 둔다.
+from cppg_crypto import ensure_enc_file
+ensure_enc_file()
 
 html_content = """<!DOCTYPE html>
 <html lang="ko">
@@ -1677,6 +1673,78 @@ html_content = """<!DOCTYPE html>
       .study-backdrop[hidden] { display: none; }
       body.study-rail-open { overflow: hidden; }
     }
+
+    /* ---- CPPG 잠금 (AES-256-GCM · 브라우저에서만 복호화) ---- */
+    .cppg-lock { padding: 8px 0 40px; }
+    .cppg-lock[hidden] { display: none; }
+    .cppg-lock-card {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 32px 28px 26px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+    }
+    .cppg-lock-icon {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: var(--accent-subtle);
+      color: var(--accent-primary);
+      margin-bottom: 18px;
+    }
+    .cppg-lock-title { font-size: 19px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.01em; }
+    .cppg-lock-desc { margin-top: 8px; font-size: 13.5px; line-height: 1.6; color: var(--text-secondary); }
+    .cppg-lock-form { margin-top: 22px; }
+    .cppg-lock-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 7px; }
+    .cppg-lock-row { display: flex; gap: 8px; }
+    .cppg-lock-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 46px;
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 11px;
+      outline: none;
+      transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .cppg-lock-input::placeholder { color: var(--text-muted); }
+    .cppg-lock-input:focus { border-color: var(--accent-primary); background: var(--bg-surface); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .cppg-lock-input[aria-invalid="true"] { border-color: var(--urgent-border); background: var(--urgent-bg); }
+    .cppg-lock-btn {
+      flex: 0 0 auto;
+      height: 46px;
+      padding: 0 22px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent-primary);
+      border: 0;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .cppg-lock-btn:hover { background: var(--accent-hover); }
+    .cppg-lock-btn:disabled { opacity: .6; cursor: default; }
+    .cppg-lock-status { min-height: 18px; margin-top: 9px; font-size: 12.5px; color: var(--text-muted); }
+    .cppg-lock-status.is-error { color: var(--urgent-text); }
+    .cppg-lock-foot { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle); font-size: 12px; line-height: 1.6; color: var(--text-muted); }
+    @media (max-width: 640px) {
+      .cppg-lock-card { padding: 26px 20px 22px; border-radius: 14px; }
+      .cppg-lock-title { font-size: 17.5px; }
+      .cppg-lock-row { flex-direction: column; }
+      .cppg-lock-btn { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -1994,6 +2062,26 @@ html_content = """<!DOCTYPE html>
       <div id="customUnitsList"></div>
     </div>
 
+    <!-- CPPG 암호화 잠금: 비밀번호를 넣기 전에는 문항·요약을 아예 그리지 않는다 -->
+    <section class="cppg-lock" id="cppgLock" hidden aria-labelledby="cppgLockTitle">
+      <div class="cppg-lock-card">
+        <div class="cppg-lock-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"></rect><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"></path><circle cx="12" cy="15.2" r="1.3"></circle><path d="M12 16.5v1.4"></path></svg>
+        </div>
+        <h2 class="cppg-lock-title" id="cppgLockTitle">CPPG 모의고사는 잠겨 있습니다</h2>
+        <p class="cppg-lock-desc">개인정보관리사(CPPG) 실전 모의고사 430제와 핵심 요약집 125선은 AES-256-GCM으로 암호화되어 저장되어 있습니다. 비밀번호를 입력하면 이 브라우저 탭에서 바로 열립니다.</p>
+        <form class="cppg-lock-form" id="cppgLockForm" novalidate>
+          <label class="cppg-lock-label" for="cppgLockInput">열람 비밀번호</label>
+          <div class="cppg-lock-row">
+            <input class="cppg-lock-input" id="cppgLockInput" name="cppg-password" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="off" placeholder="비밀번호 입력" aria-describedby="cppgLockStatus" />
+            <button class="cppg-lock-btn" id="cppgLockBtn" type="submit">열기</button>
+          </div>
+          <p class="cppg-lock-status" id="cppgLockStatus" role="status" aria-live="polite"></p>
+        </form>
+        <p class="cppg-lock-foot">입력한 비밀번호는 서버로 전송되지 않고, 암호 해제는 이 브라우저 안에서만 이루어집니다. 같은 탭을 쓰는 동안에는 다시 입력하지 않아도 되고, 탭을 닫으면 비밀번호는 지워집니다. 정보보안기사(필기·실기)·ISMS-P 탭은 비밀번호 없이 그대로 열립니다.</p>
+      </div>
+    </section>
+
       </section>
     </div>
 
@@ -2010,7 +2098,7 @@ html_content = """<!DOCTYPE html>
 
   </div>
 
-  <script src="cppg_questions.js"></script>
+  <script src="cppg_questions.enc.js"></script>
   <script src="infosec_exam_data.js"></script>
   <script src="custom_study.js"></script>
   <script>
@@ -2235,6 +2323,139 @@ html_content = """<!DOCTYPE html>
     const customSection = document.getElementById('customSection');
     const reviewSection = document.getElementById('reviewSection');
 
+    // ---- CPPG 암호화 잠금 (AES-256-GCM · 브라우저 WebCrypto 로만 복호화) ----
+    const cppgLock = document.getElementById('cppgLock');
+    const cppgLockForm = document.getElementById('cppgLockForm');
+    const cppgLockInput = document.getElementById('cppgLockInput');
+    const cppgLockBtn = document.getElementById('cppgLockBtn');
+    const cppgLockStatus = document.getElementById('cppgLockStatus');
+    const CPPG_SESSION_KEY = 'study_cppg_pass_v1';
+    const CPPG_AAD = 'infosec-archive/cppg/v1';
+
+    function cppgDataReady() {
+      return !!(window.ALL_QUESTIONS && window.ALL_QUESTIONS.length);
+    }
+
+    function setCppgLockStatus(text, isError) {
+      if (!cppgLockStatus) return;
+      cppgLockStatus.textContent = text || '';
+      cppgLockStatus.classList.toggle('is-error', !!isError);
+      if (cppgLockInput) cppgLockInput.setAttribute('aria-invalid', isError ? 'true' : 'false');
+    }
+
+    function bytesFromBase64(b64) {
+      const bin = window.atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function decryptCppgData(password) {
+      const enc = window.CPPG_ENC;
+      if (!enc || !enc.ct) throw new Error('no-data');
+      if (!(window.crypto && window.crypto.subtle)) throw new Error('no-crypto');
+      const subtle = window.crypto.subtle;
+      let key;
+      try {
+        const baseKey = await subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+        key = await subtle.deriveKey(
+          { name: 'PBKDF2', salt: bytesFromBase64(enc.salt), iterations: Number(enc.iter) || 600000, hash: 'SHA-256' },
+          baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+        );
+      } catch (e) {
+        throw new Error('no-crypto');
+      }
+      let plain;
+      try {
+        plain = await subtle.decrypt(
+          { name: 'AES-GCM', iv: bytesFromBase64(enc.iv), additionalData: new TextEncoder().encode(CPPG_AAD), tagLength: 128 },
+          key, bytesFromBase64(enc.ct)
+        );
+      } catch (e) {
+        throw new Error('bad-password');
+      }
+      const payload = JSON.parse(new TextDecoder().decode(plain));
+      window.ALL_QUESTIONS = payload.questions || [];
+      window.CPPG_SUMMARY_DATA = payload.summaries || {};
+      reviewQuestionIndex = null;
+      return window.ALL_QUESTIONS.length;
+    }
+
+    function showCppgLock() {
+      if (!cppgLock) return;
+      cppgLock.hidden = false;
+      questionsList.style.display = 'none';
+      summarySection.style.display = 'none';
+      customSection.style.display = 'none';
+      reviewSection.style.display = 'none';
+      const quizToolbar = document.getElementById('quizToolbar');
+      if (quizToolbar) quizToolbar.hidden = true;
+      ['focusNavTop', 'focusNavBottom'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.hidden = true;
+      });
+      const totalEl = document.getElementById('topTotal');
+      if (totalEl) totalEl.textContent = '잠김';
+      ['topSolved', 'topCorrect', 'topRate'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '0';
+      });
+      const pctEl = document.getElementById('progressPct');
+      if (pctEl) pctEl.textContent = '0%';
+      const fillEl = document.getElementById('progressFill');
+      if (fillEl) fillEl.style.width = '0%';
+      syncRailVisibility();
+      updateFilterBadge();
+    }
+
+    function hideCppgLock() {
+      if (cppgLock) cppgLock.hidden = true;
+    }
+
+    async function tryUnlockCppg() {
+      if (!cppgLockInput) return;
+      const value = (cppgLockInput.value || '').trim();
+      if (!value) {
+        setCppgLockStatus('비밀번호를 입력해 주세요.', true);
+        cppgLockInput.focus();
+        return;
+      }
+      if (cppgLockBtn) { cppgLockBtn.disabled = true; cppgLockBtn.textContent = '여는 중'; }
+      setCppgLockStatus('암호를 확인하고 있습니다.', false);
+      try {
+        await decryptCppgData(value);
+        try { sessionStorage.setItem(CPPG_SESSION_KEY, value); } catch (e) {}
+        cppgLockInput.value = '';
+        setCppgLockStatus('', false);
+        hideCppgLock();
+        renderControls();
+        updateStats();
+        switchMode(currentMode);
+        syncReviewQueue();
+        updateReviewBadges();
+        if (window.innerWidth >= 1024) {
+          const focusTarget = document.querySelector('#questionsList .q-card');
+          if (focusTarget) focusTarget.setAttribute('tabindex', '-1');
+        }
+      } catch (err) {
+        const code = err && err.message;
+        if (code === 'bad-password') setCppgLockStatus('비밀번호가 맞지 않습니다. 다시 확인해 주세요.', true);
+        else if (code === 'no-crypto') setCppgLockStatus('이 브라우저에서는 암호를 풀 수 없습니다. 최신 브라우저에서 다시 시도해 주세요.', true);
+        else setCppgLockStatus('학습 데이터를 열지 못했습니다. 잠시 후 다시 시도해 주세요.', true);
+        cppgLockInput.focus();
+        cppgLockInput.select();
+      } finally {
+        if (cppgLockBtn) { cppgLockBtn.disabled = false; cppgLockBtn.textContent = '열기'; }
+      }
+    }
+
+    if (cppgLockForm) {
+      cppgLockForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        tryUnlockCppg();
+      });
+    }
+
     // Add Resource Panel Toggle
     btnAddResource.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2338,6 +2559,14 @@ html_content = """<!DOCTYPE html>
       modeNavGrid.querySelectorAll('.mode-btn').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-mode') === mode);
       });
+
+      // CPPG는 비밀번호로 복호화되기 전까지 문항·요약·복습 화면을 열지 않는다.
+      if (currentCategory === 'cppg' && !cppgDataReady()) {
+        showCppgLock();
+        return;
+      }
+      // 다른 종목(정보보안기사·ISMS-P·맞춤)은 비밀번호 없이 바로 연다.
+      if (cppgLock && !cppgLock.hidden) hideCppgLock();
 
       if (mode === 'quiz') {
         questionsList.style.display = 'flex';
@@ -2600,6 +2829,10 @@ html_content = """<!DOCTYPE html>
     };
 
     function renderQuestions() {
+      if (currentCategory === 'cppg' && !cppgDataReady()) {
+        showCppgLock();
+        return;
+      }
       const list = collectQuizList();
 
       questionsList.innerHTML = '';
@@ -3177,9 +3410,12 @@ html_content = """<!DOCTYPE html>
         }
       });
       // 데이터 재구성으로 사라진 문항은 큐에서 정리한다.
-      Object.keys(reviewStore.items).forEach(qid => {
-        if (!index[qid]) { delete reviewStore.items[qid]; changed = true; }
-      });
+      // 단, CPPG가 잠겨 있어 문항을 아직 읽지 못한 때는 CPPG 복습 기록을 지우지 않는다.
+      if (cppgDataReady()) {
+        Object.keys(reviewStore.items).forEach(qid => {
+          if (!index[qid]) { delete reviewStore.items[qid]; changed = true; }
+        });
+      }
       if (changed) saveReviewStore();
       return changed;
     }
@@ -3837,14 +4073,25 @@ html_content = """<!DOCTYPE html>
       }, 120);
     });
 
-    // Initial Load
+    // Initial Load — 같은 탭에서 이미 연 적이 있으면(sessionStorage) 비밀번호를 다시 묻지 않는다.
     loadReviewStore();
-    syncReviewQueue();
-    updateReviewBadges();
-    switchCategory('cppg');
-    syncViewButtons();
-    syncShuffleButton();
-    mountStudyControls();
+    (async function bootstrapStudy() {
+      let saved = null;
+      try { saved = sessionStorage.getItem(CPPG_SESSION_KEY); } catch (e) { saved = null; }
+      if (saved && window.CPPG_ENC) {
+        try {
+          await decryptCppgData(saved);
+        } catch (e) {
+          try { sessionStorage.removeItem(CPPG_SESSION_KEY); } catch (_) {}
+        }
+      }
+      syncReviewQueue();
+      updateReviewBadges();
+      switchCategory('cppg');
+      syncViewButtons();
+      syncShuffleButton();
+      mountStudyControls();
+    })();
   </script>
 </body>
 </html>
@@ -3861,7 +4108,7 @@ with open(out_path, 'w', encoding='utf-8') as f:
     # 데이터 스크립트 캐시 무력화: 배포 직후에도 항상 새 문제·요약이 보이도록 빌드 시각을 쿼리로 붙인다
     import time as _t
     _ver = _t.strftime('%Y%m%d%H%M')
-    for _name in ('cppg_questions.js', 'infosec_exam_data.js', 'custom_study.js'):
+    for _name in ('cppg_questions.enc.js', 'infosec_exam_data.js', 'custom_study.js'):
         html_content = html_content.replace(
             f'<script src="{_name}"></script>',
             f'<script src="{_name}?v={_ver}"></script>',

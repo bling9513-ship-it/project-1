@@ -2120,25 +2120,15 @@ def export_study_data_from_db(db_path=DB_PATH):
             out.append(item)
         return out
 
-    # 1. CPPG 300제
-    cppg_list = load_questions("cppg", "cppg")
-    for q in cppg_list:
-        q["id"] = f"e{q['exam']}_q{q['id'].split('_q')[-1]}"
-        q["subject"] = q.pop("subject_name")
-    with open(os.path.join(os.path.dirname(__file__), "cppg_questions.js"), "w", encoding="utf-8") as f:
-        # study.html 은 window.ALL_QUESTIONS 를 읽는다 (구 산출물 호환)
-        f.write(f"window.ALL_QUESTIONS = {json.dumps(cppg_list, ensure_ascii=False, indent=2)};\n")
-    with open(os.path.join(os.path.dirname(__file__), "cppg_questions.json"), "w", encoding="utf-8") as f:
-        json.dump(cppg_list, f, ensure_ascii=False, indent=2)
+    # 1. CPPG 430제 — 평문 산출물(cppg_questions.js/.json)을 만들지 않는다.
+    #    CPPG 문항·요약은 로컬 cppg_local/ 원본에서 빌드할 때 AES-256-GCM 암호문
+    #    (cppg_questions.enc.js)으로만 나가고, 공개 저장소와 archive.db 에는 평문을 두지 않는다.
+    from cppg_crypto import read_enc_file
+    _cppg_enc = read_enc_file() or {}
+    _cppg_counts = _cppg_enc.get("counts") or {}
 
-    # 2. CPPG 전 과목 핵심 요약집 125선 (내용별 35선 + 가이드라인 15선 + AI 특강 12선 + 용어·조문 60선 + AI 용어 3선)
-    cppg_summaries = load_summaries("cppg")
-    cppg_summary_data = {
-        "title": "CPPG 전 과목 핵심 요약집 125선 (내용별 심층 35선 + 공식 가이드라인 15선 + AI 특강 12선 + 용어·조문 사전 60선 + AI 용어 3선)",
-        "description": "개인정보 보호의 이해 / 보호제도 / 라이프사이클 관리 / 보호조치 / 관리체계 5과목 전 범위 핵심정리 35선, 2026년 최신 고시·안내서 기반 공식 가이드라인 15선, 생성형 AI 안내서·AI 기본법·합성데이터·모델 보안을 다루는 AI 개인정보보호 특강 12선, 필수 용어·조문 사전 60선, AI 용어 3선",
-        "summaries": cppg_summaries
-    }
-
+    # 2. CPPG 전 과목 핵심 요약집 125선은 암호문 안(window.CPPG_SUMMARY_DATA)으로 들어간다.
+    cppg_summaries = []
     # 2-1. 정보보안기사 필기 200제 (1~4회 각 50제) + 내용별 50선 · 용어사전 108선 = 158선
     written_qs = load_questions("infosec_written", "written")
     written_summaries = load_summaries("infosec_written")
@@ -2172,9 +2162,8 @@ def export_study_data_from_db(db_path=DB_PATH):
 
     js_content = f"""// infosec_exam_data.js
 // SQLite DB(archive.db)에서 자동 생성된 최신 데이터셋
-// CPPG 요약 125선 | 필기 200문항·요약 158선 | 실기 100문항·요약 95선 | ISMS-P 30문항
-
-window.CPPG_SUMMARY_DATA = {json.dumps(cppg_summary_data, ensure_ascii=False, indent=2)};
+// 필기 200문항·요약 158선 | 실기 100문항·요약 95선 | ISMS-P 30문항
+// (CPPG 문항·요약은 암호화되어 cppg_questions.enc.js 로만 배포됩니다.)
 
 window.INFOSEC_WRITTEN_DATA = {json.dumps(written_data, ensure_ascii=False, indent=2)};
 
@@ -2192,14 +2181,15 @@ window.ISMSP_AUDITOR_DATA = {json.dumps(ismsp_data, ensure_ascii=False, indent=2
     if empty_prompt or empty_choices:
         raise SystemExit(f"[실패] 내보내기 검증 실패: 빈 본문 {empty_prompt}건 / 빈 선지 {empty_choices}건")
     print(f"[DB -> Web] 시험 공부 데이터셋 동기화 빌드 완료! "
-          f"(CPPG {len(cppg_list)}문항·요약 {len(cppg_summaries)}선 | "
+          f"(CPPG 암호문 {_cppg_counts.get('questions', 0)}문항·요약 {_cppg_counts.get('summaries', 0)}선 | "
           f"필기 {len(written_qs)}문항·요약 {len(written_summaries)}선 / "
           f"실기 {len(practical_qs)}문항·요약 {len(practical_summaries)}선 / "
           f"ISMS-P {len(ismsp_qs)}문항·요약 {sum(len(x.get('topics', [])) for x in ismsp_data['summaries'])}선)")
 
     conn.close()
     return {
-        "cppg_summaries": len(cppg_summaries),
+        "cppg_summaries": 0,
+        "cppg_encrypted_questions": _cppg_counts.get("questions", 0),
         "written_questions": len(written_qs),
         "written_summaries": len(written_summaries),
         "practical_questions": len(practical_qs),

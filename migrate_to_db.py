@@ -190,53 +190,12 @@ def migrate_study_questions():
         ))
         total_q_count += 1
 
-    # 1. CPPG 1~3회 300문항 (exam_builder/cppg_rounds_1_3_questions.py)
-    #    ※ 2026-12-01 재작성: 수험서 PDF 추출본 대신 자체 창작 문항 모듈이 원천이다.
-    #    ※ cppg_questions.json 은 DB → 내보내기 산출물이므로 더 이상 입력으로 쓰지 않는다.
+    # 1. CPPG 1~5회 430문항 — archive.db 에 넣지 않는다(공개 저장소 평문 방지).
+    #    CPPG 원본은 로컬 cppg_local/ 에만 두고, `python3 cppg_local_sync.py` 로 exam_builder 모듈에서
+    #    다시 만들어낸다. 빌드할 때 AES-256-GCM 암호문(cppg_questions.enc.js)으로만 배포된다.
     ai_q_count = 0
     cppg_base_count = 0
-    try:
-        import cppg_rounds_1_3_questions
-        rounds = cppg_rounds_1_3_questions.get_rounds()
-        for round_id, items in rounds.items():
-            for q in items:
-                norm = normalize_question(q, "개인정보보호의 이해", int(round_id[1:]), q["round_name"])
-                insert_question("cppg", "개인정보관리사 (CPPG)", round_id, q["round_name"],
-                                norm["subject"], q["question_num"], "choice", norm, shuffle=False)
-                cppg_base_count += 1
-        print(f"-> CPPG 1~3회 마이그레이션 완료: {cppg_base_count}문항")
-    except Exception as e:
-        raise SystemExit(f"[실패] CPPG 1~3회 마이그레이션 중 오류(문항 유실 방지로 중단): {e}")
-
-    # 1-b. CPPG 4회 AI 개인정보보호 특강 30문항 (exam_builder/cppg_ai_privacy_questions.py)
-    try:
-        import cppg_ai_privacy_questions
-        ai_questions = cppg_ai_privacy_questions.get_ai_privacy_questions()
-        for q_num, q in enumerate(ai_questions, 1):
-            norm = normalize_question(q, "AI 개인정보보호", 4, cppg_ai_privacy_questions.EXAM_NAME)
-            insert_question("cppg", "개인정보관리사 (CPPG)", "r4",
-                            cppg_ai_privacy_questions.EXAM_NAME,
-                            norm["subject"], q_num, "choice", norm, shuffle=False)
-        print(f"-> CPPG 4회 AI 개인정보보호 특강 마이그레이션 완료: {len(ai_questions)}문항")
-        ai_q_count = len(ai_questions)
-
-    except Exception as e:
-        raise SystemExit(f"[실패] CPPG AI 특강 마이그레이션 중 오류(문항 유실 방지로 중단): {e}")
-
-    # 1-c. CPPG 5회 실전 모의고사 100문항 (exam_builder/cppg_round5_questions.py)
-    try:
-        import cppg_round5_questions
-        r5_questions = cppg_round5_questions.get_round5_questions()
-        for q in r5_questions:
-            norm = normalize_question(q, "1과목: 개인정보보호의 이해", 5,
-                                      cppg_round5_questions.EXAM_NAME)
-            insert_question("cppg", "개인정보관리사 (CPPG)", "r5",
-                            cppg_round5_questions.EXAM_NAME,
-                            norm["subject"], q["question_num"], "choice", norm, shuffle=False)
-        print(f"-> CPPG 5회 실전 모의고사 마이그레이션 완료: {len(r5_questions)}문항")
-        ai_q_count += len(r5_questions)
-    except Exception as e:
-        raise SystemExit(f"[실패] CPPG 5회 마이그레이션 중 오류(문항 유실 방지로 중단): {e}")
+    print("-> CPPG 문항은 archive.db에 넣지 않습니다(로컬 cppg_local/ · 암호문 배포). cppg_local_sync.py 참고")
 
     # 2. 정보보안기사 필기 200문항 (exam_builder/written_questions.py)
     sys.path.append(os.path.join(os.path.dirname(__file__), "exam_builder"))
@@ -307,8 +266,8 @@ def migrate_study_questions():
             print(f"[경고] 맞춤 분석 퀴즈 마이그레이션 중 오류: {e}")
 
     # 5-b. 카테고리별 원본 대비 적재 수 대조 (조용한 덮어쓰기 방지)
-    expected = {"cppg": 300 + ai_q_count,
-                "infosec_written": 200, "infosec_practical": 100, "ismsp_auditor": 30}
+    #     CPPG 는 DB 대상이 아니다(로컬 cppg_local/ · 암호문 배포).
+    expected = {"infosec_written": 200, "infosec_practical": 100, "ismsp_auditor": 30}
     for cat, exp in expected.items():
         cur.execute("SELECT COUNT(*) FROM study_questions WHERE category = ?;", (cat,))
         got = cur.fetchone()[0]
@@ -348,31 +307,8 @@ def migrate_study_summaries():
     total_s_count = 0
     cur.execute("DELETE FROM study_summaries;") # 요약은 재구축
 
-    # 0. CPPG 전 과목 핵심 요약집 110선 (cppg_summary_ext.py -> 내용별 35선 + 공식 가이드라인 15선 + 용어·조문 60선)
-    sys.path.append(os.path.join(os.path.dirname(__file__), "exam_builder"))
-    try:
-        import cppg_summary_ext
-        cppg_summary = cppg_summary_ext.get_cppg_summary()
-        cppg_items = cppg_summary.get("items", [])
-        for item in cppg_items:
-            sub_type = item.get("type", "content")  # content or term
-            cur.execute("""
-            INSERT INTO study_summaries (
-                category, sub_type, subject, title, content, data_json, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, (
-                "cppg", sub_type, item.get("category_name", "CPPG 공통"),
-                item.get("title", ""), item.get("badge", ""),
-                json.dumps(item.get("points", []), ensure_ascii=False), now_kst
-            ))
-            total_s_count += 1
-        cppg_content = sum(1 for i in cppg_items if i.get("type") == "content")
-        cppg_term = sum(1 for i in cppg_items if i.get("type") == "term")
-        print(f"-> CPPG 요약 마이그레이션 완료: {len(cppg_items)}선 (내용별 {cppg_content}선 + 용어·조문 {cppg_term}선)")
-        if cppg_content < 62 or cppg_term < 63:
-            raise SystemExit(f"[실패] CPPG 요약 구성 불일치: 내용별 {cppg_content}선(내용별 35 + 가이드라인 15 + AI 특강 12 = 62 기대) + 용어·조문 {cppg_term}선(용어 60 + AI 용어 3 = 63 기대)")
-    except Exception as e:
-        print(f"[경고] CPPG 요약 마이그레이션 오류: {e}")
+    # 0. CPPG 요약 125선 — archive.db 에 넣지 않는다(로컬 cppg_local/cppg_summaries.json 전용).
+    print("-> CPPG 요약은 archive.db에 넣지 않습니다(로컬 cppg_local/ · 암호문 배포)")
 
     # 1. 정보보안기사 필기 요약 158선 (summary_notes.py -> items / 내용별 50선 + 용어사전 108선)
     sys.path.append(os.path.join(os.path.dirname(__file__), "exam_builder"))

@@ -76,7 +76,7 @@ def build_all():
         f.write(readme_data)
     print("-> 'README.md' 생성 완료")
     
-    # 5. 시험 공부 DB 데이터셋 내보내기 (infosec_exam_data.js, cppg_questions.js)
+    # 5. 시험 공부 DB 데이터셋 내보내기 (infosec_exam_data.js — CPPG 평문 제외)
     export_study_data_from_db()
     
     # 6. study.html 재생성
