@@ -105,6 +105,10 @@ ENTRIES = [
 
 KEYS = tuple(entry[0] for entry in ENTRIES)
 ENTRY_BY_KEY = {entry[0]: entry for entry in ENTRIES}
+
+# 세션 전용 키 — 브라우저 sessionStorage 에만 두고 '내 기록'(localStorage) 백업·복원·초기화 대상이 아니다.
+# CPPG 잠금 해제 비밀번호는 비밀값이라 어떤 백업 코드에도 담지 않는다(탭을 닫으면 사라진다).
+SESSION_ONLY_KEYS = ("study_cppg_pass_v1",)
 CATEGORY_LABEL = dict(CATEGORIES)
 
 

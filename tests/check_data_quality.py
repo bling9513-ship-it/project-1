@@ -358,8 +358,55 @@ def check_chart():
         check("chart_data.json 미래 생성 시각", not_future(generated), data.get("generated_at"))
 
 
+def check_cppg_lock():
+    """CPPG 는 공개 저장소에 평문으로 나가지 않는다 — 암호문(enc)만 배포된다."""
+    enc_path = os.path.join(BASE_DIR, "cppg_questions.enc.js")
+    if not os.path.exists(enc_path):
+        check("cppg_questions.enc.js 존재", False, "파일 없음")
+        return
+    raw = open(enc_path, encoding="utf-8").read()
+    prefix = "window.CPPG_ENC = "
+    check("cppg_questions.enc.js 형식", raw.startswith(prefix), raw[:40])
+    if not raw.startswith(prefix):
+        return
+    try:
+        envelope = json.loads(raw[len(prefix):].strip().rstrip(";"))
+    except json.JSONDecodeError as exc:
+        check("cppg_questions.enc.js JSON", False, str(exc))
+        return
+    for key in ("v", "kid", "kdf", "iter", "salt", "iv", "ct", "src", "counts"):
+        check("cppg_questions.enc.js %s" % key, key in envelope, "누락")
+    check("cppg_questions.enc.js PBKDF2 600000회",
+          int(envelope.get("iter") or 0) >= 600000, envelope.get("iter"))
+    check("cppg_questions.enc.js 암호문", len(str(envelope.get("ct") or "")) > 10000,
+          len(str(envelope.get("ct") or "")))
+    counts = envelope.get("counts") or {}
+    check("cppg_questions.enc.js 문항 수", counts.get("questions") == 430, counts)
+    check("cppg_questions.enc.js 요약 수", counts.get("summaries") == 125, counts)
+    leaked = [m for m in ('"prompt"', '"choices"', '"explanation"', "window.ALL_QUESTIONS =",
+                          "CPPG_SUMMARY_DATA = {") if m in raw]
+    check("cppg_questions.enc.js 평문 없음", not leaked, leaked)
+
+    for name in ("cppg_questions.js", "cppg_questions.json"):
+        check("%s 미배포" % name, not os.path.exists(os.path.join(BASE_DIR, name)), "평문 파일 잔존")
+    exam = os.path.join(BASE_DIR, "infosec_exam_data.js")
+    if os.path.exists(exam):
+        src = open(exam, encoding="utf-8").read()
+        check("infosec_exam_data.js CPPG 요약 평문 없음", "CPPG_SUMMARY_DATA" not in src,
+              "CPPG_SUMMARY_DATA 블록 잔존")
+    study = os.path.join(BASE_DIR, "study.html")
+    if os.path.exists(study):
+        src = open(study, encoding="utf-8").read()
+        check("study.html 암호문 로드", "cppg_questions.enc.js" in src, "enc 스크립트 없음")
+        check("study.html 평문 스크립트 없음", 'src="cppg_questions.js' not in src, "cppg_questions.js 참조")
+        check("study.html CPPG 잠금 UI", 'id="cppgLock"' in src and 'id="cppgLockInput"' in src, "잠금 폼 없음")
+
+
 def check_study():
-    questions = load_json("cppg_questions.json")
+    check_cppg_lock()
+    questions = None
+    if os.path.exists(os.path.join(BASE_DIR, "cppg_questions.json")):
+        questions = load_json("cppg_questions.json")
     if isinstance(questions, list):
         check("cppg_questions.json 문항", len(questions) > 0, "%d문항" % len(questions))
         ids = [q.get("id") for q in questions]
@@ -456,17 +503,7 @@ def check_pages():
         else:
             check("ai.html 데이터 블록", False, "const AI_ITEMS 파싱 실패")
 
-    # 학습 데이터: JS 사본이 JSON 원본과 같은지
-    questions = load_json("cppg_questions.json")
-    if isinstance(questions, list):
-        js = embedded_json("cppg_questions.js", "window.ALL_QUESTIONS = ")
-        if isinstance(js, list):
-            check("cppg_questions.js 문항 수", len(js) == len(questions), "%d vs %d" % (len(js), len(questions)))
-            check("cppg_questions.js ID 일치",
-                  [q.get("id") for q in js] == [q.get("id") for q in questions], "순서·ID 불일치")
-        else:
-            check("cppg_questions.js 데이터 블록", False, "window.ALL_QUESTIONS 파싱 실패")
-
+    # 학습 데이터: CPPG 는 암호문으로만 배포되므로 평문 JS↔JSON 대조는 하지 않는다.
     units = load_json("custom_study.json")
     if isinstance(units, list):
         js = embedded_json("custom_study.js", "window.CUSTOM_STUDIES = ")

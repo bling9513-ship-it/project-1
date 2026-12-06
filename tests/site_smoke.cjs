@@ -1435,7 +1435,122 @@ async function checkAiFilters(page, width, tag) {
 }
 
 // ---- 시험 공부: 좌측 탐색 레일 / 모바일 칩·드로어 · 풀이·북마크·진행률 ----
+// ---- CPPG 잠금: 비밀번호는 로컬 .env / 환경변수에만 있고 CI 에는 없다 ----
+function readStudyPassword() {
+  const fromEnv = (process.env.CPPG_ACCESS_PASSWORD || '').trim();
+  if (fromEnv) return fromEnv;
+  try {
+    const raw = fs.readFileSync(path.join(root, '.env'), 'utf8');
+    const line = raw.split(/\r?\n/).find((l) => l.startsWith('CPPG_ACCESS_PASSWORD='));
+    if (line) return line.slice('CPPG_ACCESS_PASSWORD='.length).trim();
+  } catch (e) { /* 체크아웃에 .env 없음 */ }
+  return '';
+}
+
+// 잠금 여부와 상관없이 문항 하나를 id 로 찾는다(CPPG 는 복호화 후 window.ALL_QUESTIONS).
+async function installQuestionLookup(page) {
+  await page.evaluate(() => {
+    window.__qById = function (id) {
+      const pools = [
+        window.ALL_QUESTIONS || [],
+        (window.INFOSEC_WRITTEN_DATA || {}).questions || [],
+        (window.INFOSEC_PRACTICAL_DATA || {}).questions || [],
+        (window.ISMSP_AUDITOR_DATA || {}).questions || [],
+      ];
+      for (let i = 0; i < pools.length; i += 1) {
+        const hit = pools[i].find(function (x) { return x.id === id; });
+        if (hit) return hit;
+      }
+      return null;
+    };
+  });
+}
+
+async function cppgLockVisible(page) {
+  return page.evaluate(() => {
+    const lock = document.getElementById('cppgLock');
+    return !!lock && !lock.hidden;
+  });
+}
+
+// CPPG 가 잠겨 있으면 비밀번호 없는 공개 종목(정보보안기사 필기)으로 옮겨 퀴즈 기능을 검사한다.
+async function prepareStudyPage(page, width) {
+  await installQuestionLookup(page);
+  const locked = await cppgLockVisible(page);
+  if (locked) {
+    if (width >= 1024) {
+      await page.click('.cat-chip[data-cat="infosec_written"]');
+    } else {
+      await page.click('#studyFilterOpenBtn');
+      await page.waitForTimeout(340);
+      await page.click('.cat-chip[data-cat="infosec_written"]');
+      await page.waitForTimeout(340);
+    }
+  }
+  await page.locator('#questionsList .q-card').first().waitFor({ state: 'attached' });
+  return locked;
+}
+
+// 잠금 UI · 오입력 안내 · (비밀번호가 있는 로컬 실행에서만) 복호화·세션 유지
+async function checkStudyLock(page, width, tag) {
+  const locked = await page.evaluate(() => ({
+    visible: !document.getElementById('cppgLock').hidden,
+    questions: getComputedStyle(document.getElementById('questionsList')).display,
+    kpi: document.getElementById('topTotal').textContent.trim(),
+    plain: (window.ALL_QUESTIONS || []).length,
+  }));
+  assert.equal(locked.visible, true, `${tag}: CPPG 잠금 패널이 먼저 보여야 한다`);
+  assert.equal(locked.questions, 'none', `${tag}: 잠금 상태에서는 문제 목록을 그리지 않는다`);
+  assert.equal(locked.kpi, '잠김', `${tag}: 잠금 상태 KPI "${locked.kpi}"`);
+  assert.equal(locked.plain, 0, `${tag}: 암호문 밖에 문항이 노출되면 안 된다`);
+
+  await page.fill('#cppgLockInput', 'wrong-password-for-smoke');
+  await page.press('#cppgLockInput', 'Enter');
+  await page.waitForTimeout(900);
+  const failed = await page.evaluate(() => ({
+    text: document.getElementById('cppgLockStatus').textContent.trim(),
+    invalid: document.getElementById('cppgLockInput').getAttribute('aria-invalid'),
+    lock: !document.getElementById('cppgLock').hidden,
+  }));
+  assert.ok(/비밀번호가 맞지 않습니다/.test(failed.text), `${tag}: 오입력 안내 "${failed.text}"`);
+  assert.equal(failed.invalid, 'true', `${tag}: 오입력 표시`);
+  assert.equal(failed.lock, true, `${tag}: 틀린 비밀번호로 열리면 안 된다`);
+
+  if (!readStudyPassword()) {
+    console.log(`${tag}: 비밀번호 없음(공개 체크아웃) — 복호화 검증 생략`);
+    console.log(`${tag} passed`);
+    return;
+  }
+
+  await page.fill('#cppgLockInput', readStudyPassword());
+  await page.press('#cppgLockInput', 'Enter');
+  await page.waitForFunction(() => (window.ALL_QUESTIONS || []).length === 430, null, { timeout: 20000 });
+  const opened = await page.evaluate(() => ({
+    hidden: document.getElementById('cppgLock').hidden,
+    cards: document.querySelectorAll('#questionsList .q-card').length,
+    total: document.getElementById('topTotal').textContent.trim(),
+    summaries: ((window.CPPG_SUMMARY_DATA || {}).summaries || []).length,
+    session: !!sessionStorage.getItem('study_cppg_pass_v1'),
+  }));
+  assert.equal(opened.hidden, true, `${tag}: 올바른 비밀번호 뒤 잠금이 사라져야 한다`);
+  assert.ok(opened.cards > 0, `${tag}: 복호화 후 문제 카드가 그려져야 한다`);
+  assert.equal(opened.total, '100', `${tag}: 1회 문항 수 "${opened.total}"`);
+  assert.equal(opened.summaries, 125, `${tag}: 요약 ${opened.summaries}선`);
+  assert.equal(opened.session, true, `${tag}: 같은 탭 세션 유지`);
+
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => (window.ALL_QUESTIONS || []).length === 430, null, { timeout: 20000 });
+  const persisted = await page.evaluate(() => ({
+    hidden: document.getElementById('cppgLock').hidden,
+    cards: document.querySelectorAll('#questionsList .q-card').length,
+  }));
+  assert.equal(persisted.hidden, true, `${tag}: 새로고침해도 세션 유지`);
+  assert.ok(persisted.cards > 0, `${tag}: 새로고침 뒤 문제 카드`);
+  console.log(`${tag} passed`);
+}
+
 async function checkStudyHub(page, width, tag) {
+  await prepareStudyPage(page, width);
   const placement = await page.evaluate(() => {
     const mode = document.getElementById('modeNavGrid');
     const subj = document.getElementById('subjPills');
@@ -2663,7 +2778,7 @@ async function checkStudyReviewQueue(page, width) {
     localStorage.removeItem('study_bookmarks_v1');
   });
   await page.reload({ waitUntil: 'load' });
-  await page.locator('#questionsList .q-card').first().waitFor({ state: 'attached' });
+  await prepareStudyPage(page, width);
   assert.equal(await page.evaluate(() => localStorage.getItem('study_review_queue_v1')), null,
     `${tag}: review queue must start empty before any wrong answer or bookmark`);
 
@@ -2672,7 +2787,7 @@ async function checkStudyReviewQueue(page, width) {
     const cards = Array.from(document.querySelectorAll('#questionsList .q-card'));
     const card = cards[0];
     const id = card.querySelector('[data-action="toggle-bookmark"]').getAttribute('data-id');
-    const q = (window.ALL_QUESTIONS || []).find((x) => x.id === id);
+    const q = window.__qById(id);
     const other = cards[1].querySelector('[data-action="toggle-bookmark"]').getAttribute('data-id');
     return { id, answer: q ? q.answer : null, bookmarkId: other };
   });
@@ -2720,7 +2835,7 @@ async function checkStudyReviewQueue(page, width) {
   const solvedBefore = await page.evaluate(() => document.getElementById('topSolved').textContent);
   const firstId = view.cards[0];
   const firstAnswer = await page.evaluate((id) => {
-    const q = (window.ALL_QUESTIONS || []).find((x) => x.id === id);
+    const q = window.__qById(id);
     return q ? q.answer : null;
   }, firstId);
   assert.ok(firstAnswer, `${tag}: answer data missing for ${firstId}`);
@@ -2757,7 +2872,7 @@ async function checkStudyReviewQueue(page, width) {
   });
   assert.ok(secondId, `${tag}: no answerable card left for the wrong-answer check`);
   const secondAnswer = await page.evaluate((id) => {
-    const q = (window.ALL_QUESTIONS || []).find((x) => x.id === id);
+    const q = window.__qById(id);
     return q ? q.answer : null;
   }, secondId);
   const secondWrong = secondAnswer === 1 ? 2 : 1;
@@ -2783,7 +2898,7 @@ async function checkStudyReviewQueue(page, width) {
   // 4) 새로고침 후 복습 큐·일정·진행 상태가 그대로 복원된다
   const stored = await page.evaluate(() => localStorage.getItem('study_review_queue_v1'));
   await page.reload({ waitUntil: 'load' });
-  await page.waitForTimeout(300);
+  await prepareStudyPage(page, width);
   const restored = await page.evaluate(() => ({
     stored: localStorage.getItem('study_review_queue_v1'),
     badge: document.getElementById('modeReviewCount').textContent,
@@ -3188,13 +3303,13 @@ async function checkStudyReviewTimeline(context, base) {
       localStorage.removeItem('study_bookmarks_v1');
     });
     await page.reload({ waitUntil: 'load' });
-    await page.locator('#questionsList .q-card').first().waitFor({ state: 'attached' });
+    await prepareStudyPage(page, 1280);
 
     // 1) 퀴즈에서 오답 → 복습 큐 자동 등록
     const picked = await page.evaluate(() => {
       const btn = document.querySelector('#questionsList .q-card [data-action="toggle-bookmark"]');
       const id = btn.getAttribute('data-id');
-      const q = (window.ALL_QUESTIONS || []).find((x) => x.id === id);
+      const q = window.__qById(id);
       const opts = (q && (q.options || q.choices)) || [];
       return { id, answer: q ? q.answer : null, choices: opts.length };
     });
@@ -7117,6 +7232,7 @@ async function checkPage(context, base, name, width) {  const page = await conte
     if ((name === 'ai' || name === 'cve') && (width === 390 || width === 1280)) {
       await checkMarkFocus(page, width, name);
     }
+    if (name === 'study') await checkStudyLock(page, width, `study lock ${width}px`);
     if (name === 'study') await checkStudyHub(page, width, `study ${width}px`);
     if (name === 'study' && (width === 390 || width === 1280)) await checkStudyReviewQueue(page, width);
     if (name === 'clue') await checkClueGame(page, base, width);

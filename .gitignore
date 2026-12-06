@@ -35,3 +35,17 @@ _work/
 # EXAONE 호출·토큰 계측 원장(런타임 상태)
 ai_usage.json
 tests/.ai_usage_test*.json
+
+# CPPG 학습 데이터 원본·평문 산출물 (공개 저장소 금지 · 로컬 전용)
+cppg_local/
+cppg_questions.json
+cppg_questions.js
+cppg_questions.json.bak*
+exam_builder/cppg_*.py
+exam_builder/cppg_exam_2026/
+apply_cppg_2026_12_01.py
+fix_cppg_prompts.py
+cppg_round5_questions.py
+cppg_rounds_1_3_questions.py
+cppg_round4*.py
+cppg_summaries.json
