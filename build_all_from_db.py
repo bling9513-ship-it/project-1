@@ -13,7 +13,8 @@ AI 기술·트렌드 브리핑(ai.html, ai_data.json), CVE 취약점 리포트(c
 90초 생활 추리(mystery90.html), 자취방 입주 점검 카드(movein.html), 우리 동네 지금 갈 곳(nearby.html),
 국내·해외 증시 이슈 요약(market.html, market_data.json),
 보안 취약점 점검 도구 백과사전(security-reference.html, security_reference_data.json)과
-보안사고 아카이브(incidents.html, incidents_data.json · incidents_feed.json)를
+보안사고 아카이브(incidents.html, incidents_data.json · incidents_feed.json)와
+취약점 레이더 피드(vuln-radar/data/kev_feed.json · kev_feed.js, build_vuln_radar_feed.py)를
 일괄 생성하고 동기화하는 마스터 빌드 스크립트.
 
 ※ AI 자료 수집·분석은 ai_news_crawler.py 가, CVE 수집·분석은 cve_crawler.py 가 담당한다(별도 실행).
@@ -92,8 +93,13 @@ def build_all():
     cve_total = build_cve()
 
     # 8-b. 취약점 레이더 피드 재생성 (cve_data.json → vuln-radar/data/kev_feed.json·js)
+    #      실패해도 직전 검증본을 그대로 두고 나머지 페이지 빌드는 계속한다(페이지에는 기준 시각이 표시된다).
     from build_vuln_radar_feed import build as build_vuln_feed
-    vuln_feed = build_vuln_feed()
+    try:
+        vuln_feed = build_vuln_feed()
+    except Exception as exc:  # noqa: BLE001 — 수집 파일 손상·경로 문제
+        print(f"   (취약점 레이더 피드 갱신 실패 → 직전 피드 유지: {exc})")
+        vuln_feed = None
 
     # 9. outfit.html 재생성 (서울 날씨 기본값 + 기온 구간별 옷차림 가이드)
     from build_outfit_html import build as build_outfit
@@ -214,7 +220,10 @@ def build_all():
     print(f"  - 핵심 요약 총합: {stats['total_summaries']}선")
     print(f"  - AI 기술·트렌드 인사이트: {ai_total}건")
     print(f"  - CVE 취약점 리포트: {cve_total}건")
-    print(f"  - 취약점 레이더 피드: {vuln_feed['total']}건 (KEV {vuln_feed['kevCount']} · PoC {vuln_feed['pocCount']} · 대조 가능 {vuln_feed['mappedCount']})")
+    if vuln_feed:
+        print(f"  - 취약점 레이더 피드: {vuln_feed['total']}건 (KEV {vuln_feed['kevCount']} · PoC {vuln_feed['pocCount']} · 대조 가능 {vuln_feed['mappedCount']})")
+    else:
+        print("  - 취약점 레이더 피드: 갱신 실패(직전 피드 유지)")
     print(f"  - 옷차림 코디: {outfit_total}개 (기온 구간 8단계)")
     print(f"  - 보안 워게임 문제: {wargame_total}개 (카테고리 4종)")
     print(f"  - 보안 실무 유틸: {tool_total}종 · 치트시트 명령어 {cmd_total}개")
