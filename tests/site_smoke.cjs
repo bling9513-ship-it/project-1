@@ -2964,7 +2964,7 @@ async function checkStudyReviewQueue(page, width) {
   console.log(`study review ${width}px passed`);
 }
 
-// ---- 오늘 허브: 4카드+2요약 · 상태 칩 · 각 페이지 이동 링크 ----
+// ---- 오늘 허브: 4카드+4요약(날씨·게임·취약점 레이더·사기방패) · 상태 칩 · 각 페이지 이동 링크 ----
 async function checkToday(page, width, tag) {
   await page.waitForFunction(() => document.querySelectorAll('.day-card').length === 4, null, { timeout: 5000 });
   const state = await page.evaluate(() => {
@@ -2985,7 +2985,7 @@ async function checkToday(page, width, tag) {
     };
   });
   assert.equal(state.cards, 4, `${tag}: ${state.cards} core cards`);
-  assert.equal(state.summaries, 2, `${tag}: ${state.summaries} summary cards`);
+  assert.equal(state.summaries, 4, `${tag}: ${state.summaries} summary cards`);
   for (const chip of state.chips) {
     assert.ok(chip, `${tag}: missing state chip`);
     assert.ok(chip.text.length > 0, `${tag}: empty state chip label`);
@@ -2993,7 +2993,7 @@ async function checkToday(page, width, tag) {
       `${tag}: unknown chip state "${chip.state}"`);
   }
   assert.equal(state.jobs, String(state.jobsData), `${tag}: today-closing count must come from the build data`);
-  for (const href of ['index.html', 'cve.html', 'study.html', 'ai.html', 'outfit.html', 'wargame.html', 'clue.html']) {
+  for (const href of ['index.html', 'cve.html', 'study.html', 'ai.html', 'outfit.html', 'wargame.html', 'clue.html', 'vuln-radar.html', 'shield.html']) {
     assert.ok(state.links.includes(href), `${tag}: ${href} not linked from the hub`);
   }
   assert.equal(state.overflow, 0, `${tag}: horizontal overflow ${state.overflow}px`);
