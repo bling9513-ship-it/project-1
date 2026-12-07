@@ -724,6 +724,42 @@ TEMPLATE = r"""<!DOCTYPE html>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
         </a>
       </article>
+
+      <!-- 프라이버시 3분 점검 -->
+      <article class="summary-card" data-card="privacycheck">
+        <div class="day-card-head">
+          <span class="day-label">프라이버시 3분 점검</span>
+          <span class="day-chip" data-state="none">새 도구</span>
+        </div>
+        <p class="day-sub">개인정보 처리 12문항 자가진단으로 안전 점수·우선 조치 3가지를 받고, 개인정보처리방침·동의서 초안까지 만듭니다. 2026년 9월 개정법 기준입니다.</p>
+        <a class="day-more" href="privacy-check.html">프라이버시 3분 점검 열기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </a>
+      </article>
+
+      <!-- 문제공방 -->
+      <article class="summary-card" data-card="exambank">
+        <div class="day-card-head">
+          <span class="day-label">문제공방</span>
+          <span class="day-chip" data-state="none">새 도구</span>
+        </div>
+        <p class="day-sub">강의 노트를 붙여넣으면 4지선다·빈칸·주관식 문항 초안을 만들고, 모의고사와 오답 리포트까지 이어 집니다. 문제는 이 브라우저에만 저장됩니다.</p>
+        <a class="day-more" href="exam-bank.html">문제공방 열기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </a>
+      </article>
+
+      <!-- 보안채용 인덱스 -->
+      <article class="summary-card" data-card="jobinsights">
+        <div class="day-card-head">
+          <span class="day-label">보안채용 인덱스</span>
+          <span class="day-chip" data-state="none">매일 08:00</span>
+        </div>
+        <p class="day-sub">11개 플랫폼 보안 직무 공고를 매일 집계해 직무 수요·경력·지역·마감 일정·요구 역량을 한 화면에 보여 줍니다. 원문 공고는 싣지 않고 집계 지표만 제공합니다.</p>
+        <a class="day-more" href="job-insights.html">보안채용 인덱스 열기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </a>
+      </article>
     </section>
 
     <p class="foot" id="todayFoot">

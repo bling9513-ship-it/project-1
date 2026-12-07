@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="description" content="강의 노트에서 문항·모의고사·오답 리포트를 만드는 강사용 문제은행 도구, 문제공방 프로토타입">
+<title>문제공방 — 문항은행 · 모의고사 제작</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2317181b'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h6' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f8f7f4">
+<link rel="stylesheet" href="exam-bank/assets/styles.css">
+<!-- am-head:start --><link rel="stylesheet" href="assets/archive-menu.css"><!-- am-head:end -->
+</head>
+<body>
+<!-- am-trigger:start --><div class="am-bar"><a class="am-back" href="index.html" aria-label="Infosec Archive로 돌아가기"><span class="am-back__arrow" aria-hidden="true">←</span><span class="am-back__text">Infosec Archive</span></a><button type="button" class="am-trigger am-trigger--pill" id="amTrigger" data-am-open="amSheet" aria-haspopup="dialog" aria-controls="amSheet" aria-expanded="false"><svg class="am-trigger__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"></rect></svg><span class="am-trigger__label">전체 메뉴</span></button></div><!-- am-trigger:end -->
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="brand__text">문제공방<small>ExamBank</small></span>
+    </div>
+
+    <nav class="nav" aria-label="작업 공간">
+      <button class="nav__item" data-nav="author" type="button" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5L19 9v10.5H5z"/><path d="M14 4.5V9h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg>
+        <span>문항 만들기</span>
+      </button>
+      <button class="nav__item" data-nav="build" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2"/><path d="M8.5 9h7M8.5 12h7M8.5 15h4"/></svg>
+        <span>시험지 만들기</span>
+      </button>
+      <button class="nav__item" data-nav="report" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="M7.5 16V11M12 16V6.5M16.5 16v-3"/></svg>
+        <span>오답 리포트</span>
+      </button>
+      <button class="nav__item" data-nav="pricing" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M4 10h16"/><path d="M8 14.5h3"/></svg>
+        <span>요금제·도입</span>
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="side-quota">
+        <div class="side-quota__top">
+          <span class="side-quota__label">이번 달 문항</span>
+          <span class="side-quota__plan" id="side-plan">Free</span>
+        </div>
+        <p class="side-quota__value"><strong id="side-count">0</strong><span id="side-limit">/ 30</span></p>
+        <div class="meter"><span id="side-fill" class="meter__fill"></span></div>
+        <p class="side-quota__note" id="side-note">무료 체험 한도</p>
+      </div>
+      <p class="side-note">서버 없는 체험용 프로토타입입니다. 입력한 내용은 이 브라우저에만 저장됩니다.</p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="brand brand--mobile">
+        <span class="brand__mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand__text">문제공방</span>
+      </div>
+      <span class="plan-chip" id="plan-chip">Free</span>
+    </header>
+
+    <main class="content">
+
+      <!-- ============ 문항 생성기 ============ -->
+      <section id="view-author" class="view">
+        <div class="page-head">
+          <p class="eyebrow">문항 생성기</p>
+          <h1>가진 자료로,<br>바로 풀 수 있는 시험까지.</h1>
+          <p class="lede">강의 노트를 붙여 넣으면 개념을 뽑아 4지선다·빈칸·주관식 초안을 만듭니다. 다듬어 은행에 담고, 시험지로 묶고, 응시 결과까지 이 화면에서 확인하세요.</p>
+        </div>
+
+        <div class="author-grid">
+          <div class="panel input-panel">
+            <div class="panel__head">
+              <h2 class="panel__title">강의 자료</h2>
+              <span class="micro">txt · md · 붙여 넣기</span>
+            </div>
+
+            <div class="field-row">
+              <label class="field">
+                <span class="field__label">단원 이름</span>
+                <input id="unit-name" type="text" value="1단원" placeholder="예: 웹보안" autocomplete="off">
+              </label>
+              <label class="field">
+                <span class="field__label">난이도</span>
+                <select id="difficulty">
+                  <option value="하">하 (3점)</option>
+                  <option value="중" selected>중 (4점)</option>
+                  <option value="상">상 (5점)</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span class="field__label">강의 노트 / 교재 텍스트</span>
+              <textarea id="source-text" rows="8" placeholder="“SQL 인젝션은 사용자 입력값이 SQL 문장의 구조를 바꾸도록 삽입되는 공격이다.”처럼 용어와 설명이 한 문장에 들어간 글을 붙여 넣으세요."></textarea>
+            </label>
+
+            <div class="file-row">
+              <label class="btn btn--ghost btn--small" for="file-input">파일 선택</label>
+              <input id="file-input" class="sr-only" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown">
+              <span class="micro" id="file-note">200KB 이하 .txt / .md</span>
+            </div>
+
+            <button id="generate-btn" class="btn btn--primary btn--block" type="button">문항 초안 만들기</button>
+            <p id="gen-note" class="form-note" role="status" hidden></p>
+
+            <div class="sample-block">
+              <p class="sample-block__label">샘플 노트로 바로 체험</p>
+              <button class="sample" type="button" data-sample="web">
+                <span class="sample__key">WEB</span>
+                <span class="sample__body"><span class="sample__name">웹보안 기초</span><span class="sample__hint">SQL 인젝션·XSS·CSRF 등 8개 개념</span></span>
+              </button>
+              <button class="sample" type="button" data-sample="privacy">
+                <span class="sample__key">PIP</span>
+                <span class="sample__body"><span class="sample__name">개인정보보호 원칙</span><span class="sample__hint">최소 수집·목적 제한·파기 등 8개 개념</span></span>
+              </button>
+              <button class="sample" type="button" data-sample="network">
+                <span class="sample__key">NET</span>
+                <span class="sample__body"><span class="sample__name">네트워크 기초</span><span class="sample__hint">TCP·DNS·NAT 등 8개 개념</span></span>
+              </button>
+            </div>
+
+            <p class="input-note">샘플은 이 체험판을 위해 새로 작성한 일반 개념 설명입니다. 외부 교재·수험서 원문은 넣지 않습니다.</p>
+          </div>
+
+          <div class="panel gen-panel">
+            <div class="panel__head">
+              <h2 class="panel__title">생성 결과 <span class="count" id="draft-count">0</span></h2>
+              <span class="micro" id="draft-note">최대 18개 초안</span>
+            </div>
+
+            <div id="gen-empty" class="empty">
+              <div class="empty__mark" aria-hidden="true"><span></span><span></span><span></span></div>
+              <p class="empty__title">아직 생성된 문항이 없습니다</p>
+              <p class="empty__body">왼쪽에 강의 노트를 붙여 넣거나 샘플을 누르면, 개념 정의를 찾아 문항 초안을 만듭니다.</p>
+              <ul class="empty__list">
+                <li><span>4지선다</span><span>개념의 정의를 보기 4개로</span></li>
+                <li><span>빈칸</span><span>문장 속 용어를 빈칸으로</span></li>
+                <li><span>주관식</span><span>정의를 보고 용어 쓰기</span></li>
+              </ul>
+            </div>
+
+            <div id="gen-saved" class="empty" hidden>
+              <div class="empty__mark empty__mark--done" aria-hidden="true"><span></span><span></span><span></span></div>
+              <p class="empty__title" id="gen-saved-title">문항을 은행에 담았습니다</p>
+              <p class="empty__body">이제 시험지 만들기에서 골라 모의고사를 묶을 수 있습니다. 은행에서 유형·단원으로 걸러 편집할 수 있습니다.</p>
+              <button class="btn btn--small btn--ghost" type="button" data-action="goto-bank">문항 은행 보기</button>
+            </div>
+
+            <div id="gen-body" hidden>
+              <div class="concept-block">
+                <p class="concept-block__label">추출된 핵심 개념 <span id="concept-count">0</span></p>
+                <div class="chips" id="concept-chips"></div>
+                <details class="concept-defs" id="concept-defs" hidden>
+                  <summary>개념 설명 펼치기</summary>
+                  <dl id="concept-def-list"></dl>
+                </details>
+              </div>
+
+              <div class="bulkbar">
+                <label class="check check--all">
+                  <input id="draft-all" type="checkbox" checked>
+                  <span>전체 선택</span>
+                </label>
+                <span class="bulkbar__count" id="draft-selected">0개 선택</span>
+                <button class="btn btn--small btn--ghost" type="button" data-action="discard-drafts">버리기</button>
+                <button class="btn btn--small btn--primary" type="button" data-action="save-drafts">은행에 담기</button>
+              </div>
+
+              <div id="draft-list" class="drafts"></div>
+            </div>
+          </div>
+        </div>
+
+        <section class="section">
+          <div class="section__head">
+            <div>
+              <h2 class="section__title">문항 은행 <span class="count" id="bank-count">0</span></h2>
+              <p class="section__sub">담아 둔 문항은 시험지에서 골라 씁니다. 유형·단원으로 걸러 편집할 수 있습니다.</p>
+            </div>
+            <div class="section__actions">
+              <button class="btn btn--small btn--ghost" type="button" data-action="manual-add">문항 직접 추가</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <label class="toolbar__field">
+              <span class="sr-only">유형 필터</span>
+              <select id="bank-type">
+                <option value="all">모든 유형</option>
+                <option value="choice">4지선다</option>
+                <option value="blank">빈칸</option>
+                <option value="concept">주관식</option>
+              </select>
+            </label>
+            <label class="toolbar__field">
+              <span class="sr-only">단원 필터</span>
+              <select id="bank-unit"><option value="all">모든 단원</option></select>
+            </label>
+            <span class="toolbar__spacer"></span>
+            <span class="micro" id="bank-filtered">0문항</span>
+          </div>
+
+          <div id="bank-empty" class="empty empty--bank">
+            <p class="empty__title">은행이 비어 있습니다</p>
+            <p class="empty__body">위에서 샘플을 눌러 18개 초안을 만들고 “은행에 담기”를 눌러 보세요. 만든 문항은 이 브라우저에 자동 저장됩니다.</p>
+          </div>
+          <ul id="bank-list" class="banklist"></ul>
+        </section>
+
+        <p class="footer-note">문제공방은 강사·학원·사내 교육 담당자를 위한 문항 제작 도구의 체험판입니다. 모든 데이터는 현재 브라우저(localStorage)에만 남습니다.</p>
+      </section>
+
+      <!-- ============ 시험지 빌더 ============ -->
+      <section id="view-build" class="view" hidden>
+        <div class="page-head page-head--sm">
+          <p class="eyebrow">모의고사 빌더</p>
+          <h1>문항을 고르고, 시험지를 묶습니다.</h1>
+          <p class="lede">제목·제한 시간·합격 기준을 정하면 바로 응시할 수 있는 모의고사가 만들어집니다. 인쇄용 시험지도 같은 문항으로 나옵니다.</p>
+        </div>
+
+        <div class="build-grid">
+          <div class="panel pick-panel">
+            <div class="panel__head">
+              <h2 class="panel__title">문항 선택 <span class="count" id="pick-total">0</span></h2>
+              <div class="panel__actions">
+                <button class="btn btn--small btn--quiet" type="button" id="pick-all">전체</button>
+                <button class="btn btn--small btn--quiet" type="button" id="pick-none">해제</button>
+              </div>
+            </div>
+            <div class="toolbar toolbar--flat">
+              <label class="toolbar__field">
+                <span class="sr-only">단원 필터</span>
+                <select id="pick-unit"><option value="all">모든 단원</option></select>
+              </label>
+              <span class="toolbar__spacer"></span>
+              <label class="check check--mini"><input id="pick-only-unsaved" type="checkbox"><span>오늘 만든 문항만</span></label>
+            </div>
+            <div id="pick-empty" class="empty empty--bank">
+              <p class="empty__title">고를 문항이 없습니다</p>
+              <p class="empty__body">먼저 문항 만들기에서 초안을 만들어 은행에 담아 주세요.</p>
+            </div>
+            <ul id="pick-list" class="picklist"></ul>
+          </div>
+
+          <aside class="panel build-side">
+            <h2 class="panel__title">시험 설정</h2>
+            <label class="field">
+              <span class="field__label">시험지 제목</span>
+              <input id="exam-title" type="text" value="보안 기초 모의고사" autocomplete="off">
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span class="field__label">제한 시간(분)</span>
+                <input id="exam-minutes" type="number" min="1" max="180" value="30">
+              </label>
+              <label class="field">
+                <span class="field__label">합격 기준</span>
+                <select id="exam-cutoff">
+                  <option value="60">60점 이상</option>
+                  <option value="70" selected>70점 이상</option>
+                  <option value="80">80점 이상</option>
+                  <option value="90">90점 이상</option>
+                </select>
+              </label>
+            </div>
+
+            <fieldset class="field radio-field">
+              <legend class="field__label">응시 방식</legend>
+              <label class="radio"><input type="radio" name="exam-mode" value="one" checked><span>한 문제씩 풀기</span></label>
+              <label class="radio"><input type="radio" name="exam-mode" value="all"><span>전체 문항 한 화면에</span></label>
+            </fieldset>
+
+            <label class="check">
+              <input id="paper-answers" type="checkbox">
+              <span>인쇄 시험지에 정답·해설 포함</span>
+            </label>
+
+            <dl class="build-summary">
+              <div><dt>선택 문항</dt><dd id="pick-count">0문항</dd></div>
+              <div><dt>총 배점</dt><dd id="pick-points">0점</dd></div>
+              <div><dt>예상 응시 시간</dt><dd id="pick-estimate">0분</dd></div>
+            </dl>
+
+            <button id="start-exam" class="btn btn--primary btn--block" type="button" disabled>모의고사 시작</button>
+            <button id="open-paper" class="btn btn--ghost btn--block" type="button" disabled>시험지 미리보기 (인쇄·PDF)</button>
+            <p class="micro" id="build-note">문항을 1개 이상 선택하세요.</p>
+          </aside>
+        </div>
+
+        <p class="footer-note">응시 기록과 리포트는 제출 즉시 이 브라우저에 저장됩니다. 서버 전송은 없습니다.</p>
+      </section>
+
+      <!-- ============ 오답 리포트 ============ -->
+      <section id="view-report" class="view" hidden>
+        <div class="page-head page-head--sm">
+          <p class="eyebrow">오답 리포트</p>
+          <h1>점수보다, 어디서 틀렸는지.</h1>
+          <p class="lede">단원별 정답률과 오답 해설을 모아 보여 줍니다. 결과는 JSON으로 내보내 다른 기기에서도 이어 볼 수 있습니다.</p>
+        </div>
+
+        <div id="report-empty" class="empty empty--report panel">
+          <p class="empty__title">아직 응시 기록이 없습니다</p>
+          <p class="empty__body">시험지 만들기에서 문항을 골라 모의고사를 시작하면, 제출 후 이곳에 점수와 오답 리포트가 쌓입니다.</p>
+          <button class="btn btn--small btn--ghost" type="button" data-nav="build">시험지 만들기로 이동</button>
+        </div>
+
+        <div id="report-main" hidden>
+          <div class="report-grid">
+            <div class="panel score-panel">
+              <div class="score-panel__head">
+                <div>
+                  <p class="score-panel__title" id="r-title">모의고사</p>
+                  <p class="micro" id="r-meta"></p>
+                </div>
+                <span class="badge" id="r-badge">합격</span>
+              </div>
+              <p class="score"><strong id="r-score">0</strong><span>점</span></p>
+              <p class="score__sub" id="r-scoreline">0 / 0점 획득</p>
+              <div class="score-bar"><span id="r-bar"></span></div>
+              <dl class="score-tiles">
+                <div><dt>정답</dt><dd id="r-correct">0</dd></div>
+                <div><dt>오답</dt><dd id="r-wrong">0</dd></div>
+                <div><dt>미응답</dt><dd id="r-blank">0</dd></div>
+                <div><dt>소요</dt><dd id="r-time">0:00</dd></div>
+              </dl>
+              <div class="score-actions">
+                <button class="btn btn--small btn--primary" type="button" data-action="retry-wrong">오답만 다시 풀기</button>
+                <button class="btn btn--small btn--ghost" type="button" data-action="copy-summary">요약 복사</button>
+              </div>
+            </div>
+
+            <div class="panel unit-panel">
+              <div class="panel__head">
+                <h2 class="panel__title">단원별 정답률</h2>
+                <span class="micro" id="r-units-note"></span>
+              </div>
+              <div id="r-units" class="unit-bars"></div>
+            </div>
+          </div>
+
+          <section class="section">
+            <div class="section__head">
+              <div>
+                <h2 class="section__title">오답 해설 <span class="count" id="r-wrong-count">0</span></h2>
+                <p class="section__sub">틀린 문항과 고른 답, 정답, 해설을 함께 보여 줍니다.</p>
+              </div>
+              <div class="section__actions">
+                <button class="btn btn--small btn--ghost" type="button" data-action="export-json">JSON 내보내기</button>
+                <button class="btn btn--small btn--ghost" type="button" data-action="import-json">JSON 불러오기</button>
+                <input id="json-file" class="sr-only" type="file" accept="application/json,.json">
+              </div>
+            </div>
+            <div id="r-wrong-list" class="wronglist"></div>
+            <p id="r-perfect" class="form-note form-note--ok" hidden>모든 문항을 맞혔습니다. 다음 시험지는 난이도를 올려 보세요.</p>
+          </section>
+
+          <section class="section">
+            <div class="section__head">
+              <div>
+                <h2 class="section__title">지난 응시 <span class="count" id="r-attempt-count">0</span></h2>
+                <p class="section__sub">이 브라우저에 저장된 최근 10회 기록입니다.</p>
+              </div>
+            </div>
+            <ul id="r-attempts" class="attemptlist"></ul>
+          </section>
+        </div>
+
+        <p class="footer-note">점수는 배점 합계로 계산하고, 합격 여부는 시험 설정의 커트라인을 따릅니다. 주관식은 띄어쓰기와 문장부호를 무시하고 용어가 포함되면 정답으로 봅니다.</p>
+      </section>
+
+      <!-- ============ 응시 화면 ============ -->
+      <section id="view-exam" class="view view-exam" hidden>
+        <div class="exam-shell">
+          <header class="exam-bar">
+            <div class="exam-bar__left">
+              <span class="exam-mark">문제공방</span>
+              <span class="exam-bar__title" id="x-title">모의고사</span>
+            </div>
+            <div class="exam-bar__right">
+              <span class="exam-progress" id="x-progress">1 / 1</span>
+              <span class="timer" id="x-timer">30:00</span>
+              <button class="btn btn--quiet btn--small" type="button" id="x-exit">나가기</button>
+            </div>
+          </header>
+
+          <div class="exam-main">
+            <div id="x-body" class="exam-body"></div>
+            <div class="palette-wrap">
+              <div class="palette" id="x-palette"></div>
+              <p class="palette__legend"><span class="dot dot--done"></span>응답 <span class="dot"></span>미응답 <span class="dot dot--now"></span>현재</p>
+            </div>
+          </div>
+
+          <footer class="exam-foot">
+            <button class="btn btn--ghost" type="button" id="x-prev">이전</button>
+            <span class="micro exam-foot__counter" id="x-counter"></span>
+            <button class="btn" type="button" id="x-next">다음</button>
+            <button class="btn btn--primary" type="button" id="x-submit">제출</button>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ============ 인쇄용 시험지 ============ -->
+      <section id="view-paper" class="view" hidden>
+        <div class="paper-toolbar">
+          <button class="btn btn--small btn--ghost" type="button" data-nav="build">빌더로 돌아가기</button>
+          <span class="micro">인쇄 대화상자에서 “PDF로 저장”을 고르면 파일로 남길 수 있습니다.</span>
+          <button class="btn btn--small btn--primary" type="button" id="paper-print">인쇄 · PDF 저장</button>
+        </div>
+        <article class="paper" id="paper-sheet">
+          <header class="paper__head">
+            <p class="paper__brand">문제공방 · 모의고사</p>
+            <h1 id="paper-title">모의고사</h1>
+            <dl class="paper__meta">
+              <div><dt>문항</dt><dd id="paper-count">0</dd></div>
+              <div><dt>제한 시간</dt><dd id="paper-time">30분</dd></div>
+              <div><dt>총 배점</dt><dd id="paper-points">0점</dd></div>
+              <div><dt>합격 기준</dt><dd id="paper-cutoff">70점</dd></div>
+            </dl>
+            <p class="paper__blank">이름 <span></span> 소속 <span></span> 점수 <span></span></p>
+          </header>
+          <ol class="paper__questions" id="paper-questions"></ol>
+          <section class="paper__key" id="paper-key" hidden>
+            <h2>정답 및 해설</h2>
+            <ol id="paper-key-list"></ol>
+          </section>
+          <footer class="paper__foot">문제공방 체험판에서 만든 시험지입니다.</footer>
+        </article>
+      </section>
+
+      <!-- ============ 요금제 ============ -->
+      <section id="view-pricing" class="view" hidden>
+        <div class="page-head page-head--sm">
+          <p class="eyebrow">요금제 · 도입 안내</p>
+          <h1>혼자 쓰는 강의부터, 학원 단위 운영까지.</h1>
+          <p class="lede">지금은 결제 없는 체험판입니다. 아래에서 플랜을 바꾸면 문항 한도와 기능이 이 브라우저에서만 시뮬레이션됩니다.</p>
+        </div>
+
+        <div class="pricing" id="pricing-cards">
+          <article class="plan" id="plan-free">
+            <div class="plan__head">
+              <h2 class="plan__name">Free</h2>
+              <span class="plan__badge" id="plan-badge-free" hidden>현재 플랜</span>
+            </div>
+            <p class="plan__desc">처음 문항을 만들어 보는 개인 강사</p>
+            <p class="plan__price">0<small>원</small></p>
+            <p class="plan__vat">카드 등록 없이 시작</p>
+            <button class="btn btn--ghost btn--block plan__cta" type="button" data-plan="free">무료로 계속</button>
+            <ul class="plan__features">
+              <li>월 30문항 보관</li>
+              <li>4지선다·빈칸·주관식 생성</li>
+              <li>모의고사 응시·자동 채점</li>
+              <li>오답 리포트 1회 저장</li>
+              <li class="is-muted">PDF 시험지 워터마크 없이 저장</li>
+            </ul>
+          </article>
+
+          <article class="plan plan--featured" id="plan-pro">
+            <div class="plan__flag">강사가 가장 많이 고름</div>
+            <div class="plan__head">
+              <h2 class="plan__name">강사 Pro</h2>
+              <span class="plan__badge" id="plan-badge-pro" hidden>현재 플랜</span>
+            </div>
+            <p class="plan__desc">한 과목을 맡아 정기 모의고사를 돌리는 강사</p>
+            <p class="plan__price">59,000<small>원 / 월</small></p>
+            <p class="plan__vat">부가세 포함 · 언제든 해지</p>
+            <button class="btn btn--primary btn--block plan__cta" type="button" data-plan="pro">14일 무료로 써 보기</button>
+            <ul class="plan__features">
+              <li>월 500문항 보관</li>
+              <li>모의고사 무제한 응시</li>
+              <li>단원별 오답 리포트 저장</li>
+              <li>JSON 내보내기·불러오기</li>
+              <li>PDF 시험지 워터마크 제거</li>
+            </ul>
+          </article>
+
+          <article class="plan" id="plan-team">
+            <div class="plan__head">
+              <h2 class="plan__name">아카데미 Team</h2>
+              <span class="plan__badge" id="plan-badge-team" hidden>현재 플랜</span>
+            </div>
+            <p class="plan__desc">학원·사내 교육팀이 함께 쓰는 경우</p>
+            <p class="plan__price">149,000<small>원 / 월</small></p>
+            <p class="plan__vat">부가세 포함 · 연간 결제 시 2개월 할인</p>
+            <button class="btn btn--ghost btn--block plan__cta" type="button" data-plan="team">Team 플랜 체험하기</button>
+            <ul class="plan__features">
+              <li>월 2,000문항 보관</li>
+              <li>강사 계정 5개</li>
+              <li>과정별 문항 공유</li>
+              <li>응시 결과 일괄 내려받기</li>
+              <li>도입 교육 1회 제공</li>
+            </ul>
+          </article>
+        </div>
+
+        <p class="pricing-note" id="pricing-note">체험판에서는 결제가 일어나지 않습니다. 플랜을 바꾸면 문항 한도만 바뀝니다.</p>
+
+        <div class="panel compare-panel">
+          <h2 class="panel__title">무엇이 다른가요</h2>
+          <div class="table-wrap">
+            <table class="compare">
+              <thead>
+                <tr><th scope="col">항목</th><th scope="col">Free</th><th scope="col">강사 Pro</th><th scope="col">아카데미 Team</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">문항 보관</th><td>월 30개</td><td>월 500개</td><td>월 2,000개</td></tr>
+                <tr><th scope="row">모의고사 응시</th><td>제한 없음</td><td>제한 없음</td><td>제한 없음</td></tr>
+                <tr><th scope="row">오답 리포트</th><td>최근 1회</td><td>전체 보관</td><td>전체 + 일괄 내려받기</td></tr>
+                <tr><th scope="row">JSON 백업</th><td>불러오기만</td><td>내보내기·불러오기</td><td>내보내기·불러오기</td></tr>
+                <tr><th scope="row">PDF 시험지</th><td>워터마크</td><td>워터마크 없음</td><td>워터마크 없음</td></tr>
+                <tr><th scope="row">강사 계정</th><td>1개</td><td>1개</td><td>5개</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <section class="section">
+          <div class="inq-grid">
+            <div class="panel inq-panel">
+              <div class="panel__head">
+                <h2 class="panel__title">도입 문의</h2>
+                <span class="micro">체험판 · 전송되지 않음</span>
+              </div>
+
+              <form id="inq-form" class="inq-form" novalidate>
+                <div class="field-row">
+                  <label class="field">
+                    <span class="field__label">이름</span>
+                    <input id="inq-name" type="text" autocomplete="name" placeholder="홍길동">
+                  </label>
+                  <label class="field">
+                    <span class="field__label">소속 / 학원</span>
+                    <input id="inq-org" type="text" autocomplete="organization" placeholder="예: ○○아카데미">
+                  </label>
+                </div>
+                <div class="field-row">
+                  <label class="field">
+                    <span class="field__label">이메일</span>
+                    <input id="inq-email" type="email" autocomplete="email" placeholder="name@example.com">
+                  </label>
+                  <label class="field">
+                    <span class="field__label">규모</span>
+                    <select id="inq-size">
+                      <option value="1-3">강사 1~3명</option>
+                      <option value="4-10">강사 4~10명</option>
+                      <option value="11+">강사 11명 이상</option>
+                      <option value="corp">기업 교육팀</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="field">
+                  <span class="field__label">어떤 시험을 운영하시나요?</span>
+                  <textarea id="inq-message" rows="4" placeholder="예: 정보보안기사 실기 대비 주말 모의고사를 매주 2회 돌립니다. 응시 결과를 엑셀로 받고 싶습니다."></textarea>
+                </label>
+                <p id="inq-error" class="form-error" hidden></p>
+                <button id="inq-submit" class="btn btn--primary" type="submit">도입 문의 남기기</button>
+                <p class="micro">체험판에서는 입력 내용이 브라우저에만 저장되고 실제로 전송되지 않습니다.</p>
+              </form>
+
+              <div id="inq-done" class="done-card" hidden>
+                <span class="badge badge--ok">접수 완료</span>
+                <h3 id="inq-done-title">문의가 저장되었습니다</h3>
+                <p>체험판이라 실제 전송은 되지 않았습니다. 아래 내용으로 담당자가 연락하는 흐름을 확인해 보세요.</p>
+                <dl class="kvlist">
+                  <div><dt>이름</dt><dd id="inq-done-name"></dd></div>
+                  <div><dt>소속</dt><dd id="inq-done-org"></dd></div>
+                  <div><dt>이메일</dt><dd id="inq-done-email"></dd></div>
+                  <div><dt>규모</dt><dd id="inq-done-size"></dd></div>
+                  <div><dt>문의</dt><dd id="inq-done-message"></dd></div>
+                </dl>
+                <div class="score-actions">
+                  <button class="btn btn--small btn--ghost" type="button" data-action="inq-edit">내용 수정</button>
+                  <button class="btn btn--small btn--ghost" type="button" data-action="inq-clear">비우기</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="inq-side">
+              <h2 class="inq-side__title">도입 전에 확인하는 것</h2>
+              <ul class="inq-side__list">
+                <li><strong>문항은 누구 것인가요</strong><span>지금은 내 브라우저에만 저장됩니다. Team 플랜에서는 강사별 문항 공유와 권한 분리를 전제로 설계합니다.</span></li>
+                <li><strong>응시 결과는 어디에 쌓이나요</strong><span>서버 없이 이 기기에 저장되고, JSON으로 내보내 다른 기기에서 불러올 수 있습니다.</span></li>
+                <li><strong>기존 교재를 그대로 넣어도 되나요</strong><span>정의형 문장이면 됩니다. 다만 저작권이 있는 교재 원문은 권한을 확인한 뒤 사용하세요.</span></li>
+                <li><strong>인쇄는 어떻게 하나요</strong><span>시험지 미리보기에서 인쇄를 누르면 A4 기준으로 출력되거나 PDF로 저장됩니다.</span></li>
+              </ul>
+              <p class="inq-side__foot">정식 버전은 응시 계정·성적 관리·학원별 공간이 서버로 옮겨집니다. 이 체험판에는 서버가 없습니다.</p>
+            </aside>
+          </div>
+        </section>
+
+        <p class="footer-note">가격과 한도는 프로토타입 제안값입니다. 실제 판매 전 시장 검증과 원가 계산이 필요합니다.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="하단 메뉴">
+  <button class="tabbar__btn" data-nav="author" type="button" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5L19 9v10.5H5z"/><path d="M14 4.5V9h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg>
+    <span>만들기</span>
+  </button>
+  <button class="tabbar__btn" data-nav="build" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2"/><path d="M8.5 9h7M8.5 12h7M8.5 15h4"/></svg>
+    <span>시험지</span>
+  </button>
+  <button class="tabbar__btn" data-nav="report" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15"/><path d="M7.5 16V11M12 16V6.5M16.5 16v-3"/></svg>
+    <span>리포트</span>
+  </button>
+  <button class="tabbar__btn" data-nav="pricing" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M4 10h16"/><path d="M8 14.5h3"/></svg>
+    <span>요금제</span>
+  </button>
+</nav>
+
+<!-- 문항 편집 -->
+<div class="modal" id="editor-modal" hidden>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="ed-heading">
+    <div class="modal__head">
+      <h2 id="ed-heading">문항 편집</h2>
+      <button class="icon-btn" type="button" data-action="close-editor" aria-label="닫기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <div class="field-row">
+        <label class="field">
+          <span class="field__label">유형</span>
+          <select id="ed-type">
+            <option value="choice">4지선다</option>
+            <option value="blank">빈칸</option>
+            <option value="concept">주관식</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">난이도</span>
+          <select id="ed-difficulty">
+            <option value="하">하</option>
+            <option value="중">중</option>
+            <option value="상">상</option>
+          </select>
+        </label>
+      </div>
+      <div class="field-row">
+        <label class="field">
+          <span class="field__label">단원</span>
+          <input id="ed-unit" type="text" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="field__label">배점</span>
+          <input id="ed-points" type="number" min="1" max="100">
+        </label>
+      </div>
+      <label class="field">
+        <span class="field__label">문제</span>
+        <textarea id="ed-prompt" rows="4"></textarea>
+      </label>
+      <div id="ed-options-group">
+        <p class="field__label field__label--block">보기 <span class="micro">정답 번호를 선택하세요</span></p>
+        <div class="opt-edit"><span class="opt__mark">1</span><input id="ed-opt-0" class="ed-opt" type="text" autocomplete="off"><span class="opt-edit__pick"><input type="radio" name="ed-answer" id="ed-ans-0" value="0" checked aria-label="1번을 정답으로"></span></div>
+        <div class="opt-edit"><span class="opt__mark">2</span><input id="ed-opt-1" class="ed-opt" type="text" autocomplete="off"><span class="opt-edit__pick"><input type="radio" name="ed-answer" id="ed-ans-1" value="1" aria-label="2번을 정답으로"></span></div>
+        <div class="opt-edit"><span class="opt__mark">3</span><input id="ed-opt-2" class="ed-opt" type="text" autocomplete="off"><span class="opt-edit__pick"><input type="radio" name="ed-answer" id="ed-ans-2" value="2" aria-label="3번을 정답으로"></span></div>
+        <div class="opt-edit"><span class="opt__mark">4</span><input id="ed-opt-3" class="ed-opt" type="text" autocomplete="off"><span class="opt-edit__pick"><input type="radio" name="ed-answer" id="ed-ans-3" value="3" aria-label="4번을 정답으로"></span></div>
+        <p class="micro">왼쪽 번호가 문제에 표시되는 순서입니다.</p>
+      </div>
+      <label class="field" id="ed-answer-text-group" hidden>
+        <span class="field__label">정답(용어)</span>
+        <input id="ed-answer-text" type="text" autocomplete="off" placeholder="예: SQL 인젝션">
+      </label>
+      <label class="field">
+        <span class="field__label">해설</span>
+        <textarea id="ed-explanation" rows="3"></textarea>
+      </label>
+      <p id="ed-error" class="form-error" hidden></p>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" type="button" data-action="close-editor">취소</button>
+      <button class="btn btn--primary" type="button" data-action="save-editor">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 제출 확인 -->
+<div class="modal" id="submit-modal" hidden>
+  <div class="modal__panel modal__panel--sm" role="dialog" aria-modal="true" aria-labelledby="submit-heading">
+    <div class="modal__head">
+      <h2 id="submit-heading">시험을 제출할까요?</h2>
+    </div>
+    <div class="modal__body">
+      <p id="submit-summary" class="modal__text"></p>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" type="button" data-action="keep-solving">계속 풀기</button>
+      <button class="btn btn--primary" type="button" data-action="confirm-submit">제출하고 채점</button>
+    </div>
+  </div>
+</div>
+
+<!-- 나가기 확인 -->
+<div class="modal" id="exit-modal" hidden>
+  <div class="modal__panel modal__panel--sm" role="dialog" aria-modal="true" aria-labelledby="exit-heading">
+    <div class="modal__head">
+      <h2 id="exit-heading">응시를 중단할까요?</h2>
+    </div>
+    <div class="modal__body">
+      <p class="modal__text">지금 나가면 이번 응답은 저장되지 않습니다. 제출하면 점수와 오답 리포트가 남습니다.</p>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" type="button" data-action="cancel-exit">계속 풀기</button>
+      <button class="btn btn--danger" type="button" data-action="confirm-exit">나가기</button>
+    </div>
+  </div>
+</div>
+
+<!-- JSON -->
+<div class="modal" id="json-modal" hidden>
+  <div class="modal__panel modal__panel--wide" role="dialog" aria-modal="true" aria-labelledby="json-heading">
+    <div class="modal__head">
+      <h2 id="json-heading">결과 JSON</h2>
+      <button class="icon-btn" type="button" data-action="close-json" aria-label="닫기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <p class="micro">문항 은행과 응시 기록을 한 파일로 담았습니다. 다른 브라우저에서 “JSON 불러오기”로 이어 쓸 수 있습니다.</p>
+      <textarea id="json-text" class="json-text" rows="14" readonly></textarea>
+      <p id="json-error" class="form-error" hidden></p>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--ghost" type="button" data-action="copy-json">복사</button>
+      <button class="btn btn--ghost" type="button" data-action="download-json">파일로 저장</button>
+      <button class="btn btn--primary" type="button" data-action="close-json">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="exam-bank/assets/engine.js"></script>
+<script src="exam-bank/assets/samples.js"></script>
+<script src="exam-bank/assets/app.js"></script>
+<!-- am-menu:start --><div class="am-backdrop" id="amBackdrop" hidden></div><section class="am-sheet" id="amSheet" role="dialog" aria-modal="true" aria-labelledby="amTitle" hidden><div class="am-sheet__head"><h2 class="am-sheet__title" id="amTitle">전체 메뉴</h2><button type="button" class="am-sheet__close" id="amClose" aria-label="전체 메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="am-sheet__body"><p class="am-group">보안·채용</p><div class="am-links"><a class="am-link" href="index.html"><span class="am-link__label">채용공고</span><span class="am-link__file">index.html</span></a><a class="am-link" href="study.html"><span class="am-link__label">시험 공부</span><span class="am-link__file">study.html</span></a></div><p class="am-group">보안 도구</p><div class="am-links"><a class="am-link" href="vuln-radar.html"><span class="am-link__label">취약점 레이더</span><span class="am-link__file">vuln-radar.html</span></a><a class="am-link" href="shield.html"><span class="am-link__label">사기방패</span><span class="am-link__file">shield.html</span></a><a class="am-link" href="privacy-check.html"><span class="am-link__label">프라이버시 3분 점검</span><span class="am-link__file">privacy-check.html</span></a><a class="am-link is-current" href="exam-bank.html" aria-current="page"><span class="am-link__label">문제공방</span><span class="am-link__file">exam-bank.html</span></a><a class="am-link" href="job-insights.html"><span class="am-link__label">보안채용 인덱스</span><span class="am-link__file">job-insights.html</span></a><a class="am-link" href="radar.html"><span class="am-link__label">피싱 레이더</span><span class="am-link__file">radar.html</span></a><a class="am-link" href="security-reference.html"><span class="am-link__label">점검 백과사전</span><span class="am-link__file">security-reference.html</span></a><a class="am-link" href="tools.html"><span class="am-link__label">실무 유틸</span><span class="am-link__file">tools.html</span></a></div><p class="am-group">오늘의 브리핑</p><div class="am-links"><a class="am-link" href="today.html"><span class="am-link__label">오늘</span><span class="am-link__file">today.html</span></a><a class="am-link" href="market.html"><span class="am-link__label">증시 이슈</span><span class="am-link__file">market.html</span></a><a class="am-link" href="ai.html"><span class="am-link__label">AI 트렌드</span><span class="am-link__file">ai.html</span></a><a class="am-link" href="cve.html"><span class="am-link__label">CVE 리포트</span><span class="am-link__file">cve.html</span></a><a class="am-link" href="incidents.html"><span class="am-link__label">보안사고 아카이브</span><span class="am-link__file">incidents.html</span></a></div><p class="am-group">데일리·생활</p><div class="am-links"><a class="am-link" href="outfit.html"><span class="am-link__label">옷차림</span><span class="am-link__file">outfit.html</span></a><a class="am-link" href="pick.html"><span class="am-link__label">오늘 뭐 먹지</span><span class="am-link__file">pick.html</span></a><a class="am-link" href="grocery.html"><span class="am-link__label">장보기 타이밍</span><span class="am-link__file">grocery.html</span></a><a class="am-link" href="basket.html"><span class="am-link__label">장바구니 리그</span><span class="am-link__file">basket.html</span></a><a class="am-link" href="paymeter.html"><span class="am-link__label">월급 미터</span><span class="am-link__file">paymeter.html</span></a><a class="am-link" href="movein.html"><span class="am-link__label">입주 점검</span><span class="am-link__file">movein.html</span></a><a class="am-link" href="nearby.html"><span class="am-link__label">지금 갈 곳</span><span class="am-link__file">nearby.html</span></a><a class="am-link" href="cards.html"><span class="am-link__label">오늘의 카드</span><span class="am-link__file">cards.html</span></a><a class="am-link" href="wash.html"><span class="am-link__label">세탁 라벨 읽기</span><span class="am-link__file">wash.html</span></a><a class="am-link" href="recycle.html"><span class="am-link__label">분리배출 읽기</span><span class="am-link__file">recycle.html</span></a><a class="am-link" href="food.html"><span class="am-link__label">식품 라벨 읽기</span><span class="am-link__file">food.html</span></a></div><p class="am-group">게임</p><p class="am-sub">챌린지</p><div class="am-links"><a class="am-link" href="wargame.html"><span class="am-link__label">워게임</span><span class="am-link__file">wargame.html</span></a><a class="am-link" href="clue.html"><span class="am-link__label">3단서 추리</span><span class="am-link__file">clue.html</span></a><a class="am-link" href="mystery90.html"><span class="am-link__label">90초 추리</span><span class="am-link__file">mystery90.html</span></a><a class="am-link" href="mission.html"><span class="am-link__label">퇴근길 미션</span><span class="am-link__file">mission.html</span></a><a class="am-link" href="chart.html"><span class="am-link__label">차트 추리실</span><span class="am-link__file">chart.html</span></a><a class="am-link" href="subway.html"><span class="am-link__label">지하철역 맞히기</span><span class="am-link__file">subway.html</span></a></div><p class="am-sub">미니게임</p><div class="am-links"><a class="am-link" href="arcade.html"><span class="am-link__label">아케이드</span><span class="am-link__file">arcade.html</span></a><a class="am-link" href="ops.html"><span class="am-link__label">60초 관제실</span><span class="am-link__file">ops.html</span></a><a class="am-link" href="seat.html"><span class="am-link__label">막차 자리 배치</span><span class="am-link__file">seat.html</span></a><a class="am-link" href="load.html"><span class="am-link__label">한 번 더 싣기</span><span class="am-link__file">load.html</span></a><a class="am-link" href="hangul.html"><span class="am-link__label">한글 한 칸</span><span class="am-link__file">hangul.html</span></a></div></div><p class="am-foot">Infosec Archive · 37페이지</p></section><script src="assets/archive-menu.js" defer></script><!-- am-menu:end -->
+</body>
+</html>

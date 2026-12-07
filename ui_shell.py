@@ -8,7 +8,7 @@
 - 데스크톱(>768px): 브랜드 + 대표 5개 진입점(채용공고·시험 공부 + 3개 드롭다운)
 - 모바일(<=768px): 간결한 헤더(로고·현재 페이지·테마) + 하단 고정 5탭 바 + 전체 메뉴 시트
 - 게임 메뉴는 '챌린지 / 미니게임' 소제목으로 묶는다(데스크톱 드롭다운·모바일 시트 공통).
-- 시트: 카테고리별 34개 페이지(보안 도구·오늘의 브리핑·데일리·생활·게임), 딤 클릭·닫기 버튼·Escape 로 닫기, 포커스 이동/복귀,
+- 시트: 카테고리별 37개 페이지(보안 도구·오늘의 브리핑·데일리·생활·게임), 딤 클릭·닫기 버튼·Escape 로 닫기, 포커스 이동/복귀,
   배경 스크롤 잠금, 슬라이드 업. `prefers-reduced-motion` 에서는 모두 즉시 전환.
 - 모바일 `게임` 탭은 wargame.html 로 이동하지 않고 시트의 게임 목록으로 스크롤·포커스한다.
 """
@@ -31,6 +31,9 @@ PAGES = [
     ("radar", "radar.html", "피싱 레이더", "피싱 레이더"),
     ("vulnradar", "vuln-radar.html", "취약점 레이더", "취약점 레이더"),
     ("shield", "shield.html", "사기방패", "사기방패"),
+    ("privacycheck", "privacy-check.html", "프라이버시 3분 점검", "프라이버시 점검"),
+    ("exambank", "exam-bank.html", "문제공방", "문제공방"),
+    ("jobinsights", "job-insights.html", "보안채용 인덱스", "채용 인덱스"),
     ("outfit", "outfit.html", "옷차림", "옷차림"),
     ("pick", "pick.html", "오늘 뭐 먹지", "오늘 뭐 먹지"),
     ("wargame", "wargame.html", "워게임", "워게임"),
@@ -74,7 +77,11 @@ DAILY_KEYS = ["outfit", "pick", "grocery", "basket", "paymeter", "movein", "near
 
 # 보안 도구 묶음 — 취약점 레이더·사기방패처럼 '어디 있는지 못 찾는' 페이지를
 # 브리핑 목록 뒤에 묻지 않고 별도 그룹으로 앞에 세운다(대표 기능성 페이지 우선).
-SECURITY_TOOL_KEYS = ["vulnradar", "shield", "radar", "reference", "tools"]
+# 2026-12 새 플랫폼 3종(프라이버시 3분 점검·문제공방·보안채용 인덱스)도 같은 그룹에 둔다.
+SECURITY_TOOL_KEYS = [
+    "vulnradar", "shield", "privacycheck", "exambank", "jobinsights",
+    "radar", "reference", "tools",
+]
 
 # 브리핑 묶음 — 오늘 허브·증시·AI·CVE·보안사고.
 BRIEF_KEYS = ["today", "market", "ai", "cve", "incidents"]
@@ -100,7 +107,7 @@ DESKTOP_DROPDOWNS = [
 MOBILE_TABS = [
     ("jobs", "채용", "index.html", ["index"], "briefcase"),
     ("study", "학습", "study.html", ["study"], "book"),
-    ("brief", "브리핑", "today.html", ["today", "market", "ai", "cve", "incidents", "tools", "reference", "radar", "vulnradar", "shield"], "chart"),
+    ("brief", "브리핑", "today.html", ["today", "market", "ai", "cve", "incidents", "tools", "reference", "radar", "vulnradar", "shield", "privacycheck", "exambank", "jobinsights"], "chart"),
     # href 가 None 이면 이동 대신 전체 시트의 게임 목록을 열어 준다.
     ("game", "게임", None, ["wargame", "clue", "mystery90", "mission", "chart", "subway", "ops", "seat", "load", "arcade", "hangul"], "game"),
 ]

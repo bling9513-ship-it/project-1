@@ -14,8 +14,8 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ("today", "index", "study", "ai", "cve", "incidents", "market", "wargame", "tools", "security-reference", "radar", "outfit", "pick", "clue", "mission", "chart", "ops", "seat", "load", "arcade", "hangul", "cards", "wash", "recycle", "food", "grocery", "paymeter", "subway", "basket", "mystery90", "movein", "nearby",
-         "vuln-radar", "shield")
-assert len(PAGES) == 34, "페이지 수(34)와 PAGES 목록이 어긋났습니다: %d" % len(PAGES)
+         "vuln-radar", "shield", "exam-bank", "job-insights", "privacy-check")
+assert len(PAGES) == 37, "페이지 수(37)와 PAGES 목록이 어긋났습니다: %d" % len(PAGES)
 PRETENDARD = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"
 PRETENDARD_SRI = "sha384-SN6A48CJQjx946+DRb8wsoifC4a8ur9ZS6R+HCTgnBHOKCa6GLXAR3Qn8d1jztxg"
 SCRIPT_TYPES = {"", "module", "text/javascript", "application/javascript",

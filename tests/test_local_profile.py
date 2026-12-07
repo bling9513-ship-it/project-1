@@ -4,6 +4,7 @@
 
 빌더 소스에서 localStorage 키를 전부 긁어 local_profile.REGISTRY(화이트리스트)와 대조하고,
 복원 검증기(프로토타입 오염 차단·크기·형식)와 32페이지 주입 상태를 확인한다.
+(ui_shell 37페이지 = 공통 셸 32페이지 + 독립 페이지 5종: 취약점 레이더·사기방패·문제공방·보안채용 인덱스·프라이버시 3분 점검)
 
   · 키 전수 매핑: 모든 빌더가 쓰는 키가 REGISTRY 에 있고, REGISTRY 에 죽은 키가 없다
   · 키 이름 규칙: 소문자·숫자·하이픈만, 차단 키(__proto__ 등) 없음, 32자 이하
@@ -224,7 +225,7 @@ def check_pages():
         check("%s 시트 버튼" % name, 'id="iaLpOpenSheet"' in src and src.count('id="iaLpOpenSheet"') == 1, "")
         check("%s 레지스트리 전체 포함" % name, all(key in src for key in lp.KEYS), "")
         check("%s 모달 중복 주입 없음" % name, src.count('id="iaLpSheet"') == 1, src.count('id="iaLpSheet"'))
-        check("%s 셸 페이지 목록" % name, len(ui_shell.PAGES) == len(PAGES) + 2, len(ui_shell.PAGES))
+        check("%s 셸 페이지 목록" % name, len(ui_shell.PAGES) == len(PAGES) + 5, len(ui_shell.PAGES))
         check("%s 이모지 0" % name, not EMOJI_RE.search(lp.MARKUP), "")
         check("%s 하단 탭 바 1개" % name, src.count('class="ia-tabbar"') == 1, src.count('class="ia-tabbar"'))
 

@@ -8,7 +8,7 @@ const pages = ['today', 'index', 'study', 'ai', 'cve', 'incidents', 'market', 'w
 const root = path.join(__dirname, '..');
 
 const SHELL_HREFS = ['today.html', 'index.html', 'study.html', 'ai.html', 'cve.html', 'incidents.html', 'market.html', 'tools.html', 'security-reference.html', 'radar.html',
-  'vuln-radar.html', 'shield.html',
+  'vuln-radar.html', 'shield.html', 'exam-bank.html', 'job-insights.html', 'privacy-check.html',
   'outfit.html', 'pick.html', 'wargame.html', 'clue.html', 'mission.html', 'chart.html', 'ops.html',
   'seat.html', 'load.html', 'arcade.html', 'hangul.html', 'cards.html', 'wash.html', 'recycle.html', 'food.html', 'grocery.html',
   'paymeter.html', 'subway.html', 'basket.html',
@@ -2985,7 +2985,7 @@ async function checkToday(page, width, tag) {
     };
   });
   assert.equal(state.cards, 4, `${tag}: ${state.cards} core cards`);
-  assert.equal(state.summaries, 4, `${tag}: ${state.summaries} summary cards`);
+  assert.equal(state.summaries, 7, `${tag}: ${state.summaries} summary cards`);
   for (const chip of state.chips) {
     assert.ok(chip, `${tag}: missing state chip`);
     assert.ok(chip.text.length > 0, `${tag}: empty state chip label`);
@@ -2993,7 +2993,7 @@ async function checkToday(page, width, tag) {
       `${tag}: unknown chip state "${chip.state}"`);
   }
   assert.equal(state.jobs, String(state.jobsData), `${tag}: today-closing count must come from the build data`);
-  for (const href of ['index.html', 'cve.html', 'study.html', 'ai.html', 'outfit.html', 'wargame.html', 'clue.html', 'vuln-radar.html', 'shield.html']) {
+  for (const href of ['index.html', 'cve.html', 'study.html', 'ai.html', 'outfit.html', 'wargame.html', 'clue.html', 'vuln-radar.html', 'shield.html', 'exam-bank.html', 'job-insights.html', 'privacy-check.html']) {
     assert.ok(state.links.includes(href), `${tag}: ${href} not linked from the hub`);
   }
   assert.equal(state.overflow, 0, `${tag}: horizontal overflow ${state.overflow}px`);
@@ -8636,42 +8636,61 @@ async function checkLocalProfile(browser, base, width) {
   }
 }
 
-// 새 플랫폼 2종(취약점 레이더·사기방패): 독립 UI 를 유지하면서 사이트에서 들어오고 돌아갈 수 있어야 한다.
+// 새 플랫폼 5종(취약점 레이더·사기방패·문제공방·보안채용 인덱스·프라이버시 3분 점검):
+// 독립 UI 를 유지하면서 사이트에서 들어오고 돌아갈 수 있어야 한다.
+const PLATFORM_PAGES = [
+  { file: 'vuln-radar.html', label: 'vuln-radar', back: '.ia-back',
+    sel: '#stat-total', min: 1, numeric: true },
+  { file: 'shield.html', label: 'shield', back: '.nav-archive',
+    sel: '#sampleChips button', min: 1, numeric: false },
+  { file: 'exam-bank.html', label: 'exam-bank', back: '.am-back',
+    sel: '#generate-btn', min: 1, numeric: false },
+  { file: 'job-insights.html', label: 'job-insights', back: '.am-back',
+    sel: '#kpis .kpi', min: 1, numeric: false },
+  { file: 'privacy-check.html', label: 'privacy-check', back: '.am-back',
+    sel: '#typeGrid button', min: 1, numeric: false },
+];
+
 async function checkPlatformPages(browser, base) {
-  for (const width of [390, 1280]) {
+  for (const width of [320, 390, 1280]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
 
-    let response = await page.goto(`${base}/vuln-radar.html`, { waitUntil: 'load' });
-    assert.equal(response?.status(), 200, `vuln-radar ${width}px: page must load`);
-    const radar = await page.evaluate(() => ({
-      back: (document.querySelector('.ia-back') || {}).getAttribute
-        ? document.querySelector('.ia-back').getAttribute('href') : null,
-      total: (document.getElementById('stat-total') || {}).textContent || '',
-      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    }));
-    assert.equal(radar.back, 'index.html', `vuln-radar ${width}px: archive link`);
-    assert.ok(parseInt(String(radar.total).replace(/[^0-9]/g, ''), 10) > 0, `vuln-radar ${width}px: feed not rendered`);
-    assert.equal(radar.overflow, 0, `vuln-radar ${width}px: horizontal overflow ${radar.overflow}px`);
+    for (const spec of PLATFORM_PAGES) {
+      const tag = `${spec.label} ${width}px`;
+      const response = await page.goto(`${base}/${spec.file}`, { waitUntil: 'load' });
+      assert.equal(response?.status(), 200, `${tag}: page must load`);
+      await page.waitForTimeout(120);
+      const state = await page.evaluate(({ backSel, sel, min, numeric }) => {
+        const nodes = Array.from(document.querySelectorAll(sel));
+        let ready;
+        if (numeric) {
+          const digits = String((nodes[0] || {}).textContent || '').replace(/[^0-9]/g, '');
+          ready = parseInt(digits, 10) >= min;
+        } else {
+          ready = nodes.length >= min;
+        }
+        return {
+          back: (document.querySelector(backSel) || {}).getAttribute
+            ? document.querySelector(backSel).getAttribute('href') : null,
+          trigger: !!document.getElementById('amTrigger'),
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          ready,
+        };
+      }, { backSel: spec.back, sel: spec.sel, min: spec.min, numeric: spec.numeric });
+      assert.equal(state.back, 'index.html', `${tag}: archive link`);
+      assert.equal(state.trigger, true, `${tag}: 전체 메뉴 button missing`);
+      assert.equal(state.ready, true, `${tag}: page content not rendered`);
+      assert.equal(state.overflow, 0, `${tag}: horizontal overflow ${state.overflow}px`);
+    }
 
-    response = await page.goto(`${base}/shield.html`, { waitUntil: 'load' });
-    assert.equal(response?.status(), 200, `shield ${width}px: page must load`);
-    const shield = await page.evaluate(() => ({
-      back: (document.querySelector('.nav-archive') || {}).getAttribute
-        ? document.querySelector('.nav-archive').getAttribute('href') : null,
-      chips: document.querySelectorAll('#sampleChips button').length,
-      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    }));
-    assert.equal(shield.back, 'index.html', `shield ${width}px: archive link`);
-    assert.ok(shield.chips > 0, `shield ${width}px: samples not rendered`);
-    assert.equal(shield.overflow, 0, `shield ${width}px: horizontal overflow ${shield.overflow}px`);
-
-    // 두 페이지 모두 상단바의 '전체 메뉴' 버튼으로 아카이브 34페이지 시트를 열고 닫을 수 있어야 한다.
-    for (const [file, label] of [['vuln-radar.html', 'vuln-radar'], ['shield.html', 'shield']]) {
-      await page.goto(`${base}/${file}`, { waitUntil: 'load' });
+    // 다섯 페이지 모두 상단의 '전체 메뉴' 버튼으로 아카이브 37페이지 시트를 열고 닫을 수 있어야 한다.
+    for (const spec of PLATFORM_PAGES) {
+      const label = spec.label;
+      await page.goto(`${base}/${spec.file}`, { waitUntil: 'load' });
       const trigger = await page.evaluate(() => ({
         found: !!document.getElementById('amTrigger'),
         expanded: document.getElementById('amTrigger').getAttribute('aria-expanded'),
@@ -8735,13 +8754,13 @@ async function checkPlatformPages(browser, base) {
   const page = await context.newPage();
   await page.goto(`${base}/today.html`, { waitUntil: 'load' });
   const hub = await page.evaluate(() => ({
-    radar: !!document.querySelector('a[href="vuln-radar.html"]'),
-    shield: !!document.querySelector('a[href="shield.html"]'),
+    links: Array.from(document.querySelectorAll('a[href]')).map((a) => a.getAttribute('href')),
   }));
-  assert.equal(hub.radar, true, 'today.html: 취약점 레이더 링크');
-  assert.equal(hub.shield, true, 'today.html: 사기방패 링크');
+  for (const href of ['vuln-radar.html', 'shield.html', 'exam-bank.html', 'job-insights.html', 'privacy-check.html']) {
+    assert.ok(hub.links.includes(href), `today.html: ${href} 링크`);
+  }
   await context.close();
-  console.log('new platform pages passed (취약점 레이더 · 사기방패)');
+  console.log('new platform pages passed (취약점 레이더 · 사기방패 · 문제공방 · 보안채용 인덱스 · 프라이버시 3분 점검)');
 }
 
 async function runExtras(browser, base) {
@@ -8810,6 +8829,11 @@ async function main() {
       // 개발 중 빠른 확인용: 미리보기 검사(승계값 화면·제휴 카드)만 돈다.
       await checkGroceryStale(browser, base);
       await checkMonetization(browser, base);
+      return;
+    }
+    if (process.env.SMOKE_ONLY === 'platforms') {
+      // 개발 중 빠른 확인용: 새 플랫폼 5종(독립 페이지) 검사만 돈다.
+      await checkPlatformPages(browser, base);
       return;
     }
     if (process.env.SMOKE_ONLY === 'profile') {

@@ -1,10 +1,15 @@
 # -*- coding: utf-8 -*-
 """공통 셸(ui_shell)을 쓰지 않는 독립 페이지에 '전체 메뉴' 진입점을 붙인다.
 
-대상: 취약점 레이더(vuln-radar.html) · 사기방패(shield.html).
-두 페이지는 자체 상단바·색 체계(토스 스타일)를 그대로 두고, 우측 상단의
-'← Infosec Archive' 옆에 '전체 메뉴' 버튼만 더한다. 버튼을 누르면 아카이브의
-전체 메뉴(34페이지) 시트가 열려 다른 페이지로 바로 갈 수 있다.
+대상: 취약점 레이더(vuln-radar.html) · 사기방패(shield.html) · 2026-12 새 플랫폼 3종
+(문제공방 exam-bank.html · 보안채용 인덱스 job-insights.html · 프라이버시 3분 점검 privacy-check.html).
+모든 페이지가 자체 상단바·색 체계(토스 스타일)를 그대로 두고, '전체 메뉴' 버튼을 더한다.
+버튼을 누르면 아카이브의 전체 메뉴(37페이지) 시트가 열려 다른 페이지로 바로 갈 수 있다.
+
+배치 방식은 두 가지다.
+  - inline: 페이지 상단바 안(우측 상단)에 '← Infosec Archive' 옆으로 버튼만 끼운다.
+  - bar   : 레이아웃이 다른 새 플랫폼 3종은 페이지 맨 위에 얇은 사이트 바(← Infosec Archive · 전체 메뉴)를 둔다.
+    (각 페이지의 사이드바·탭 구조를 건드리지 않으면서 320px 폭까지 넘침 없이 유지한다)
 
 - 메뉴 목록은 ui_shell.PAGES·GROUPS 가 단일 출처다(그룹 순서·이름·페이지 수 동일).
 - CSP(script-src 'self')를 그대로 지키려고 인라인 스크립트 대신
@@ -101,9 +106,23 @@ def sheet_html(current):
             + "".join(_sheet_link(current, key) for key in items)
             + "</div>"
         )
-    parts.append('</div><p class="am-foot">Infosec Archive · 34페이지</p></section>')
+    parts.append(
+        '</div><p class="am-foot">Infosec Archive · %d페이지</p></section>' % len(ui_shell.PAGES)
+    )
     parts.append('<script src="' + JS_HREF + '" defer></script>')
     return "".join(parts)
+
+
+# 사이트 바(bar 배치) — 페이지 맨 위 한 줄: ← Infosec Archive · 전체 메뉴
+_BACK_LINK = (
+    '<a class="am-back" href="index.html" aria-label="Infosec Archive로 돌아가기">'
+    '<span class="am-back__arrow" aria-hidden="true">←</span>'
+    '<span class="am-back__text">Infosec Archive</span></a>'
+)
+
+
+def bar_html(trigger="pill"):
+    return '<div class="am-bar">' + _BACK_LINK + TRIGGERS[trigger] + '</div>'
 
 
 def head_html():
@@ -124,6 +143,31 @@ _CSS = """/* Infosec Archive 전체 메뉴(독립 페이지 공용) — 토스 �
 .am-trigger__icon { width: 14px; height: 14px; flex: none; }
 .am-trigger--icon { width: 32px; height: 32px; padding: 0; }
 .am-trigger--icon .am-trigger__icon { width: 17px; height: 17px; }
+
+/* 사이트 바(새 플랫폼 3종) — 페이지 맨 위 한 줄: ← Infosec Archive · 전체 메뉴 */
+.am-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 40px; padding: 4px 16px;
+  background: #f2f4f6; border-bottom: 1px solid #e5e8eb;
+  font-family: inherit; letter-spacing: -0.01em;
+}
+.am-back {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 30px; padding: 0 10px; border-radius: 999px;
+  color: #4e5968; font-size: 12px; font-weight: 700; text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.am-back:hover { background: #e5e8eb; color: #191f28; }
+.am-back:focus-visible { outline: 2px solid #3182f6; outline-offset: 2px; }
+.am-back__arrow { font-size: 13px; line-height: 1; }
+
+@media (max-width: 400px) {
+  .am-bar { padding: 4px 12px; }
+}
+
+@media print {
+  .am-bar { display: none !important; }
+}
 
 .am-backdrop {
   position: fixed; inset: 0; z-index: 1200;
@@ -294,7 +338,7 @@ body.am-open { overflow: hidden !important; }
 def write_assets():
     """공용 CSS·JS 파일을 저장소에 쓴다(내용이 같으면 다시 쓰지 않는다)."""
     ASSET_DIR.mkdir(parents=True, exist_ok=True)
-    for path, body in ((CSS_PATH, _CSS + _LOCK_CSS), (JS_PATH, _JS)):
+    for path, body in ((CSS_PATH, _CSS + _LOCK_CSS + LOCK_CSS_EXTRA), (JS_PATH, _JS)):
         if not path.exists() or path.read_text(encoding="utf-8") != body:
             path.write_text(body, encoding="utf-8")
     return CSS_PATH, JS_PATH
@@ -309,27 +353,42 @@ def _fill(html, marker, body):
     return pattern.sub(lambda m: m.group(1) + body + m.group(3), html, count=1)
 
 
-def inject(html, current, trigger="pill"):
-    """마커 사이에 head 링크·전체 메뉴 버튼·시트를 채운다."""
+def inject(html, current, trigger="pill", layout="inline"):
+    """마커 사이에 head 링크·전체 메뉴 버튼·시트를 채운다.
+
+    layout="bar" 이면 상단 마커에 페이지 맨 위 사이트 바(뒤로 가기 + 전체 메뉴)를 넣는다.
+    """
     html = _fill(html, "am-head", head_html())
-    html = _fill(html, "am-trigger", TRIGGERS[trigger])
+    body = bar_html(trigger) if layout == "bar" else TRIGGERS[trigger]
+    html = _fill(html, "am-trigger", body)
     html = _fill(html, "am-menu", sheet_html(current))
     return html
 
 
+# (파일, 셸 키, 버튼 모양, 배치) — 새 플랫폼 3종은 자체 레이아웃을 지키려고 사이트 바로 붙인다.
 TARGETS = (
-    ("vuln-radar.html", "vulnradar", "pill"),
-    ("shield.html", "shield", "icon"),
+    ("vuln-radar.html", "vulnradar", "pill", "inline"),
+    ("shield.html", "shield", "icon", "inline"),
+    ("exam-bank.html", "exambank", "pill", "bar"),
+    ("job-insights.html", "jobinsights", "pill", "bar"),
+    ("privacy-check.html", "privacycheck", "pill", "bar"),
 )
+
+
+LOCK_CSS_EXTRA = """
+
+/* 시험 응시 화면처럼 페이지가 전체 화면을 쓰는 모드에서는 사이트 바를 숨긴다. */
+body.is-exam .am-bar { display: none !important; }
+"""
 
 
 def build():
     write_assets()
     changed = []
-    for filename, current, trigger in TARGETS:
+    for filename, current, trigger, layout in TARGETS:
         path = ROOT / filename
         before = path.read_text(encoding="utf-8")
-        after = inject(before, current, trigger)
+        after = inject(before, current, trigger, layout)
         if after != before:
             path.write_text(after, encoding="utf-8")
             changed.append(filename)
