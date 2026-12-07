@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <title>사기방패 — 10초 스미싱·피싱 판독기</title>
+    <meta
+      name="description"
+      content="수상한 문자와 링크를 붙여넣으면 위험 패턴을 분석해 위험도와 지금 할 행동을 알려주는 앱인토스 미니앱 프로토타입입니다."
+    />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <!-- 아이콘 스프라이트: 모노톤 라인 아이콘만 사용 -->
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
+      <defs>
+        <symbol id="ic-shield" viewBox="0 0 24 24">
+          <path d="M12 3.1 5.2 6v5.3c0 4.1 2.8 7.5 6.8 9.3 4-1.8 6.8-5.2 6.8-9.3V6L12 3.1Z" />
+        </symbol>
+        <symbol id="ic-share" viewBox="0 0 24 24">
+          <path d="M12 15V4m0 0L8.4 7.6M12 4l3.6 3.6" />
+          <path d="M5.5 13.2V18a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4.8" />
+        </symbol>
+        <symbol id="ic-close" viewBox="0 0 24 24">
+          <path d="m6.5 6.5 11 11m0-11-11 11" />
+        </symbol>
+        <symbol id="ic-back" viewBox="0 0 24 24">
+          <path d="M14.5 5.5 8 12l6.5 6.5" />
+        </symbol>
+        <symbol id="ic-link" viewBox="0 0 24 24">
+          <path d="M10.4 13.6a3.6 3.6 0 0 0 5.1 0l2.6-2.6a3.6 3.6 0 0 0-5.1-5.1l-1.3 1.3" />
+          <path d="M13.6 10.4a3.6 3.6 0 0 0-5.1 0l-2.6 2.6a3.6 3.6 0 0 0 5.1 5.1l1.3-1.3" />
+        </symbol>
+        <symbol id="ic-copy" viewBox="0 0 24 24">
+          <rect x="9" y="9" width="10" height="10" rx="2.2" />
+          <path d="M15 6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15" />
+        </symbol>
+        <symbol id="ic-clock" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8.2" />
+          <path d="M12 7.6V12l3 1.8" />
+        </symbol>
+        <symbol id="ic-check" viewBox="0 0 24 24">
+          <path d="m5.5 12.4 4.2 4.2 8.8-9.2" />
+        </symbol>
+        <symbol id="ic-x" viewBox="0 0 24 24">
+          <path d="m7 7 10 10m0-10L7 17" />
+        </symbol>
+        <symbol id="ic-info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8.4" />
+          <path d="M12 11v5.2M12 8.1v.1" />
+        </symbol>
+        <symbol id="ic-refresh" viewBox="0 0 24 24">
+          <path d="M19 12a7 7 0 0 1-12.2 4.7M5 12a7 7 0 0 1 12.2-4.7" />
+          <path d="M17.6 3.9v3.7h-3.7M6.4 20.1v-3.7h3.7" />
+        </symbol>
+        <symbol id="ic-alert" viewBox="0 0 24 24">
+          <path d="M12 4.6 3.9 19h16.2L12 4.6Z" />
+          <path d="M12 9.8v4.3M12 16.9v.1" />
+        </symbol>
+        <symbol id="ic-arrow-right" viewBox="0 0 24 24">
+          <path d="M5 12h13.5M13 6.5 18.8 12 13 17.5" />
+        </symbol>
+        <symbol id="ic-message" viewBox="0 0 24 24">
+          <path d="M20 11.6c0 3.7-3.6 6.7-8 6.7-1 0-2-.1-2.9-.4L5 19.5l1.1-3.2A6.2 6.2 0 0 1 4 11.6C4 7.9 7.6 5 12 5s8 2.9 8 6.6Z" />
+          <path d="M8.8 11.6h.1M12 11.6h.1M15.2 11.6h.1" />
+        </symbol>
+        <symbol id="ic-scan" viewBox="0 0 24 24">
+          <path d="M4 9V6.6A2.6 2.6 0 0 1 6.6 4H9M15 4h2.4A2.6 2.6 0 0 1 20 6.6V9M20 15v2.4a2.6 2.6 0 0 1-2.6 2.6H15M9 20H6.6A2.6 2.6 0 0 1 4 17.4V15" />
+          <path d="M7.6 12h8.8" />
+        </symbol>
+        <symbol id="ic-ban" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8.2" />
+          <path d="m6.6 6.6 10.8 10.8" />
+        </symbol>
+        <symbol id="ic-shield-check" viewBox="0 0 24 24">
+          <path d="M12 3.6 5.6 6.3v4.9c0 3.9 2.7 7 6.4 8.6 3.7-1.6 6.4-4.7 6.4-8.6V6.3L12 3.6Z" />
+          <path d="m9 11.8 2.1 2.1 3.9-4.1" />
+        </symbol>
+        <symbol id="ic-phone" viewBox="0 0 24 24">
+          <path d="M7.8 4.5 9.6 8c.2.4.1.9-.2 1.2l-1.2 1.2a12.4 12.4 0 0 0 5.4 5.4l1.2-1.2c.3-.3.8-.4 1.2-.2l3.5 1.8c.4.2.6.6.6 1v1.6c0 .8-.6 1.5-1.4 1.6-1 .1-2 .1-3-.1A15.4 15.4 0 0 1 4.4 8.1c-.2-1-.2-2-.1-3 .1-.8.8-1.4 1.6-1.4h1.3c.3 0 .5.3.6.8Z" />
+        </symbol>
+        <symbol id="ic-lock" viewBox="0 0 24 24">
+          <rect x="4.8" y="10.2" width="14.4" height="9.6" rx="2.4" />
+          <path d="M8.4 10.2V7.8a3.6 3.6 0 0 1 7.2 0v2.4" />
+        </symbol>
+        <symbol id="ic-bolt" viewBox="0 0 24 24">
+          <path d="M13.4 3.5 5.8 13h5.6l-.8 7.5 7.6-9.5h-5.6l.8-7.5Z" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <aside class="preview" aria-hidden="true">
+      <h1 class="preview-title">사기방패</h1>
+      <p class="preview-desc">
+        10초 스미싱·피싱 판독기. 앱인토스 미니앱 출시용 프로토타입으로, 모든 판독과
+        기록이 기기 안에서만 동작합니다.
+      </p>
+      <ul class="preview-list">
+        <li>
+          <svg width="16" height="16" aria-hidden="true"><use href="#ic-check" /></svg>
+          문자·링크 위험 패턴 즉시 판독
+        </li>
+        <li>
+          <svg width="16" height="16" aria-hidden="true"><use href="#ic-check" /></svg>
+          60초 피싱 감별 챌린지 10문제
+        </li>
+        <li>
+          <svg width="16" height="16" aria-hidden="true"><use href="#ic-check" /></svg>
+          배너·전면 광고 슬롯 설계 반영
+        </li>
+      </ul>
+      <div class="preview-meta">
+        앱인토스 미니앱 프리뷰 · 390 × 844 고정<br />
+        실제 토스 앱에서는 네이티브 내비게이션 바와 안전 영역이 적용됩니다.
+      </div>
+    </aside>
+
+    <div id="device">
+      <!-- 내비게이션 바 (앱인토스 바 목업) -->
+      <header class="nav">
+        <button class="nav-back" id="navBack" type="button" aria-label="뒤로가기">
+          <svg width="24" height="24" aria-hidden="true"><use href="#ic-back" /></svg>
+        </button>
+        <div class="nav-brand">
+          <span class="nav-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><use href="#ic-shield" /></svg>
+          </span>
+          <span class="nav-title" id="navTitle">사기방패</span>
+        </div>
+        <div class="nav-actions">
+          <button class="nav-icon" id="navShare" type="button" aria-label="공유하기">
+            <svg width="24" height="24" aria-hidden="true"><use href="#ic-share" /></svg>
+          </button>
+          <button class="nav-icon" id="navClose" type="button" aria-label="닫기">
+            <svg width="24" height="24" aria-hidden="true"><use href="#ic-close" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="screens">
+        <!-- ── 홈 / 판독 ─────────────────────────────────────── -->
+        <section class="screen with-cta is-active" id="screen-home" aria-label="스미싱 판독">
+          <div class="screen-body">
+            <div class="stack">
+              <div>
+                <span class="eyebrow">
+                  <svg width="14" height="14" aria-hidden="true"><use href="#ic-bolt" /></svg>
+                  10초 판독
+                </span>
+                <h1 class="hero-title">수상한 문자,<br />붙여넣고 확인하세요</h1>
+                <p class="hero-desc">
+                  링크·계좌·전화번호를 분석해 위험도와<br />지금 바로 할 행동을 알려드려요.
+                </p>
+              </div>
+
+              <div class="card input-card">
+                <div class="input-label">
+                  <label for="smsInput">문자 내용 또는 링크</label>
+                  <button class="text-btn" id="btnPaste" type="button">
+                    <svg width="15" height="15" aria-hidden="true"><use href="#ic-copy" /></svg>
+                    붙여넣기
+                  </button>
+                </div>
+                <textarea
+                  id="smsInput"
+                  rows="4"
+                  maxlength="1000"
+                  spellcheck="false"
+                  autocomplete="off"
+                  placeholder="예) [CJ대한통운] 주소 불일치로 반송 예정입니다. 확인: http://cj-delivery.top/check"
+                  aria-describedby="inputHint"
+                ></textarea>
+                <div class="input-foot">
+                  <span class="counter" id="charCount">0 / 1000</span>
+                  <button class="text-btn" id="btnClear" type="button" disabled>지우기</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="section-head">
+                  <h2 class="section-title">예시로 체험하기</h2>
+                  <span class="section-sub">탭하면 입력돼요</span>
+                </div>
+                <div class="chip-row" id="sampleChips"></div>
+              </div>
+
+              <div class="stat-strip" aria-label="내 기록">
+                <div class="stat">
+                  <div class="stat-value" id="statBestScore">—</div>
+                  <div class="stat-label">챌린지 최고 점수</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-value" id="statBestStreak">—</div>
+                  <div class="stat-label">최고 연속 정답</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-value" id="statPlays">0</div>
+                  <div class="stat-label">도전한 횟수</div>
+                </div>
+              </div>
+
+              <div class="card teaser">
+                <div class="teaser-head">
+                  <span class="teaser-icon" aria-hidden="true">
+                    <svg width="21" height="21" aria-hidden="true"><use href="#ic-message" /></svg>
+                  </span>
+                  <div>
+                    <h3 class="teaser-title">60초 피싱 감별 챌린지</h3>
+                    <p class="teaser-desc">
+                      진짜 같은 문자 10개를 보고 정상인지 사기인지 골라보세요. 틀린 문제는
+                      바로 해설해 드려요.
+                    </p>
+                  </div>
+                </div>
+                <div class="teaser-meta">
+                  <span class="tag">10문제</span>
+                  <span class="tag">60초</span>
+                  <span class="tag">연속 정답 기록</span>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btnGoChallenge" type="button">
+                  챌린지 시작하기
+                  <svg width="18" height="18" aria-hidden="true"><use href="#ic-arrow-right" /></svg>
+                </button>
+              </div>
+
+              <button class="foot-link" id="btnCriteria" type="button">
+                <svg width="14" height="14" aria-hidden="true"><use href="#ic-info" /></svg>
+                판독 기준과 한계 보기
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── 판독 결과 ─────────────────────────────────────── -->
+        <section class="screen with-cta" id="screen-result" aria-label="판독 결과">
+          <div class="screen-body">
+            <div class="stack">
+              <div class="card score-card">
+                <div class="score-top">
+                  <span class="level-chip level-danger" id="levelChip">
+                    <svg width="14" height="14" aria-hidden="true"><use href="#ic-alert" /></svg>
+                    <span id="levelText">위험</span>
+                  </span>
+                  <span class="tag" id="signalCount">감지 신호 0개</span>
+                </div>
+                <div class="score-number">
+                  <span class="score-value" id="scoreValue">0</span>
+                  <span class="score-unit">/ 100</span>
+                </div>
+                <p class="score-line" id="scoreLine"></p>
+                <div class="gauge">
+                  <div class="gauge-fill" id="gaugeFill"></div>
+                </div>
+                <div class="gauge-ticks">
+                  <span>안전 0</span>
+                  <span>주의 40</span>
+                  <span>위험 70</span>
+                  <span>100</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="section-head">
+                  <h2 class="section-title">판독한 내용</h2>
+                  <span class="section-sub" id="originLen"></span>
+                </div>
+                <div class="origin" id="originText"></div>
+                <div class="origin-fade" aria-hidden="true"></div>
+                <button class="text-btn" id="btnOriginMore" type="button" style="margin-top: 10px">
+                  전체 보기
+                </button>
+              </div>
+
+              <div>
+                <div class="section-head">
+                  <h2 class="section-title">위험 근거</h2>
+                  <span class="section-sub" id="reasonCount"></span>
+                </div>
+                <div class="card">
+                  <div class="reason-list" id="reasonList"></div>
+                  <button class="btn btn-secondary btn-sm more-signals" id="btnAllSignals" type="button">
+                    감지된 신호 모두 보기
+                  </button>
+                </div>
+              </div>
+
+              <div class="ad-slot ad-slot-banner" id="adBanner" role="note" aria-label="배너 광고 자리">
+                <span class="ad-slot-label">AD</span>
+                <span class="ad-slot-main">배너 광고 슬롯 · 102px</span>
+                <span class="ad-slot-code">TossAds.attachBanner(adGroupId, target)</span>
+              </div>
+
+              <div>
+                <div class="section-head">
+                  <h2 class="section-title">지금 할 행동</h2>
+                  <span class="section-sub">순서대로 확인하세요</span>
+                </div>
+                <div class="action-list" id="actionList"></div>
+              </div>
+
+              <div class="card">
+                <div class="section-head">
+                  <h2 class="section-title">신고·차단</h2>
+                  <span class="section-sub">번호를 눌러 복사</span>
+                </div>
+                <div id="reportList"></div>
+                <div class="divider"></div>
+                <button class="btn btn-outline btn-sm" id="btnBlockGuide" type="button">
+                  발신 번호 차단 방법 보기
+                </button>
+              </div>
+
+              <button class="btn btn-secondary btn-sm" id="btnShareResult" type="button">
+                <svg width="18" height="18" aria-hidden="true"><use href="#ic-share" /></svg>
+                판독 결과 공유하기
+              </button>
+
+              <p class="empty-note">
+                이 결과는 패턴 대조 기반 참고 자료입니다.<br />위험 신호가 적어도 낯선 링크는 열지 마세요.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── 챌린지 인트로 ──────────────────────────────────── -->
+        <section class="screen with-cta" id="screen-challenge-intro" aria-label="피싱 감별 챌린지">
+          <div class="screen-body">
+            <div class="stack">
+              <div class="challenge-hero">
+                <span class="eyebrow">
+                  <svg width="14" height="14" aria-hidden="true"><use href="#ic-clock" /></svg>
+                  60초 타임어택
+                </span>
+                <h1>진짜 같은 문자 10개,<br />사기만 골라내세요</h1>
+                <p class="hero-desc">
+                  정상 문자와 스미싱 문자를 구분하는 훈련이에요.<br />
+                  틀려도 괜찮아요. 바로 해설해 드릴게요.
+                </p>
+              </div>
+
+              <div class="card">
+                <div class="rule-list">
+                  <div class="rule">
+                    <span class="rule-icon" aria-hidden="true">
+                      <svg width="17" height="17" aria-hidden="true"><use href="#ic-clock" /></svg>
+                    </span>
+                    <div class="rule-text">
+                      <b>제한 시간 60초</b>
+                      <span>10문제를 푸는 동안 시간이 흘러요. 해설을 읽는 동안은 멈춰요.</span>
+                    </div>
+                  </div>
+                  <div class="rule">
+                    <span class="rule-icon" aria-hidden="true">
+                      <svg width="17" height="17" aria-hidden="true"><use href="#ic-message" /></svg>
+                    </span>
+                    <div class="rule-text">
+                      <b>정상 vs 사기, 두 개의 선택</b>
+                      <span>실제 문자처럼 보이는 예시를 읽고 하나를 고르세요.</span>
+                    </div>
+                  </div>
+                  <div class="rule">
+                    <span class="rule-icon" aria-hidden="true">
+                      <svg width="17" height="17" aria-hidden="true"><use href="#ic-bolt" /></svg>
+                    </span>
+                    <div class="rule-text">
+                      <b>연속 정답 기록</b>
+                      <span>한 번에 가장 많이 맞힌 기록이 기기에 저장돼요.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stat-strip" aria-label="내 챌린지 기록">
+                <div class="stat">
+                  <div class="stat-value" id="statBestScore2">—</div>
+                  <div class="stat-label">최고 점수</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-value" id="statBestStreak2">—</div>
+                  <div class="stat-label">최고 연속 정답</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-value" id="statPlays2">0</div>
+                  <div class="stat-label">도전한 횟수</div>
+                </div>
+              </div>
+
+              <p class="empty-note">
+                등장하는 문자는 모두 학습용으로 만든 예시예요.<br />
+                실제 발신자·기관과 무관합니다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── 챌린지 플레이 ──────────────────────────────────── -->
+        <section class="screen" id="screen-challenge-play" aria-label="문제 풀이">
+          <div class="play-head">
+            <div class="play-meta">
+              <span id="progressText">문제 1 / 10</span>
+              <span class="timer" id="timerBox">
+                <svg width="15" height="15" aria-hidden="true"><use href="#ic-clock" /></svg>
+                <span id="timerText">01:00</span>
+              </span>
+            </div>
+            <div class="timer-track" aria-hidden="true">
+              <div class="timer-fill" id="timerFill"></div>
+            </div>
+          </div>
+          <div class="play-body">
+            <span class="msg-label">수신 문자</span>
+            <article class="msg" id="msgCard">
+              <div class="msg-head">
+                <div class="msg-avatar" id="msgAvatar">?</div>
+                <div>
+                  <div class="msg-sender" id="msgSender"></div>
+                  <div class="msg-time" id="msgTime"></div>
+                </div>
+              </div>
+              <div class="msg-body" id="msgBody"></div>
+              <span class="msg-link" id="msgLink" hidden></span>
+            </article>
+
+            <p class="play-question">이 문자는 정상일까요, 사기일까요?</p>
+
+            <div class="answer-row" id="answerRow">
+              <button class="answer" id="btnNormal" type="button" data-answer="normal">
+                <svg width="18" height="18" aria-hidden="true"><use href="#ic-check" /></svg>
+                정상
+              </button>
+              <button class="answer" id="btnScam" type="button" data-answer="scam">
+                <svg width="18" height="18" aria-hidden="true"><use href="#ic-alert" /></svg>
+                사기
+              </button>
+            </div>
+
+            <div class="feedback" id="feedback">
+              <div class="feedback-head" id="feedbackHead"></div>
+              <p class="feedback-text" id="feedbackText"></p>
+            </div>
+          </div>
+          <div class="play-foot">
+            <button class="btn btn-primary" id="btnNextQuestion" type="button" hidden>
+              다음 문제
+            </button>
+          </div>
+        </section>
+
+        <!-- ── 챌린지 결과 ───────────────────────────────────── -->
+        <section class="screen with-cta" id="screen-challenge-result" aria-label="챌린지 결과">
+          <div class="screen-body">
+            <div class="stack">
+              <div class="card">
+                <div class="result-score">
+                  <div class="score-number" style="justify-content: center">
+                    <span class="score-value" id="chScore">0</span>
+                    <span class="score-unit">/ 10</span>
+                  </div>
+                  <div class="result-grade" id="chGrade"></div>
+                  <p class="result-sub" id="chSub"></p>
+                  <div class="result-meta">
+                    <span class="tag" id="chTimeTag">소요 시간 0초</span>
+                    <span class="tag" id="chStreakTag">최고 연속 0문제</span>
+                    <span class="tag" id="chRecordTag" hidden>신기록</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="share-card">
+                <div class="share-card-top">
+                  <span class="share-brand">
+                    <span class="nav-mark" style="width: 22px; height: 22px; border-radius: 7px" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><use href="#ic-shield" /></svg>
+                    </span>
+                    사기방패
+                  </span>
+                  <span class="share-date" id="shareDate"></span>
+                </div>
+                <div class="share-main">
+                  <div>
+                    <div class="share-score"><span id="shareScoreText">0</span><span> / 10</span></div>
+                    <p class="share-caption" id="shareCaption"></p>
+                  </div>
+                </div>
+                <div class="share-foot">
+                  <span>10초 스미싱·피싱 판독기</span>
+                  <span id="shareStreak"></span>
+                </div>
+              </div>
+
+              <div>
+                <div class="section-head">
+                  <h2 class="section-title">문제별 해설</h2>
+                  <span class="section-sub" id="reviewSummary"></span>
+                </div>
+                <div class="review-list" id="reviewList"></div>
+              </div>
+
+              <button class="btn btn-secondary btn-sm" id="btnShareChallenge" type="button">
+                <svg width="18" height="18" aria-hidden="true"><use href="#ic-share" /></svg>
+                결과 공유하기
+              </button>
+
+              <div class="ad-slot ad-slot-banner" role="note" aria-label="배너 광고 자리">
+                <span class="ad-slot-label">AD</span>
+                <span class="ad-slot-main">배너 광고 슬롯 · 102px</span>
+                <span class="ad-slot-code">TossAds.attachBanner(adGroupId, target)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 하단 고정 CTA (화면별) -->
+      <div class="cta-bar is-on" id="ctaHome" data-for="home">
+        <button class="btn btn-primary" id="btnAnalyze" type="button" disabled>위험도 확인하기</button>
+        <p class="cta-note">
+          <strong>입력한 내용은 기기 밖으로 전송되지 않아요.</strong>
+        </p>
+      </div>
+      <div class="cta-bar" id="ctaResult" data-for="result">
+        <button class="btn btn-primary" id="btnAnother" type="button">다른 문자 확인하기</button>
+      </div>
+      <div class="cta-bar" id="ctaChallengeIntro" data-for="challenge-intro">
+        <button class="btn btn-primary" id="btnStartChallenge" type="button">챌린지 시작하기</button>
+        <p class="cta-note">해설을 읽는 동안에는 타이머가 멈춰요.</p>
+      </div>
+      <div class="cta-bar" id="ctaChallengeResult" data-for="challenge-result">
+        <button class="btn btn-primary" id="btnRetry" type="button">광고 보고 다시 도전</button>
+        <p class="cta-note">다시 도전을 누르면 전면 광고가 먼저 표시돼요.</p>
+      </div>
+
+      <!-- 분석 진행 오버레이 -->
+      <div class="scan" id="scan" role="status" aria-live="polite">
+        <div class="scan-ring" aria-hidden="true"></div>
+        <div class="scan-title">문자 패턴을 대조하고 있어요</div>
+        <div class="scan-steps">
+          <span class="scan-step" data-step="0">
+            <svg width="14" height="14" aria-hidden="true"><use href="#ic-check" /></svg>
+            링크·도메인 확인
+          </span>
+          <span class="scan-step" data-step="1">
+            <svg width="14" height="14" aria-hidden="true"><use href="#ic-check" /></svg>
+            사칭·요구 표현 확인
+          </span>
+          <span class="scan-step" data-step="2">
+            <svg width="14" height="14" aria-hidden="true"><use href="#ic-check" /></svg>
+            위험도 계산
+          </span>
+        </div>
+      </div>
+
+      <!-- 전면 광고 플레이스홀더 -->
+      <div class="interstitial" id="interstitial" role="dialog" aria-modal="true" aria-label="전면 광고">
+        <div class="interstitial-head">
+          <span>광고</span>
+          <button class="interstitial-close" id="btnInterstitialClose" type="button" disabled>
+            3초 후 닫기
+          </button>
+        </div>
+        <div class="interstitial-body">
+          <div class="interstitial-box">
+            <b>전면 광고 지점</b>
+            <span>다시 도전 직전에 표시되는 자리예요</span>
+            <span class="interstitial-code">loadFullScreenAd → showFullScreenAd</span>
+          </div>
+          <p class="interstitial-note">
+            실제 앱에서는 콘솔에서 발급한 광고 그룹 ID로<br />
+            사전 로딩한 광고가 표시됩니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- 바텀 시트 -->
+      <div class="sheet-layer" id="sheetLayer">
+        <div class="sheet-backdrop" id="sheetBackdrop"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="sheet-head">
+            <h2 class="sheet-title" id="sheetTitle"></h2>
+            <button class="sheet-close" id="sheetClose" type="button" aria-label="시트 닫기">
+              <svg width="20" height="20" aria-hidden="true"><use href="#ic-close" /></svg>
+            </button>
+          </div>
+          <div class="sheet-body" id="sheetBody"></div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script src="./assets/data.js"></script>
+    <script src="./assets/engine.js"></script>
+    <script src="./assets/app.js"></script>
+  </body>
+</html>
