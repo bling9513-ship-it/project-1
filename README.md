@@ -1,10 +1,10 @@
 # 🛡️ Infosec Archive · 정보보안 포지션 아카이브
 
 > **🌐 공식 아카이브 웹사이트**: [https://bling9513-ship-it.github.io/project-1/](https://bling9513-ship-it.github.io/project-1/)
-> **마지막 업데이트**: `2026-12-07 09:06:38 KST` (매일 08:00 KST 자동 수집)
-> **아카이빙된 보안 공고**: 총 **656**개 (직무 검증 및 중복 제거 완료)
-> **마감 임박 공고**: 총 **107**개 (D-Day 및 마감 기한 순 정렬)
-> **경력 분포**: 신입 30건 · 신입·경력 39건 · 경력 521건 · 경력무관 56건 · 인턴 3건 · 미표기 7건
+> **마지막 업데이트**: `2026-12-07 18:30:28 KST` (매일 08:00 KST 자동 수집)
+> **아카이빙된 보안 공고**: 총 **655**개 (직무 검증 및 중복 제거 완료)
+> **마감 임박 공고**: 총 **106**개 (D-Day 및 마감 기한 순 정렬)
+> **경력 분포**: 신입 30건 · 신입·경력 39건 · 경력 520건 · 경력무관 56건 · 인턴 3건 · 미표기 7건
 > **오늘 한 번에**: [today.html](https://bling9513-ship-it.github.io/project-1/today.html) (오늘 마감 · KEV · 복습 · AI 브리핑 · 날씨 · 게임)
 > **AI 기술·트렌드 브리핑**: [ai.html](https://bling9513-ship-it.github.io/project-1/ai.html) (Hugging Face · arXiv · Hacker News · GeekNews 수집·분석)
 > **CVE 취약점 리포트**: [cve.html](https://bling9513-ship-it.github.io/project-1/cve.html) (CISA KEV · NVD · EPSS · 공개 PoC · 한국어 조치 방안)
@@ -18,7 +18,7 @@
 | **정보보안** | **475개** | [목록 바로가기](#정보보안-475건) |
 | **정보보호** | **186개** | [목록 바로가기](#정보보호-186건) |
 | **취약점 진단** | **90개** | [목록 바로가기](#취약점-진단-90건) |
-| **모의해킹** | **71개** | [목록 바로가기](#모의해킹-71건) |
+| **모의해킹** | **70개** | [목록 바로가기](#모의해킹-70건) |
 
 ---
 
@@ -800,13 +800,12 @@
 
 ---
 
-## 모의해킹 (71건)
+## 모의해킹 (70건)
 
 | 회사명 | 공고명 | 근무지 | 경력 | 플랫폼 | 마감 일정 | 상세 분야 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **㈜CJ올리브네트웍스** | [[경력] 취약점 진단 및 모의해킹](https://www.jobkorea.co.kr/Recruit/GI_Read/50391988) | 서울 용산구 | 경력 | 잡코리아 | **D-Day (오늘 마감)** | `모의해킹`, `취약점 진단` |
 | **삼성생명보험㈜** | [경력사원 채용(플랫폼, 자산운용, CPC, 경영지원, CISO) - 침투테스트 수행(모의해킹)](https://www.jobkorea.co.kr/Recruit/GI_Read/50429271) | 서울 서초구 | 경력 | 잡코리아 | **D-Day (오늘 마감)** | `모의해킹` |
-| **삼성생명보험(주)** | [경력사원 채용(침투테스트 수행(모의해킹))](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55675638&location=ts&searchword=%EB%AA%A8%EC%9D%98%ED%95%B4%ED%82%B9) | 서울 서초구 | 경력 4년↑ | 사람인 | **17시마감** | `모의해킹` |
 | **삼성화재해상보험** | [경력사원 채용(IT보안) - 모의 해킹](https://www.jobkorea.co.kr/Recruit/GI_Read/50477248) | 서울 서초구 | 경력 | 잡코리아 | **D-Day (오늘 마감)** | `모의해킹`, `정보보안` |
 | **에스케이쉴더스(주)** | [모의해킹 경력직 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55553090&location=ts&searchword=%EB%AA%A8%EC%9D%98%ED%95%B4%ED%82%B9) | 경기 성남시 분당구 | 경력 3년↑ | 사람인, 잡코리아 | **D-3 (~ 12/10(목))** | `모의해킹` |
 | **(주)78리서치랩** | [Information Security Consultant(정보보안 컨설턴트, 모의해킹)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55531837&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 서울 영등포구 | 경력무관 | 사람인 | **D-3 (~ 12/10(목))** | `모의해킹`, `정보보안` |

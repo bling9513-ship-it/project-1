@@ -700,6 +700,32 @@ TEMPLATE = r"""<!DOCTYPE html>
       </article>
     </section>
 
+    <section class="day-row" aria-label="보안 도구">
+      <!-- 취약점 레이더 -->
+      <article class="summary-card" data-card="vulnradar">
+        <div class="day-card-head">
+          <span class="day-label">취약점 레이더</span>
+          <span class="day-chip" data-state="none">새 도구</span>
+        </div>
+        <p class="day-sub">실제 공격에 쓰이는 KEV와 고위험 CVE만 골라 <b>package.json · requirements.txt · pom.xml</b>과 대조합니다. 매일 08:00 최신 CVE로 갱신됩니다.</p>
+        <a class="day-more" href="vuln-radar.html">취약점 레이더 열기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </a>
+      </article>
+
+      <!-- 사기방패 -->
+      <article class="summary-card" data-card="shield">
+        <div class="day-card-head">
+          <span class="day-label">사기방패</span>
+          <span class="day-chip" data-state="none">새 도구</span>
+        </div>
+        <p class="day-sub">수상한 문자·링크를 붙여넣으면 위험도와 지금 할 행동을 10초 안에 알려 줍니다. 입력한 내용은 기기 밖으로 전송되지 않습니다.</p>
+        <a class="day-more" href="shield.html">사기방패 열기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </a>
+      </article>
+    </section>
+
     <p class="foot" id="todayFoot">
       __BUILT_AT__ 기준 · 마감 기준은 모두 KST(Asia/Seoul)입니다. 복습 큐는 이 브라우저(localStorage)에만 저장되며
       서버로 전송되지 않습니다. 날씨는 Apple Weather 기본값에 브라우저가 Open-Meteo 실시간 값을 덧입힙니다.
