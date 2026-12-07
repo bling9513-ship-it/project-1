@@ -1001,7 +1001,7 @@ async function checkMobileSheet(page, width, tag) {
   assert.equal(opened.expanded, 'true', `${tag}: 전체 button aria-expanded`);
   assert.equal(opened.links.length, SHELL_HREFS.length, `${tag}: sheet lists ${opened.links.length} pages`);
   for (const href of SHELL_HREFS) assert.ok(opened.links.includes(href), `${tag}: sheet missing ${href}`);
-  assert.deepEqual(opened.groups, ['보안·채용', '브리핑·유틸', '데일리·생활', '게임'], `${tag}: sheet groups`);
+  assert.deepEqual(opened.groups, ['보안·채용', '보안 도구', '오늘의 브리핑', '데일리·생활', '게임'], `${tag}: sheet groups`);
   assert.deepEqual(opened.subs, ['챌린지', '미니게임'], `${tag}: game sub groups`);
   assert.ok(opened.top >= 0 && opened.top < opened.vh, `${tag}: sheet off-screen (top ${opened.top})`);
 
@@ -8668,6 +8668,64 @@ async function checkPlatformPages(browser, base) {
     assert.equal(shield.back, 'index.html', `shield ${width}px: archive link`);
     assert.ok(shield.chips > 0, `shield ${width}px: samples not rendered`);
     assert.equal(shield.overflow, 0, `shield ${width}px: horizontal overflow ${shield.overflow}px`);
+
+    // 두 페이지 모두 상단바의 '전체 메뉴' 버튼으로 아카이브 34페이지 시트를 열고 닫을 수 있어야 한다.
+    for (const [file, label] of [['vuln-radar.html', 'vuln-radar'], ['shield.html', 'shield']]) {
+      await page.goto(`${base}/${file}`, { waitUntil: 'load' });
+      const trigger = await page.evaluate(() => ({
+        found: !!document.getElementById('amTrigger'),
+        expanded: document.getElementById('amTrigger').getAttribute('aria-expanded'),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      }));
+      assert.equal(trigger.found, true, `${label} ${width}px: 전체 메뉴 button missing`);
+      assert.equal(trigger.expanded, 'false', `${label} ${width}px: trigger aria-expanded`);
+      assert.equal(trigger.overflow, 0, `${label} ${width}px: header overflow after menu button ${trigger.overflow}px`);
+
+      await page.click('#amTrigger');
+      await page.waitForTimeout(340);
+      const opened = await page.evaluate(() => {
+        const sheet = document.getElementById('amSheet');
+        return {
+          hidden: sheet.hidden,
+          open: sheet.classList.contains('is-open'),
+          title: (document.getElementById('amTitle') || {}).textContent || '',
+          focusInside: sheet.contains(document.activeElement),
+          links: Array.from(sheet.querySelectorAll('a.am-link')).map((a) => a.getAttribute('href')),
+          groups: Array.from(sheet.querySelectorAll('.am-group')).map((g) => g.textContent.trim()),
+          locked: document.body.classList.contains('am-open'),
+          expanded: document.getElementById('amTrigger').getAttribute('aria-expanded'),
+          box: sheet.getBoundingClientRect().bottom,
+          vh: window.innerHeight,
+        };
+      });
+      assert.equal(opened.hidden, false, `${label} ${width}px: menu sheet did not open`);
+      assert.equal(opened.open, true, `${label} ${width}px: menu sheet has no open state`);
+      assert.equal(opened.title.trim(), '전체 메뉴', `${label} ${width}px: menu sheet title`);
+      assert.equal(opened.focusInside, true, `${label} ${width}px: focus did not move into the menu sheet`);
+      assert.equal(opened.locked, true, `${label} ${width}px: scroll not locked`);
+      assert.equal(opened.expanded, 'true', `${label} ${width}px: trigger aria-expanded after open`);
+      assert.deepEqual(opened.groups, ['보안·채용', '보안 도구', '오늘의 브리핑', '데일리·생활', '게임'],
+        `${label} ${width}px: menu groups`);
+      assert.equal(opened.links.length, SHELL_HREFS.length, `${label} ${width}px: menu lists ${opened.links.length} pages`);
+      for (const href of SHELL_HREFS) assert.ok(opened.links.includes(href), `${label} ${width}px: menu missing ${href}`);
+      assert.ok(opened.box <= opened.vh + 1, `${label} ${width}px: menu sheet off-screen`);
+
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(340);
+      const closed = await page.evaluate(() => ({
+        hidden: document.getElementById('amSheet').hidden,
+        focusId: document.activeElement ? document.activeElement.id : null,
+        expanded: document.getElementById('amTrigger').getAttribute('aria-expanded'),
+        locked: document.body.classList.contains('am-open'),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      }));
+      assert.equal(closed.hidden, true, `${label} ${width}px: Escape did not close the menu sheet`);
+      assert.equal(closed.focusId, 'amTrigger', `${label} ${width}px: focus did not return to 전체 메뉴`);
+      assert.equal(closed.expanded, 'false', `${label} ${width}px: trigger aria-expanded after close`);
+      assert.equal(closed.locked, false, `${label} ${width}px: scroll lock not released`);
+      assert.equal(closed.overflow, 0, `${label} ${width}px: horizontal overflow after menu close`);
+    }
+
     assert.deepEqual(errors, [], `${width}px: console errors`);
 
     await context.close();

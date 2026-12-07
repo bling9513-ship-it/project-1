@@ -82,8 +82,28 @@ def test_pages():
     check("셸 메뉴에 사기방패", ui_shell.PAGE_FILE.get("shield") == "shield.html")
     sheet = ui_shell._sheet("today")
     check("전체 시트에 두 페이지", 'href="vuln-radar.html"' in sheet and 'href="shield.html"' in sheet)
+    groups = [title for title, _items in ui_shell.GROUPS]
+    check("전체 시트 그룹 순서", groups == ["보안·채용", "보안 도구", "오늘의 브리핑", "데일리·생활", "게임"], groups)
+    tool_group = dict(ui_shell.GROUPS).get("보안 도구") or []
+    check("보안 도구 그룹이 두 페이지를 앞에 둔다", tool_group[:2] == ["vulnradar", "shield"], tool_group)
+    check("보안 도구 그룹이 시트 두 번째", groups.index("보안 도구") == 1, groups)
     check("데스크톱 드롭다운에 두 페이지",
-          all(k in ui_shell._flatten_keys(ui_shell.DESKTOP_DROPDOWNS) for k in ("vulnradar", "shield")))
+          all(k in ui_shell.desktop_dropdown_keys() for k in ("vulnradar", "shield")))
+    first_drop = ui_shell.DESKTOP_DROPDOWNS[0][1]
+    check("데스크톱 드롭다운 '보안 도구' 소제목",
+          any(not isinstance(i, str) and i[0] == "보안 도구" and i[1][:2] == ["vulnradar", "shield"]
+              for i in first_drop), first_drop)
+    # 두 독립 페이지 안에서도 '전체 메뉴' 로 34페이지에 갈 수 있어야 한다.
+    for name, html, current in (("레이더", radar, "vulnradar"), ("사기방패", shield, "shield")):
+        html = html or ""
+        check("%s 전체 메뉴 버튼" % name, 'id="amTrigger"' in html and 'href="assets/archive-menu.css"' in html)
+        check("%s 전체 메뉴 스크립트" % name, 'src="assets/archive-menu.js"' in html)
+        check("%s 전체 메뉴 34페이지" % name, html.count('am-link__label') == len(ui_shell.PAGES),
+              html.count('am-link__label'))
+        check("%s 현재 페이지 표시" % name, 'class="am-link is-current" href="%s"' % ui_shell.PAGE_FILE[current] in html)
+        for key in ("vulnradar", "shield", "today", "index", "study"):
+            check("%s 전체 메뉴에 %s" % (name, key),
+                  ('href="%s"' % ui_shell.PAGE_FILE[key]) in html)
     today = read("today.html") or ""
     check("today.html 허브 링크", 'href="vuln-radar.html"' in today and 'href="shield.html"' in today)
 

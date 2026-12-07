@@ -213,6 +213,13 @@ def build_all():
     from build_incidents_html import build as build_incidents
     incidents_total = build_incidents()
 
+    # 37. 독립 페이지(취약점 레이더·사기방패) 상단바에 '전체 메뉴' 진입점 재주입
+    #     — 공통 셸 그룹(ui_shell.GROUPS)이 바뀌면 34페이지 목록도 함께 따라간다.
+    import archive_menu
+    menu_changed = archive_menu.build()
+    if menu_changed:
+        print(f"-> 독립 페이지 전체 메뉴 갱신: {', '.join(menu_changed)}")
+
     print(f"\n[빌드 완결] SQLite DB 기반 전체 동기화 성공!")
     print(f"📊 최종 상태:")
     print(f"  - 활성 보안 공고: {stats['active_jobs']}건 (마감 보관 {stats['expired_jobs']}건)")
