@@ -135,9 +135,29 @@ def test_feed():
     check("JS 동봉 피드", js.startswith("window.VULN_RADAR_FEED=") and stamp in js, "sourceCollectedAt 불일치")
 
 
+def test_every_page_menu():
+    """34페이지 전수: 각 페이지의 전체 메뉴(공통 시트 또는 자체 시트)에 두 페이지 링크가 있는지."""
+    print("== 34페이지 전체 메뉴 전수 검증 ==")
+    missing = []
+    for key, filename, _label, _short in ui_shell.PAGES:
+        html = read(filename)
+        if html is None:
+            missing.append(filename + "(파일 없음)")
+            continue
+        menu_region_ok = ('id="iaSheet"' in html) if key not in ("vulnradar", "shield") else ('id="amSheet"' in html)
+        has_both = 'href="vuln-radar.html"' in html and 'href="shield.html"' in html
+        if not (menu_region_ok and has_both):
+            missing.append(filename)
+    check("34페이지 모두 전체 메뉴에 두 페이지 링크", not missing, missing)
+    check("상단바에서도 두 페이지 연결",
+          'href="vuln-radar.html"' in (read("vuln-radar.html") or "") and
+          'href="vuln-radar.html"' in (read("shield.html") or ""))
+
+
 def main():
     test_files()
     test_pages()
+    test_every_page_menu()
     test_feed()
     print()
     if failures:
