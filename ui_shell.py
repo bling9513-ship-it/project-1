@@ -8,7 +8,7 @@
 - 데스크톱(>768px): 브랜드 + 대표 5개 진입점(채용공고·시험 공부 + 3개 드롭다운)
 - 모바일(<=768px): 간결한 헤더(로고·현재 페이지·테마) + 하단 고정 5탭 바 + 전체 메뉴 시트
 - 게임 메뉴는 '챌린지 / 미니게임' 소제목으로 묶는다(데스크톱 드롭다운·모바일 시트 공통).
-- 시트: 카테고리별 27개 페이지, 딤 클릭·닫기 버튼·Escape 로 닫기, 포커스 이동/복귀,
+- 시트: 카테고리별 34개 페이지(보안 도구·오늘의 브리핑·데일리·생활·게임), 딤 클릭·닫기 버튼·Escape 로 닫기, 포커스 이동/복귀,
   배경 스크롤 잠금, 슬라이드 업. `prefers-reduced-motion` 에서는 모두 즉시 전환.
 - 모바일 `게임` 탭은 wargame.html 로 이동하지 않고 시트의 게임 목록으로 스크롤·포커스한다.
 """
@@ -72,18 +72,26 @@ GAME_TAB_TARGET = SHEET_GROUP_IDS["게임"]
 # 데일리·생활 묶음 — 셸 그룹과 데스크톱 드롭다운이 같은 목록을 쓴다.
 DAILY_KEYS = ["outfit", "pick", "grocery", "basket", "paymeter", "movein", "nearby", "cards", "wash", "recycle", "food"]
 
+# 보안 도구 묶음 — 취약점 레이더·사기방패처럼 '어디 있는지 못 찾는' 페이지를
+# 브리핑 목록 뒤에 묻지 않고 별도 그룹으로 앞에 세운다(대표 기능성 페이지 우선).
+SECURITY_TOOL_KEYS = ["vulnradar", "shield", "radar", "reference", "tools"]
+
+# 브리핑 묶음 — 오늘 허브·증시·AI·CVE·보안사고.
+BRIEF_KEYS = ["today", "market", "ai", "cve", "incidents"]
+
 # (그룹 이름, 항목 목록) — 항목은 페이지 키(str) 또는 (소제목, 페이지 키 목록).
 # 데스크톱 드롭다운과 모바일 시트가 같은 분류를 쓴다.
 GROUPS = [
     ("보안·채용", ["index", "study"]),
-    ("브리핑·유틸", ["today", "market", "ai", "cve", "incidents", "tools", "reference", "radar", "vulnradar", "shield"]),
+    ("보안 도구", SECURITY_TOOL_KEYS),
+    ("오늘의 브리핑", BRIEF_KEYS),
     ("데일리·생활", DAILY_KEYS),
     ("게임", GAME_GROUPS),
 ]
 
 # 데스크톱 내비게이션의 드롭다운 그룹(대표 메뉴 3개)
 DESKTOP_DROPDOWNS = [
-    ("브리핑·트렌드", ["today", "market", "ai", "cve", "incidents", "tools", "reference", "radar", "vulnradar", "shield"]),
+    ("브리핑·보안", [("보안 도구", SECURITY_TOOL_KEYS), ("오늘의 브리핑", BRIEF_KEYS)]),
     ("데일리·생활", DAILY_KEYS),
     ("게임", GAME_GROUPS),
 ]
@@ -183,6 +191,14 @@ def _flatten_keys(items):
 
 def _has_subgroups(items):
     return any(not isinstance(item, str) for item in items)
+
+
+def desktop_dropdown_keys():
+    """데스크톱 드롭다운 3그룹의 페이지 키를 모두 평탄화한다."""
+    keys = []
+    for _title, items in DESKTOP_DROPDOWNS:
+        keys.extend(_flatten_keys(items))
+    return keys
 
 
 def _is_dropdown(key):
