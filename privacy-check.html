@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>프라이버시 3분 점검 — 개인정보 처리 자가진단</title>
+    <meta
+      name="description"
+      content="1인 사업자·소상공인을 위한 개인정보 처리 3분 자가진단. 12개 질문으로 안전 점수와 우선 조치를 확인하고, 개인정보처리방침과 수집·이용 동의서 초안을 바로 만들 수 있습니다."
+    />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <link rel="stylesheet" href="privacy-check/assets/styles.css" />
+<!-- am-head:start --><link rel="stylesheet" href="assets/archive-menu.css"><!-- am-head:end -->
+  </head>
+  <body>
+    <a class="skip-link" href="#main">본문으로 바로가기</a>
+<!-- am-trigger:start --><div class="am-bar"><a class="am-back" href="index.html" aria-label="Infosec Archive로 돌아가기"><span class="am-back__arrow" aria-hidden="true">←</span><span class="am-back__text">Infosec Archive</span></a><button type="button" class="am-trigger am-trigger--pill" id="amTrigger" data-am-open="amSheet" aria-haspopup="dialog" aria-controls="amSheet" aria-expanded="false"><svg class="am-trigger__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"></rect></svg><span class="am-trigger__label">전체 메뉴</span></button></div><!-- am-trigger:end -->
+    <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="ic-mark" viewBox="0 0 24 24">
+          <path d="M12 3.2 5.4 6v5.1c0 3.9 2.7 7.2 6.6 8.9 3.9-1.7 6.6-5 6.6-8.9V6L12 3.2Z" />
+          <path d="M8.9 11.9h6.2M8.9 15h4.2" />
+        </symbol>
+        <symbol id="ic-check" viewBox="0 0 24 24">
+          <path d="m5.5 12.4 4.2 4.2 8.8-9.2" />
+        </symbol>
+        <symbol id="ic-chevron" viewBox="0 0 24 24">
+          <path d="m8 10 4 4 4-4" />
+        </symbol>
+        <symbol id="ic-arrow" viewBox="0 0 24 24">
+          <path d="M5 12h13.5M13 6.5 18.8 12 13 17.5" />
+        </symbol>
+        <symbol id="ic-copy" viewBox="0 0 24 24">
+          <rect x="9" y="9" width="10" height="10" rx="2.2" />
+          <path d="M15 6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15" />
+        </symbol>
+        <symbol id="ic-download" viewBox="0 0 24 24">
+          <path d="M12 4v11m0 0-4-4m4 4 4-4" />
+          <path d="M5 19h14" />
+        </symbol>
+        <symbol id="ic-print" viewBox="0 0 24 24">
+          <path d="M7 9V4.8h10V9" />
+          <rect x="4" y="9" width="16" height="7.2" rx="1.8" />
+          <path d="M7 14.4h10V20H7z" />
+        </symbol>
+        <symbol id="ic-info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8.4" />
+          <path d="M12 11v5.2M12 8.1v.1" />
+        </symbol>
+        <symbol id="ic-alert" viewBox="0 0 24 24">
+          <path d="M12 4.6 3.9 19h16.2L12 4.6Z" />
+          <path d="M12 9.8v4.3M12 16.9v.1" />
+        </symbol>
+        <symbol id="ic-lock" viewBox="0 0 24 24">
+          <rect x="4.8" y="10.2" width="14.4" height="9.6" rx="2.4" />
+          <path d="M8.4 10.2V7.8a3.6 3.6 0 0 1 7.2 0v2.4" />
+        </symbol>
+        <symbol id="ic-doc" viewBox="0 0 24 24">
+          <path d="M6.5 3.8h7.2l4.3 4.3v12.1h-11.5z" />
+          <path d="M13.4 3.9v4.4h4.4M9.2 12.6h5.6M9.2 16.2h5.6" />
+        </symbol>
+        <symbol id="ic-clock" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8.2" />
+          <path d="M12 7.6V12l3 1.8" />
+        </symbol>
+        <symbol id="ic-store" viewBox="0 0 24 24">
+          <path d="M4.5 9.6 6.2 5h11.6l1.7 4.6" />
+          <path d="M4.5 9.6h15v2.1a2.6 2.6 0 0 1-5.2 0 2.4 2.4 0 0 1-4.6 0 2.6 2.6 0 0 1-5.2 0z" />
+          <path d="M6.2 14.4v5.1h11.6v-5.1" />
+        </symbol>
+        <symbol id="ic-app" viewBox="0 0 24 24">
+          <rect x="5.5" y="3.6" width="13" height="16.8" rx="2.6" />
+          <path d="M10.4 17.2h3.2" />
+        </symbol>
+        <symbol id="ic-calendar" viewBox="0 0 24 24">
+          <rect x="4.2" y="5.6" width="15.6" height="14.2" rx="2.2" />
+          <path d="M4.4 10.2h15.2M8.4 3.9v3.4M15.6 3.9v3.4" />
+        </symbol>
+        <symbol id="ic-mail" viewBox="0 0 24 24">
+          <rect x="3.8" y="5.6" width="16.4" height="12.8" rx="2.2" />
+          <path d="m4.6 7.2 7.4 5.4 7.4-5.4" />
+        </symbol>
+        <symbol id="ic-close" viewBox="0 0 24 24">
+          <path d="m6.5 6.5 11 11m0-11-11 11" />
+        </symbol>
+        <symbol id="ic-shield" viewBox="0 0 24 24">
+          <path d="M12 3.6 5.6 6.3v4.9c0 3.9 2.7 7 6.4 8.6 3.7-1.6 6.4-4.7 6.4-8.6V6.3L12 3.6Z" />
+          <path d="m9 11.8 2.1 2.1 3.9-4.1" />
+        </symbol>
+        <symbol id="ic-user" viewBox="0 0 24 24">
+          <circle cx="12" cy="8.6" r="3.4" />
+          <path d="M5.4 19.4c.6-3.2 3.2-5.2 6.6-5.2s6 2 6.6 5.2" />
+        </symbol>
+        <symbol id="ic-percent" viewBox="0 0 24 24">
+          <path d="m6.4 17.6 11.2-11.2" />
+          <circle cx="8.2" cy="8.2" r="2.2" />
+          <circle cx="15.8" cy="15.8" r="2.2" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <header class="site-head">
+      <div class="head-inner">
+        <a class="brand" href="#diagnose" id="brandLink">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="21" height="21"><use href="#ic-mark" /></svg>
+          </span>
+          <span class="brand-text">
+            <strong>프라이버시 3분 점검</strong>
+            <span>PrivacyCheck</span>
+          </span>
+        </a>
+
+        <nav class="tabs" role="tablist" aria-label="서비스 메뉴">
+          <button
+            class="tab is-active"
+            id="tabBtnDiagnose"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-diagnose"
+            data-tab="diagnose"
+            type="button"
+          >
+            자가진단
+          </button>
+          <button
+            class="tab"
+            id="tabBtnTemplate"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-template"
+            data-tab="template"
+            type="button"
+          >
+            템플릿
+          </button>
+          <button
+            class="tab"
+            id="tabBtnPricing"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-pricing"
+            data-tab="pricing"
+            type="button"
+          >
+            요금제
+          </button>
+        </nav>
+
+        <button class="head-cta" id="headCta" type="button" data-go="diagnose">무료로 진단하기</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ── 1. 자가진단 ───────────────────────────────────────── -->
+      <section class="panel is-active" id="panel-diagnose" role="tabpanel" aria-labelledby="tabBtnDiagnose">
+        <div class="wrap">
+          <div class="hero" id="hero">
+            <div class="hero-copy">
+              <span class="eyebrow">
+                <svg width="14" height="14" aria-hidden="true"><use href="#ic-clock" /></svg>
+                3분이면 끝나는 자가진단
+              </span>
+              <h1>개인정보 처리,<br class="br-m" /> 어디까지 하고 계세요?</h1>
+              <p class="hero-desc">
+                12개 질문에 답하면 0~100점 안전 점수와 우선 조치 3가지, 지금 고칠 수 있는 법적
+                리스크를 알려드려요.
+              </p>
+              <div class="hero-pills">
+                <span class="pill">2026. 9. 개정법 반영</span>
+                <span class="pill">로그인 없이 무료</span>
+                <span class="pill">결과는 브라우저에만</span>
+              </div>
+            </div>
+
+            <div class="law-card">
+              <span class="law-label">2026년 9월 11일 시행</span>
+              <strong>반복·중대한 유출엔<br />전체 매출액의 최대 10% 과징금</strong>
+              <p>미리 투자하고 체계를 갖춘 사업자는 최대 40% 감경됩니다.</p>
+              <a
+                class="law-link"
+                href="https://www.korea.kr/news/policyNewsView.do?newsId=148971656"
+                target="_blank"
+                rel="noopener noreferrer"
+                >개정 내용 확인하기
+                <svg width="14" height="14" aria-hidden="true"><use href="#ic-arrow" /></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="diagnose-grid" id="diagnoseSetup">
+            <div class="diagnose-main">
+              <section class="card step-card">
+                <div class="card-head">
+                  <div class="card-title-row">
+                    <span class="step">1</span>
+                    <h2>어떤 사업을 하고 계세요?</h2>
+                  </div>
+                  <p class="card-sub">유형을 고르면 질문 예시와 문서 초안이 그에 맞게 바뀝니다.</p>
+                </div>
+                <div class="type-grid" id="typeGrid" role="radiogroup" aria-label="사업자 유형"></div>
+              </section>
+
+              <section class="card step-card">
+                <div class="card-head">
+                  <div class="card-title-row">
+                    <span class="step">2</span>
+                    <h2>12개 질문에 답해 주세요</h2>
+                  </div>
+                  <p class="card-sub">
+                    잘 모르는 항목은 '아직 못 했어요'로 두세요. 결과에서 조치 방법을 알려드립니다.
+                  </p>
+                </div>
+                <div id="questionList" class="question-list"></div>
+              </section>
+            </div>
+
+            <aside class="diagnose-side" aria-label="진단 진행 상황">
+              <div class="card score-panel">
+                <div class="score-panel-top">
+                  <span class="panel-label">응답 진행</span>
+                  <span class="panel-count" id="answeredCount">0 / 12</span>
+                </div>
+                <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" aria-label="응답한 문항 수">
+                  <div class="progress-fill fill-0" id="progressFill"></div>
+                </div>
+                <p class="panel-hint" id="panelHint">사업자 유형을 먼저 선택해 주세요.</p>
+                <button class="btn btn-primary btn-block" id="btnResult" type="button" disabled>결과 보기</button>
+                <p class="panel-note">
+                  <svg width="13" height="13" aria-hidden="true"><use href="#ic-lock" /></svg>
+                  답변은 이 브라우저에만 저장됩니다
+                </p>
+              </div>
+
+              <div class="card side-help">
+                <h3>점검 기준</h3>
+                <ul class="check-list">
+                  <li>
+                    <svg width="13" height="13" aria-hidden="true"><use href="#ic-check" /></svg>
+                    개인정보 보호법 (2026. 9. 11. 시행)
+                  </li>
+                  <li>
+                    <svg width="13" height="13" aria-hidden="true"><use href="#ic-check" /></svg>
+                    개인정보 보호법 시행령
+                  </li>
+                  <li>
+                    <svg width="13" height="13" aria-hidden="true"><use href="#ic-check" /></svg>
+                    안전성 확보조치 기준 (2026. 10. 31. 확대)
+                  </li>
+                </ul>
+                <p class="side-note">법령 기준일 2026-12-07</p>
+              </div>
+            </aside>
+          </div>
+
+          <!-- 진단 결과 -->
+          <section class="result-view" id="resultView" hidden>
+            <div class="card result-head">
+              <div class="score-block" id="scoreBlock">
+                <span class="score-caption">안전 점수</span>
+                <div class="score-big"><span id="scoreValue">0</span><span class="score-max">/100</span></div>
+                <span class="grade-chip" id="gradeChip">보완 필요</span>
+                <div class="gauge" aria-hidden="true">
+                  <div class="gauge-fill fill-0" id="gaugeFill"></div>
+                </div>
+                <div class="gauge-scale"><span>위험</span><span>보완 60</span><span>안심 85</span></div>
+              </div>
+              <div class="result-copy">
+                <h2 id="gradeHeadline">진단 결과</h2>
+                <p id="gradeDesc"></p>
+                <div class="result-meta" id="resultMeta"></div>
+                <div class="result-actions">
+                  <button class="btn btn-primary" id="btnToTemplate" type="button">
+                    템플릿 만들기
+                    <svg width="16" height="16" aria-hidden="true"><use href="#ic-arrow" /></svg>
+                  </button>
+                  <button class="btn btn-ghost" id="btnPrintResult" type="button">
+                    <svg width="16" height="16" aria-hidden="true"><use href="#ic-print" /></svg>
+                    인쇄·PDF
+                  </button>
+                  <button class="btn btn-ghost" id="btnRetry" type="button">다시 진단</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="result-grid">
+              <div class="card">
+                <h3 class="block-title">영역별 점수</h3>
+                <div class="group-bars" id="groupBars"></div>
+              </div>
+              <div class="card">
+                <h3 class="block-title">우선 조치 TOP 3</h3>
+                <p class="block-sub" id="topSub"></p>
+                <div class="top-actions" id="topActions"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="block-title">예상 법적 리스크</h3>
+              <p class="block-sub" id="riskIntro"></p>
+              <div class="risk-list" id="riskList"></div>
+              <p class="fine-print">
+                제재 수준은 위반 정도·기간·반복성에 따라 달라집니다. 이 결과는 자가 점검을 돕기
+                위한 참고 자료이며 법률 자문이 아닙니다.
+              </p>
+            </div>
+
+            <div class="card">
+              <h3 class="block-title">문항별 응답</h3>
+              <div class="answer-table" id="answerSummary"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ── 2. 템플릿 ─────────────────────────────────────────── -->
+      <section class="panel" id="panel-template" role="tabpanel" aria-labelledby="tabBtnTemplate" hidden>
+        <div class="wrap">
+          <div class="page-head">
+            <span class="eyebrow">
+              <svg width="14" height="14" aria-hidden="true"><use href="#ic-doc" /></svg>
+              초안 생성기
+            </span>
+            <h1>우리 가게에 맞는 문서 초안</h1>
+            <p>
+              상호와 수집 항목만 넣으면 개인정보처리방침과 수집·이용 동의서를 바로 만들 수 있어요.
+              복사해서 붙이거나 txt·인쇄로 저장하세요.
+            </p>
+          </div>
+
+          <div class="template-grid">
+            <form class="card template-form" id="templateForm" novalidate>
+              <div class="form-section">
+                <h2 class="form-title">기본 정보</h2>
+                <div class="field">
+                  <label for="fName">상호 또는 서비스명</label>
+                  <input id="fName" name="name" type="text" maxlength="40" autocomplete="organization" />
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="fService">서비스 이름 <span class="opt">선택</span></label>
+                    <input id="fService" name="service" type="text" maxlength="40" />
+                  </div>
+                  <div class="field">
+                    <label for="fType">사업자 유형</label>
+                    <select id="fType" name="type"></select>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="fOfficer">개인정보 보호책임자</label>
+                    <input id="fOfficer" name="officer" type="text" maxlength="20" placeholder="예) 김대표" />
+                  </div>
+                  <div class="field">
+                    <label for="fPhone">연락처</label>
+                    <input id="fPhone" name="phone" type="tel" maxlength="20" inputmode="tel" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="fEmail">이메일</label>
+                    <input id="fEmail" name="email" type="email" maxlength="60" inputmode="email" />
+                  </div>
+                  <div class="field">
+                    <label for="fHomepage">홈페이지 주소</label>
+                    <input id="fHomepage" name="homepage" type="text" maxlength="60" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-section">
+                <div class="form-title-row">
+                  <h2 class="form-title">수집하는 항목</h2>
+                  <button class="text-btn" id="btnResetItems" type="button">기본값으로</button>
+                </div>
+                <p class="field-help">실제로 받고 있는 항목만 남기세요. 선택 항목은 동의 없이도 진행됩니다.</p>
+                <div class="chip-grid" id="itemChips"></div>
+              </div>
+
+              <div class="form-section">
+                <div class="form-title-row">
+                  <h2 class="form-title">정보를 넘기는 업체</h2>
+                  <button class="text-btn" id="btnResetVendors" type="button">기본값으로</button>
+                </div>
+                <p class="field-help">결제·배송·문자·호스팅 등 정보를 맡기는 업체를 골라 주세요.</p>
+                <div class="chip-grid" id="vendorChips"></div>
+              </div>
+
+              <div class="form-section">
+                <h2 class="form-title">보관과 동의</h2>
+                <div class="field">
+                  <label for="fRetention">회원 정보 보관 기간</label>
+                  <select id="fRetention" name="retention"></select>
+                </div>
+                <label class="switch-row" for="fMarketing">
+                  <span>
+                    <strong>마케팅 정보 수신 동의</strong>
+                    <span>이메일·문자로 이벤트와 소식을 보내는 경우</span>
+                  </span>
+                  <input id="fMarketing" name="marketing" type="checkbox" />
+                  <span class="switch" aria-hidden="true"></span>
+                </label>
+                <label class="switch-row" for="fCookies">
+                  <span>
+                    <strong>쿠키·분석 도구 사용</strong>
+                    <span>방문 통계, 로그인 유지, 맞춤 추천 등</span>
+                  </span>
+                  <input id="fCookies" name="cookies" type="checkbox" />
+                  <span class="switch" aria-hidden="true"></span>
+                </label>
+              </div>
+
+              <p class="form-note">
+                <svg width="14" height="14" aria-hidden="true"><use href="#ic-info" /></svg>
+                예시 값이 채워져 있어요. 고치면 오른쪽 초안이 바로 바뀝니다.
+              </p>
+            </form>
+
+            <div class="template-preview">
+              <div class="preview-bar">
+                <div class="doc-tabs" role="tablist" aria-label="문서 종류">
+                  <button class="doc-tab is-active" id="docTabPolicy" role="tab" aria-selected="true" data-doc="policy" type="button">
+                    개인정보처리방침
+                  </button>
+                  <button class="doc-tab" id="docTabConsent" role="tab" aria-selected="false" data-doc="consent" type="button">
+                    수집·이용 동의서
+                  </button>
+                </div>
+                <div class="preview-actions">
+                  <button class="btn btn-sm btn-ghost" id="btnCopyDoc" type="button">
+                    <svg width="15" height="15" aria-hidden="true"><use href="#ic-copy" /></svg>
+                    복사
+                  </button>
+                  <button class="btn btn-sm btn-ghost" id="btnDownloadDoc" type="button">
+                    <svg width="15" height="15" aria-hidden="true"><use href="#ic-download" /></svg>
+                    txt
+                  </button>
+                  <button class="btn btn-sm btn-ghost" id="btnPrintDoc" type="button">
+                    <svg width="15" height="15" aria-hidden="true"><use href="#ic-print" /></svg>
+                    인쇄
+                  </button>
+                </div>
+              </div>
+              <article class="paper" id="docPreview" role="region" aria-label="생성된 문서 미리보기"></article>
+              <p class="preview-note" id="previewNote"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 3. 요금제 ─────────────────────────────────────────── -->
+      <section class="panel" id="panel-pricing" role="tabpanel" aria-labelledby="tabBtnPricing" hidden>
+        <div class="wrap">
+          <div class="page-head">
+            <span class="eyebrow">
+              <svg width="14" height="14" aria-hidden="true"><use href="#ic-percent" /></svg>
+              요금제
+            </span>
+            <h1>진단은 무료, 관리는 필요할 때만</h1>
+            <p>한 번 점검하고 끝내도 되고, 법이 바뀔 때마다 함께 관리해도 됩니다.</p>
+          </div>
+
+          <div class="plan-grid" id="planGrid"></div>
+
+          <div class="card compare-card">
+            <h2 class="block-title">기능 비교</h2>
+            <div class="compare-scroll">
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">기능</th>
+                    <th scope="col">무료</th>
+                    <th scope="col">스탠다드</th>
+                    <th scope="col">정밀 점검</th>
+                  </tr>
+                </thead>
+                <tbody id="compareBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="apply-grid">
+            <div class="card apply-card">
+              <h2 class="block-title" id="applyTitle">전문가 검토 신청</h2>
+              <p class="block-sub">
+                신청 내용을 남겨 주시면 영업일 1일 안에 안내드립니다. 결제는 상담 후에 진행됩니다.
+              </p>
+              <form id="applyForm" novalidate>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="aName">이름</label>
+                    <input id="aName" name="name" type="text" maxlength="20" autocomplete="name" />
+                  </div>
+                  <div class="field">
+                    <label for="aPhone">연락처</label>
+                    <input id="aPhone" name="phone" type="tel" maxlength="20" inputmode="tel" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="aEmail">이메일</label>
+                  <input id="aEmail" name="email" type="email" maxlength="60" inputmode="email" />
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="aType">사업자 유형</label>
+                    <select id="aType" name="type"></select>
+                  </div>
+                  <div class="field">
+                    <label for="aPlan">희망 플랜</label>
+                    <select id="aPlan" name="plan"></select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="aMessage">궁금한 점 <span class="opt">선택</span></label>
+                  <textarea id="aMessage" name="message" rows="3" maxlength="500" placeholder="예) 위탁 계약서 양식도 같이 받을 수 있을까요?"></textarea>
+                </div>
+                <label class="agree-row" for="aAgree">
+                  <input id="aAgree" name="agree" type="checkbox" />
+                  <span>신청 응대를 위한 이름·연락처·이메일 수집에 동의합니다. (상담 완료 후 1년 보관)</span>
+                </label>
+                <p class="form-error" id="applyError" role="alert" hidden></p>
+                <button class="btn btn-primary btn-block" id="btnApply" type="submit">신청서 보내기</button>
+                <p class="fine-print">
+                  프로토타입 화면입니다. 실제 전송·결제는 일어나지 않고, 입력한 내용은 이 브라우저에만
+                  남습니다.
+                </p>
+              </form>
+              <div class="apply-done" id="applyDone" hidden>
+                <span class="done-icon" aria-hidden="true">
+                  <svg width="22" height="22"><use href="#ic-check" /></svg>
+                </span>
+                <h3>신청이 접수됐어요</h3>
+                <p id="applyDoneMsg"></p>
+                <div class="done-meta" id="applyDoneMeta"></div>
+                <button class="btn btn-ghost" id="btnApplyAgain" type="button">다른 내용으로 신청</button>
+              </div>
+            </div>
+
+            <div class="apply-side">
+              <div class="card">
+                <h3 class="block-title">진행 순서</h3>
+                <ol class="step-list">
+                  <li><span>1</span>신청서 작성 (1분)</li>
+                  <li><span>2</span>담당자 확인 후 연락 (영업일 1일)</li>
+                  <li><span>3</span>범위와 일정 확정, 결제</li>
+                  <li><span>4</span>검토 결과와 수정본 전달</li>
+                </ol>
+              </div>
+              <div class="card quote-card">
+                <svg width="18" height="18" aria-hidden="true"><use href="#ic-shield" /></svg>
+                <p>“처리방침 한 장 없어서 과태료 200만원을 맞는 경우가 가장 흔합니다.”</p>
+                <span>실무 점검 노트</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-section">
+            <h2 class="block-title">자주 묻는 질문</h2>
+            <div class="faq-list" id="faqList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap foot-inner">
+        <div class="foot-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="19" height="19"><use href="#ic-mark" /></svg>
+          </span>
+          <div>
+            <strong>프라이버시 3분 점검</strong>
+            <span>1인 사업자를 위한 개인정보 처리 자가진단</span>
+          </div>
+        </div>
+        <div class="foot-legal">
+          <p>
+            이 서비스는 자가진단 도구이며 법률 자문이 아닙니다. 초안은 일반적인 실무 기준으로
+            작성되었으므로 실제 게시 전 실제 처리 내용과 대조하고 전문가 검토를 권장합니다.
+          </p>
+          <p class="foot-meta">
+            법령 기준일 2026-12-07 · 개인정보 보호법(2026. 9. 11. 시행) · 안전성 확보조치 기준(2026.
+            10. 31. 확대 시행) · 프로토타입으로 실제 결제·전송은 없습니다
+          </p>
+        </div>
+        <div class="foot-links" id="lawLinks"></div>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="privacy-check/assets/data.js"></script>
+    <script src="privacy-check/assets/app.js"></script>
+  <!-- am-menu:start --><div class="am-backdrop" id="amBackdrop" hidden></div><section class="am-sheet" id="amSheet" role="dialog" aria-modal="true" aria-labelledby="amTitle" hidden><div class="am-sheet__head"><h2 class="am-sheet__title" id="amTitle">전체 메뉴</h2><button type="button" class="am-sheet__close" id="amClose" aria-label="전체 메뉴 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="am-sheet__body"><p class="am-group">보안·채용</p><div class="am-links"><a class="am-link" href="index.html"><span class="am-link__label">채용공고</span><span class="am-link__file">index.html</span></a><a class="am-link" href="study.html"><span class="am-link__label">시험 공부</span><span class="am-link__file">study.html</span></a></div><p class="am-group">보안 도구</p><div class="am-links"><a class="am-link" href="vuln-radar.html"><span class="am-link__label">취약점 레이더</span><span class="am-link__file">vuln-radar.html</span></a><a class="am-link" href="shield.html"><span class="am-link__label">사기방패</span><span class="am-link__file">shield.html</span></a><a class="am-link is-current" href="privacy-check.html" aria-current="page"><span class="am-link__label">프라이버시 3분 점검</span><span class="am-link__file">privacy-check.html</span></a><a class="am-link" href="exam-bank.html"><span class="am-link__label">문제공방</span><span class="am-link__file">exam-bank.html</span></a><a class="am-link" href="job-insights.html"><span class="am-link__label">보안채용 인덱스</span><span class="am-link__file">job-insights.html</span></a><a class="am-link" href="radar.html"><span class="am-link__label">피싱 레이더</span><span class="am-link__file">radar.html</span></a><a class="am-link" href="security-reference.html"><span class="am-link__label">점검 백과사전</span><span class="am-link__file">security-reference.html</span></a><a class="am-link" href="tools.html"><span class="am-link__label">실무 유틸</span><span class="am-link__file">tools.html</span></a></div><p class="am-group">오늘의 브리핑</p><div class="am-links"><a class="am-link" href="today.html"><span class="am-link__label">오늘</span><span class="am-link__file">today.html</span></a><a class="am-link" href="market.html"><span class="am-link__label">증시 이슈</span><span class="am-link__file">market.html</span></a><a class="am-link" href="ai.html"><span class="am-link__label">AI 트렌드</span><span class="am-link__file">ai.html</span></a><a class="am-link" href="cve.html"><span class="am-link__label">CVE 리포트</span><span class="am-link__file">cve.html</span></a><a class="am-link" href="incidents.html"><span class="am-link__label">보안사고 아카이브</span><span class="am-link__file">incidents.html</span></a></div><p class="am-group">데일리·생활</p><div class="am-links"><a class="am-link" href="outfit.html"><span class="am-link__label">옷차림</span><span class="am-link__file">outfit.html</span></a><a class="am-link" href="pick.html"><span class="am-link__label">오늘 뭐 먹지</span><span class="am-link__file">pick.html</span></a><a class="am-link" href="grocery.html"><span class="am-link__label">장보기 타이밍</span><span class="am-link__file">grocery.html</span></a><a class="am-link" href="basket.html"><span class="am-link__label">장바구니 리그</span><span class="am-link__file">basket.html</span></a><a class="am-link" href="paymeter.html"><span class="am-link__label">월급 미터</span><span class="am-link__file">paymeter.html</span></a><a class="am-link" href="movein.html"><span class="am-link__label">입주 점검</span><span class="am-link__file">movein.html</span></a><a class="am-link" href="nearby.html"><span class="am-link__label">지금 갈 곳</span><span class="am-link__file">nearby.html</span></a><a class="am-link" href="cards.html"><span class="am-link__label">오늘의 카드</span><span class="am-link__file">cards.html</span></a><a class="am-link" href="wash.html"><span class="am-link__label">세탁 라벨 읽기</span><span class="am-link__file">wash.html</span></a><a class="am-link" href="recycle.html"><span class="am-link__label">분리배출 읽기</span><span class="am-link__file">recycle.html</span></a><a class="am-link" href="food.html"><span class="am-link__label">식품 라벨 읽기</span><span class="am-link__file">food.html</span></a></div><p class="am-group">게임</p><p class="am-sub">챌린지</p><div class="am-links"><a class="am-link" href="wargame.html"><span class="am-link__label">워게임</span><span class="am-link__file">wargame.html</span></a><a class="am-link" href="clue.html"><span class="am-link__label">3단서 추리</span><span class="am-link__file">clue.html</span></a><a class="am-link" href="mystery90.html"><span class="am-link__label">90초 추리</span><span class="am-link__file">mystery90.html</span></a><a class="am-link" href="mission.html"><span class="am-link__label">퇴근길 미션</span><span class="am-link__file">mission.html</span></a><a class="am-link" href="chart.html"><span class="am-link__label">차트 추리실</span><span class="am-link__file">chart.html</span></a><a class="am-link" href="subway.html"><span class="am-link__label">지하철역 맞히기</span><span class="am-link__file">subway.html</span></a></div><p class="am-sub">미니게임</p><div class="am-links"><a class="am-link" href="arcade.html"><span class="am-link__label">아케이드</span><span class="am-link__file">arcade.html</span></a><a class="am-link" href="ops.html"><span class="am-link__label">60초 관제실</span><span class="am-link__file">ops.html</span></a><a class="am-link" href="seat.html"><span class="am-link__label">막차 자리 배치</span><span class="am-link__file">seat.html</span></a><a class="am-link" href="load.html"><span class="am-link__label">한 번 더 싣기</span><span class="am-link__file">load.html</span></a><a class="am-link" href="hangul.html"><span class="am-link__label">한글 한 칸</span><span class="am-link__file">hangul.html</span></a></div></div><p class="am-foot">Infosec Archive · 37페이지</p></section><script src="assets/archive-menu.js" defer></script><!-- am-menu:end -->
+</body>
+</html>

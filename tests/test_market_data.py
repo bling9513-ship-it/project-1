@@ -39,7 +39,7 @@ import market_crawler as mc
 
 HTML = os.path.join(BASE_DIR, "market.html")
 EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u2B00-\u2BFF]")
-SHEET_PAGES = 34
+SHEET_PAGES = 37
 BLOCKED = ("연합뉴스", "매일경제", "Yahoo Finance")
 failures = []
 

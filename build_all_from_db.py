@@ -14,11 +14,15 @@ AI 기술·트렌드 브리핑(ai.html, ai_data.json), CVE 취약점 리포트(c
 국내·해외 증시 이슈 요약(market.html, market_data.json),
 보안 취약점 점검 도구 백과사전(security-reference.html, security_reference_data.json)과
 보안사고 아카이브(incidents.html, incidents_data.json · incidents_feed.json)와
-취약점 레이더 피드(vuln-radar/data/kev_feed.json · kev_feed.js, build_vuln_radar_feed.py)를
+취약점 레이더 피드(vuln-radar/data/kev_feed.json · kev_feed.js, build_vuln_radar_feed.py)와
+새 플랫폼 3종(문제공방 exam-bank.html · 보안채용 인덱스 job-insights.html · 프라이버시 3분 점검 privacy-check.html)의
+공통 메뉴를
 일괄 생성하고 동기화하는 마스터 빌드 스크립트.
 
 ※ AI 자료 수집·분석은 ai_news_crawler.py 가, CVE 수집·분석은 cve_crawler.py 가 담당한다(별도 실행).
    이 스크립트는 DB에 적재된 ai_insights / cve_reports 를 각 HTML로 빌드하는 역할만 한다.
+   보안채용 인덱스의 집계 데이터(job-insights/data/insights_data.*)는 build_job_insights.py 가
+   같은 archive.db를 읽기 전용으로 집계해 다시 만든다(실패하면 직전 데이터를 두고 빌드는 계속한다).
 """
 import os
 import sys
@@ -213,8 +217,17 @@ def build_all():
     from build_incidents_html import build as build_incidents
     incidents_total = build_incidents()
 
-    # 37. 독립 페이지(취약점 레이더·사기방패) 상단바에 '전체 메뉴' 진입점 재주입
-    #     — 공통 셸 그룹(ui_shell.GROUPS)이 바뀌면 34페이지 목록도 함께 따라간다.
+    # 37. 보안채용 인덱스 집계 재생성 (archive.db 읽기 전용 → job-insights/data/insights_data.json·js)
+    #     실패해도 직전 집계본을 그대로 두고 나머지 빌드는 계속한다(페이지에는 집계 시각이 표시된다).
+    from build_job_insights import build as build_job_insights
+    try:
+        job_insights = build_job_insights(quiet=True)
+    except Exception as exc:  # noqa: BLE001 — DB 잠김·읽기 실패·집계 오류
+        print(f"   (보안채용 인덱스 갱신 실패 → 직전 집계 유지: {exc})")
+        job_insights = None
+
+    # 38. 독립 페이지(취약점 레이더·사기방패·문제공방·보안채용 인덱스·프라이버시 3분 점검) 상단바에
+    #     '전체 메뉴' 진입점 재주입 — 공통 셸 그룹(ui_shell.GROUPS)이 바뀌면 37페이지 목록도 함께 따라간다.
     import archive_menu
     menu_changed = archive_menu.build()
     if menu_changed:
@@ -265,6 +278,12 @@ def build_all():
     print(f"  - 보안사고 아카이브: {incidents_total['incidents']}건(침해사고 {incidents_total['breach']}·규제 사례 {incidents_total['regulatory']}, 국내 {incidents_total['domestic']}·해외 {incidents_total['overseas']})"
           f" · 규제 확정 {incidents_total['final']}건 · 공식 근거 {incidents_total['sources']}개"
           f" · 최근 공시 공식 {incidents_total['feed_official']}건(수집 {incidents_total['last_success']})")
+    if job_insights:
+        print(f"  - 보안채용 인덱스: 전체 {job_insights['total']}건 · 활성 {job_insights['active']}건 "
+              f"· 활성 기업 {job_insights['companies_active']}곳 · 직무 {job_insights['categories']}종 "
+              f"(집계 {job_insights['generated_at']})")
+    else:
+        print("  - 보안채용 인덱스: 갱신 실패(직전 집계 유지)")
     print(f"  - 오늘 허브: 마감 {today_total['jobs']}건 · KEV {today_total['kev']}건 · AI {today_total['ai']}건 "
           f"(날씨 {'정상' if today_total['weather'] else '실패'} · 게임 {'정상' if today_total['wargame'] or today_total['clue'] else '없음'})")
 
