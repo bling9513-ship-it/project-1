@@ -91,6 +91,10 @@ def build_all():
     from build_cve_html import build as build_cve
     cve_total = build_cve()
 
+    # 8-b. 취약점 레이더 피드 재생성 (cve_data.json → vuln-radar/data/kev_feed.json·js)
+    from build_vuln_radar_feed import build as build_vuln_feed
+    vuln_feed = build_vuln_feed()
+
     # 9. outfit.html 재생성 (서울 날씨 기본값 + 기온 구간별 옷차림 가이드)
     from build_outfit_html import build as build_outfit
     outfit_total = build_outfit()
@@ -210,6 +214,7 @@ def build_all():
     print(f"  - 핵심 요약 총합: {stats['total_summaries']}선")
     print(f"  - AI 기술·트렌드 인사이트: {ai_total}건")
     print(f"  - CVE 취약점 리포트: {cve_total}건")
+    print(f"  - 취약점 레이더 피드: {vuln_feed['total']}건 (KEV {vuln_feed['kevCount']} · PoC {vuln_feed['pocCount']} · 대조 가능 {vuln_feed['mappedCount']})")
     print(f"  - 옷차림 코디: {outfit_total}개 (기온 구간 8단계)")
     print(f"  - 보안 워게임 문제: {wargame_total}개 (카테고리 4종)")
     print(f"  - 보안 실무 유틸: {tool_total}종 · 치트시트 명령어 {cmd_total}개")

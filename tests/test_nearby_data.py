@@ -30,7 +30,7 @@ import build_nearby_html as nb
 
 HTML = os.path.join(BASE_DIR, "nearby.html")
 EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u2B00-\u2BFF]")
-SHEET_PAGES = 32
+SHEET_PAGES = 34
 
 
 def check(name, cond, detail=""):

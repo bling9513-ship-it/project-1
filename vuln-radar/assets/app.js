@@ -129,13 +129,13 @@
       boot(window.VULN_RADAR_FEED);
       return;
     }
-    fetch("data/kev_feed.json")
+    fetch("vuln-radar/data/kev_feed.json")
       .then(function (r) { return r.json(); })
       .then(boot)
       .catch(function () {
         $("#result-empty").innerHTML =
           '<p class="result-empty__title">피드를 읽지 못했습니다</p>' +
-          '<p class="result-empty__body">data/kev_feed.json 을 같은 폴더 구조로 두고 다시 열어 주세요.</p>';
+          '<p class="result-empty__body">vuln-radar/data/kev_feed.json 을 같은 폴더 구조로 두고 다시 열어 주세요.</p>';
       });
   }
 

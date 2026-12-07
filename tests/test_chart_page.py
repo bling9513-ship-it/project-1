@@ -95,7 +95,7 @@ async def check_width(browser, base, width):
       };
     }""")
     assert layout["overflow"] == 0, "%dpx 가로 넘침 %dpx" % (width, layout["overflow"])
-    assert layout["sheetLinks"] == 32, "%dpx 전체 메뉴가 32개가 아닙니다: %s" % (width, layout["sheetLinks"])
+    assert layout["sheetLinks"] == 34, "%dpx 전체 메뉴가 34개가 아닙니다: %s" % (width, layout["sheetLinks"])
     if width <= 768:
         assert layout["tabbar"] and not layout["menu"], "%dpx 모바일 내비 구성이 다릅니다" % width
         assert layout["current"].strip() == "차트 추리실", "%dpx 현재 페이지 표시: %s" % (width, layout["current"])

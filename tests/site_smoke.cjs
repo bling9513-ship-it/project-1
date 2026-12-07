@@ -8,6 +8,7 @@ const pages = ['today', 'index', 'study', 'ai', 'cve', 'incidents', 'market', 'w
 const root = path.join(__dirname, '..');
 
 const SHELL_HREFS = ['today.html', 'index.html', 'study.html', 'ai.html', 'cve.html', 'incidents.html', 'market.html', 'tools.html', 'security-reference.html', 'radar.html',
+  'vuln-radar.html', 'shield.html',
   'outfit.html', 'pick.html', 'wargame.html', 'clue.html', 'mission.html', 'chart.html', 'ops.html',
   'seat.html', 'load.html', 'arcade.html', 'hangul.html', 'cards.html', 'wash.html', 'recycle.html', 'food.html', 'grocery.html',
   'paymeter.html', 'subway.html', 'basket.html',
@@ -8635,6 +8636,56 @@ async function checkLocalProfile(browser, base, width) {
   }
 }
 
+// 새 플랫폼 2종(취약점 레이더·사기방패): 독립 UI 를 유지하면서 사이트에서 들어오고 돌아갈 수 있어야 한다.
+async function checkPlatformPages(browser, base) {
+  for (const width of [390, 1280]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+
+    let response = await page.goto(`${base}/vuln-radar.html`, { waitUntil: 'load' });
+    assert.equal(response?.status(), 200, `vuln-radar ${width}px: page must load`);
+    const radar = await page.evaluate(() => ({
+      back: (document.querySelector('.ia-back') || {}).getAttribute
+        ? document.querySelector('.ia-back').getAttribute('href') : null,
+      total: (document.getElementById('stat-total') || {}).textContent || '',
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+    assert.equal(radar.back, 'index.html', `vuln-radar ${width}px: archive link`);
+    assert.ok(parseInt(String(radar.total).replace(/[^0-9]/g, ''), 10) > 0, `vuln-radar ${width}px: feed not rendered`);
+    assert.equal(radar.overflow, 0, `vuln-radar ${width}px: horizontal overflow ${radar.overflow}px`);
+
+    response = await page.goto(`${base}/shield.html`, { waitUntil: 'load' });
+    assert.equal(response?.status(), 200, `shield ${width}px: page must load`);
+    const shield = await page.evaluate(() => ({
+      back: (document.querySelector('.nav-archive') || {}).getAttribute
+        ? document.querySelector('.nav-archive').getAttribute('href') : null,
+      chips: document.querySelectorAll('#sampleChips button').length,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+    assert.equal(shield.back, 'index.html', `shield ${width}px: archive link`);
+    assert.ok(shield.chips > 0, `shield ${width}px: samples not rendered`);
+    assert.equal(shield.overflow, 0, `shield ${width}px: horizontal overflow ${shield.overflow}px`);
+    assert.deepEqual(errors, [], `${width}px: console errors`);
+
+    await context.close();
+  }
+
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(`${base}/today.html`, { waitUntil: 'load' });
+  const hub = await page.evaluate(() => ({
+    radar: !!document.querySelector('a[href="vuln-radar.html"]'),
+    shield: !!document.querySelector('a[href="shield.html"]'),
+  }));
+  assert.equal(hub.radar, true, 'today.html: 취약점 레이더 링크');
+  assert.equal(hub.shield, true, 'today.html: 사기방패 링크');
+  await context.close();
+  console.log('new platform pages passed (취약점 레이더 · 사기방패)');
+}
+
 async function runExtras(browser, base) {
     await checkIndexDeadlineExpiry(browser, base);
     await checkLocalProfile(browser, base, 390);
@@ -8668,6 +8719,7 @@ async function runExtras(browser, base) {
     await checkReferenceTextIntegrity(browser, base);
     await checkToolsReferenceHash(browser, base, 390);
     await checkToolsReferenceHash(browser, base, 1280);
+    await checkPlatformPages(browser, base);
 }
 
 async function main() {

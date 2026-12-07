@@ -224,7 +224,7 @@ def check_pages():
         check("%s 시트 버튼" % name, 'id="iaLpOpenSheet"' in src and src.count('id="iaLpOpenSheet"') == 1, "")
         check("%s 레지스트리 전체 포함" % name, all(key in src for key in lp.KEYS), "")
         check("%s 모달 중복 주입 없음" % name, src.count('id="iaLpSheet"') == 1, src.count('id="iaLpSheet"'))
-        check("%s 셸 32페이지" % name, len(ui_shell.PAGES) == len(PAGES), len(ui_shell.PAGES))
+        check("%s 셸 페이지 목록" % name, len(ui_shell.PAGES) == len(PAGES) + 2, len(ui_shell.PAGES))
         check("%s 이모지 0" % name, not EMOJI_RE.search(lp.MARKUP), "")
         check("%s 하단 탭 바 1개" % name, src.count('class="ia-tabbar"') == 1, src.count('class="ia-tabbar"'))
 
