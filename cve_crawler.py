@@ -6,7 +6,8 @@ cve_crawler.py — CVE 취약점 수집·분석 파이프라인
 수집 소스
   1) CISA KEV  : https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
                  (실제 공격에 악용된 취약점, 최근 추가분 우선 25건)
-  2) CIRCL CVE : https://cve.circl.lu/api/last/100 (최신 피드에서 CVE 식별자 항목)
+  2) CIRCL CVE : https://vulnerability.circl.lu/api/vulnerability/?source=cvelistv5&light=1
+                 (경량 색인에서 새 CVE 식별자만 — 목록 피드 59MB 다운로드 제거, 2026-12-08)
   3) NVD       : https://services.nvd.nist.gov/rest/json/cves/2.0 (최근 공개 CVE, CVSS·CPE·CWE·참고 링크)
   4) FIRST EPSS: https://api.first.org/data/v1/epss (배치 100건 단위 악용 확률)
   5) GitHub    : https://api.github.com/search/repositories (공개 PoC 저장소, gh CLI 인증 사용)
@@ -15,7 +16,7 @@ cve_crawler.py — CVE 취약점 수집·분석 파이프라인
   8) 보안기업   : Microsoft MSRC(업데이트 가이드) · Qualys · Wiz · Sophos · Palo Alto Unit 42 ·
                  Google Cloud 위협 인텔리전스 RSS (2026-11-19 접근 확인)
   9) 국내 기관   : KISA 보호나라·KrCERT/CC 게시판(취약점 정보·보안공지, HTML) — RSS/JSON 없음
-     → 6·7 에서만 확인된 CVE 는 NVD 단건 → CIRCL 상세 → 경보 메타데이터 순으로 보강해 수집 후보로 편입
+     → 6·7 에서만 확인된 CVE 는 NVD 단건 → CIRCL 일괄 조회(/vulnerability/bulk) → 경보 메타데이터 순으로 보강해 수집 후보로 편입
      → 단서는 cve_alerts 테이블에 보관되어 cve.html 카드에 '긴급 권고'로 표시된다
 
 분석
@@ -30,7 +31,7 @@ cve_crawler.py — CVE 취약점 수집·분석 파이프라인
 실행
   python3 cve_crawler.py                 # 수집 + 분석 + DB 적재
   python3 cve_crawler.py --collect-only  # 수집만 (cve_run_items.json 보관)
-  python3 cve_crawler.py --enrich         # KEV 등 CVSS·제품 미상 항목을 CIRCL 상세 레코드로 보강
+  python3 cve_crawler.py --enrich         # KEV 등 CVSS·제품 미상 항목을 CIRCL 일괄 조회(/vulnerability/bulk)로 보강
   python3 cve_crawler.py --analyze --limit-ai 12  # 보관된 수집본을 제한 시간·건수만큼 분석
   python3 cve_crawler.py --finish         # 분석 결과를 DB에 적재
   python3 cve_crawler.py --ai-only        # DB에 적재된 항목 중 폴백 항목만 재분석
@@ -70,7 +71,14 @@ KST = timezone(timedelta(hours=9))
 UA = "InfosecArchive-CVE/1.0 (+https://github.com/bling9513-ship-it/project-1)"
 
 KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
-CIRCL_URL = "https://cve.circl.lu/api/last/{n}"
+# CIRCL(취약점 목록) — 목록 피드(/api/last/{n})는 CSAF 권고까지 담아 59MB까지 커져 8MB 상한에 걸렸다.
+#   경량 색인(light=1)은 ID·출처만 돌려주고(하루치 수 KB), 상세는 일괄 조회(bulk)로 한 번에 받는다.
+CIRCL_API_BASE = "https://vulnerability.circl.lu/api"
+CIRCL_LIGHT_URL = CIRCL_API_BASE + "/vulnerability/?source=cvelistv5&since={since}&light=1&per_page={n}"
+CIRCL_BULK_URL = CIRCL_API_BASE + "/vulnerability/bulk"
+CIRCL_CVE_URL = CIRCL_API_BASE + "/cve/{cve_id}"
+CIRCL_MAX_BYTES = 20 * 1024 * 1024   # 일괄 응답 상한(서버 16MiB 보관 한도 + 여유)
+CIRCL_MIN_INTERVAL = 4.2             # 익명 20회/분 제한 → 호출 간 4초 이상(≈14회/분)
 NVD_URL = ("https://services.nvd.nist.gov/rest/json/cves/2.0"
            "?pubStartDate={start}&pubEndDate={end}&resultsPerPage=2000")
 EPSS_URL = "https://api.first.org/data/v1/epss?cve={ids}"
@@ -126,7 +134,8 @@ KEV_IMPORT_DAYS = 90    # 색인에만 있고 DB에 없는 KEV 항목을 보충�
 KEV_FIELDS = ("kev_date_added", "kev_due_date", "kev_required_action", "kev_ransomware")
 NVD_DAYS = 3            # NVD 최근 공개 범위(일)
 NVD_LIMIT = 25          # NVD 신규 CVE 최대 건수
-CIRCL_EXTRA_LIMIT = 10  # CIRCL 피드 보강 건수
+CIRCL_EXTRA_LIMIT = 10  # CIRCL 경량 색인에서 새로 편입할 CVE 최대 건수
+CIRCL_DISCOVER_DAYS = 2 # CIRCL 경량 색인 조회 범위(일) — NVD 3일 창과 겹쳐 신규만 추림
 POC_QUERY_LIMIT = 38    # GitHub PoC 조회 최대 CVE 수
 AI_BATCH = int(os.environ.get("CVE_AI_BATCH", "4"))     # EXAONE 1회 호출당 CVE 수
 AI_TIME_BUDGET = int(os.environ.get("CVE_AI_TIME_BUDGET", "1500"))
@@ -194,6 +203,53 @@ def http_json(url, timeout=40, retries=2, headers=None):
         except Exception as e:  # noqa: BLE001  (타임아웃·연결 오류)
             last_err = e
             if attempt < retries:
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise
+    raise last_err
+
+
+_CIRCL_LAST_CALL = [0.0]
+
+
+def circl_json(url, data=None, timeout=60, retries=3):
+    """CIRCL(취약점 목록) API 전용 호출.
+
+    익명 호출은 20회/분으로 제한되므로(/.well-known/api-policy.json) 호출 간격을 벌리고,
+    429 면 Retry-After(없으면 20초)만큼 쉼 뒤 재시도한다. 여러 CVE 를 다룰 때는
+    개별 조회를 반복하지 말고 /vulnerability/bulk 로 묶어 호출 수를 줄인다.
+    """
+    payload = json.dumps(data).encode("utf-8") if data is not None else None
+    last_err = None
+    for attempt in range(retries):
+        gap = time.time() - _CIRCL_LAST_CALL[0]
+        if gap < CIRCL_MIN_INTERVAL:
+            time.sleep(CIRCL_MIN_INTERVAL - gap)
+        headers = {"User-Agent": UA, "Accept": "application/json"}
+        if payload is not None:
+            headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(url, data=payload, headers=headers)
+        _CIRCL_LAST_CALL[0] = time.time()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = read_limited(resp, max_bytes=CIRCL_MAX_BYTES)
+                return json.loads(raw.decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code == 429 and attempt < retries - 1:
+                try:
+                    wait = int(e.headers.get("Retry-After") or 0)
+                except (TypeError, ValueError):
+                    wait = 0
+                time.sleep(min(max(wait + 2, 20), 46))
+                continue
+            if e.code in (500, 502, 503, 504) and attempt < retries - 1:
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise
+        except Exception as e:  # noqa: BLE001  (타임아웃·연결 오류·크기 초과)
+            last_err = e
+            if attempt < retries - 1:
                 time.sleep(5 * (attempt + 1))
                 continue
             raise
@@ -371,64 +427,63 @@ def fetch_kev(limit=KEV_LIMIT, index=None):
     return picked
 
 
-def fetch_circl(max_cve=CIRCL_EXTRA_LIMIT, feed_size=100):
-    """CIRCL 최신 피드에서 CVE 식별자를 가진 항목을 뽑는다 (에코시스템 권고는 aliases 의 CVE 사용)."""
+def _circl_id(row):
+    """경량 색인 응답 한 줄에서 CVE 식별자를 꺼낸다 (["cve-…", "cvelistv5"] 또는 {"id": …})."""
+    if isinstance(row, (list, tuple)):
+        return str(row[0]) if row else ""
+    if isinstance(row, dict):
+        return str(row.get("id") or row.get("vulnerability_id") or row.get("vuln_id") or "")
+    return ""
+
+
+def fetch_circl(max_cve=CIRCL_EXTRA_LIMIT, since_days=CIRCL_DISCOVER_DAYS,
+                page_size=100, exclude=None):
+    """CIRCL 경량 색인에서 다른 소스(KEV·NVD)에 아직 없는 새 CVE 만 후보로 받는다.
+
+    기존 `/api/last/{n}` 목록 피드는 CSAF 권고·생태계 권고까지 통째로 실려 하루치가
+    59MB까지 커졌고(2026-12-01·12-05·12-08 동일) 8MB 응답 상한에 걸려 수집이 실패했다.
+    light=1 응답은 (ID, 출처)만 담아 수 KB 이므로 통째 다운로드 문제가 사라진다.
+    제품·CVSS·CWE 같은 상세는 enrich_records 가 /vulnerability/bulk 로 한 번에 채운다.
+    """
+    since = (now_kst().date() - timedelta(days=since_days)).isoformat()
+    url = CIRCL_LIGHT_URL.format(since=since, n=page_size)
     try:
-        feed = http_json(CIRCL_URL.format(n=feed_size), timeout=45, retries=1)
+        rows = circl_json(url, timeout=40, retries=2)
     except Exception as e:  # noqa: BLE001
         print(f"  [CIRCL] 수집 실패: {e}")
         return []
-    out, seen = [], set()
-    for it in feed:
-        cve_ids = []
-        rid = str(it.get("id") or "")
-        if rid.startswith("CVE-"):
-            cve_ids.append(rid)
-        for a in it.get("aliases") or []:
-            if str(a).startswith("CVE-"):
-                cve_ids.append(a)
-        if not cve_ids:
+    if isinstance(rows, dict):  # {"metadata": …, "data": […]} 봉투 형태도 받아준다
+        rows = rows.get("data") or []
+    if not isinstance(rows, list):
+        print(f"  [CIRCL] 예상 밖 응답 형식: {type(rows).__name__}")
+        return []
+    known = {str(x).upper() for x in (exclude or ())}
+    ids, seen = [], set()
+    for row in rows:
+        cve_id = _circl_id(row).upper()
+        if not CVE_ID_RE.fullmatch(cve_id):
+            continue  # 생태계 권고 ID(PYSEC·GHSA 등)는 제외 — CVE 식별자만
+        if cve_id in known or cve_id in seen:
             continue
-        details = clean(it.get("details") or it.get("summary") or "")
-        affected = []
-        for aff in it.get("affected") or []:
-            pkg = (aff or {}).get("package") or {}
-            name = pkg.get("name")
-            eco = pkg.get("ecosystem") or ""
-            if name:
-                affected.append(f"{eco}: {name}" if eco else name)
-        refs = []
-        for r in (it.get("references") or [])[:6]:
-            url = r if isinstance(r, str) else (r or {}).get("url")
-            if url:
-                refs.append({"url": url, "title": ""})
-        for cve_id in cve_ids:
-            if cve_id in seen:
-                continue
-            seen.add(cve_id)
-            pub = (it.get("published") or "")[:10]
-            try:
-                if pub and (now_kst().date() - datetime.strptime(pub, "%Y-%m-%d").date()).days > 45:
-                    continue  # 최신 피드에 실린 오래된 CVE는 제외 (별도 공지용)
-            except ValueError:
-                pass
-            out.append({
-                "cve_id": cve_id,
-                "source": "CIRCL CVE",
-                "vendor": "",
-                "product": (affected[0].split(": ")[-1] if affected else ""),
-                "published_at": (it.get("published") or "")[:10],
-                "is_kev": False,
-                "description_orig": details,
-                "affected_products": affected[:4],
-                "references": refs,
-                "cwe": [],
-            })
-            if len(out) >= max_cve:
-                break
-        if len(out) >= max_cve:
-            break
-    print(f"  [CIRCL] 최신 피드에서 CVE {len(out)}건 확보")
+        seen.add(cve_id)
+        ids.append(cve_id)
+    # 같은 해 안에서는 일련번호가 클수록 최근 발급 → 최신 우선으로 추린다
+    ids.sort(key=lambda c: (c.split("-")[1], int(c.split("-")[2])), reverse=True)
+    out = []
+    for cve_id in ids[:max_cve]:
+        out.append({
+            "cve_id": cve_id,
+            "source": "CIRCL CVE",
+            "vendor": "",
+            "product": "",
+            "published_at": "",
+            "is_kev": False,
+            "description_orig": "",
+            "affected_products": [],
+            "references": [],
+            "cwe": [],
+        })
+    print(f"  [CIRCL] 경량 색인(최근 {since_days}일) CVE {len(ids)}건 중 신규 {len(out)}건 확보")
     return out
 
 
@@ -817,7 +872,7 @@ def clue_rows(clues):
 def build_alert_records(clues, known_ids, limit=ALERT_CANDIDATE_LIMIT):
     """경보·기사에서만 확인된 CVE 를 수집 후보로 만든다.
 
-    ① NVD 단건 조회 → ② CIRCL 상세 → ③ 경보·기사 메타데이터만으로 기본 레코드.
+    ① NVD 단건 조회 → ② CIRCL 일괄 조회(/vulnerability/bulk) → ③ 경보·기사 메타데이터만으로 기본 레코드.
     (NVD·CIRCL 에 아직 없더라도 그날 바로 리포트에 세우기 위한 마지막 단계)
     """
     candidates = [(cid, rows) for cid, rows in clues.items() if cid not in known_ids]
@@ -827,17 +882,28 @@ def build_alert_records(clues, known_ids, limit=ALERT_CANDIDATE_LIMIT):
         return []
     print(f"  [경보] NVD·KEV·CIRCL 에 없는 후보 CVE {len(candidates)}건 상세 보강 시도")
     out = []
-    for cve_id, rows in candidates:
+    nvd_recs = {}
+    unresolved = []
+    for cve_id, _rows in candidates:
         rec = fetch_nvd_cve(cve_id)
+        if rec:
+            nvd_recs[cve_id] = rec
+        else:
+            unresolved.append(cve_id)
+        time.sleep(0.4)
+    # CIRCL 은 후보 전부를 한 요청으로 묶어 조회한다 (20회/분 제한 대비)
+    circl_recs = circl_bulk_records(unresolved) if unresolved else {}
+    for cve_id, rows in candidates:
+        rec = nvd_recs.get(cve_id)
         if not rec:
-            detail = fetch_circl_detail(cve_id)
+            detail = parse_circl_record(circl_recs.get(cve_id.upper()))
             if detail:
                 rec = {
                     "cve_id": cve_id,
                     "source": "CIRCL CVE",
                     "vendor": detail.get("vendor", ""),
                     "product": detail.get("product", ""),
-                    "published_at": rows[0]["published_at"],
+                    "published_at": detail.get("published_at") or rows[0]["published_at"],
                     "cvss_score": detail.get("cvss_score"),
                     "severity": detail.get("severity") or "UNKNOWN",
                     "is_kev": False,
@@ -874,7 +940,6 @@ def build_alert_records(clues, known_ids, limit=ALERT_CANDIDATE_LIMIT):
         if not rec.get("published_at"):
             rec["published_at"] = rows[0]["published_at"]
         out.append(rec)
-        time.sleep(0.4)
     return out
 
 
@@ -1579,22 +1644,24 @@ def merge_records(*groups):
     return [merged[c] for c in order]
 
 
-def fetch_circl_detail(cve_id):
-    """CIRCL 개별 CVE 레코드(CVE 5.x)에서 CVSS·설명·제품·CWE·참고 링크를 보강한다.
+def parse_circl_record(record):
+    """CVE 5.x 레코드(containers.cna)에서 CVSS·설명·제품·CWE·공개일·참고 링크를 꾼다.
     KEV 항목은 CVSS·제품 버전이 피드에 없어 이 보강이 필요하다."""
-    try:
-        d = http_json(f"https://cve.circl.lu/api/cve/{cve_id}", timeout=25, retries=1)
-    except Exception:  # noqa: BLE001
+    if not isinstance(record, dict):
         return None
-    if not isinstance(d, dict):
-        return None
-    cna = ((d.get("containers") or {}).get("cna") or {})
+    meta = record.get("cveMetadata") or {}
+    if str(meta.get("state") or "").upper() == "REJECTED":
+        return None  # 철회된 CVE 는 리포트에 세우지 않는다
+    containers = record.get("containers") or {}
+    if isinstance(containers, list):  # CVE 5.1 형태(배열)도 방어
+        containers = containers[0] if containers and isinstance(containers[0], dict) else {}
+    cna = (containers.get("cna") or {}) if isinstance(containers, dict) else {}
     out = {}
 
     metrics = cna.get("metrics") or []
     for m in metrics:
         for key in ("cvssV4_0", "cvssV3_1", "cvssV3_0", "cvssV2_0"):
-            cd = m.get(key)
+            cd = (m or {}).get(key)
             if isinstance(cd, dict) and cd.get("baseScore") is not None:
                 out["cvss_score"] = float(cd["baseScore"])
                 out["severity"] = (cd.get("baseSeverity") or "").upper() or classify_severity(cd["baseScore"])
@@ -1610,14 +1677,14 @@ def fetch_circl_detail(cve_id):
 
     prods, vendor, product = [], "", ""
     for aff in cna.get("affected") or []:
-        v = clean(aff.get("vendor") or "")
-        p = clean(aff.get("product") or "")
+        v = clean((aff or {}).get("vendor") or "")
+        p = clean((aff or {}).get("product") or "")
         if not p:
             continue
         if not product:
             vendor, product = v, p
         vers = []
-        for ver in aff.get("versions") or []:
+        for ver in (aff or {}).get("versions") or []:
             if ver.get("lessThan"):
                 vers.append("< " + str(ver["lessThan"]))
             elif ver.get("version") and str(ver["version"]) not in ("0", "*", "-", "N/A", "n/a"):
@@ -1637,8 +1704,8 @@ def fetch_circl_detail(cve_id):
 
     cwes = []
     for pt in cna.get("problemTypes") or []:
-        for dsc in pt.get("descriptions") or []:
-            cid = dsc.get("cweId") or ""
+        for dsc in (pt or {}).get("descriptions") or []:
+            cid = (dsc or {}).get("cweId") or ""
             if cid.startswith("CWE-") and cid not in cwes:
                 cwes.append(cid)
     if cwes:
@@ -1646,38 +1713,131 @@ def fetch_circl_detail(cve_id):
 
     refs = []
     for r in cna.get("references") or []:
-        if r.get("url"):
+        if (r or {}).get("url"):
             refs.append({"url": r["url"], "title": ""})
     if refs:
         out["references"] = refs[:8]
+
+    pub = (meta.get("datePublished") or "")[:10]
+    if pub:
+        out["published_at"] = pub
     return out or None
 
 
+def fetch_circl_detail(cve_id):
+    """CIRCL 개별 CVE 레코드에서 상세를 보강한다 (건수가 적은 경보 후보 경로 전용).
+    여러 건을 다룰 때는 circl_bulk_records 로 묶어 호출한다."""
+    try:
+        record = circl_json(CIRCL_CVE_URL.format(cve_id=cve_id), timeout=25, retries=2)
+    except Exception:  # noqa: BLE001
+        return None
+    return parse_circl_record(record)
+
+
+def circl_bulk_records(cve_ids, chunk=100):
+    """CVE 5.x 레코드를 /vulnerability/bulk 로 한번에 받는다 (한 요청 100건·16MiB 상한).
+
+    개별 조회를 60번 반복하면 익명 20회/분 제한에 걸려 대부분 실패했고(2026-12-08),
+    회차 시간도 300초를 넘게 했다. 묶음 조회로 요청 수를 1~2회로 줄인다.
+    반환: {CVE-ID: CVE 레코드} — 철회·누락건은 빠진다.
+    """
+    ids = [c for c in dict.fromkeys(str(x).upper() for x in (cve_ids or []) if x)]
+    out, missing, omitted = {}, 0, 0
+    for i in range(0, len(ids), chunk):
+        part = ids[i:i + chunk]
+        try:
+            resp = circl_json(CIRCL_BULK_URL, data={"ids": part}, timeout=90, retries=3)
+        except Exception as e:  # noqa: BLE001
+            print(f"  [CIRCL] 일괄 조회 실패({len(part)}건): {e}")
+            missing += len(part)
+            continue
+        items = resp.get("data") if isinstance(resp, dict) else None
+        if not isinstance(items, list):
+            print(f"  [CIRCL] 일괄 조회 응답 형식 이상({len(part)}건)")
+            missing += len(part)
+            continue
+        for it in items:
+            if not isinstance(it, dict):
+                continue
+            cid = str(it.get("id") or "").upper()
+            rec = it.get("vulnerability")
+            if cid and isinstance(rec, dict):
+                out[cid] = rec
+            elif it.get("omitted"):
+                omitted += 1
+            else:
+                missing += 1
+    if omitted or missing:
+        print(f"  [CIRCL] 일괄 조회 — 누락 {missing}건·크기 초과 {omitted}건")
+    return out
+
+
+def refresh_stale_cvss_text(rec):
+    """CVSS 가 없을 때 만들어진 한국어 문장('CVSS는 미평가이며…')을 실제 점수로 고친다.
+    EXAONE 분석문은 그대로 두고 미평가 표현만 치환한다."""
+    score = rec.get("cvss_score")
+    if score is None:
+        return False
+    sev = SEVERITY_KO.get(rec.get("severity") or "", "미평가")
+    repl = f"CVSS는 {score:g}점({sev})"
+    changed = False
+    for k in ("title_ko", "summary_ko", "impact_ko", "remediation_ko"):
+        text = rec.get(k)
+        if not isinstance(text, str) or "미평가" not in text:
+            continue
+        new = re.sub(r"CVSS[는은]?\s*미평가(이며|이고|이다)?",
+                     lambda m: repl + (m.group(1) or ""), text)
+        if new != text:
+            rec[k] = new
+            changed = True
+    return changed
+
+
 def enrich_records(records):
-    """CVSS·제품 정보를 CIRCL 개별 레코드(CNA 원문)로 보강한다.
+    """CVSS·제품 정보를 CIRCL CVE 5.x 레코드(CNA 원문)로 보강한다.
     NVD 신규 CVE는 CPE 분석 전(configurations=null)이라 제품명이 설명문 추출값이므로,
     CNA의 affected(vendor·product)가 있으면 그것을 우선한다."""
-    targets = records
+    targets = [r for r in records if r.get("cve_id")]
     print(f"  [CIRCL] 상세 보강 대상 {len(targets)}건")
+    if not targets:
+        return records
+    lookup = circl_bulk_records([r["cve_id"] for r in targets])
     filled = 0
+    rewrote = 0
+    fixed_cvss = 0
     for r in targets:
-        detail = fetch_circl_detail(r["cve_id"])
-        if not detail:
-            continue
-        for k, v in detail.items():
-            if k in ("affected_products", "references", "cwe"):
-                if v and (k != "affected_products" or len(v) >= 1):
+        detail = parse_circl_record(lookup.get(str(r["cve_id"]).upper()))
+        before = (r.get("vendor"), r.get("product"), r.get("cvss_score"))
+        if detail:
+            for k, v in detail.items():
+                if k in ("affected_products", "references", "cwe"):
+                    if v and (k != "affected_products" or len(v) >= 1):
+                        r[k] = v
+                elif k in ("vendor", "product"):
+                    if v:
+                        r[k] = v
+                elif v and not r.get(k):
                     r[k] = v
-            elif k in ("vendor", "product"):
-                if v:
-                    r[k] = v
-            elif v and not r.get(k):
-                r[k] = v
+            filled += 1
+        if r.get("cvss_score") is not None and r.get("severity") in (None, "", "UNKNOWN"):
+            r["severity"] = classify_severity(r["cvss_score"])
+        # 제품·CVSS 가 새로 채워지거나 바뀌었으면 데이터에서 만든 한국어 폴백 문구도 다시 만든다
+        if str(r.get("analyzed_by") or "").startswith("fallback") and (
+                before != (r.get("vendor"), r.get("product"), r.get("cvss_score"))
+                and (r.get("product") or r.get("cvss_score") is not None)):
+            analyzed = r.get("analyzed_by") or ""
+            reason = analyzed.split(":", 1)[1] if ":" in analyzed else "enrich"
+            ko = fallback_korean(r, reason)
+            ko["analyzed_by"] = analyzed  # 분석 경로 표기는 그대로 유지
+            r.update(ko)
+            rewrote += 1
+        elif refresh_stale_cvss_text(r):
+            fixed_cvss += 1  # EXAONE 문장 안의 'CVSS 미평가'만 실제 점수로 치환
         for k in ("affected_products", "references", "cwe", "poc_links"):
             r.setdefault(k, [])
-        filled += 1
-        time.sleep(0.25)
-    print(f"  [CIRCL] 상세 보강 {filled}건 완료")
+    extra = f", 폴백 문구 재작성 {rewrote}건" if rewrote else ""
+    extra += f", CVSS 미평가 문구 정정 {fixed_cvss}건" if fixed_cvss else ""
+    print(f"  [CIRCL] 상세 보강 {filled}건 완료{extra}")
     return records
 
 
@@ -1706,7 +1866,7 @@ def collect_all():
     kev_catalog = kev_index(cache)
     kev = fetch_kev(index=kev_catalog)
     nvd = fetch_nvd()
-    circl = fetch_circl()
+    circl = fetch_circl(exclude={r["cve_id"] for r in (kev + nvd)})
     records = merge_records(kev, nvd, circl)
     print(f"  [통합] 피드 기준 CVE {len(records)}건")
 
