@@ -169,6 +169,75 @@ def test_stale_cvss_text():
     check("미평가 문구 치환(이고)", cc.refresh_stale_cvss_text(rec2) and "9점(치명적)이고" in rec2["summary_ko"], rec2)
     rec3 = {"cvss_score": None, "severity": "UNKNOWN", "summary_ko": "CVSS는 미평가입니다."}
     check("CVSS 없으면 문구 유지", not cc.refresh_stale_cvss_text(rec3) and "미평가" in rec3["summary_ko"], rec3)
+    # 과거 회차 실데이터에서 나온 형태들 (2026-12-08 백필)
+    cases = [
+        ("CVSS는 미평가(UNKNOWN)이고 EPSS 1.0%", "CVSS는 8.8점(높음)이고 EPSS 1.0%"),
+        ("CVSS는 미평가(UNKNOWN)이지만 KEV에 등재", "CVSS는 8.8점(높음)이지만 KEV에 등재"),
+        ("CVSS 점수는 미평가 상태이지만 CISA KEV", "CVSS는 8.8점(높음)이지만 CISA KEV"),
+        ("CVSS가 미평가 상태이나 KEV에 등재", "CVSS는 8.8점(높음)이나 KEV에 등재"),
+        ("CVSS는 미평가, EPSS는 0.5%", "CVSS는 8.8점(높음), EPSS는 0.5%"),
+        ("이 취약점은 CVSS 점수가 미평가 상태이지만 CISA", "이 취약점은 CVSS 8.8점(높음)이지만 CISA"),
+        ("해당 취약점은 CVSS가 미평가 상태이나 KEV", "해당 취약점은 CVSS 8.8점(높음)이나 KEV"),
+    ]
+    for src, want in cases:
+        t = {"cvss_score": 8.8, "severity": "HIGH", "summary_ko": src}
+        cc.refresh_stale_cvss_text(t)
+        check(f"미평가 문구 치환({src[:14]}…)", t["summary_ko"] == want, t["summary_ko"])
+
+
+def test_parse_placeholder_product():
+    """CNA affected 가 'n/a'·'Unknown' 자리표시자만 있을 때 제품 정보를 덮어쓰지 않는다
+    (2026-12-08 과거 CVE 백필에서 ProFTPD→n/a 로 되돌아간 회귀 방지)."""
+    rec = record("CVE-2015-3306")
+    rec["containers"]["cna"]["affected"] = [
+        {"vendor": "n/a", "product": "n/a", "versions": [{"status": "affected", "version": "0"}]},
+        {"vendor": "Unknown", "product": "unknown", "versions": []},
+    ]
+    d = cc.parse_circl_record(rec) or {}
+    check("자리표시자 제품 무시", not d.get("product") and not d.get("vendor")
+          and d.get("affected_products") in (None, []), d)
+    keep = {"cve_id": "CVE-2015-3306", "vendor": "ProFTPD", "product": "ProFTPD",
+            "cvss_score": None, "severity": "UNKNOWN", "affected_products": [],
+            "references": [], "cwe": [], "analyzed_by": "exaone"}
+    orig = cc.circl_bulk_records
+    cc.circl_bulk_records = lambda ids, chunk=100: {"CVE-2015-3306": rec}
+    try:
+        cc.enrich_records([keep])
+    finally:
+        cc.circl_bulk_records = orig
+    check("자리표시자가 KEV 제품명 덮지 않음", keep["vendor"] == "ProFTPD" and keep["product"] == "ProFTPD", keep)
+    check("자리표시자가 영향 제품에 남지 않음", keep["affected_products"] == [], keep["affected_products"])
+
+
+def test_parse_adp_container():
+    """CNA 가 metrics·problemTypes 를 비운 레코드: ADP 컨테이너의 실제 값으로 채운다."""
+    rec = record("CVE-2016-3081")
+    cna = rec["containers"]["cna"]
+    cna.pop("metrics")
+    cna.pop("problemTypes")
+    rec["containers"]["adp"] = [
+        {"providerMetadata": {"shortName": "CVE"}, "metrics": None},
+        {"providerMetadata": {"shortName": "CISA-ADP"},
+         "metrics": [{"cvssV3_1": {"version": "3.1", "baseScore": 8.1, "baseSeverity": "HIGH"}}],
+         "problemTypes": [{"descriptions": [{"cweId": "CWE-77", "lang": "en"}]}]},
+    ]
+    d = cc.parse_circl_record(rec) or {}
+    check("ADP CVSS 사용", d.get("cvss_score") == 8.1 and d.get("severity") == "HIGH", d)
+    check("ADP CWE 사용", d.get("cwe") == ["CWE-77"], d)
+    # CNA 값이 있으면 ADP 보다 우선한다
+    rec2 = record("CVE-2026-100002", score=9.8, cwe="CWE-79")
+    rec2["containers"]["adp"] = [{"metrics": [{"cvssV3_1": {"baseScore": 5.0, "baseSeverity": "MEDIUM"}}],
+                                  "problemTypes": [{"descriptions": [{"cweId": "CWE-20"}]}]}]
+    d2 = cc.parse_circl_record(rec2) or {}
+    check("CNA CVSS 우선", d2.get("cvss_score") == 9.8, d2)
+    check("CNA CWE 우선", d2.get("cwe") == ["CWE-79"], d2)
+    # 양쪽에 없으면 미산정 그대로
+    rec3 = record("CVE-2026-21589")
+    rec3["containers"]["cna"].pop("metrics")
+    rec3["containers"]["cna"].pop("problemTypes")
+    rec3["containers"]["adp"] = [{"metrics": [{"other": {"type": "ssvc", "content": {}}}]}]
+    d3 = cc.parse_circl_record(rec3) or {}
+    check("ADP 에도 점수 없으면 미산정", "cvss_score" not in d3 and not d3.get("cwe"), d3)
 
 
 def test_bulk_chunking():
@@ -198,6 +267,8 @@ def main():
     test_parse_record()
     test_enrich_bulk()
     test_stale_cvss_text()
+    test_parse_adp_container()
+    test_parse_placeholder_product()
     test_bulk_chunking()
     if failures:
         print("FAIL")

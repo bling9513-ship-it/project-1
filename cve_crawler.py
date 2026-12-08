@@ -1646,7 +1646,11 @@ def merge_records(*groups):
 
 def parse_circl_record(record):
     """CVE 5.x 레코드(containers.cna)에서 CVSS·설명·제품·CWE·공개일·참고 링크를 꾼다.
-    KEV 항목은 CVSS·제품 버전이 피드에 없어 이 보강이 필요하다."""
+    KEV 항목은 CVSS·제품 버전이 피드에 없어 이 보강이 필요하다.
+
+    CNA 가 metrics·problemTypes 를 비워 둔 레코드는 ADP(Authorized Data Publisher, 예: CISA-ADP)
+    컨테이너에 있는 CVSS·CWE 를 쓴다 — CVE 레코드에 실제로 실린 원본 값이며 추정이 아니다.
+    양쪽에 모두 없으면 미산정(UNKNOWN)으로 남긴다(2026-12-08 과거 회차 백필)."""
     if not isinstance(record, dict):
         return None
     meta = record.get("cveMetadata") or {}
@@ -1656,9 +1660,13 @@ def parse_circl_record(record):
     if isinstance(containers, list):  # CVE 5.1 형태(배열)도 방어
         containers = containers[0] if containers and isinstance(containers[0], dict) else {}
     cna = (containers.get("cna") or {}) if isinstance(containers, dict) else {}
+    adp_list = [a for a in ((containers.get("adp") or []) if isinstance(containers, dict) else [])
+                if isinstance(a, dict)]
     out = {}
 
-    metrics = cna.get("metrics") or []
+    metrics = list(cna.get("metrics") or [])
+    for adp in adp_list:  # CNA 점수가 우선, 없을 때만 ADP 값 사용
+        metrics += list(adp.get("metrics") or [])
     for m in metrics:
         for key in ("cvssV4_0", "cvssV3_1", "cvssV3_0", "cvssV2_0"):
             cd = (m or {}).get(key)
@@ -1676,11 +1684,14 @@ def parse_circl_record(record):
             break
 
     prods, vendor, product = [], "", ""
+    ph_vendor = {"n/a", "na", "n.a.", "unknown", "none", "-", "not applicable"}
     for aff in cna.get("affected") or []:
         v = clean((aff or {}).get("vendor") or "")
         p = clean((aff or {}).get("product") or "")
-        if not p:
-            continue
+        if not p or p.strip().lower() in ph_vendor:
+            continue  # 'n/a'·'unknown' 같은 자리표시자는 제품 정보로 쓰지 않는다
+        if v.strip().lower() in ph_vendor:
+            v = ""
         if not product:
             vendor, product = v, p
         vers = []
@@ -1690,7 +1701,9 @@ def parse_circl_record(record):
             elif ver.get("version") and str(ver["version"]) not in ("0", "*", "-", "N/A", "n/a"):
                 vers.append(str(ver["version"]))
         v_disp = v if (not v or v[0].isupper()) else v[0].upper() + v[1:]
-        if v_disp.lower() == p.lower() or p.lower().startswith(v_disp.lower() + " "):
+        if not v_disp:
+            label = p
+        elif v_disp.lower() == p.lower() or p.lower().startswith(v_disp.lower() + " "):
             label = p
         else:
             label = f"{v_disp} {p}".strip()
@@ -1703,11 +1716,18 @@ def parse_circl_record(record):
         out["product"] = product
 
     cwes = []
-    for pt in cna.get("problemTypes") or []:
-        for dsc in (pt or {}).get("descriptions") or []:
-            cid = (dsc or {}).get("cweId") or ""
-            if cid.startswith("CWE-") and cid not in cwes:
-                cwes.append(cid)
+
+    def _collect_cwe(container):
+        for pt in container.get("problemTypes") or []:
+            for dsc in (pt or {}).get("descriptions") or []:
+                cid = (dsc or {}).get("cweId") or ""
+                if cid.startswith("CWE-") and cid not in cwes:
+                    cwes.append(cid)
+
+    _collect_cwe(cna)
+    if not cwes:  # CNA problemTypes 가 텍스트만 있을 때도 ADP 의 CWE 를 쓴다
+        for adp in adp_list:
+            _collect_cwe(adp)
     if cwes:
         out["cwe"] = cwes[:4]
 
@@ -1772,36 +1792,59 @@ def circl_bulk_records(cve_ids, chunk=100):
     return out
 
 
+STALE_CVSS_RE = re.compile(
+    r"CVSS(?:\s*점수)?(?:는|은|가|이)?\s*미평가(?:\s*상태)?(?:\s*기록)?(?:\(UNKNOWN\))?"
+    r"(?:\s*(이며|이고|이지만|이나|이지만|이고|,|\.))?"
+)
+
+
 def refresh_stale_cvss_text(rec):
     """CVSS 가 없을 때 만들어진 한국어 문장('CVSS는 미평가이며…')을 실제 점수로 고친다.
-    EXAONE 분석문은 그대로 두고 미평가 표현만 치환한다."""
+    EXAONE 분석문은 그대로 두고 미평가 표현만 치환한다.
+
+    분석문에 나타나는 형태가 여러 가지다 — 'CVSS는 미평가(UNKNOWN)이고', 'CVSS 점수는 미평가 상태이지만',
+    'CVSS가 미평가 상태이나', 'CVSS는 미평가, EPSS는'. 모두 같은 문장 연결어를 남기고 점수로 바꾼다."""
     score = rec.get("cvss_score")
     if score is None:
         return False
     sev = SEVERITY_KO.get(rec.get("severity") or "", "미평가")
-    repl = f"CVSS는 {score:g}점({sev})"
+    lead = f"{score:g}점({sev})"
+
+    def _repl(m):
+        # '이 취약점은 CVSS가 미평가…' 처럼 앞말이 주어면 'CVSS 8.8점(높음)',
+        # 문장 첫머리면 'CVSS는 8.8점(높음)' 로 이어 붙인다.
+        head = m.string[max(0, m.start() - 16):m.start()]
+        subject_taken = head.endswith("취약점은 ") or head.endswith("취약점이 ")
+        return ("CVSS " if subject_taken else "CVSS는 ") + lead + (m.group(1) or "")
+
     changed = False
     for k in ("title_ko", "summary_ko", "impact_ko", "remediation_ko"):
         text = rec.get(k)
         if not isinstance(text, str) or "미평가" not in text:
             continue
-        new = re.sub(r"CVSS[는은]?\s*미평가(이며|이고|이다)?",
-                     lambda m: repl + (m.group(1) or ""), text)
+        new = STALE_CVSS_RE.sub(_repl, text)
         if new != text:
             rec[k] = new
             changed = True
     return changed
 
 
-def enrich_records(records):
-    """CVSS·제품 정보를 CIRCL CVE 5.x 레코드(CNA 원문)로 보강한다.
+def enrich_records(records, lookup=None, only_empty_identity=False):
+    """CVSS·제품 정보를 CIRCL CVE 5.x 레코드(CNA·ADP 원문)로 보강한다.
     NVD 신규 CVE는 CPE 분석 전(configurations=null)이라 제품명이 설명문 추출값이므로,
-    CNA의 affected(vendor·product)가 있으면 그것을 우선한다."""
+    CNA의 affected(vendor·product)가 있으면 그것을 우선한다.
+
+    lookup: 이미 받아 둔 {CVE-ID: 레코드} 를 넘기면 다시 조회하지 않는다(일괄 백필 스크립트용).
+    only_empty_identity: 벤더·제품명이 이미 있는 레코드는 건드리지 않고 빈 칸만 채운다.
+      과거 회차 백필에서 KEV 가 준 제품명(ProFTPD 등)을 CNA 의 첫 affected(여러 제품 중 하나)로
+      덮어 디스플레이가 흐려지는 일을 막는다.
+    """
     targets = [r for r in records if r.get("cve_id")]
     print(f"  [CIRCL] 상세 보강 대상 {len(targets)}건")
     if not targets:
         return records
-    lookup = circl_bulk_records([r["cve_id"] for r in targets])
+    if lookup is None:
+        lookup = circl_bulk_records([r["cve_id"] for r in targets])
     filled = 0
     rewrote = 0
     fixed_cvss = 0
@@ -1814,7 +1857,7 @@ def enrich_records(records):
                     if v and (k != "affected_products" or len(v) >= 1):
                         r[k] = v
                 elif k in ("vendor", "product"):
-                    if v:
+                    if v and (not only_empty_identity or not (r.get(k) or "").strip()):
                         r[k] = v
                 elif v and not r.get(k):
                     r[k] = v
