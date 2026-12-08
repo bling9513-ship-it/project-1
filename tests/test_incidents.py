@@ -490,8 +490,8 @@ def check_2026_additions():
     # 연도 기준별 집계
     occ = bih.year_counts(data["incidents"], "occurred")
     evt = bih.year_counts(data["incidents"], "event")
-    check("발생일 기준 2026년 82건", occ.get("2026") == 82, occ.get("2026"))
-    check("처분·공개일 기준 2026년 161건", evt.get("2026") == 161, evt.get("2026"))
+    check("발생일 기준 2026년 93건", occ.get("2026") == 93, occ.get("2026"))
+    check("처분·공개일 기준 2026년 172건", evt.get("2026") == 172, evt.get("2026"))
     check("기준별 합계 일치",
           sum(occ.values()) == len(data["incidents"]) and sum(evt.values()) == len(data["incidents"]),
           (sum(occ.values()), sum(evt.values())))
@@ -1103,7 +1103,7 @@ def check_expansion_1129():
                "cdk-global-2024", "dell-2024", "uber-2016", "wannacry-nhs-2017")
     check("보강 24건 수록", all(i in by_id for i in new_ids),
           [i for i in new_ids if i not in by_id])
-    check("보강 후 총 274건", len(data["incidents"]) == 274, len(data["incidents"]))
+    check("보강 후 총 285건", len(data["incidents"]) == 285, len(data["incidents"]))
     check("보강 사례 모두 https 근거 2개 이상",
           all(len(i.get("sources") or []) >= 1 and all((s.get("url") or "").startswith("https://")
               for s in i["sources"]) for i in data["incidents"] if i["incident_id"] in new_ids))
@@ -1225,7 +1225,12 @@ def check_evidence_levels():
         # 2026-12-07 추가분: 회사·기관 공지를 인용한 국내 보도 3건·외신 보도 3건
         # (Monash IVF는 ASX 공시 원문을 직접 열람해 공식 근거로 분류)
         "nhn-cloud-2026", "ben-g-2026", "fnguide-2026", "gongsochung-2026",
-        "principal-financial-2026", "liberty-mutual-2026"}, unconfirmed)
+        "principal-financial-2026", "liberty-mutual-2026",
+        # 2026-12-08 추가분: 회사·기관 공지를 인용한 보도만 확인한 국내 7건·해외 2건
+        # (LG에너지솔루션·AGCO는 DART 공시·SEC 8-K 원문을 직접 열람해 공식 근거로 분류)
+        "paysoft-2026", "kdb-retirement-hack-2026", "lfmall-2026",
+        "busan-facility-parking-2026", "legoland-korea-accesso-2026", "dhl-korea-2026",
+        "lg-cns-vdi-2026", "hashicorp-github-2026", "109cinemas-2026"}, unconfirmed)
     check("보도만 있는 건 목록", press_only == {
         "samsung-securities-2026", "danawa-2026", "pcloud-pass-2026",
         "usaf-cloud-one-2026", "coem-payments-2026", "yes24-2025",
@@ -1254,7 +1259,11 @@ def check_evidence_levels():
         "woongjin-thinkbig-2026", "mixpanel-2026",
         # 2026-12-07 추가분: 회사·기관 공지를 인용한 국내 보도 3건·외신 보도 3건
         "nhn-cloud-2026", "ben-g-2026", "fnguide-2026", "gongsochung-2026",
-        "principal-financial-2026", "liberty-mutual-2026"},
+        "principal-financial-2026", "liberty-mutual-2026",
+        # 2026-12-08 추가분: 회사·기관 공지를 인용한 보도만 확인한 국내 7건·해외 2건
+        "paysoft-2026", "kdb-retirement-hack-2026", "lfmall-2026",
+        "busan-facility-parking-2026", "legoland-korea-accesso-2026", "dhl-korea-2026",
+        "lg-cns-vdi-2026", "hashicorp-github-2026", "109cinemas-2026"},
           sorted(press_only))
 
     # ② 스위스 NCSC — 공지 원문과 보도 수치의 분리
@@ -1446,7 +1455,7 @@ def check_20261130_chatgpt_corrections():
     """
     data = load("incidents_data.json")
     by_id = {i["incident_id"]: i for i in data["incidents"]}
-    check("보완 후 총 274건", len(data["incidents"]) == 274, len(data["incidents"]))
+    check("보완 후 총 285건", len(data["incidents"]) == 285, len(data["incidents"]))
 
     # 1) 웰컴페이먼츠 — 홈페이지 공지 원문을 확인해 공식 근거로 올린다.
     wp = by_id.get("welcome-payments-2026") or {}
@@ -1513,15 +1522,15 @@ def check_20261130_chatgpt_corrections():
         check("Lineage 매사추세츠 25명 표기", "25명" in (lineage.get("impact") or {}).get("label", ""),
               (lineage.get("impact") or {}).get("label", ""))
 
-    # 집계: 침해사고 246 + 규제 28 = 274, 국내 154 · 해외 120 (2026-12-07 7건 추가 후)
+    # 집계: 침해사고 257 + 규제 28 = 285, 국내 162 · 해외 123 (2026-12-08 11건 추가 후)
     check("보완 후 분류·지역 집계",
           (sum(1 for i in data["incidents"] if i["incident_category"] == "breach"),
            sum(1 for i in data["incidents"] if i["incident_category"] == "regulatory"),
            sum(1 for i in data["incidents"] if i["region"] == "domestic"),
-           sum(1 for i in data["incidents"] if i["region"] == "overseas")) == (246, 28, 154, 120),
+           sum(1 for i in data["incidents"] if i["region"] == "overseas")) == (257, 28, 162, 123),
           (sum(1 for i in data["incidents"] if i["incident_category"] == "breach"),
            sum(1 for i in data["incidents"] if i["region"] == "overseas")))
-    check("설명 문구 274건", "274건" in data["meta"]["description"] and "274건" in data["meta"]["curated_note"],
+    check("설명 문구 285건", "285건" in data["meta"]["description"] and "285건" in data["meta"]["curated_note"],
           data["meta"]["description"][:60])
 
 
