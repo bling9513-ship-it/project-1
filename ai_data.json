@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-08 08:13:32 KST",
+  "updated_at": "2026-12-09 08:13:23 KST",
   "total": 564,
-  "briefing": "오늘 목록에서 가장 두드러지는 흐름은 LLM과 AI 에이전트를 대상으로 한 레드팀·취약점 스캔·런타임 격리·MCP 보안 도구가 오픈소스 중심으로 대거 공개된 점이다. 보안 쟁점은 에이전트 런타임과 MCP 서버 실행 경로, 외부 이그레스 통제, 그리고 집중 공격받는 전자건강기록 플랫폼 OpenEMR 같은 실제 공격 표면으로 모인다. 실무 도구로는 promptfoo, Microsoft PyRIT, NVIDIA garak이 LLM·에이전트 레드팀 테스트에, OpenAI Codex Security CLI·SDK와 Snyk agent-scan이 코드·에이전트 보안 스캔에, ToolHive가 MCP 서버 실행·관리에 쓰일 수 있으며, OpenVolCap은 볼류메트릭 캡처, FLUX 3.1 Image는 3초 생성·정밀 마스크 편집, MiniMax M4는 100만 토큰 멀티모달 MoE 모델로 활용할 수 있다. 에이전트와 MCP를 운영하는 조직은 런타임 샌드박스, 이그레스 보안, 자동화된 레드팀 테스트를 우선 점검할 필요가 있다.",
+  "briefing": "오늘 목록에서 가장 두드러지는 흐름은 LLM·AI 에이전트를 대상으로 한 보안 테스트와 런타임 통제 도구가 대거 등장한 점이며, 모델 쪽에서는 Tencent Hy4·HyProver의 미해결 수학 문제 해결, FLUX 3.1 Image의 3초 생성·정밀 마스크 편집, MiniMax M4의 100만 토큰 멀티모달 MoE 공개가 눈에 띈다. 주요 보안 쟁점은 자율 에이전트의 실행 권한과 MCP 서버·이그레스 경로, 프롬프트 및 대화 가드레일 우회, 코드·인프라 취약점 탐지로 모이며, 레드팀 자동화·제로트러스트 샌드박스·독립 감사 도구가 대응 수단으로 제시됐다. 실무 도구로는 OpenAI Codex Security CLI·SDK가 코드 보안 점검에, ToolHive가 MCP 서버 실행·관리에, NVIDIA Guardrails와 Giskard가 대화 가드레일과 에이전트 평가에, promptfoo와 PyRIT이 LLM 레드팀 테스트에 활용될 수 있다. 당장은 에이전트에 부여된 권한과 MCP·이그레스 통제, 레드팀 테스트 자동화 및 가드레일·샌드박스 적용 여부를 점검할 필요가 있다.",
   "top_keywords": [
     {
       "keyword": "#오픈소스",
@@ -61,7 +61,7 @@
         "#취약점점검"
       ],
       "is_featured": true,
-      "published_at": "2026-12-07",
+      "published_at": "2026-12-08",
       "analyzed_by": "cache"
     },
     {
@@ -80,7 +80,7 @@
         "#오픈소스"
       ],
       "is_featured": true,
-      "published_at": "2026-12-07",
+      "published_at": "2026-12-08",
       "analyzed_by": "cache"
     },
     {
@@ -99,7 +99,7 @@
         "#CI/CD"
       ],
       "is_featured": true,
-      "published_at": "2026-12-07",
+      "published_at": "2026-12-08",
       "analyzed_by": "cache"
     },
     {
@@ -118,25 +118,7 @@
         "#보안도구"
       ],
       "is_featured": true,
-      "published_at": "2026-12-07",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "49c3c064b1ddf0b1",
-      "source": "GitHub",
-      "title_ko": "NVIDIA/garak: LLM 취약점 스캐너",
-      "title_orig": "NVIDIA/garak",
-      "url": "https://github.com/NVIDIA/garak",
-      "category": "AI 보안 툴",
-      "summary": "NVIDIA/garak은 LLM 보안 취약점을 점검하는 오픈소스 스캐너다. 프롬프트 인젝션·탈옥 등 LLM 취약점 탐지를 자동화해 모델 배포 전 평가에 활용할 수 있다. Python 기반이며 Apache-2.0 라이선스다.",
-      "tech_insight": "2026-11 공개 기준 Python 기반 ★10,029 규모로 성숙도가 높고, CI·배포 파이프라인의 LLM 보안 게이트로 붙이기 좋다. 스캔 결과를 릴리스 전 점검 항목으로 운영하려면 탐지 범위와 오탐 처리 정책을 함께 정해야 한다.",
-      "tags": [
-        "#LLM보안",
-        "#취약점스캐너",
-        "#오픈소스"
-      ],
-      "is_featured": true,
-      "published_at": "2026-12-07",
+      "published_at": "2026-12-08",
       "analyzed_by": "cache"
     },
     {
@@ -155,7 +137,26 @@
         "#MITREATT&CK"
       ],
       "is_featured": true,
-      "published_at": "2026-12-07",
+      "published_at": "2026-12-08",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "eac62ff282fb298b",
+      "source": "GitHub",
+      "title_ko": "텐센트 AI-Infra-Guard, AI 인프라·에이전트 레드팀 플랫폼",
+      "title_orig": "Tencent/AI-Infra-Guard",
+      "url": "https://github.com/Tencent/AI-Infra-Guard",
+      "category": "AI 보안 툴",
+      "summary": "텐센트의 AI-Infra-Guard는 Agent Scan, Skills Scan, MCP scan, AI Infra scan, LLM jailbreak evaluation을 제공하는 풀스택 AI 레드팀 플랫폼이다. 에이전트·스킬·MCP 도구 오남용과 AI 인프라 취약점, LLM 탈옥을 평가해 AI 생태계 보안 점검을 자동화한다. Python 기반 Apache-2.0 오픈소스이며 GitHub 스타 약 7,509개로 실무 도입 검토가 가능하다.",
+      "tech_insight": "CI/배포 파이프라인에 게이트로 넣어 에이전트·MCP·AI 인프라 구성 변경 시 자동 레드팀 검증을 수행할 수 있고, 에이전트 툴 호출·권한 오남용 점검과 레드팀 자동화에 활용할 만하다. 오픈소스 성숙도는 스타 수와 Apache-2.0 라이선스, Python 구현을 참고해 내부 보안 요구에 맞게 검증 후 도입하는 것이 좋다.",
+      "tags": [
+        "#AI보안",
+        "#레드팀",
+        "#에이전트보안",
+        "#MCP"
+      ],
+      "is_featured": true,
+      "published_at": "2026-12-08",
       "analyzed_by": "cache"
     },
     {
@@ -174,7 +175,7 @@
         "#NVIDIA-NeMo"
       ],
       "is_featured": true,
-      "published_at": "2026-12-07",
+      "published_at": "2026-12-08",
       "analyzed_by": "cache"
     },
     {
@@ -193,7 +194,7 @@
         "#평가테스트"
       ],
       "is_featured": true,
-      "published_at": "2026-12-07",
+      "published_at": "2026-12-08",
       "analyzed_by": "cache"
     },
     {
@@ -212,7 +213,7 @@
         "#hol-guard"
       ],
       "is_featured": true,
-      "published_at": "2026-12-07",
+      "published_at": "2026-12-08",
       "analyzed_by": "cache"
     },
     {
@@ -228,6 +229,213 @@
         "#에이전트보안",
         "#MCP",
         "#이그레스통제",
+        "#오픈소스"
+      ],
+      "is_featured": true,
+      "published_at": "2026-12-08",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "eb3517ce984e90e4",
+      "source": "GitHub",
+      "title_ko": "Microsoft PyRIT, 생성형 AI 레드팀 자동화 툴킷",
+      "title_orig": "microsoft/PyRIT",
+      "url": "https://github.com/microsoft/PyRIT",
+      "category": "AI 보안 툴",
+      "summary": "마이크로소프트가 공개한 오픈소스 AI 레드팀 툴킷으로, 자동 스캔과 여러 턴에 걸친 적응형 공격, 웹 UI를 제공한다. 생성형 AI 시스템의 탈옥·프롬프트 인젝션·유해 출력 같은 취약 동작을 반복 실행해 드러내는 것이 핵심 기능이다.",
+      "tech_insight": "레드팀 시나리오를 코드로 정의해 CI나 배포 전 게이트에서 자동 실행하는 활용이 적합하다. 공격 프롬프트와 응답 로그에 민감정보가 남지 않도록 저장소·권한을 분리하고, 오탐 판정 기준을 함께 정해야 한다.",
+      "tags": [
+        "#AI레드팀",
+        "#프롬프트인젝션",
+        "#오픈소스",
+        "#CI게이트"
+      ],
+      "is_featured": false,
+      "published_at": "2026-12-08",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "3e473c5afc18a02e",
+      "source": "GitHub",
+      "title_ko": "nono, AI 에이전트용 제로트러스트 런타임 샌드박스",
+      "title_orig": "nolabs-ai/nono",
+      "url": "https://github.com/nolabs-ai/nono",
+      "category": "AI 보안 툴",
+      "summary": "AI 에이전트 실행 자체를 격리하는 런타임 보안 도구로, 별도 설정 없이 지연 없이 샌드박싱을 적용하는 것을 목표로 한다. 에이전트가 실행하는 명령·도구 호출이 호스트 파일과 비밀에 닿는 경로를 런타임에서 차단하는 것이 핵심이다.",
+      "tech_insight": "코딩 에이전트를 로컬·CI에서 돌릴 때 최소 권한 실행 환경으로 감싸는 용도가 실무적이다. 2026년 초 공개된 Rust 구현이라 도입 전 유지보수 활성도와 정책 설정 범위를 확인해야 한다.",
+      "tags": [
+        "#에이전트샌드박스",
+        "#런타임보안",
+        "#제로트러스트",
+        "#Rust"
+      ],
+      "is_featured": false,
+      "published_at": "2026-12-08",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "9fe1b7ac7d97bae5",
+      "source": "GitHub",
+      "title_ko": "Snyk agent-scan, AI 에이전트·MCP 서버 보안 스캐너",
+      "title_orig": "snyk/agent-scan",
+      "url": "https://github.com/snyk/agent-scan",
+      "category": "AI 보안 툴",
+      "summary": "AI 에이전트와 MCP 서버, 에이전트 스킬 구성을 설치·실행 전에 검사하는 스캐너로, 위험한 도구 권한과 취약한 설정을 찾아낸다. 에이전트가 외부 도구를 호출하는 경로 자체를 점검 대상으로 삼는 것이 특징이다.",
+      "tech_insight": "MCP 서버나 스킬을 사내에 배포하기 전 파이프라인 단계에 넣어 공급망 점검 게이트로 쓰기 좋다. 스캔 결과를 통과/차단 규칙으로 자동화하려면 위험도 기준과 예외 승인 절차를 함께 정해야 한다.",
+      "tags": [
+        "#MCP보안",
+        "#에이전트보안",
+        "#공급망",
+        "#오픈소스"
+      ],
+      "is_featured": false,
+      "published_at": "2026-12-08",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "4210585efbec6917",
+      "source": "GitHub",
+      "title_ko": "Sapper v2, 장시간 무인 운영 자율 AI 펜테스트",
+      "title_orig": "N1nEmAn/sapper-v2",
+      "url": "https://github.com/N1nEmAn/sapper-v2",
+      "category": "AI 보안 툴",
+      "summary": "누와(Nüwa) 프로젝트 계열의 자율 AI 침투 테스트 에이전트로, 8시간 이상 무인으로 운영하며 취약점 탐색을 이어가는 것을 내세운다. 대회 성과를 근거로 제시하지만 저장소 설명 자체가 홍보 문구에 가까워 기능 범위는 코드로 확인해야 한다.",
+      "tech_insight": "장시간 탐색이 필요한 승인된 환경에서만 시도하고, 비용·로그 폭증과 범위 이탈을 막는 상한을 먼저 걸어야 한다. 성숙도 근거가 외부 검증보다 자기 서술에 기대고 있어 도입 판단은 보수적으로 하는 편이 안전하다.",
+      "tags": [
+        "#AI펜테스트",
+        "#자율에이전트",
+        "#오픈소스"
+      ],
+      "is_featured": false,
+      "published_at": "2026-12-08",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "b78d61f11ba554ee",
+      "source": "GitHub",
+      "title_ko": "DeepSeek Harness용 탈옥 워크플로 시각화 플러그인",
+      "title_orig": "Minglink/dsh-jailbreak-workflow",
+      "url": "https://github.com/Minglink/dsh-jailbreak-workflow",
+      "category": "AI 보안 툴",
+      "summary": "Minglink/dsh-jailbreak-workflow는 DeepSeek Harness용 시각적 소프트 워크플로 플러그인이다. 캔버스에서 계획을 세우고 프롬프트를 생성하는 엔진을 dsh-workflows와 결합해 LLM 레드팀·안전 연구용 탈옥 시나리오 제작을 돕는다. TypeScript 기반 GitHub 저장소로, 실행형 스캐너라기보다 레드팀 워크플로 자동화·시각화 도구에 가깝다.",
+      "tech_insight": "레드팀 자동화 워크플로에 붙여 탈옥 프롬프트 후보를 체계적으로 생성·비교하는 데 적합하지만, 배포 게이트나 런타임 가드레일로 쓰려면 격리 환경과 별도 검증이 필요하다. GitHub 스타 1,751개와 TypeScript 구현은 초기 채택 신호이며, 라이선스 NOASSERTION과 최근 업데이트 정보가 제시되지 않은 점은 도입 전 확인이 필요하다.",
+      "tags": [
+        "#레드팀",
+        "#탈옥",
+        "#LLM안전",
+        "#오픈소스도구"
+      ],
+      "is_featured": false,
+      "published_at": "2026-12-08",
+      "analyzed_by": "cache"
+    },
+    {
+      "item_key": "299d3443f0c7b242",
+      "source": "GitHub",
+      "title_ko": "ToolHive, MCP 서버 실행·관리 플랫폼",
+      "title_orig": "stacklok/toolhive",
+      "url": "https://github.com/stacklok/toolhive",
+      "category": "AI 보안 툴",
+      "summary": "MCP 서버를 컨테이너로 격리해 실행하고 권한·구성을 일관되게 관리하는 플랫폼이다. 어떤 MCP 서버가 어떤 권한과 비밀에 접근하는지를 통제하는 것이 보안 관점의 핵심 기능이다.",
+      "tech_insight": "에이전트에 붙이는 MCP 서버를 개별 설치 대신 격리된 표준 런타임으로 운영하면 도구 권한과 공급망 위험을 한 곳에서 관리할 수 있다. 쿠버네티스 환경이면 기존 정책·시크릿 관리와 어떻게 겹치는지 먼저 정리해야 한다.",
+      "tags": [
+        "#MCP",
+        "#컨테이너격리",
+        "#권한관리",
+        "#오픈소스"
+      ],
+      "is_featured": false,
+      "published_at": "2026-12-08",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "95becfab66f0331e",
+      "source": "GitHub",
+      "title_ko": "Uber ADR, 기업 AI 에이전트 관측·위협 탐지",
+      "title_orig": "uber/ADR",
+      "url": "https://github.com/uber/ADR",
+      "category": "AI 보안 툴",
+      "summary": "우버가 사내에서 운영하며 공개한 AI 에이전트 보안 도구로, 에이전트 행동을 관측하고 보안 벤치마킹과 위협 탐지를 수행한다. 에이전트가 어떤 도구를 어떤 순서로 호출했는지 기록해 이상 행동을 찾아내는 것이 핵심이다.",
+      "tech_insight": "에이전트 배포 후 행동 로그를 모아 위협 탐지 규칙을 돌리는 운영 계층으로 쓰기 적합하다. 로그에 프롬프트와 업무 데이터가 섞이므로 보존 기간과 접근 권한을 먼저 설계해야 한다.",
+      "tags": [
+        "#에이전트관측",
+        "#위협탐지",
+        "#AI보안",
+        "#오픈소스"
+      ],
+      "is_featured": false,
+      "published_at": "2026-12-08",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "209ef7c05447898b",
+      "source": "GitHub",
+      "title_ko": "agentic_security, 에이전트 LLM 취약점 스캐너",
+      "title_orig": "msoedov/agentic_security",
+      "url": "https://github.com/msoedov/agentic_security",
+      "category": "AI 보안 툴",
+      "summary": "에이전트형 LLM 애플리케이션의 취약점을 퍼징과 공격 시나리오로 탐색하는 스캐너 겸 AI 레드팀 키트다. 프롬프트 인젝션·탈옥·도구 오남용 같은 실패 모드를 자동으로 시도하고 결과를 리포트한다.",
+      "tech_insight": "API 엔드포인트 단위로 스캔을 돌려 배포 전후 회귀 점검에 쓰기 좋다. 자동 공격은 대상 서비스 비용과 로그를 크게 늘리므로 테스트 전용 키·격리된 환경에서 실행해야 한다.",
+      "tags": [
+        "#취약점스캐너",
+        "#퍼징",
+        "#레드팀",
+        "#오픈소스"
+      ],
+      "is_featured": false,
+      "published_at": "2026-12-08",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "5307c53ae9c09112",
+      "source": "GitHub",
+      "title_ko": "OpenAPPA, 에이전트를 막지 않는 결정적 가드레일",
+      "title_orig": "archestra-ai/OpenAPPA",
+      "url": "https://github.com/archestra-ai/OpenAPPA",
+      "category": "AI 보안 툴",
+      "summary": "확률적 모델 판단에 기대지 않고 결정적으로 동작하는 에이전트 가드레일을 지향하는 오픈소스 도구다. 에이전트의 도구 호출과 출력을 정책으로 검증해, 가드레일이 정상 작업을 과도하게 차단하지 않도록 설계한 점이 특징이다.",
+      "tech_insight": "정책이 명확한 업무(권한 범위, 금지 행동, 출력 형식)에 가드레일을 붙일 때 오탐으로 인한 업무 중단을 줄이는 용도로 적합하다. 2026년 공개된 초기 프로젝트라 정책 표현력과 운영 성숙도는 직접 검증해야 한다.",
+      "tags": [
+        "#가드레일",
+        "#정책검증",
+        "#에이전트보안",
+        "#Rust"
+      ],
+      "is_featured": false,
+      "published_at": "2026-12-08",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "4654094f81c2dde4",
+      "source": "GitHub",
+      "title_ko": "Akto, AI 에이전트·MCP·LLM 보안 테스트 플랫폼",
+      "title_orig": "akto-api-security/akto",
+      "url": "https://github.com/akto-api-security/akto",
+      "category": "AI 보안 툴",
+      "summary": "조직의 AI 에이전트와 MCP, LLM, 에이전트 스킬, 생성형 AI 앱을 점검하는 AI 보안 플랫폼이다. 실제 트래픽을 관찰해 프롬프트 인젝션·민감정보 노출·권한 오남용 같은 취약점을 테스트하는 것이 핵심 기능이다.",
+      "tech_insight": "이미 운영 중인 LLM API 트래픽에 붙여 취약점을 지속적으로 찾는 방식이라, 배포 전 테스트가 어려운 서비스에 특히 맞는다. 트래픽 미러링 범위에 개인정보가 포함되므로 수집·보관 정책을 먼저 확인해야 한다.",
+      "tags": [
+        "#AI보안테스트",
+        "#프롬프트인젝션",
+        "#MCP",
+        "#API보안"
+      ],
+      "is_featured": false,
+      "published_at": "2026-12-08",
+      "analyzed_by": "manual"
+    },
+    {
+      "item_key": "49c3c064b1ddf0b1",
+      "source": "GitHub",
+      "title_ko": "NVIDIA/garak: LLM 취약점 스캐너",
+      "title_orig": "NVIDIA/garak",
+      "url": "https://github.com/NVIDIA/garak",
+      "category": "AI 보안 툴",
+      "summary": "NVIDIA/garak은 LLM 보안 취약점을 점검하는 오픈소스 스캐너다. 프롬프트 인젝션·탈옥 등 LLM 취약점 탐지를 자동화해 모델 배포 전 평가에 활용할 수 있다. Python 기반이며 Apache-2.0 라이선스다.",
+      "tech_insight": "2026-11 공개 기준 Python 기반 ★10,029 규모로 성숙도가 높고, CI·배포 파이프라인의 LLM 보안 게이트로 붙이기 좋다. 스캔 결과를 릴리스 전 점검 항목으로 운영하려면 탐지 범위와 오탐 처리 정책을 함께 정해야 한다.",
+      "tags": [
+        "#LLM보안",
+        "#취약점스캐너",
         "#오픈소스"
       ],
       "is_featured": true,
@@ -290,177 +498,6 @@
       "is_featured": true,
       "published_at": "2026-12-07",
       "analyzed_by": "cache"
-    },
-    {
-      "item_key": "eb3517ce984e90e4",
-      "source": "GitHub",
-      "title_ko": "Microsoft PyRIT, 생성형 AI 레드팀 자동화 툴킷",
-      "title_orig": "microsoft/PyRIT",
-      "url": "https://github.com/microsoft/PyRIT",
-      "category": "AI 보안 툴",
-      "summary": "마이크로소프트가 공개한 오픈소스 AI 레드팀 툴킷으로, 자동 스캔과 여러 턴에 걸친 적응형 공격, 웹 UI를 제공한다. 생성형 AI 시스템의 탈옥·프롬프트 인젝션·유해 출력 같은 취약 동작을 반복 실행해 드러내는 것이 핵심 기능이다.",
-      "tech_insight": "레드팀 시나리오를 코드로 정의해 CI나 배포 전 게이트에서 자동 실행하는 활용이 적합하다. 공격 프롬프트와 응답 로그에 민감정보가 남지 않도록 저장소·권한을 분리하고, 오탐 판정 기준을 함께 정해야 한다.",
-      "tags": [
-        "#AI레드팀",
-        "#프롬프트인젝션",
-        "#오픈소스",
-        "#CI게이트"
-      ],
-      "is_featured": false,
-      "published_at": "2026-12-07",
-      "analyzed_by": "manual"
-    },
-    {
-      "item_key": "3e473c5afc18a02e",
-      "source": "GitHub",
-      "title_ko": "nono, AI 에이전트용 제로트러스트 런타임 샌드박스",
-      "title_orig": "nolabs-ai/nono",
-      "url": "https://github.com/nolabs-ai/nono",
-      "category": "AI 보안 툴",
-      "summary": "AI 에이전트 실행 자체를 격리하는 런타임 보안 도구로, 별도 설정 없이 지연 없이 샌드박싱을 적용하는 것을 목표로 한다. 에이전트가 실행하는 명령·도구 호출이 호스트 파일과 비밀에 닿는 경로를 런타임에서 차단하는 것이 핵심이다.",
-      "tech_insight": "코딩 에이전트를 로컬·CI에서 돌릴 때 최소 권한 실행 환경으로 감싸는 용도가 실무적이다. 2026년 초 공개된 Rust 구현이라 도입 전 유지보수 활성도와 정책 설정 범위를 확인해야 한다.",
-      "tags": [
-        "#에이전트샌드박스",
-        "#런타임보안",
-        "#제로트러스트",
-        "#Rust"
-      ],
-      "is_featured": false,
-      "published_at": "2026-12-07",
-      "analyzed_by": "manual"
-    },
-    {
-      "item_key": "9fe1b7ac7d97bae5",
-      "source": "GitHub",
-      "title_ko": "Snyk agent-scan, AI 에이전트·MCP 서버 보안 스캐너",
-      "title_orig": "snyk/agent-scan",
-      "url": "https://github.com/snyk/agent-scan",
-      "category": "AI 보안 툴",
-      "summary": "AI 에이전트와 MCP 서버, 에이전트 스킬 구성을 설치·실행 전에 검사하는 스캐너로, 위험한 도구 권한과 취약한 설정을 찾아낸다. 에이전트가 외부 도구를 호출하는 경로 자체를 점검 대상으로 삼는 것이 특징이다.",
-      "tech_insight": "MCP 서버나 스킬을 사내에 배포하기 전 파이프라인 단계에 넣어 공급망 점검 게이트로 쓰기 좋다. 스캔 결과를 통과/차단 규칙으로 자동화하려면 위험도 기준과 예외 승인 절차를 함께 정해야 한다.",
-      "tags": [
-        "#MCP보안",
-        "#에이전트보안",
-        "#공급망",
-        "#오픈소스"
-      ],
-      "is_featured": false,
-      "published_at": "2026-12-07",
-      "analyzed_by": "manual"
-    },
-    {
-      "item_key": "299d3443f0c7b242",
-      "source": "GitHub",
-      "title_ko": "ToolHive, MCP 서버 실행·관리 플랫폼",
-      "title_orig": "stacklok/toolhive",
-      "url": "https://github.com/stacklok/toolhive",
-      "category": "AI 보안 툴",
-      "summary": "MCP 서버를 컨테이너로 격리해 실행하고 권한·구성을 일관되게 관리하는 플랫폼이다. 어떤 MCP 서버가 어떤 권한과 비밀에 접근하는지를 통제하는 것이 보안 관점의 핵심 기능이다.",
-      "tech_insight": "에이전트에 붙이는 MCP 서버를 개별 설치 대신 격리된 표준 런타임으로 운영하면 도구 권한과 공급망 위험을 한 곳에서 관리할 수 있다. 쿠버네티스 환경이면 기존 정책·시크릿 관리와 어떻게 겹치는지 먼저 정리해야 한다.",
-      "tags": [
-        "#MCP",
-        "#컨테이너격리",
-        "#권한관리",
-        "#오픈소스"
-      ],
-      "is_featured": false,
-      "published_at": "2026-12-07",
-      "analyzed_by": "manual"
-    },
-    {
-      "item_key": "b78d61f11ba554ee",
-      "source": "GitHub",
-      "title_ko": "DeepSeek Harness용 탈옥 워크플로 시각화 플러그인",
-      "title_orig": "Minglink/dsh-jailbreak-workflow",
-      "url": "https://github.com/Minglink/dsh-jailbreak-workflow",
-      "category": "AI 보안 툴",
-      "summary": "Minglink/dsh-jailbreak-workflow는 DeepSeek Harness용 시각적 소프트 워크플로 플러그인이다. 캔버스에서 계획을 세우고 프롬프트를 생성하는 엔진을 dsh-workflows와 결합해 LLM 레드팀·안전 연구용 탈옥 시나리오 제작을 돕는다. TypeScript 기반 GitHub 저장소로, 실행형 스캐너라기보다 레드팀 워크플로 자동화·시각화 도구에 가깝다.",
-      "tech_insight": "레드팀 자동화 워크플로에 붙여 탈옥 프롬프트 후보를 체계적으로 생성·비교하는 데 적합하지만, 배포 게이트나 런타임 가드레일로 쓰려면 격리 환경과 별도 검증이 필요하다. GitHub 스타 1,751개와 TypeScript 구현은 초기 채택 신호이며, 라이선스 NOASSERTION과 최근 업데이트 정보가 제시되지 않은 점은 도입 전 확인이 필요하다.",
-      "tags": [
-        "#레드팀",
-        "#탈옥",
-        "#LLM안전",
-        "#오픈소스도구"
-      ],
-      "is_featured": false,
-      "published_at": "2026-12-07",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "95becfab66f0331e",
-      "source": "GitHub",
-      "title_ko": "Uber ADR, 기업 AI 에이전트 관측·위협 탐지",
-      "title_orig": "uber/ADR",
-      "url": "https://github.com/uber/ADR",
-      "category": "AI 보안 툴",
-      "summary": "우버가 사내에서 운영하며 공개한 AI 에이전트 보안 도구로, 에이전트 행동을 관측하고 보안 벤치마킹과 위협 탐지를 수행한다. 에이전트가 어떤 도구를 어떤 순서로 호출했는지 기록해 이상 행동을 찾아내는 것이 핵심이다.",
-      "tech_insight": "에이전트 배포 후 행동 로그를 모아 위협 탐지 규칙을 돌리는 운영 계층으로 쓰기 적합하다. 로그에 프롬프트와 업무 데이터가 섞이므로 보존 기간과 접근 권한을 먼저 설계해야 한다.",
-      "tags": [
-        "#에이전트관측",
-        "#위협탐지",
-        "#AI보안",
-        "#오픈소스"
-      ],
-      "is_featured": false,
-      "published_at": "2026-12-07",
-      "analyzed_by": "manual"
-    },
-    {
-      "item_key": "209ef7c05447898b",
-      "source": "GitHub",
-      "title_ko": "agentic_security, 에이전트 LLM 취약점 스캐너",
-      "title_orig": "msoedov/agentic_security",
-      "url": "https://github.com/msoedov/agentic_security",
-      "category": "AI 보안 툴",
-      "summary": "에이전트형 LLM 애플리케이션의 취약점을 퍼징과 공격 시나리오로 탐색하는 스캐너 겸 AI 레드팀 키트다. 프롬프트 인젝션·탈옥·도구 오남용 같은 실패 모드를 자동으로 시도하고 결과를 리포트한다.",
-      "tech_insight": "API 엔드포인트 단위로 스캔을 돌려 배포 전후 회귀 점검에 쓰기 좋다. 자동 공격은 대상 서비스 비용과 로그를 크게 늘리므로 테스트 전용 키·격리된 환경에서 실행해야 한다.",
-      "tags": [
-        "#취약점스캐너",
-        "#퍼징",
-        "#레드팀",
-        "#오픈소스"
-      ],
-      "is_featured": false,
-      "published_at": "2026-12-07",
-      "analyzed_by": "manual"
-    },
-    {
-      "item_key": "5307c53ae9c09112",
-      "source": "GitHub",
-      "title_ko": "OpenAPPA, 에이전트를 막지 않는 결정적 가드레일",
-      "title_orig": "archestra-ai/OpenAPPA",
-      "url": "https://github.com/archestra-ai/OpenAPPA",
-      "category": "AI 보안 툴",
-      "summary": "확률적 모델 판단에 기대지 않고 결정적으로 동작하는 에이전트 가드레일을 지향하는 오픈소스 도구다. 에이전트의 도구 호출과 출력을 정책으로 검증해, 가드레일이 정상 작업을 과도하게 차단하지 않도록 설계한 점이 특징이다.",
-      "tech_insight": "정책이 명확한 업무(권한 범위, 금지 행동, 출력 형식)에 가드레일을 붙일 때 오탐으로 인한 업무 중단을 줄이는 용도로 적합하다. 2026년 공개된 초기 프로젝트라 정책 표현력과 운영 성숙도는 직접 검증해야 한다.",
-      "tags": [
-        "#가드레일",
-        "#정책검증",
-        "#에이전트보안",
-        "#Rust"
-      ],
-      "is_featured": false,
-      "published_at": "2026-12-07",
-      "analyzed_by": "manual"
-    },
-    {
-      "item_key": "4654094f81c2dde4",
-      "source": "GitHub",
-      "title_ko": "Akto, AI 에이전트·MCP·LLM 보안 테스트 플랫폼",
-      "title_orig": "akto-api-security/akto",
-      "url": "https://github.com/akto-api-security/akto",
-      "category": "AI 보안 툴",
-      "summary": "조직의 AI 에이전트와 MCP, LLM, 에이전트 스킬, 생성형 AI 앱을 점검하는 AI 보안 플랫폼이다. 실제 트래픽을 관찰해 프롬프트 인젝션·민감정보 노출·권한 오남용 같은 취약점을 테스트하는 것이 핵심 기능이다.",
-      "tech_insight": "이미 운영 중인 LLM API 트래픽에 붙여 취약점을 지속적으로 찾는 방식이라, 배포 전 테스트가 어려운 서비스에 특히 맞는다. 트래픽 미러링 범위에 개인정보가 포함되므로 수집·보관 정책을 먼저 확인해야 한다.",
-      "tags": [
-        "#AI보안테스트",
-        "#프롬프트인젝션",
-        "#MCP",
-        "#API보안"
-      ],
-      "is_featured": false,
-      "published_at": "2026-12-07",
-      "analyzed_by": "manual"
     },
     {
       "item_key": "e737f06ccf9f3f29",
@@ -1744,25 +1781,6 @@
         "#샌드박스",
         "#AI에이전트",
         "#오픈소스"
-      ],
-      "is_featured": true,
-      "published_at": "2026-12-03",
-      "analyzed_by": "cache"
-    },
-    {
-      "item_key": "eac62ff282fb298b",
-      "source": "GitHub",
-      "title_ko": "텐센트 AI-Infra-Guard, AI 인프라·에이전트 레드팀 플랫폼",
-      "title_orig": "Tencent/AI-Infra-Guard",
-      "url": "https://github.com/Tencent/AI-Infra-Guard",
-      "category": "AI 보안 툴",
-      "summary": "텐센트의 AI-Infra-Guard는 Agent Scan, Skills Scan, MCP scan, AI Infra scan, LLM jailbreak evaluation을 제공하는 풀스택 AI 레드팀 플랫폼이다. 에이전트·스킬·MCP 도구 오남용과 AI 인프라 취약점, LLM 탈옥을 평가해 AI 생태계 보안 점검을 자동화한다. Python 기반 Apache-2.0 오픈소스이며 GitHub 스타 약 7,509개로 실무 도입 검토가 가능하다.",
-      "tech_insight": "CI/배포 파이프라인에 게이트로 넣어 에이전트·MCP·AI 인프라 구성 변경 시 자동 레드팀 검증을 수행할 수 있고, 에이전트 툴 호출·권한 오남용 점검과 레드팀 자동화에 활용할 만하다. 오픈소스 성숙도는 스타 수와 Apache-2.0 라이선스, Python 구현을 참고해 내부 보안 요구에 맞게 검증 후 도입하는 것이 좋다.",
-      "tags": [
-        "#AI보안",
-        "#레드팀",
-        "#에이전트보안",
-        "#MCP"
       ],
       "is_featured": true,
       "published_at": "2026-12-03",
@@ -10329,24 +10347,6 @@
       "is_featured": true,
       "published_at": "2026-11-11",
       "analyzed_by": "cache"
-    },
-    {
-      "item_key": "4210585efbec6917",
-      "source": "GitHub",
-      "title_ko": "Sapper v2, 장시간 무인 운영 자율 AI 펜테스트",
-      "title_orig": "N1nEmAn/sapper-v2",
-      "url": "https://github.com/N1nEmAn/sapper-v2",
-      "category": "AI 보안 툴",
-      "summary": "누와(Nüwa) 프로젝트 계열의 자율 AI 침투 테스트 에이전트로, 8시간 이상 무인으로 운영하며 취약점 탐색을 이어가는 것을 내세운다. 대회 성과를 근거로 제시하지만 저장소 설명 자체가 홍보 문구에 가까워 기능 범위는 코드로 확인해야 한다.",
-      "tech_insight": "장시간 탐색이 필요한 승인된 환경에서만 시도하고, 비용·로그 폭증과 범위 이탈을 막는 상한을 먼저 걸어야 한다. 성숙도 근거가 외부 검증보다 자기 서술에 기대고 있어 도입 판단은 보수적으로 하는 편이 안전하다.",
-      "tags": [
-        "#AI펜테스트",
-        "#자율에이전트",
-        "#오픈소스"
-      ],
-      "is_featured": false,
-      "published_at": "2026-11-11",
-      "analyzed_by": "manual"
     },
     {
       "item_key": "42bec4a6e6cf94d8",
