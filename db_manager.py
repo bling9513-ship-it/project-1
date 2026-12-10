@@ -738,19 +738,165 @@ def parse_deadline_status(deadline_str, today_date=None, last_seen_at=None, now_
 # ---------------------------------------------------------------------------
 CORP_MARKER_RE = re.compile(r"\(주\)|\(유\)|\(합자\)|\(사\)|주식회사|유한회사|합자회사|[㈜㈕㈎-㈫]")
 COMPANY_ALIAS_PAREN_RE = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
+COMPANY_PAREN_CONTENT_RE = re.compile(r"[\(\[]([^\)\]]+)[\)\]]")
 TITLE_LEADING_TAG_RE = re.compile(r"^(?:\s*\[[^\]]*\]\s*)+")
 DEDUP_PUNCT_RE = re.compile(r"[\s\-_/|·.,'\"&+~`^]")
 
+# 한글 음차 ↔ 영문 표기 통일 — 플랫폼마다 '에스케이쉴더스(주)'와 'SK쉴더스'처럼
+# 같은 회사를 다르게 적어 같은 공고가 두 줄로 노출되던 문제(2026-12-11 사용자 지적)를 막는다.
+# 회사명 **안의** 해당 음차만 영문으로 바꾸므로('에스케이쉴더스'→'sk쉴더스') 회사 고유 이름은 유지된다.
+HANGUL_LATIN_ALIASES = (
+    ("에스케이", "sk"), ("씨제이", "cj"), ("엔에이치엔", "nhn"), ("엘지", "lg"),
+    ("케이티", "kt"), ("지에스", "gs"), ("엘에스", "ls"), ("엔씨", "nc"),
+    ("오씨아이", "oci"), ("에이치디에스", "hds"), ("에이치앤엑스", "h&x"),
+    ("아이앤씨", "i&c"), ("엔아이티", "nit"), ("이엔엠", "enm"), ("아이티", "it"),
+    ("케이비", "kb"), ("케이지", "kg"), ("에스피씨", "spc"), ("에이치디", "hd"),
+    ("디엘", "dl"), ("아이씨비", "icb"), ("에스오일", "soil"), ("포스코", "posco"),
+    ("엔에이씨", "nac"), ("에이치엘", "hl"),
+)
+# 긴 표기를 먼저 바꿔야 '에이치디에스'가 '에이치디'로 잘리지 않는다.
+HANGUL_LATIN_ALIASES = tuple(sorted(HANGUL_LATIN_ALIASES, key=lambda pair: -len(pair[0])))
+# 영문 브랜드 앞머리만 다른 표기('Deloitte 안진회계법인' ↔ '안진회계법인')는 떼고 비교한다.
+BRAND_PREFIX_RE = re.compile(r"^(?:deloitte|딜로이트|google|구글|meta|amazon|아마존)")
+
+
+def _normalize_company_text(text, drop_parens=True):
+    """회사명 한 조각을 비교 키로 만든다(법인 표기·괄호·기호 제거 + 음차 통일).
+
+    음차 치환은 기호를 지우기 **전에** 한다 — '에이치앤엑스'→'h&x'를 먼저 바꾸고 나서
+    기호를 지워야 '원익H&X'와 같은 '원익hx'가 된다.
+    """
+    c = CORP_MARKER_RE.sub("", str(text or "")).lower()
+    if drop_parens:
+        c = COMPANY_ALIAS_PAREN_RE.sub("", c)
+    for hangul, latin in HANGUL_LATIN_ALIASES:
+        if hangul in c:
+            c = c.replace(hangul, latin)
+    c = DEDUP_PUNCT_RE.sub("", c)
+    c = BRAND_PREFIX_RE.sub("", c)
+    return c
+
+
+def company_key_variants(company):
+    """회사명이 가질 수 있는 비교 키 집합.
+
+    'Kim & Chang (김앤장 법률사무소)'처럼 괄호 안에만 다른 표기가 있는 경우를 살리기 위해,
+    ㉠ 괄호를 뗀 기본 키 ㉡ 괄호 안 표기 ㉢ 괄호를 남긴 전체 표기를 모두 후보로 둔다.
+    """
+    raw = str(company or "")
+    variants = set()
+    base = _normalize_company_text(raw, drop_parens=True)
+    if base:
+        variants.add(base)
+    for match in COMPANY_PAREN_CONTENT_RE.finditer(raw):
+        alias = _normalize_company_text(match.group(1), drop_parens=True)
+        if len(alias) >= 2:
+            variants.add(alias)
+    full = _normalize_company_text(raw, drop_parens=False)
+    if len(full) >= 2:
+        variants.add(full)
+    return variants
+
 
 def dedup_company_key(company):
-    """회사명 비교 키 — 법인 표기·괄호 별칭/영문 표기·공백·기호를 없앤다.
+    """회사명 비교 키 — 법인 표기·괄호 별칭/영문 표기·공백·기호를 없애고 음차를 통일한다.
 
     '(주)보령' = '㈜보령' = '보령' = '한화오션(주)' = '한화오션 (주)',
-    '하이브(HYBE)' = '(주)하이브' = '㈜하이브', '핀다(FINDA)' = '(주)핀다'
+    '하이브(HYBE)' = '(주)하이브' = '㈜하이브', '핀다(FINDA)' = '(주)핀다',
+    'SK쉴더스' = '에스케이쉴더스(주)', 'CJ ENM' = '씨제이이엔엠', 'NHN' = '엔에이치엔(주)'
     """
-    c = CORP_MARKER_RE.sub("", str(company or ""))
-    c = COMPANY_ALIAS_PAREN_RE.sub("", c)
-    return DEDUP_PUNCT_RE.sub("", c).lower()
+    return _normalize_company_text(company, drop_parens=True)
+
+
+# 제목에 붙은 태그 중 회사를 가리키지 않는 꼬리표 — 회사 동일 판정에 쓰지 않는다.
+NOISE_TITLE_TAGS = {
+    "경력", "신입", "신입경력", "경력신입", "경력직", "신입직", "계약직", "정규직",
+    "인턴", "채용", "채용공고", "공개채용", "수시채용", "상시", "상시채용", "경력무관",
+    "신입경력무관", "정규직채용", "채용시마감", "급구", "재택", "재택근무", "대졸",
+}
+
+
+def title_company_tags(title):
+    """제목에 붙은 [회사·계열사] 태그를 비교 키 집합으로 돌려준다(노이즈 태그 제외)."""
+    tags = set()
+    for raw in re.findall(r"\[([^\[\]]+)\]", str(title or "")):
+        key = _normalize_company_text(raw, drop_parens=True)
+        if len(key) >= 2 and key not in NOISE_TITLE_TAGS:
+            tags.add(key)
+    return tags
+
+
+def companies_match(company_a, company_b):
+    """두 회사 표기가 같은 회사를 가리키는지 — 별칭·음차·영문 병기를 모두 본다.
+
+    '세스코'와 '세스코시스템즈'처럼 서로 다른 법인은 접두어만 같다는 이유로 합치지 않는다.
+    """
+    va, vb = company_key_variants(company_a), company_key_variants(company_b)
+    return bool(va & vb)
+
+
+def postings_match(row_a, row_b):
+    """같은 공고인지 — 회사 표기(별칭·음차) 또는 제목의 [회사] 태그로 판정한다.
+
+    행은 dict 나 sqlite3.Row 모두 가능하며 company·title 키를 읽는다.
+    같은 제목 묶음 안에서만 호출되므로, 여기서 회사가 이어지면 같은 공고다.
+    """
+    company_a, company_b = row_a["company"], row_b["company"]
+    if companies_match(company_a, company_b):
+        return True
+    tags_a = title_company_tags(row_a["title"])
+    tags_b = title_company_tags(row_b["title"])
+    if tags_a & tags_b:
+        return True
+    variants_a, variants_b = company_key_variants(company_a), company_key_variants(company_b)
+    for tag in tags_a:
+        if len(tag) < 3:
+            continue
+        if any(tag == v or tag in v or v in tag for v in variants_b):
+            return True
+    for tag in tags_b:
+        if len(tag) < 3:
+            continue
+        if any(tag == v or tag in v or v in tag for v in variants_a):
+            return True
+    return False
+
+
+def cluster_posting_indices(rows):
+    """제목이 같은 공고 후보를 회사 표기 기준으로 묶어 **인덱스 묶음**으로 돌려준다(유니온-파인드).
+
+    2건 이상인 묶음만 같은 공고로 병합 대상이 된다.
+    """
+    by_title = {}
+    for index, row in enumerate(rows):
+        by_title.setdefault(dedup_title_key(row["title"]), []).append(index)
+    clusters = []
+    for indices in by_title.values():
+        if len(indices) == 1:
+            clusters.append(indices)
+            continue
+        parent = list(range(len(indices)))
+
+        def find(i):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+
+        for i in range(len(indices)):
+            for j in range(i + 1, len(indices)):
+                if find(i) != find(j) and postings_match(rows[indices[i]], rows[indices[j]]):
+                    parent[find(j)] = find(i)
+        grouped = {}
+        for position, index in enumerate(indices):
+            grouped.setdefault(find(position), []).append(index)
+        clusters.extend(grouped.values())
+    return clusters
+
+
+def cluster_postings(rows):
+    """cluster_posting_indices 결과를 실제 행 목록으로 바꾼다."""
+    return [[rows[i] for i in cluster] for cluster in cluster_posting_indices(rows)]
 
 
 def dedup_title_key(title):
@@ -921,13 +1067,9 @@ def deduplicate_active_jobs(db_path=DB_PATH, today_date=None, now_dt=None, dry_r
     """)
     rows = [dict(r) for r in cur.fetchall()]
 
-    groups = {}
-    for row in rows:
-        groups.setdefault(job_dedup_key(row["company"], row["title"]), []).append(row)
-
     merged = 0
     detail = []
-    for key, members in groups.items():
+    for members in cluster_postings(rows):
         if len(members) < 2:
             continue
 
@@ -1011,6 +1153,77 @@ def deduplicate_active_jobs(db_path=DB_PATH, today_date=None, now_dt=None, dry_r
         conn.commit()
     conn.close()
     return {"merged": merged, "groups": len(detail), "detail": detail}
+
+def cleanup_duplicate_expired_rows(db_path=DB_PATH, batch_prefixes=("2026-12-06 00:46",), dry_run=False, audit_path=None):
+    """마이그레이션이 복사해 둔 EXPIRED 중복 행을 정리한다.
+
+    2026-12-06 00:46 `migrate_jobs()` 가 `회사_제목12자` 합성 키로 기존 공고를 다시 삽입해
+    같은 공고가 EXPIRED 로 한 번 더 쌓였다(185행). 같은 (회사·제목) 행이 이미 살아 있으면
+    복사본만 지우고, 대표 행(ACTIVE 우선 → 먼저 수집된 행)은 그대로 둔다.
+    같은 (회사·제목) 행이 하나도 없으면(실제로 다른 공고) 건드리지 않는다.
+    지운 행은 audit_path JSON 에 남기고, DB 파일 백업은 이 함수를 호출하기 전에 해 둔다.
+    """
+    conn = get_connection(db_path)
+    cur = conn.cursor()
+    cur.execute("""
+    SELECT id, job_key, company, title, url, status, first_seen_at
+    FROM jobs ORDER BY id ASC;
+    """)
+    rows = [dict(r) for r in cur.fetchall()]
+    by_key = {}
+    for row in rows:
+        by_key.setdefault(job_dedup_key(row["company"], row["title"]), []).append(row)
+
+    def is_batch(row):
+        stamp = row.get("first_seen_at") or ""
+        return any(stamp.startswith(prefix) for prefix in batch_prefixes)
+
+    removed = []
+    for row in rows:
+        if row["status"] != "EXPIRED" or not is_batch(row):
+            continue
+        others = [r for r in by_key.get(job_dedup_key(row["company"], row["title"]), [])
+                  if r["id"] != row["id"]]
+        if not others:
+            continue
+        survivor = sorted(others, key=lambda r: (0 if r["status"] == "ACTIVE" else 1,
+                                                 r.get("first_seen_at") or "", r["id"]))[0]
+        removed.append({"deleted_id": row["id"], "deleted_job_key": row["job_key"],
+                        "company": row["company"], "title": row["title"],
+                        "kept_id": survivor["id"], "kept_status": survivor["status"]})
+
+    # 배치와 상관없이, 완전히 같은 행(회사·제목·URL·최초 수집일)이 두 번 들어간 경우도 정리한다.
+    exact_groups = {}
+    for row in rows:
+        if row["status"] != "EXPIRED" or row["id"] in {r["deleted_id"] for r in removed}:
+            continue
+        exact_groups.setdefault((row["company"], row["title"], row["url"], row["first_seen_at"]),
+                                []).append(row)
+    for members in exact_groups.values():
+        if len(members) < 2:
+            continue
+        keep = min(members, key=lambda r: r["id"])
+        for member in members:
+            if member["id"] == keep["id"]:
+                continue
+            removed.append({"deleted_id": member["id"], "deleted_job_key": member["job_key"],
+                            "company": member["company"], "title": member["title"],
+                            "kept_id": keep["id"], "kept_status": keep["status"]})
+
+    if not dry_run and removed:
+        cur.executemany("DELETE FROM jobs WHERE id = ?;", [(r["deleted_id"],) for r in removed])
+        conn.commit()
+    conn.close()
+
+    if audit_path and removed and not dry_run:
+        try:
+            with open(audit_path, "w", encoding="utf-8") as f:
+                json.dump({"removed": removed, "count": len(removed),
+                           "batch_prefixes": list(batch_prefixes)}, f, ensure_ascii=False, indent=1)
+        except OSError:
+            pass
+    return {"removed": len(removed), "detail": removed}
+
 
 def mark_expired_jobs(today_date=None, db_path=DB_PATH, now_dt=None):
     """현재 날짜·시각(KST)을 기준으로 마감일이 지난 공고를 일괄 EXPIRED 상태로 전환"""
@@ -1438,7 +1651,9 @@ def upsert_cve_alerts(rows, db_path=DB_PATH):
     """CISA 경보·보안 뉴스에서 추출한 CVE 단서를 적재한다.
 
     같은 (cve_id, url) 조합은 제목·요약·발행일만 갱신하고 fetched_at 을 새로 찍는다.
-    (하루 여러 번 실행해도 중복 행이 쌓이지 않는다)
+    같은 (cve_id, source)에 URL만 다른 행(같은 기관·매체가 같은 CVE를 다시 쓴 경보)은
+    새 행을 만들지 않고 더 최근 발행본으로 갱신한다 — CVE 카드에 같은 출처 경보가
+    여러 줄 쌓이던 문제(2026-12-11, 예: CVE-2026-111497 CISA ICS 5건)의 재발 방지.
     """
     if not rows:
         return 0
@@ -1452,6 +1667,28 @@ def upsert_cve_alerts(rows, db_path=DB_PATH):
         url = (r or {}).get("url")
         if not cve_id or not url:
             continue
+        source = r.get("source", "") or ""
+        published = r.get("published_at", "") or ""
+        cur.execute("""
+        SELECT rowid, published_at FROM cve_alerts
+        WHERE cve_id = ? AND source = ? ORDER BY rowid ASC LIMIT 1
+        """, (cve_id, source))
+        existing = cur.fetchone()
+        if existing and existing["published_at"] != published:
+            # 이미 있는 경보가 더 새 발행본이면 덮지 않는다(새 행도 만들지 않는다).
+            if (existing["published_at"] or "") > published:
+                cur.execute("UPDATE cve_alerts SET fetched_at = ? WHERE rowid = ?;",
+                            (fetched_at, existing["rowid"]))
+                count += 1
+                continue
+            cur.execute("""
+            UPDATE cve_alerts
+            SET title = ?, url = ?, published_at = ?, summary = ?, fetched_at = ?
+            WHERE rowid = ?;
+            """, (r.get("title", ""), url, published,
+                  (r.get("summary") or "")[:1200], fetched_at, existing["rowid"]))
+            count += 1
+            continue
         cur.execute("""
         INSERT INTO cve_alerts (cve_id, source, title, url, published_at, summary, fetched_at)
         VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -1463,10 +1700,10 @@ def upsert_cve_alerts(rows, db_path=DB_PATH):
             fetched_at = excluded.fetched_at;
         """, (
             cve_id,
-            r.get("source", ""),
+            source,
             r.get("title", ""),
             url,
-            r.get("published_at", ""),
+            published,
             (r.get("summary") or "")[:1200],
             fetched_at,
         ))
@@ -1474,6 +1711,35 @@ def upsert_cve_alerts(rows, db_path=DB_PATH):
     conn.commit()
     conn.close()
     return count
+
+
+def deduplicate_cve_alerts(db_path=DB_PATH, dry_run=False):
+    """이미 쌓인 cve_alerts 중복을 (cve_id, source) 하나로 정리한다.
+
+    가장 최근 발행본을 남기고 나머지 행을 지운다(같은 발행일이면 먼저 들어온 행).
+    ``upsert_cve_alerts`` 가 이제 새 중복을 만들지 않으므로, 이 함수는 기존분 청소용이다.
+    """
+    conn = get_connection(db_path)
+    cur = conn.cursor()
+    cur.execute("SELECT rowid, cve_id, source, title, url, published_at FROM cve_alerts ORDER BY rowid ASC;")
+    groups = {}
+    for row in cur.fetchall():
+        groups.setdefault((row["cve_id"], row["source"]), []).append(dict(row))
+    removed = []
+    for (_cve, _source), members in groups.items():
+        if len(members) < 2:
+            continue
+        keep = sorted(members, key=lambda m: (m.get("published_at") or "", -m["rowid"]), reverse=True)[0]
+        for member in members:
+            if member["rowid"] != keep["rowid"]:
+                removed.append({"rowid": member["rowid"], "cve_id": member["cve_id"],
+                                "source": member["source"], "title": member["title"],
+                                "kept_rowid": keep["rowid"], "kept_title": keep["title"]})
+    if removed and not dry_run:
+        cur.executemany("DELETE FROM cve_alerts WHERE rowid = ?;", [(r["rowid"],) for r in removed])
+        conn.commit()
+    conn.close()
+    return {"removed": len(removed), "detail": removed}
 
 
 def get_cve_alerts(days=None, limit_per_cve=4, db_path=DB_PATH):

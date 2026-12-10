@@ -41,9 +41,12 @@ import re
 import sqlite3
 import subprocess
 import sys
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
 KST = timezone(timedelta(hours=9))
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -177,6 +180,9 @@ def run_unit_tests():
                "tests/test_monetization.py",
                "tests/test_wargame_rotate.py", "tests/test_wargame_spread.py",
                "tests/test_job_dedup.py", "tests/test_job_dedup_active.py",
+               "tests/test_job_company_alias.py",
+               "tests/test_incident_dedup.py",
+               "tests/test_cve_alerts_dedupe.py",
                "tests/test_location_normalize.py", "tests/test_experience_normalize.py",
                "tests/test_deadline_expiry.py",
                "tests/test_chart_synthetic.py",
@@ -791,6 +797,49 @@ def check_db():
                 "SELECT COUNT(*) FROM cve_reports WHERE COALESCE(published_at,'')<>'' AND "
                 "published_at NOT GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'").fetchone()[0]
             check("archive.db cve published_at 형식", bad == 0, "%d행" % bad)
+
+        # --- 2026-12-11 재발 방지 검사 -------------------------------------
+        # (a) 활성 공고 중복 — 회사명 음차·별칭까지 합친 판정 기준으로 0이어야 한다.
+        if "jobs" in tables:
+            try:
+                import db_manager as _dm
+                cursor = conn.execute("SELECT id, company, title, url FROM jobs WHERE status = 'ACTIVE'")
+                columns = [d[0] for d in cursor.description]
+                active = [dict(zip(columns, row)) for row in cursor]
+                clusters = [c for c in _dm.cluster_posting_indices(active) if len(c) > 1]
+                detail = ["%s | %s" % (active[c[0]]["company"], active[c[0]]["title"][:40]) for c in clusters]
+                check("archive.db jobs 활성 중복(별칭 포함)", not clusters, str(detail[:3]))
+            except Exception as exc:  # noqa: BLE001 - 검사 실패는 경고로 남김
+                warn("archive.db jobs 활성 중복 검사", str(exc)[:120])
+            dup_expired = conn.execute(
+                "SELECT COUNT(*) FROM (SELECT company, title, url, first_seen_at, COUNT(*) c "
+                "FROM jobs WHERE status='EXPIRED' GROUP BY 1,2,3,4 HAVING c > 1)").fetchone()[0]
+            check("archive.db jobs 만료 완전 중복 행", dup_expired == 0, "%d묶음" % dup_expired)
+
+        # (b) cve_alerts — 같은 CVE·같은 기관 경보는 1행.
+        if "cve_alerts" in tables:
+            dup_alerts = conn.execute(
+                "SELECT COUNT(*) FROM (SELECT cve_id, source, COUNT(*) c FROM cve_alerts "
+                "GROUP BY cve_id, source HAVING c > 1)").fetchone()[0]
+            check("archive.db cve_alerts 중복(같은 기관·같은 CVE)", dup_alerts == 0, "%d묶음" % dup_alerts)
+            if "cve_reports" in tables:
+                orphan = [r[0] for r in conn.execute(
+                    "SELECT DISTINCT a.cve_id FROM cve_alerts a LEFT JOIN cve_reports r "
+                    "ON r.cve_id = a.cve_id WHERE a.source = 'KISA 취약점 정보' "
+                    "AND r.cve_id IS NULL")]
+                check("archive.db KISA 취약점 CVE 리포트 누릭", not orphan, str(orphan[:3]))
+
+        # (c) CVE 분석 폴백 — 수집은 되었는데 한국어 심층 분석이 없는 행(경고).
+        if "cve_reports" in tables:
+            fallback = conn.execute(
+                "SELECT COUNT(*) FROM cve_reports WHERE analyzed_by LIKE 'fallback%'").fetchone()[0]
+            if fallback:
+                warn("archive.db CVE 폴백 분석 잔존", "%d건(다음 --ai-only·repair 실행 대상)" % fallback)
+            unknown_vendor = conn.execute(
+                "SELECT COUNT(*) FROM cve_reports WHERE LOWER(TRIM(COALESCE(vendor,''))) "
+                "IN ('unknown','n/a','미상','')").fetchone()[0]
+            if unknown_vendor:
+                warn("archive.db CVE 벤더 미상", "%d건(원문 CNA 표기 그대로)" % unknown_vendor)
     finally:
         conn.close()
 
@@ -816,6 +865,34 @@ def check_incidents():
     uncategorized = [i.get("incident_id") for i in incidents
                      if i.get("incident_category") not in cat_keys]
     check("incidents_data.json 분류 누락", not uncategorized, uncategorized[:3])
+    # 같은 사건이 헤드라인·URL 만 달리해 쌓이지 않았는지(일일 추가 스크립트와 같은 기준).
+    def _norm_url(url):
+        url = (url or "").strip()
+        if not url:
+            return ""
+        parts = urllib.parse.urlsplit(url)
+        query = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query)
+                 if not k.lower().startswith(("utm_", "fbclid", "gclid"))]
+        return urllib.parse.urlunsplit((parts.scheme.lower(), parts.netloc.lower(),
+                                        parts.path.rstrip("/") or "/",
+                                        urllib.parse.urlencode(query), ""))
+
+    seen_headlines, dup_headlines = set(), []
+    seen_urls, dup_urls = set(), []
+    for item in incidents:
+        headline = re.sub(r"\s+", "", (item.get("headline") or "")).lower()
+        if headline:
+            key = ((item.get("org") or "").strip().lower(), headline)
+            if key in seen_headlines:
+                dup_headlines.append(item.get("incident_id"))
+            seen_headlines.add(key)
+        url = _norm_url(item.get("source_url") or item.get("url") or "")
+        if url:
+            if url in seen_urls:
+                dup_urls.append(item.get("incident_id"))
+            seen_urls.add(url)
+    check("incidents_data.json 헤드라인 중복", not dup_headlines, dup_headlines[:3])
+    check("incidents_data.json 원문 URL 중복", not dup_urls, dup_urls[:3])
 
     feed = load_json("incidents_feed.json")
     if isinstance(feed, dict):

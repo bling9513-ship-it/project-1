@@ -2012,6 +2012,20 @@ def run_ai_only(ai_limit=None):
     return count
 
 
+def kev_missing_entries(entries, existing_ids, cutoff):
+    """KEV 카탈로그에는 있으나 DB 에 없는, cutoff 이후 등재분을 골라낸다.
+
+    (--kev-sync --since 실행과 회귀 테스트가 같은 기준을 쓰도록 함수로 분리했다.
+     같은 CVE 가 DB 에 다른 출처로 이미 있으면 '없는' 것이 아니다.)
+    """
+    existing = {str(cid).upper() for cid in (existing_ids or [])}
+    missing = [(cid, e) for cid, e in (entries or {}).items()
+               if str(cid).upper() not in existing
+               and (e.get("kev_date_added") or "") >= (cutoff or "")]
+    missing.sort(key=lambda kv: (kv[1].get("kev_date_added") or "", kv[0]))
+    return missing
+
+
 def run_kev_sync(backfill_days=0, cache=None, since=None):
     """KEV 카탈로그 전체와 DB 를 대조해 표기를 복구하고, 카탈로그에만 있는 최근 KEV 를 보충한다.
 
@@ -2048,9 +2062,7 @@ def run_kev_sync(backfill_days=0, cache=None, since=None):
     elif backfill_days and int(backfill_days) > 0:
         cutoff = (now_kst().date() - timedelta(days=int(backfill_days))).isoformat()
     if cutoff:
-        missing = [(cid, e) for cid, e in entries.items()
-                   if cid not in by_id and (e.get("kev_date_added") or "") >= cutoff]
-        missing.sort(key=lambda kv: (kv[1].get("kev_date_added") or "", kv[0]))
+        missing = kev_missing_entries(entries, by_id.keys(), cutoff)
         new_records = []
         for cid, e in missing:
             rec = {

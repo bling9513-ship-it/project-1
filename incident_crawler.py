@@ -172,13 +172,43 @@ def canonical_url(url):
     parts = urllib.parse.urlsplit(url)
     query = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query)
              if not k.lower().startswith(("utm_", "fbclid", "gclid"))]
+    path = parts.path.rstrip("/") or "/"
     return urllib.parse.urlunsplit((parts.scheme.lower(), parts.netloc.lower(),
-                                    parts.path, urllib.parse.urlencode(query), ""))
+                                    path, urllib.parse.urlencode(query), ""))
 
 
 def is_incident(text):
     text = text or ""
     return bool(INCIDENT_TERMS.search(text)) and not ADVISORY_PATTERN.search(text)
+
+
+def find_incident_duplicates(incidents):
+    """아카이브 항목에서 incident_id·(기관, 헤드라인)·정규화 원문 URL 중복을 찾는다.
+
+    일일 추가 스크립트(add_incidents_*.py)와 품질 검사(check_data_quality.py)가 같은 기준을
+    쓰도록 여기 한 곳에 둔다. 반환: {"ids": [...], "headlines": [...], "urls": [...]}
+    """
+    seen_ids, seen_headlines, seen_urls = set(), set(), set()
+    dup_ids, dup_headlines, dup_urls = [], [], []
+    for item in incidents or []:
+        cid = (item.get("incident_id") or "").strip()
+        if cid:
+            if cid in seen_ids:
+                dup_ids.append(cid)
+            seen_ids.add(cid)
+        org = (item.get("org") or "").strip().lower()
+        headline = re.sub(r"\s+", "", (item.get("headline") or "")).lower()
+        if headline:
+            key = (org, headline)
+            if key in seen_headlines:
+                dup_headlines.append("%s | %s" % (item.get("incident_id"), (item.get("headline") or "")[:50]))
+            seen_headlines.add(key)
+        url = canonical_url(item.get("source_url") or item.get("url") or "")
+        if url:
+            if url in seen_urls:
+                dup_urls.append("%s | %s" % (item.get("incident_id"), url[:70]))
+            seen_urls.add(url)
+    return {"ids": dup_ids, "headlines": dup_headlines, "urls": dup_urls}
 
 
 # 소스별 추가 조건: 정책 동향·일반 소비자 집행을 사고 목록에서 걸러낸다.
@@ -419,10 +449,185 @@ def collect_edpb(limit=12):
     return items
 
 
-ICO_CSV_CANDIDATES = [
-    "https://ico.org.uk/media2/daaoilbk/cmps-unpaid-paid-20251117.csv",
-    "https://ico.org.uk/media2/svrh3hyl/cmps-unpaid-paid-23-01425.csv",
-]
+ICO_ENFORCEMENT_PAGES = (
+    "https://ico.org.uk/action-weve-taken/enforcement/",
+)
+# 집행 목록 페이지는 스크립트로 그려져 HTML 만으로는 행을 읽을 수 없다(2026-12-11 확인).
+# 페이지가 실제로 쓰는 데이터 링크가 POST /api/search 이므로 이를 공식 데이터 원본으로 쓴다.
+ICO_SEARCH_API = "https://ico.org.uk/api/search"
+ICO_MONETARY_FILTER = [{"key": "entype", "values": ["monetary-penalties"]}]
+ICO_CSV_HREF_RE = re.compile(r'href="([^"]+\.csv)"')
+ICO_MONTHS = {name: i for i, name in enumerate(
+    ("january", "february", "march", "april", "may", "june", "july", "august",
+     "september", "october", "november", "december"), 1)}
+ICO_FINE_RE = re.compile(r"£\s?([\d,]+(?:\.\d+)?)(?:\s*(million|m|thousand|k)\b)?", re.I)
+
+
+def post_json(url, payload, timeout=25):
+    """JSON POST(ICO 검색 API). 실패는 호출한 쪽에서 소스 상태로 기록한다."""
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url, data=data, method="POST",
+        headers={"User-Agent": UA, "Content-Type": "application/json", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read(4_000_000).decode("utf-8", "replace"))
+
+
+def discover_ico_csv_urls():
+    """ICO 집행 페이지에서 CSV 데이터 링크를 **동적으로** 찾는다(고정 파일명 금지).
+
+    페이지가 개편되어 CSV 링크가 사라지면 빈 목록을 돌려주고, 호출한 쪽이 검색 API 로
+    넘어간다. 그래서 파일명이 바뀌어도 수집이 멈추지 않는다.
+    """
+    found = []
+    for page in ICO_ENFORCEMENT_PAGES:
+        try:
+            text = read_text(page)
+        except Exception:  # noqa: BLE001 - 페이지 하나가 막혀도 계속
+            continue
+        for href in ICO_CSV_HREF_RE.findall(text):
+            url = urllib.parse.urljoin(page, html.unescape(href))
+            if url not in found:
+                found.append(url)
+    return found
+
+
+def ico_item(org, nature, published, url, case_number, fine=""):
+    nature = clean(nature)
+    short = nature[:160] + ("…" if len(nature) > 160 else "")
+    title = "%s — %s" % (org, short) if short else org
+    return {
+        "source_id": "ico",
+        "source_label": SOURCE_LABEL["ico"],
+        "kind": "official",
+        "title": title,
+        "url": url,
+        "published_at": published,
+        "published_precision": "day",
+        "case_number": case_number,
+        "amount_text": fine,
+    }
+
+
+def parse_ico_meta_date(meta):
+    """'4 November 2026, Monetary penalties' 에서 날짜를 뽑는다."""
+    m = re.search(r"(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})", meta or "")
+    if not m:
+        return None
+    month = ICO_MONTHS.get(m.group(2).lower())
+    if not month:
+        return None
+    return "%s-%02d-%02d" % (m.group(3), month, int(m.group(1)))
+
+
+def collect_ico_csv(window_days=365):
+    """사이트에서 찾은 CSV(있으면)를 읽는다. 표기: DD/MM/YYYY · DPA/PECR 과징금."""
+    cutoff = (now_kst().date() - timedelta(days=window_days)).isoformat()
+    items = []
+    errors = []
+    for url in discover_ico_csv_urls():
+        try:
+            text = read_text(url)
+        except Exception as exc:  # noqa: BLE001 - 소스별 실패는 상태로 기록
+            errors.append(exc)
+            continue
+        reader = csv.reader(io.StringIO(text))
+        next(reader, None)
+        for cols in reader:
+            if len(cols) < 5:
+                continue
+            org = (cols[0] or "").strip()
+            nature = (cols[2] or "").strip()
+            date = (cols[3] or "").strip()
+            fine = (cols[4] or "").strip() or ((cols[5] or "").strip() if len(cols) > 5 else "")
+            if not org or not is_incident(nature) or not fine or fine == ",":
+                continue
+            published = parse_date(date)
+            if not published or published < cutoff:
+                continue
+            items.append(ico_item(org, nature, published, url,
+                                  "%s|%s" % (org.lower(), published), fine))
+    return items, errors
+
+
+def collect_ico_search(window_days=365, limit=10, max_pages=4):
+    """ICO 집행 목록이 실제로 쓰는 검색 API 에서 과징금(형사·과징금) 집행을 읽는다.
+
+    2026-12-11 확인: 공개 CSV 는 2025-10-15 이후가 비어 있고, 2026년 과징금은 이 API 에만
+    있다(Bluon Energy £105,000 · 2026-11-03 등). 그래서 CSV 가 오래됐으면 이 경로로 채운다.
+    """
+    cutoff = (now_kst().date() - timedelta(days=window_days)).isoformat()
+    items = []
+    for page in range(1, max_pages + 1):
+        data = post_json(ICO_SEARCH_API, {
+            "filters": ICO_MONETARY_FILTER, "pageNumber": page, "order": "newest"})
+        results = data.get("results") or []
+        if not results:
+            break
+        stop = False
+        for entry in results:
+            url_path = entry.get("url") or ""
+            org = clean(entry.get("title") or "")
+            nature = clean(entry.get("description") or "")
+            published = parse_ico_meta_date(entry.get("filterItemMetaData")) \
+                or parse_date(entry.get("createdDateTime"))
+            if not org or not published:
+                continue
+            if published < cutoff:
+                stop = True
+                continue
+            if "/testing/" in url_path:
+                continue
+            if not is_incident(nature):
+                continue
+            m = ICO_FINE_RE.search(nature)
+            fine = ""
+            if m:
+                amount = m.group(1)
+                unit = (m.group(2) or "").lower()
+                fine = "£" + amount
+                if unit in ("million", "m"):
+                    fine += " million"
+                elif unit in ("thousand", "k"):
+                    fine += " thousand"
+            items.append(ico_item(org, nature, published,
+                                  urllib.parse.urljoin("https://ico.org.uk", url_path),
+                                  url_path.strip("/").split("/")[-1] or org, fine))
+            if len(items) >= limit:
+                return items
+        if stop:
+            break
+    return items
+
+
+def collect_ico(limit=8, window_days=365):
+    """ICO 과징금(집행) 수집 — 고정 CSV 파일명 없이 매번 최신 데이터 경로를 찾아 쓴다.
+
+    1) 집행 페이지에서 CSV 링크를 동적으로 찾아 읽는다(최신 파일명이어도 그대로 동작).
+    2) CSV 가 없거나 오래됐으면(최근 창에 행이 없으면) 페이지가 실제로 쓰는 검색 API 로 채운다.
+    3) 두 경로를 합쳐 (기관, 날짜) 기준으로 중복을 없애고 최신순으로 limit 건을 돌려준다.
+    """
+    merged = {}
+    errors = []
+    try:
+        csv_items, errors = collect_ico_csv(window_days=window_days)
+    except Exception as exc:  # noqa: BLE001
+        csv_items, errors = [], [exc]
+    for item in csv_items:
+        merged[(item["title"].split(" — ")[0].lower(), item["published_at"])] = item
+    if len(merged) < limit:
+        try:
+            for item in collect_ico_search(window_days=window_days, limit=limit):
+                key = (item["title"].split(" — ")[0].lower(), item["published_at"])
+                merged.setdefault(key, item)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(exc)
+    items = sorted(merged.values(), key=lambda i: (i.get("published_at") or "", i["title"]), reverse=True)
+    if items:
+        return items[:limit]
+    if errors and not merged:
+        raise errors[-1]
+    return []
 
 
 # 국내 보안 매체는 취약점·패치·제품·행사 기사가 많아, 사고와 무관한 제목을 한 번 더 거른다.
@@ -434,51 +639,6 @@ DOMESTIC_NEWS_NOISE = re.compile(
 
 def is_domestic_noise(title):
     return bool(DOMESTIC_NEWS_NOISE.search(title or ""))
-
-
-def collect_ico(limit=8, window_days=365):
-    """ICO 는 과징금 목록을 CSV 로 공개한다(집행 목록). 목록 페이지는 스크립트로 그려져
-    HTML 파싱이 불가능하므로, 공개된 CSV 중 응답되는 것을 쓴다. CSV 는 전체 이력이라
-    '새 항목'만 남기기 위해 최근 window_days 밖의 행은 버린다(대부분의 날은 0건)."""
-    last_error = None
-    cutoff = (now_kst().date() - timedelta(days=window_days)).isoformat()
-    for url in ICO_CSV_CANDIDATES:
-        try:
-            text = read_text(url)
-        except Exception as exc:  # noqa: BLE001 - 소스별 실패는 상태로 기록
-            last_error = exc
-            continue
-        items = []
-        reader = csv.reader(io.StringIO(text))
-        next(reader, None)
-        for cols in reader:
-            if len(cols) < 5:
-                continue
-            org, _sector, nature, date, fine = (c.strip() for c in cols[:5])
-            if not org or not is_incident(nature):
-                continue
-            if not fine or fine in ("", ","):
-                continue
-            published = parse_date(date)
-            if not published or published < cutoff:
-                continue
-            items.append({
-                "source_id": "ico",
-                "source_label": SOURCE_LABEL["ico"],
-                "kind": "official",
-                "title": "%s — %s" % (org, nature),
-                "url": url,
-                "published_at": published,
-                "published_precision": "day",
-                "amount_text": fine,
-            })
-            if len(items) >= limit:
-                break
-        if items:
-            return items
-    if last_error:
-        raise last_error
-    return []
 
 
 # ---------------------------------------------------------------------------
