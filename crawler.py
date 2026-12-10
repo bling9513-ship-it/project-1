@@ -1375,38 +1375,27 @@ def collect_all_jobs():
         else:
             _merge_same_posting(deduped[key], job)
 
-    # ③ 플랫폼 교차 게시 병합 — 짧은 제목 키 후보가 '플랫폼마다 정확히 1건'이고
-    #    회사·전체 제목이 완전히 같으며 같은 플랫폼에 다른 공고 ID가 섞여 있지 않을 때만.
-    from db_manager import job_title_fingerprint, dedup_company_key as _dedup_company_key
-    groups = {}
-    for key in order:
-        entry = deduped[key]
-        groups.setdefault(normalize_key(entry["company"], entry["title"]), []).append(key)
-
+    # ③ 플랫폼 교차 게시 병합 — 제목이 같고 회사 표기가 별칭·음차(SK쉴더스↔에스케이쉴더스)·
+    #    제목 [회사] 태그로 이어지며, 같은 플랫폼에 서로 다른 공고 ID가 섞여 있지 않을 때만.
+    from db_manager import job_title_fingerprint, cluster_posting_indices
+    entries = [deduped[key] for key in order]
     merged_into = {}
-    for _short_key, keys in groups.items():
-        if len(keys) < 2:
+    for indices in cluster_posting_indices(entries):
+        if len(indices) < 2:
             continue
-        seen_platforms = set()
-        titles = set()
-        companies = set()
-        ambiguous = False
-        for key in keys:
-            entry = deduped[key]
-            platform = entry["platforms"][0]
-            if platform in seen_platforms:
-                # 같은 플랫폼의 서로 다른 공고 ID → 어느 쪽이 같은 공고인지 알 수 없다.
-                ambiguous = True
-                break
-            seen_platforms.add(platform)
-            titles.add(job_title_fingerprint(entry["title"]))
-            companies.add(_dedup_company_key(entry["company"]))
-        if ambiguous or len(titles) != 1 or len(companies) != 1:
+        cluster = [entries[i] for i in indices]
+        # 제목 지문이 다르면(태그 말고 실제 문구가 다름) 다른 공고로 본다.
+        if len({job_title_fingerprint(entry["title"]) for entry in cluster}) != 1:
+            continue
+        platforms_in_cluster = [entry["platforms"][0] for entry in cluster]
+        if len(set(platforms_in_cluster)) != len(platforms_in_cluster):
+            # 같은 플랫폼의 서로 다른 공고 ID → 어느 쪽이 같은 공고인지 알 수 없다(DB 병합 단계로).
             continue
 
-        primary_key = keys[0]
+        primary_key = order[indices[0]]
         primary = deduped[primary_key]
-        for key in keys[1:]:
+        for index in indices[1:]:
+            key = order[index]
             other = deduped[key]
             for platform in other["platforms"]:
                 if platform not in primary["platforms"]:
