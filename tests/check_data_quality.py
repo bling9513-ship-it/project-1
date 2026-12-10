@@ -183,6 +183,8 @@ def run_unit_tests():
                "tests/test_job_company_alias.py",
                "tests/test_incident_dedup.py",
                "tests/test_cve_alerts_dedupe.py",
+               "tests/test_cve_kev_sync.py",
+               "tests/test_circl_feed.py",
                "tests/test_location_normalize.py", "tests/test_experience_normalize.py",
                "tests/test_deadline_expiry.py",
                "tests/test_chart_synthetic.py",
