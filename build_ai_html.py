@@ -622,14 +622,16 @@ CSS = """
     }
 
     /* Cards */
+    /* minmax(0,1fr): 카드 안의 긴 URL·저장소 이름이 트랙 최소폭을 밀어내 320px 화면에서
+       문서가 가로로 넘치는 문제(2026-12-12 Site regression 'shell ai 320px' 52px)를 막는다. */
     .ai-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
     }
 
     @media (min-width: 900px) {
-      .ai-grid { grid-template-columns: repeat(2, 1fr); }
+      .ai-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .ai-card {
@@ -641,6 +643,7 @@ CSS = """
       transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     .ai-card:hover {
@@ -721,6 +724,7 @@ CSS = """
       letter-spacing: -0.025em;
       color: var(--text-primary);
       margin-bottom: 4px;
+      overflow-wrap: anywhere;
     }
 
     .ai-title a { text-decoration: none; color: inherit; }
@@ -736,6 +740,7 @@ CSS = """
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      overflow-wrap: anywhere;
     }
 
     .ai-summary {
@@ -743,6 +748,9 @@ CSS = """
       line-height: 1.7;
       color: var(--text-secondary);
       margin-bottom: 12px;
+      /* 요약에 긴 URL(x.com 상태 링크 등)만 들어오는 날에도 카드가 넘치지 않게 한다. */
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .insight-box {
@@ -1218,7 +1226,7 @@ CSS = """
       .ai-brief-title { font-size: 14px; }
       .ai-brief-body { padding: 0 15px 15px; }
       .ai-brief-body .briefing-text { font-size: 13px; line-height: 1.7; }
-      .ai-grid { grid-template-columns: 1fr; }
+      .ai-grid { grid-template-columns: minmax(0, 1fr); }
     }
 
     @media (max-width: 380px) {
