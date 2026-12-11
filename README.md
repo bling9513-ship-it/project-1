@@ -1,10 +1,10 @@
 # 🛡️ Infosec Archive · 정보보안 포지션 아카이브
 
 > **🌐 공식 아카이브 웹사이트**: [https://bling9513-ship-it.github.io/project-1/](https://bling9513-ship-it.github.io/project-1/)
-> **마지막 업데이트**: `2026-12-11 05:55:50 KST` (매일 08:00 KST 자동 수집)
-> **아카이빙된 보안 공고**: 총 **685**개 (직무 검증 및 중복 제거 완료)
+> **마지막 업데이트**: `2026-12-11 09:29:39 KST` (매일 08:00 KST 자동 수집)
+> **아카이빙된 보안 공고**: 총 **686**개 (직무 검증 및 중복 제거 완료)
 > **마감 임박 공고**: 총 **143**개 (D-Day 및 마감 기한 순 정렬)
-> **경력 분포**: 신입 32건 · 신입·경력 47건 · 경력 534건 · 경력무관 62건 · 인턴 2건 · 미표기 8건
+> **경력 분포**: 신입 33건 · 신입·경력 47건 · 경력 534건 · 경력무관 62건 · 인턴 2건 · 미표기 8건
 > **오늘 한 번에**: [today.html](https://bling9513-ship-it.github.io/project-1/today.html) (오늘 마감 · KEV · 복습 · AI 브리핑 · 날씨 · 게임)
 > **AI 기술·트렌드 브리핑**: [ai.html](https://bling9513-ship-it.github.io/project-1/ai.html) (Hugging Face · arXiv · Hacker News · GeekNews 수집·분석)
 > **CVE 취약점 리포트**: [cve.html](https://bling9513-ship-it.github.io/project-1/cve.html) (CISA KEV · NVD · EPSS · 공개 PoC · 한국어 조치 방안)
@@ -15,14 +15,14 @@
 ### 분야별 바로가기
 | 분야 | 등록 공고 | 바로가기 |
 | :--- | :---: | :--- |
-| **정보보안** | **494개** | [목록 바로가기](#정보보안-494건) |
-| **정보보호** | **200개** | [목록 바로가기](#정보보호-200건) |
+| **정보보안** | **493개** | [목록 바로가기](#정보보안-493건) |
+| **정보보호** | **202개** | [목록 바로가기](#정보보호-202건) |
 | **취약점 진단** | **91개** | [목록 바로가기](#취약점-진단-91건) |
 | **모의해킹** | **60개** | [목록 바로가기](#모의해킹-60건) |
 
 ---
 
-## 정보보안 (494건)
+## 정보보안 (493건)
 
 | 회사명 | 공고명 | 근무지 | 경력 | 플랫폼 | 마감 일정 | 상세 분야 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -139,7 +139,6 @@
 | **CJ제일제당 (주)** | [[CJ제일제당] 클라우드 보안 기획 및 아키텍처 전문가 경력 채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611170003872) | 서울 중구 | 경력 8년↑ | 인크루트 | **채용시 마감** | `정보보안` |
 | **(주)아센디아** | [[IT보안팀] 전산 관리 및 정보보안 담당자 채용 (대리~과장급)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55605597&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%EC%95%88) | 경기 평택시 | 경력 3년↑ | 사람인 | **채용시 마감** | `정보보안` |
 | **(주)유비소시어스** | [[유명 금융그룹 지주사] 정보보안 담당 (과장~차장급)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611180003434) | 서울 금천구 | 경력 8년↑ | 인크루트 | **채용시 마감** | `정보보안` |
-| **한국마이크로소프트(유)** | [Datacenter Security Operations Manager](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611170004657) | 서울 | 경력 4년↑ | 인크루트 | **채용시 마감** | `정보보안` |
 | **(주)텔레칩스** | [[판교 사옥] Junior Cyber Security Manager](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611200002761) | 서울 송파구 | 경력 7년 | 인크루트 | **채용시 마감** | `정보보안` |
 | **(주)케인앤클루컨설팅** | [정보보호(보안기획/진단) 대리(과장)급 경력사원 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611170003656) | 서울 중구 | 경력 3~12년 | 인크루트 | **채용시 마감** | `취약점 진단`, `정보보호`, `정보보안` |
 | **베스트네트워크(주)** | [37. 정보보안 컴플라이언스 담당자 [글로벌 럭셔리 그룹]](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611200001819) | 서울 | 경력 6~11년 | 인크루트 | **채용시 마감** | `정보보호`, `정보보안` |
@@ -148,7 +147,6 @@
 | **(주)케인앤클루컨설팅** | [보안관제 EDR 대리과(차)장급 경력사원 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611170003650) | 서울 중구 | 경력 3~16년 | 인크루트 | **채용시 마감** | `정보보안` |
 | **(주)텔레칩스** | [[판교 사옥] Senior Cyber Security Manager](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611200002762) | 서울 송파구 | 경력 2년↑ | 인크루트, 리멤버 | **채용시 마감** | `정보보안` |
 | **(주)신세계아이앤씨** | [[신세계아이앤씨] 보안관제 직무 인재모집(채용 시 마감)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2609180000209) | 경기 김포시 | 경력무관 | 인크루트 | **채용시 마감** | `정보보안` |
-| **(주)잡뉴스솔로몬서치** | [AI 보안 전문가 (과장-부장급) - 대기업. 그룹지주회사](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611220000010) | 서울 중구 | 경력 8~15년 | 인크루트 | **채용시 마감** | `정보보안` |
 | **(주)티와이엠** | [[본사] DX전략팀_정보보안](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611230003730) | 서울 용산구 | 경력 5년↑ | 인크루트 | **채용시 마감** | `정보보안` |
 | **베스핀글로벌(주)** | [클라우드 Security Architect(경력)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611230003693) | 서울 서초구 | 경력 10년↑ | 인크루트 | **채용시 마감** | `정보보안` |
 | **베스핀글로벌(주)** | [Security Engineer(경력)](https://job.incruit.com/jobdb_info/jobpost.asp?job=2611230003199) | 서울 서초구 | 경력 5~10년 | 인크루트 | **채용시 마감** | `정보보안` |
@@ -310,6 +308,7 @@
 | **㈜소만사** | [정보보안 SW솔루션 제품 인증 전문가 채용](https://www.jobkorea.co.kr/Recruit/GI_Read/50515586) | 경기 성남시 수정구 | 경력 | 잡코리아 | **상시채용** | `정보보안` |
 | **㈜소만사** | [EDR 보안 SW솔루션 개발자(C++) 채용](https://www.jobkorea.co.kr/Recruit/GI_Read/50515579) | 경기 성남시 수정구 | 신입·경력 | 잡코리아 | **상시채용** | `정보보안` |
 | **㈜하이컨시** | [[하이컨시] 정보보안 담당자 채용 (경력)](https://www.jobkorea.co.kr/Recruit/GI_Read/50519788) | 서울 강남구 | 경력 5년↑ | 잡코리아 | **상시채용** | `정보보안` |
+| **㈜소만사** | [엔드포인트 보안 SW 기술지원 엔지니어 채용](https://www.jobkorea.co.kr/Recruit/GI_Read/50515590) | 경기 성남시 수정구 | 신입 | 잡코리아 | **상시채용** | `정보보안` |
 | **(주)차바이오텍** | [[차바이오텍] IT사업본부 정보보안 시스템엔지니어 채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2610200001118) | 경기 | 경력 5년↑ | 인크루트, 사람인 | **D-9 (~12/20 일)** | `정보보안` |
 | **(주)써니즈** | [[써니즈][IT정보보안] 소스코드 취약점 진단(SAST) 경력 2년](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55559131&location=ts&searchword=%EC%B7%A8%EC%95%BD%EC%A0%90+%EC%A7%84%EB%8B%A8) | 서울 영등포구 | 경력 1~6년 | 사람인, 잡코리아, 리멤버 | **D-14 (~ 12/25(금))** | `취약점 진단`, `정보보안` |
 | **바로팜** | [정보보안 담당자](https://www.wanted.co.kr/wd/385054) | 서울 동작구 | 경력 5~12년 | 원티드, 점핏, 리멤버, 사람인 | **D-12 (~12/23 수)** | `정보보안` |
@@ -525,7 +524,7 @@
 
 ---
 
-## 정보보호 (200건)
+## 정보보호 (202건)
 
 | 회사명 | 공고명 | 근무지 | 경력 | 플랫폼 | 마감 일정 | 상세 분야 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -546,8 +545,8 @@
 | **(주)한국디지털거래소** | [[한국디지털거래소] 정보보호 필수 인력 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55568592&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 강남구 | 경력 1년↑ | 사람인 | **D-2 (~ 12/13(일))** | `정보보호` |
 | **(주)스트리미** | [[GOPAX] 정보보호팀 정보보호 담당자 (보안 기술, 운영)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55583614&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 강남구 | 경력 2~10년 | 사람인, 잡코리아 | **D-5 (~ 12/16(수))** | `정보보호`, `정보보안` |
 | **(주)이나인페이** | [[E9pay] 정보보호실 보안 담당자 모집 (경력)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55580823&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 관악구 | 경력 5년↑ | 사람인 | **D-5 (~ 12/16(수))** | `정보보호`, `정보보안` |
-| **(주)카카오게임즈** | [[경력]개인정보보호 담당자 영입](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55599450&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 경기 성남시 분당구 | 경력 5년↑ | 잡코리아, 인크루트, 사람인, 링커리어 | **D-4 (~12/15 화)** | `정보보호` |
-| **㈜나인시큐리티** | [정보보호 컨설턴트(관리부문) 신입 및 경력](https://www.jobkorea.co.kr/Recruit/GI_Read/50371691) | 서울 강남구 | 신입·경력 | 잡코리아 | **D-5** | `정보보호` |
+| **(주)카카오게임즈** | [[경력]개인정보보호 담당자 영입](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55599450&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 경기 성남시 | 경력 5년↑ | 인크루트, 잡코리아, 사람인, 링커리어 | **D-4 (~12/15 화)** | `정보보호` |
+| **㈜나인시큐리티** | [정보보호 컨설턴트(관리부문) 신입 및 경력](https://www.jobkorea.co.kr/Recruit/GI_Read/50371691) | 서울 강남구 | 신입·경력 | 잡코리아 | **D-5 (~ 12/16(수))** | `정보보호` |
 | **(주)SPC GFS** | [[SPC GFS] 개인정보보호 담당자 모집(경력)](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55599129&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 서초구 | 경력 8~12년 | 사람인 | **D-6 (~ 12/17(목))** | `정보보호` |
 | **㈜스트리미** | [[GOPAX]정보보호팀 정보보호 담당자 (인증, 개인정보)](https://www.jobkorea.co.kr/Recruit/GI_Read/50219250) | 서울 강남구 | 경력 2년↑ | 잡코리아, 사람인 | **D-5 (~ 12/16(수))** | `정보보호`, `정보보안` |
 | **㈜CJ올리브네트웍스** | [[경력] 정보보호 컨설턴트](https://www.jobkorea.co.kr/Recruit/GI_Read/50392074) | 서울 용산구 | 경력 | 잡코리아 | **D-3** | `정보보호` |
@@ -729,6 +728,8 @@
 | **한국펀드파트너스** | [인프라 및 정보보호](https://career.rememberapp.co.kr/job/posting/360410) | 서울 영등포구 | 신입·경력 | 리멤버 | **D-16 (~12/27 일)** | `정보보호` |
 | **에스케이쉴더스** | [제3자 정보보호/개인정보보호 실태점검 경력직 채용](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612100003571) | 전국 | 경력 1년↑ | 인크루트 | **D-16 (~12/27 일)** | `정보보호` |
 | **(주)하이퍼코퍼레이션** | [[코스닥상장사] 하이퍼코퍼레이션 CISO 정보보호최고책임자 채용](https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=search&rec_idx=55757095&location=ts&searchword=%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8) | 서울 강남구 | 경력 10년↑ | 사람인 | **D-23 (~ 01/03(일))** | `정보보호` |
+| **디엘건설 주식회사** | [[DL건설] 일반직 CISO · CPO 총괄 담당 모집](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612110000009) | 인천 남동구 | 경력 15년↑ | 인크루트 | **D-9 (~12/20 일)** | `정보보호` |
+| **HR컨설팅(주)** | [CISO. CPO 정보 보호 총괄 담당 ( 대기업 )](https://job.incruit.com/jobdb_info/jobpost.asp?job=2612110000090) | 서울 강서구 | 경력 15년↑ | 인크루트 | **D-30 (~01/10 일)** | `정보보호` |
 
 [맨 위로 이동](#️-infosec-archive--정보보안-포지션-아카이브)
 
