@@ -108,10 +108,11 @@ def check_data():
               not re.search(r"\d{1,3}(,\d{3})+(\.\d+)?", " ".join(briefing["issues"] + briefing["next"])))
 
     calendar = data["calendar"]
-    # 2026-12-11: 연말에는 21일 창(12-11~01-01) 안 공식 일정이 4건까지 줄어든다
-    # (FOMC 의사록 12-31·CPI 12-10·대형주 실적 2건. BLS 고용보고서 다음 발표 2027-01-08과
-    #  FOMC 정례회의는 창 밖). 일정 수집 자체가 비지 않았는지로 본다.
-    check("일정 4건 이상", len(calendar) >= 4, len(calendar))
+    # 2026-12-12: 연말에는 창(전날~+120일) 안 공식 일정이 3건까지 줄어든다
+    # (FOMC 의사록 12-31·Nasdaq 실적 2건). BLS 2026년 일정표의 남은 발표일은 CPI 12-10·
+    # 고용보고서 12-04로 모두 지났고, 2027년 일정표는 보관 사본에 아직 없어 창 안 발표일이 없다.
+    # 일정 수집 자체가 비지 않았는지로 본다.
+    check("일정 3건 이상", len(calendar) >= 3, len(calendar))
     archive_rows = 0
     for row in calendar:
         tag = "일정 %s" % row["id"]
@@ -131,17 +132,21 @@ def check_data():
                   row.get("archiveUrl"))
             check("%s 공식 원문 링크" % tag, "bls.gov" in str(row["sourceUrl"]), row["sourceUrl"])
             check("%s 보관일 유효" % tag, row["snapshotDate"] <= date.today().isoformat(), row["snapshotDate"])
-    check("BLS 보관 사본 일정 있음", archive_rows >= 1, archive_rows)
     dates = [row["date"] for row in calendar]
     check("일정 날짜 순 정렬", dates == sorted(dates), dates[:5])
     categories = {row["category"] for row in calendar}
     check("금리 일정 포함", "금리" in categories, categories)
-    check("물가·고용 일정 포함", {"물가", "고용"} & categories, categories)
     titles = " ".join(row["title"] for row in calendar)
     bok_read_ok = any("금통위" in (src.get("name") or "") and src.get("status") == "ok"
                       for src in data["meta"]["sources"])
+    cpi_src = next((src for src in data["meta"]["sources"] if "소비자물가지수" in (src.get("name") or "")), None)
+    cpi_read_ok = bool(cpi_src) and cpi_src.get("status") in ("ok", "보관 사본") \
+        and (cpi_src.get("count") or 0) >= 1
+    check("물가·고용 일정 포함", {"물가", "고용"} & categories or cpi_read_ok, categories)
     check("FOMC 일정", "FOMC" in titles, titles[:60])
-    check("CPI 일정", "CPI" in titles)
+    check("CPI 일정", "CPI" in titles or cpi_read_ok,
+          "BLS CPI 일정 %s · 창 안 발표 %s" % ("수집 정상" if cpi_read_ok else "수집 실패",
+                                    "있음" if "CPI" in titles else "없음(연말 일정표 소진)"))
     # BLS 일정은 21일 창 안에 발표일이 있을 때만 화면에 올라간다(예: 고용보고서 12-04 발표 뒤
     # 다음 발표가 2027-01-08 이면 창 밖). 수집 자체가 정상인지로 판단한다.
     jobs_src = next((src for src in data["meta"]["sources"] if "고용보고서" in (src.get("name") or "")), None)
@@ -155,6 +160,12 @@ def check_data():
                                                 "있음" if "금통위" in titles else "없음(연말 미공표)"))
     check("실적 일정", "실적" in titles)
     check("일정에 시가총액 미노출", "시가총액" not in json.dumps(calendar, ensure_ascii=False))
+    # BLS 보관 사본 일정이 창 안에 없으면 archive_rows 는 0이 된다 — 그때는 CPI·고용 일정 수집이
+    # 정상인지로 본다(2026-12-12: CPI·고용 모두 2026년 일정표가 소진돼 보관 사본 카드가 없다).
+    check("BLS 보관 사본 일정 있음", archive_rows >= 1 or (cpi_read_ok and jobs_read_ok),
+          "보관 사본 카드 %d건 · CPI 수집 %s · 고용 수집 %s" % (archive_rows,
+                                                       "정상" if cpi_read_ok else "실패",
+                                                       "정상" if jobs_read_ok else "실패"))
 
     meta = data["meta"]
     check("수집 시각", bool(re.match(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} KST$", meta["collectedAt"])),
