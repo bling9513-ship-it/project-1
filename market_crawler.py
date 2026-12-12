@@ -1121,7 +1121,12 @@ def build_briefings(news, calendar, sessions):
         rows = [row for row in news if row["market"] == market]
 
         issue_lines = []
-        for row in rows[:3]:
+        # 브리핑 줄에는 지수·금액처럼 읽힐 수 있는 자릿수 구분 수치를 싣지 않는다(시세 수치 금지 규칙).
+        # 폴백 제목에 그런 수치가 있으면 다음 기사로 넘긴다.
+        def _has_figure(text):
+            return re.search(r"\d{1,3}(,\d{3})+(?:\.\d+)?", text or "") is not None
+        usable = [r for r in rows if not _has_figure(r.get("title_ko") or r["title"])]
+        for row in (usable or rows)[:3]:
             issue_lines.append(_clip("%s: %s" % (row["source"], row.get("title_ko") or row["title"])))
         if not issue_lines:
             if market == "domestic":
