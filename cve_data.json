@@ -1,12 +1,12 @@
 {
   "meta": {
-    "total": 663,
-    "critical": 470,
-    "high": 106,
+    "total": 690,
+    "critical": 488,
+    "high": 112,
     "kev": 139,
     "poc": 78,
-    "collected_at": "2026-12-14 08:15:47 KST",
-    "built_at": "2026-12-14 08:22 KST",
+    "collected_at": "2026-12-15 08:14:12 KST",
+    "built_at": "2026-12-15 08:23 KST",
     "sources": [
       "CISA KEV",
       "CISA 경보",
@@ -28,6 +28,1300 @@
   },
   "items": [
     {
+      "cve_id": "CVE-2026-150795",
+      "title_ko": "TOTOLINK A950RG 메모리 손상 취약점",
+      "summary_ko": "CVE-2026-150795는 TOTOLINK A950RG에서 확인된 메모리 손상 취약점입니다. CVSS 10점(치명적)으로 평가됐습니다. 향후 30일 내 악용될 확률(EPSS)은 1.0%(악용 위험 상위 35% 수준)입니다.",
+      "impact_ko": "메모리 오류를 악용해 서비스가 중단되거나 원격 코드 실행으로 이어질 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": 0.01021,
+      "epss_percentile": 0.65042,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "TOTOLINK",
+      "product": "A950RG",
+      "affected_products": [
+        "TOTOLINK A950RG (4.1.2cu.5204_B20210112, 4.1.2cu.5268_B20221104)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/457147",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/457147/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-150795",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1122215",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/nenghun/IoT/blob/main/TOTOLINK%20A950RG/TOTOLINK%20A950RG_DOS.md",
+          "title": ""
+        },
+        {
+          "url": "https://www.totolink.net/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-121",
+        "CWE-119"
+      ],
+      "description_orig": "A vulnerability was found in TOTOLINK A950RG 4.1.2cu.5204_B20210112/4.1.2cu.5268_B20221104. This affects an unknown function of the file /bin/cste_sub. The manipulation results in stack-based buffer overflow. The attack can be executed remotely. The exploit has been made public and could be used.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:ai-fail"
+    },
+    {
+      "cve_id": "CVE-2026-151302",
+      "title_ko": "Tenda W18E 명령어 주입 취약점",
+      "summary_ko": "CVE-2026-151302는 Tenda W18E에서 확인된 명령어 주입 취약점입니다. CVSS 10점(치명적)으로 평가됐습니다.",
+      "impact_ko": "조작된 입력으로 서버 명령을 실행할 수 있어 시스템 장악과 데이터 유출로 이어질 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "Tenda",
+      "product": "W18E",
+      "affected_products": [
+        "Tenda W18E (16.01.0.23(5258))"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/457374",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/457374/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-151302",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1122987",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/wangjunchao187-beep/vulnerability-report/blob/main/Tenda_W18E_V2.0_V16.01.0.23(5258)_Command_Injection_Report_EN.docx",
+          "title": ""
+        },
+        {
+          "url": "https://www.cnvd.org.cn/flaw/downloadself/28547931?flawId=32019181",
+          "title": ""
+        },
+        {
+          "url": "https://www.tenda.com.cn/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A vulnerability was identified in Tenda W18E 16.01.0.23(5258). This issue affects some unknown processing of the component httpd. The manipulation of the argument logoUrl leads to os command injection. The attack may be initiated remotely. The exploit is publicly available and might be used.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151156",
+      "title_ko": "Ruijie ReyeeOS 명령어 주입 취약점",
+      "summary_ko": "CVE-2026-151156는 Ruijie ReyeeOS에서 확인된 명령어 주입 취약점입니다. CVSS 10점(치명적)으로 평가됐습니다.",
+      "impact_ko": "조작된 입력으로 서버 명령을 실행할 수 있어 시스템 장악과 데이터 유출로 이어질 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "Ruijie",
+      "product": "ReyeeOS",
+      "affected_products": [
+        "Ruijie ReyeeOS (2.248)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/457287",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/457287/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-151156",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1122319",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/graphworlok/reyee-firmware-analysis",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A security vulnerability has been detected in Ruijie ReyeeOS 2.248. Impacted is an unknown function of the component Easydisc SON EasyDiscovery Discovery Daemon. Such manipulation of the argument networkId leads to os command injection. The attack can be executed remotely. The exploit has been disclosed publicly and may be used.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151118",
+      "title_ko": "TRENDnet TEW-635BRM 명령어 주입 취약점",
+      "summary_ko": "CVE-2026-151118는 TRENDnet TEW-635BRM에서 확인된 명령어 주입 취약점입니다. CVSS 10점(치명적)으로 평가됐습니다.",
+      "impact_ko": "조작된 입력으로 서버 명령을 실행할 수 있어 시스템 장악과 데이터 유출로 이어질 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "TRENDnet",
+      "product": "TEW-635BRM",
+      "affected_products": [
+        "TRENDnet TEW-635BRM (20261115)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/457273",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/457273/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-151118",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1097080",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/tew-635brm/1.00.1c/TEW635BRM-F5/README.md",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A vulnerability was found in TRENDnet TEW-635BRM up to 20261115. This affects the function addPortForward/delPortForward of the file /usr/sbin/upnpd. The manipulation of the argument NewInternalClient/NewProtocol/NewRemoteHost results in os command injection. The attack can be launched remotely. The exploit has been made public and could be used. The vendor was contacted early about this disclosure but did not respond in any way.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151116",
+      "title_ko": "TRENDnet TEW-635BRM 메모리 손상 취약점",
+      "summary_ko": "CVE-2026-151116는 TRENDnet TEW-635BRM에서 확인된 메모리 손상 취약점입니다. CVSS 10점(치명적)으로 평가됐습니다.",
+      "impact_ko": "메모리 오류를 악용해 서비스가 중단되거나 원격 코드 실행으로 이어질 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "TRENDnet",
+      "product": "TEW-635BRM",
+      "affected_products": [
+        "TRENDnet TEW-635BRM (20261115)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/457271",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/457271/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-151116",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1097078",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/tew-635brm/1.00.1c/TEW635BRM-F1/README.md",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-787",
+        "CWE-119"
+      ],
+      "description_orig": "A flaw has been found in TRENDnet TEW-635BRM up to 20261115. Affected by this vulnerability is an unknown functionality of the component mini_httpd. Executing a manipulation can lead to out-of-bounds write. It is possible to launch the attack remotely. The exploit has been published and may be used. The vendor was contacted early about this disclosure but did not respond in any way.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151106",
+      "title_ko": "BlackVue K970X Plus 메모리 손상 취약점",
+      "summary_ko": "CVE-2026-151106는 BlackVue K970X Plus에서 확인된 메모리 손상 취약점입니다. CVSS 10점(치명적)으로 평가됐습니다.",
+      "impact_ko": "메모리 오류를 악용해 서비스가 중단되거나 원격 코드 실행으로 이어질 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "BlackVue",
+      "product": "K970X Plus",
+      "affected_products": [
+        "BlackVue K970X Plus (1.003)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/457253",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/457253/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-151106",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1096313",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/Zimo-666/cves/tree/main/blackvue-k970x-plus/02-log-cgi-query-string-overflow",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-121",
+        "CWE-119"
+      ],
+      "description_orig": "A flaw has been found in BlackVue K970X Plus 1.003. This issue affects the function main of the file /res/System/www/blackvue_log.cgi of the component Boa CGI. Executing a manipulation of the argument path can lead to stack-based buffer overflow. The attack can be launched remotely. The exploit has been published and may be used. The vendor was contacted early about this disclosure but did not respond in any way.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151105",
+      "title_ko": "Fanvil V64 명령어 주입 취약점",
+      "summary_ko": "CVE-2026-151105는 Fanvil V64에서 확인된 명령어 주입 취약점입니다. CVSS 10점(치명적)으로 평가됐습니다.",
+      "impact_ko": "조작된 입력으로 서버 명령을 실행할 수 있어 시스템 장악과 데이터 유출로 이어질 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "Fanvil",
+      "product": "V64",
+      "affected_products": [
+        "Fanvil V64 (2.12.17.0, 2.12.17.1, 2.12.17.2 외)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/457252",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/457252/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-151105",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1096305",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/Zimo-666/cves/tree/main/fanvil-v64/01-websocket-diagnostic-command-injection",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A vulnerability was detected in Fanvil V64 up to 2.12.17.7/2.12.26.1. This vulnerability affects unknown code of the component XGUI Embedded Web Server. Performing a manipulation results in os command injection. The attack can be initiated remotely. The exploit is now public and may be used. The vendor was contacted early about this disclosure but did not respond in any way.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151104",
+      "title_ko": "Fanvil i16S 명령어 주입 취약점",
+      "summary_ko": "CVE-2026-151104는 Fanvil i16S에서 확인된 명령어 주입 취약점입니다. CVSS 10점(치명적)으로 평가됐습니다.",
+      "impact_ko": "조작된 입력으로 서버 명령을 실행할 수 있어 시스템 장악과 데이터 유출로 이어질 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "Fanvil",
+      "product": "i16S",
+      "affected_products": [
+        "Fanvil i16S (2.12.0, 2.12.1, 2.12.2 외)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/457251",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/457251/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-151104",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1096302",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/Zimo-666/cves/tree/main/fanvil-i16s/01-websocket-diagnostic-command-injection",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A security vulnerability has been detected in Fanvil i16S up to 2.12.19. This affects an unknown part of the file /customer/bin/I10V of the component Diagnostic Endpoint. Such manipulation leads to os command injection. It is possible to launch the attack remotely. The exploit has been disclosed publicly and may be used. The vendor was contacted early about this disclosure but did not respond in any way.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:ai-fail"
+    },
+    {
+      "cve_id": "CVE-2026-13403",
+      "title_ko": "Trellix HX Console 요청 위조 취약점",
+      "summary_ko": "CVE-2026-13403는 Trellix HX Console에서 확인된 요청 위조 취약점입니다. CVSS 10점(치명적)으로 평가됐습니다.",
+      "impact_ko": "서버가 내부 자원에 접근하도록 유도해 내부 서비스 정보 노출이나 요청 변조가 가능합니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 10.0,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "Trellix",
+      "product": "Trellix HX Console",
+      "affected_products": [
+        "Trellix HX Console (10.0.5 and all prior versions)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://support.trellix.com/s/article/000015975",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-918"
+      ],
+      "description_orig": "An unauthenticated user executes arbitrary commands on the Trellix HX Console 10.0.5, it exposes a PDF generation endpoint and that can be accessed without authentication by supplying an arbitrary code query parameter which causes the server side request forgery.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-150804",
+      "title_ko": "Open-gsd gsd-core 경로 순회 취약점",
+      "summary_ko": "CVE-2026-150804는 Open-gsd gsd-core에서 확인된 경로 순회 취약점입니다. CVSS 9.9점(치명적)으로 평가됐습니다. 향후 30일 내 악용될 확률(EPSS)은 0.8%(악용 위험 상위 42% 수준)입니다.",
+      "impact_ko": "서버 파일 시스템의 중요 파일을 읽거나 조작해 설정·자격 증명이 노출될 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 9.9,
+      "severity": "CRITICAL",
+      "epss_score": 0.00795,
+      "epss_percentile": 0.58153,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "open-gsd",
+      "product": "gsd-core",
+      "affected_products": [
+        "Open-gsd gsd-core (1.0, 1.1, 1.2 외)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/457159",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/457159/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-150804",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1122357",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/open-gsd/gsd-core/issues/6146",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/open-gsd/gsd-core/pull/7050",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/open-gsd/gsd-core/commit/96844df6e5c5e9adab0d9ebd9605bc73e1c52b97",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/open-gsd/gsd-core/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-22"
+      ],
+      "description_orig": "A security flaw has been discovered in open-gsd gsd-core up to 1.24.0. This impacts the function createStateIO of the file src/state-io.cts of the component gsd-mcp-server. The manipulation of the argument path results in path traversal. The attack may be performed from remote. The exploit has been released to the public and may be used for attacks. The patch is identified as 96844df6e5c5e9adab0d9ebd9605bc73e1c52b97. It is best practice to apply a patch to resolve this issue.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151681",
+      "title_ko": "Red Hat Self-service automation portal 2 권한 상승 취약점",
+      "summary_ko": "CVE-2026-151681는 Red Hat Self-service automation portal 2에서 확인된 권한 상승 취약점입니다. CVSS 9.9점(치명적)으로 평가됐습니다.",
+      "impact_ko": "낮은 권한의 사용자가 관리자 수준 권한을 얻어 시스템 전반을 통제할 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 9.9,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "Red Hat",
+      "product": "Self-service automation portal 2",
+      "affected_products": [
+        "Red Hat Self-service automation portal 2"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://access.redhat.com/security/cve/CVE-2026-133354",
+          "title": ""
+        },
+        {
+          "url": "https://access.redhat.com/security/cve/CVE-2026-151681",
+          "title": ""
+        },
+        {
+          "url": "https://access.redhat.com/security/vulnerabilities/RHSB-2026-022",
+          "title": ""
+        },
+        {
+          "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2596844",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-269"
+      ],
+      "description_orig": "Source review identified potential unauthorized operator installation in Automation Portal Operator. A tenant-created portal resource can cause a Subscription in openshift-operators or a cluster-scoped ClusterExtension to install the RHDH operator. This uses broader installation authority than the tenant possesses. A plugin preflight check can also contact a tenant-selected registry from the controller.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151641",
+      "title_ko": "ToolJet SQL 주입 취약점",
+      "summary_ko": "CVE-2026-151641는 ToolJet에서 확인된 SQL 주입 취약점입니다. CVSS 9.9점(치명적)으로 평가됐습니다.",
+      "impact_ko": "데이터베이스 조회·변조·삭제가 가능해 계정 정보와 주요 데이터가 유출될 수 있습니다.",
+      "remediation_ko": "① 영향 범위는 4.0.11-lts 미만 버전이며, 자산 목록과 대조해 4.0.11-lts 이상 버전으로 업데이트하면 해결됩니다. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 9.9,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "ToolJet",
+      "product": "ToolJet",
+      "affected_products": [
+        "ToolJet (< 4.0.11-lts)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/ToolJet/ToolJet/commit/da88215992127126b3b6523df7ea236fbf09ac63",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/ToolJet/ToolJet/releases/tag/v4.0.11-lts",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/ToolJet/ToolJet/blob/v4.0.4-beta/server/src/modules/tooljet-db/services/tooljet-db-table-operations.service.ts#L1836-L1865",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/ToolJet/ToolJet/blob/v4.0.4-beta/server/src/modules/tooljet-db/services/tooljet-db-table-operations.service.ts#L510-L512",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/ToolJet/ToolJet/blob/v4.0.4-beta/server/src/modules/tooljet-db/services/tooljet-db-data-operations.service.ts#L1044-L1062",
+          "title": ""
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/tooljet-before-4.0.11-lts-sql-injection-via-database-join-queries-and-column-defaults",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-89"
+      ],
+      "description_orig": "ToolJet before 4.0.11-lts contains an sql injection vulnerability that allows builder accounts to execute SQL as the ToolJet Database admin by injecting unescaped join and column default values. Attackers can inject SQL through buildJoinQuery() join_tables fields, column defaults, or privilege-check schema names to access other workspaces' tables or execute host commands when superuser.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151117",
+      "title_ko": "TRENDnet TEW-635BRM 명령어 주입 취약점",
+      "summary_ko": "CVE-2026-151117는 TRENDnet TEW-635BRM에서 확인된 명령어 주입 취약점입니다. CVSS 9.9점(치명적)으로 평가됐습니다.",
+      "impact_ko": "조작된 입력으로 서버 명령을 실행할 수 있어 시스템 장악과 데이터 유출로 이어질 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 9.9,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "TRENDnet",
+      "product": "TEW-635BRM",
+      "affected_products": [
+        "TRENDnet TEW-635BRM (20261115)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/457272",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/457272/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-151117",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1097079",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/tew-635brm/1.00.1c/TEW635BRM-F4/README.md",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-78",
+        "CWE-77"
+      ],
+      "description_orig": "A vulnerability has been found in TRENDnet TEW-635BRM up to 20261115. Affected by this issue is the function ping_test/vpn_connect/vpn_drop of the file /usr/sbin/setup.cgi. The manipulation of the argument c4_IPAddr/policy_name leads to os command injection. The attack can be initiated remotely. The exploit has been disclosed to the public and may be used. The vendor was contacted early about this disclosure but did not respond in any way.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151115",
+      "title_ko": "TRENDnet TEW-635BRM 보안 취약점",
+      "summary_ko": "CVE-2026-151115는 TRENDnet TEW-635BRM에서 확인된 보안 취약점입니다. CVSS 9.9점(치명적)으로 평가됐습니다.",
+      "impact_ko": "취약점이 악용되면 시스템 기밀성·무결성이 훼손될 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 9.9,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "TRENDnet",
+      "product": "TEW-635BRM",
+      "affected_products": [
+        "TRENDnet TEW-635BRM (1.00.1C)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://vuldb.com/vuln/457270",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/vuln/457270/cti",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/cve/CVE-2026-151115",
+          "title": ""
+        },
+        {
+          "url": "https://vuldb.com/submit/1097077",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/tew-635brm/1.00.1c/TEW635BRM-F3/README.md",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-73"
+      ],
+      "description_orig": "A vulnerability was detected in TRENDnet TEW-635BRM 1.00.1C. Affected is the function vi_save of the file setup.cgi. Performing a manipulation of the argument savetopath/outlog_Display results in file inclusion. It is possible to initiate the attack remotely. The exploit is now public and may be used. The vendor was contacted early about this disclosure but did not respond in any way.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-150291",
+      "title_ko": "AWS DefectDetectionApplication 보안 취약점",
+      "summary_ko": "CVE-2026-150291는 AWS DefectDetectionApplication에서 확인된 보안 취약점입니다. CVSS 9.9점(치명적)으로 평가됐습니다.",
+      "impact_ko": "취약점이 악용되면 시스템 기밀성·무결성이 훼손될 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 9.9,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "AWS",
+      "product": "DefectDetectionApplication",
+      "affected_products": [
+        "AWS DefectDetectionApplication (< d02a182b)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/awslabs/DefectDetectionApplication/commit/d02a182b",
+          "title": ""
+        },
+        {
+          "url": "https://aws.amazon.com/security/security-bulletins/2026-216-aws/",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-807",
+        "CWE-1188"
+      ],
+      "description_orig": "Reliance on a user-modifiable identity attribute in a security decision in the Edge CV Portal in AWS Defect Detection Application, on deployments where portal role registry enforcement is not enabled, might allow an authenticated remote user to obtain the portal administrator role across all use cases. To remediate this issue, users should update their deployment to commit d02a182b or later on the main branch, populate the portal role registry, enable portal role registry enforcement and redeploy the portal. Registry enforcement is off by default, and the AWS-operated portal has enforced it since 2026-09-22.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151973",
+      "title_ko": "Net-snmp 접근 제어 미흡 취약점",
+      "summary_ko": "CVE-2026-151973는 Net-snmp에서 확인된 접근 제어 미흡 취약점입니다. CVSS 9.3점(치명적)으로 평가됐습니다.",
+      "impact_ko": "권한 없는 사용자가 다른 사용자의 데이터나 관리 기능에 접근할 수 있습니다.",
+      "remediation_ko": "① 영향 범위는 5.10.rc2 미만 버전이며, 자산 목록과 대조해 5.10.rc2 이상 버전으로 업데이트하면 해결됩니다. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 9.3,
+      "severity": "CRITICAL",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "net-snmp",
+      "product": "net-snmp",
+      "affected_products": [
+        "net-snmp (< 5.10.rc2)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/net-snmp/net-snmp/security/advisories/GHSA-6wr7-vrc6-9j96",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/net-snmp/net-snmp/commit/f5f32b0387904abfafde8f5e2e2fe1f7d2c82ea9",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/net-snmp/net-snmp/commit/c04f639717f7c451c56620b4a308bc93a3f61c4d",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/net-snmp/net-snmp/commit/4a8bcc4bc19610d2b7da47bef59592dae821dc0e",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/net-snmp/net-snmp/commit/e290b5e449588996ed66b0f93cff697056de0bbe",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/net-snmp/net-snmp/commit/940c53fdf275eada9318ac8b84cbee8f5e6313da",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/net-snmp/net-snmp/blob/v5.10.pre2/agent/mibgroup/default_modules.h#L27-L29",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/net-snmp/net-snmp/blob/v5.10.rc1/configure.d/config_modules_agent#L47-L139",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-862"
+      ],
+      "description_orig": "Net-SNMP snmpd 5.10.pre2 before 5.10.rc2 contains a missing authorization vulnerability where Linux builds lacking netlink/route/addr.h silently drop the mibII VACM access control modules. Unauthenticated remote attackers can send SNMPv1 or SNMPv2c GET and SET requests with any community string to modify NET-SNMP-EXTEND-MIB nsExtendConfigTable and execute commands as the snmpd user.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151974",
+      "title_ko": "Net-snmp 권한 상승 취약점",
+      "summary_ko": "CVE-2026-151974는 Net-snmp에서 확인된 권한 상승 취약점입니다. CVSS 8.7점(높음)으로 평가됐습니다.",
+      "impact_ko": "낮은 권한의 사용자가 관리자 수준 권한을 얻어 시스템 전반을 통제할 수 있습니다.",
+      "remediation_ko": "① 영향 범위는 5.10.rc2 미만 버전이며, 자산 목록과 대조해 5.10.rc2 이상 버전으로 업데이트하면 해결됩니다. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 8.7,
+      "severity": "HIGH",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "net-snmp",
+      "product": "net-snmp",
+      "affected_products": [
+        "net-snmp (< 5.10.rc2)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/net-snmp/net-snmp/commit/706a7ad40f3c296fef18ebe5b6e4b8c21cc093c4",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/net-snmp/net-snmp/commit/940c53fdf275eada9318ac8b84cbee8f5e6313da",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/net-snmp/net-snmp/commit/23e80979c7093762946c79984a048aa0f03be8fc",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/net-snmp/net-snmp/blob/v5.10.rc1/agent/mibgroup/agent/extend.c#L156-L163",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/net-snmp/net-snmp/blob/v5.10.rc1/agent/mibgroup/agent/extend.c#L787-L788",
+          "title": ""
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/net-snmp-snmpd-5.10-pre1-before-5.10-rc2-improper-privilege-management-via-writable-net-snmp-extend-mib",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-269"
+      ],
+      "description_orig": "Net-SNMP snmpd 5.10.pre1 before 5.10.rc2 contains an improper privilege management vulnerability that allows SNMP write users to modify nsExtendConfigTable without the ENABLE_EXTEND_WRITE_ACCESS guard. Attackers with a writable community or SNMPv3 user can create an nsExtendConfigTable row with arbitrary commands, run it, and execute commands as the snmpd process, typically root.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151972",
+      "title_ko": "Nasa-jpl ION-DTN 보안 취약점",
+      "summary_ko": "CVE-2026-151972는 Nasa-jpl ION-DTN에서 확인된 보안 취약점입니다. CVSS 8.7점(높음)으로 평가됐습니다.",
+      "impact_ko": "취약점이 악용되면 시스템 기밀성·무결성이 훼손될 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 8.7,
+      "severity": "HIGH",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "nasa-jpl",
+      "product": "ION-DTN",
+      "affected_products": [
+        "Nasa-jpl ION-DTN"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/nasa-jpl/ION-DTN/pull/162",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/nasa-jpl/ION-DTN/blob/ion-open-source-4.2.1-a.2/ltp/library/ltpei.c#L163-L178",
+          "title": ""
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/ion-dtn-through-4.2.1-a.2-denial-of-service-via-ltp-extension-parsing-memory-leak",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-401"
+      ],
+      "description_orig": "ION-DTN through 4.2.1-a.2 contains a memory leak in ltpei_parse_extension() that allows unauthenticated remote attackers to exhaust ION working memory via malformed LTP header extensions. Attackers can send six-byte UDP datagrams with zero, truncated, or oversized extension lengths to leak memory blocks until allocation fails and udplsi terminates.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151971",
+      "title_ko": "Nasa-jpl ION-DTN 보안 취약점",
+      "summary_ko": "CVE-2026-151971는 Nasa-jpl ION-DTN에서 확인된 보안 취약점입니다. CVSS 8.7점(높음)으로 평가됐습니다.",
+      "impact_ko": "취약점이 악용되면 시스템 기밀성·무결성이 훼손될 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 8.7,
+      "severity": "HIGH",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "nasa-jpl",
+      "product": "ION-DTN",
+      "affected_products": [
+        "Nasa-jpl ION-DTN"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/nasa-jpl/ION-DTN/pull/162",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/nasa-jpl/ION-DTN/blob/ion-open-source-4.2.1-a.2/ltp/library/libltpP.c#L6393-L6424",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/nasa-jpl/ION-DTN/blob/ion-open-source-4.2.1-a.2/ltp/library/libltpP.c#L5730-L5739",
+          "title": ""
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/ion-dtn-through-4.2.1-a.2-denial-of-service-via-ltp-red-segment-integer-overflow",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-190"
+      ],
+      "description_orig": "ION-DTN through 4.2.1-a.2 contains an integer overflow vulnerability in insertDataSegment() that allows unauthenticated remote attackers to terminate the LTP input daemon. Attackers can send a red checkpoint segment with offset 0x7fffffff and length 1, causing constructReceptionClaim() to fail a CHKERR check and abort udplsi.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151970",
+      "title_ko": "Nasa-jpl ION-DTN 보안 취약점",
+      "summary_ko": "CVE-2026-151970는 Nasa-jpl ION-DTN에서 확인된 보안 취약점입니다. CVSS 8.7점(높음)으로 평가됐습니다.",
+      "impact_ko": "취약점이 악용되면 시스템 기밀성·무결성이 훼손될 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 8.7,
+      "severity": "HIGH",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "nasa-jpl",
+      "product": "ION-DTN",
+      "affected_products": [
+        "Nasa-jpl ION-DTN"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/nasa-jpl/ION-DTN/pull/161",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/nasa-jpl/ION-DTN/blob/ion-open-source-4.2.1-a.2/cfdp/library/libcfdpP.c#L4271-L4278",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/nasa-jpl/ION-DTN/blob/ion-open-source-4.2.1-a.2/cfdp/library/libcfdpP.c#L4580-L4584",
+          "title": ""
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/ion-dtn-through-4.2.1-a.2-dos-via-cfdp-large-file-offset-integer-overflow",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-190"
+      ],
+      "description_orig": "ION-DTN through 4.2.1-a.2 contains an integer overflow vulnerability in handleFileDataPdu() in cfdp/library/libcfdpP.c that allows unauthenticated remote CFDP peers to terminate the receiving CFDP process. Attackers can send a single File Data PDU with a large-file offset of 0x8000000000000000, producing a negative ilseek() offset that triggers an unrecoverable SDR error and crashes processes such as bputa.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151969",
+      "title_ko": "Nasa-jpl ION-DTN 보안 취약점",
+      "summary_ko": "CVE-2026-151969는 Nasa-jpl ION-DTN에서 확인된 보안 취약점입니다. CVSS 8.7점(높음)으로 평가됐습니다.",
+      "impact_ko": "취약점이 악용되면 시스템 기밀성·무결성이 훼손될 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 8.7,
+      "severity": "HIGH",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "nasa-jpl",
+      "product": "ION-DTN",
+      "affected_products": [
+        "Nasa-jpl ION-DTN"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/nasa-jpl/ION-DTN/pull/160",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/nasa-jpl/ION-DTN/blob/ion-open-source-4.2.1-a.2/bpv7/library/ext/imc/imc.c#L202-L215",
+          "title": ""
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/ion-dtn-through-4.2.1-a.2-denial-of-service-via-bpv7-imc-block-zero-destinations",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-1284"
+      ],
+      "description_orig": "ION-DTN through 4.2.1-a.2 contains an improper validation of specified quantity vulnerability in the BPv7 IMC destinations extension block parser that allows unauthenticated remote attackers to crash the convergence-layer input daemon. Attackers can send a single bundle with an IMC block declaring zero destinations, causing imc_parse() to call MTAKE() with size zero and trigger an unrecoverable SDR error that terminates daemons like udpcli.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151968",
+      "title_ko": "Nasa-jpl ION-DTN 보안 취약점",
+      "summary_ko": "CVE-2026-151968는 Nasa-jpl ION-DTN에서 확인된 보안 취약점입니다. CVSS 8.7점(높음)으로 평가됐습니다.",
+      "impact_ko": "취약점이 악용되면 시스템 기밀성·무결성이 훼손될 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 8.7,
+      "severity": "HIGH",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "nasa-jpl",
+      "product": "ION-DTN",
+      "affected_products": [
+        "Nasa-jpl ION-DTN"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/nasa-jpl/ION-DTN/pull/160",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/nasa-jpl/ION-DTN/blob/ion-open-source-4.2.1-a.2/bpv7/library/ext/bpq/bpq.c#L96-L103",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/nasa-jpl/ION-DTN/blob/ion-open-source-4.2.1-a.2/bpv7/library/libbpP.c#L199-L204",
+          "title": ""
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/ion-dtn-through-4.2.1-a.2-denial-of-service-via-bpv7-qos-class-of-service-assertion",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-617"
+      ],
+      "description_orig": "ION-DTN through 4.2.1-a.2 contains a reachable assertion vulnerability in BPv7 bundle acquisition that allows unauthenticated remote attackers to terminate convergence-layer input daemons such as udpcli. Attackers can send a single bundle with an out-of-range QoS class-of-service value that triggers sm_Abort() in bpRecvTally(), stopping bundle reception on that induct.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151975",
+      "title_ko": "Gpac 메모리 손상 취약점",
+      "summary_ko": "CVE-2026-151975는 Gpac에서 확인된 메모리 손상 취약점입니다. CVSS 6.9점(보통)으로 평가됐습니다.",
+      "impact_ko": "메모리 오류를 악용해 서비스가 중단되거나 원격 코드 실행으로 이어질 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 6.9,
+      "severity": "MEDIUM",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "gpac",
+      "product": "gpac",
+      "affected_products": [
+        "gpac"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/gpac/gpac/issues/4144",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/gpac/gpac/commit/e2a3ecb7b3c0d58a074915e735f40b91ae196c81",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/gpac/gpac/blob/v26.07.0/src/filter_core/filter_session.c#L3663-L3686",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/gpac/gpac/blob/v26.07.0/src/filter_core/filter.c#L3655-L3675",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/gpac/gpac/blob/v26.07.0/src/filter_core/filter_session.c#L763-L769",
+          "title": ""
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/gpac-mp4box-through-26.07.0-use-after-free-in-gf-filter-packet-destroy",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-416"
+      ],
+      "description_orig": "GPAC MP4Box through 26.07.0 contains a use-after-free vulnerability in gf_filter_packet_destroy() that allows attackers to crash the application through failed filter setup. Attackers can supply a crafted scene imported with MP4Box -add referencing a fragment-only or CGI-parameter source URL, causing freed PID structures to be read and MP4Box to crash.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151976",
+      "title_ko": "Gpac 서비스 거부(DoS) 취약점",
+      "summary_ko": "CVE-2026-151976는 Gpac에서 확인된 서비스 거부(DoS) 취약점입니다. CVSS 6.8점(보통)으로 평가됐습니다.",
+      "impact_ko": "반복 요청으로 서비스 응답이 멈추거나 지연되어 정상 사용자가 서비스를 이용하지 못합니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 6.8,
+      "severity": "MEDIUM",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "gpac",
+      "product": "gpac",
+      "affected_products": [
+        "gpac"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/gpac/gpac/issues/4146",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/gpac/gpac/commit/84ed88f01bebb7acaa8ea9c9dc46f1d4c4dae12e",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/gpac/gpac/blob/v26.07.0/src/filter_core/filter_pid.c#L8328-L8344",
+          "title": ""
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/gpac-mp4box-through-26.07.0-null-pointer-dereference-in-gf-filter-pid-send-event-downstream",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-476"
+      ],
+      "description_orig": "GPAC MP4Box through 26.07.0 contains a NULL pointer dereference vulnerability in gf_filter_pid_send_event_downstream() in src/filter_core/filter_pid.c that dereferences detached PID filter pointers. Attackers can supply a crafted scene imported with MP4Box -add whose STOP event reset leaves a detached destination, crashing MP4Box and causing denial of service.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-151977",
+      "title_ko": "Readeck 요청 위조 취약점",
+      "summary_ko": "CVE-2026-151977는 Readeck에서 확인된 요청 위조 취약점입니다. CVSS 5.3점(보통)으로 평가됐습니다.",
+      "impact_ko": "서버가 내부 자원에 접근하도록 유도해 내부 서비스 정보 노출이나 요청 변조가 가능합니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 5.3,
+      "severity": "MEDIUM",
+      "epss_score": null,
+      "epss_percentile": null,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "readeck",
+      "product": "readeck",
+      "affected_products": [
+        "readeck"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://codeberg.org/readeck/readeck/issues/1415",
+          "title": ""
+        },
+        {
+          "url": "https://codeberg.org/readeck/readeck/src/commit/aba83fc0b52836f2dea2ed7c02c54b8c9d9b5129/internal/bookmarks/importer/wallabag.go#L244-L270",
+          "title": ""
+        },
+        {
+          "url": "https://codeberg.org/readeck/readeck/src/commit/aba83fc0b52836f2dea2ed7c02c54b8c9d9b5129/internal/bookmarks/importer/wallabag.go#L291-L300",
+          "title": ""
+        },
+        {
+          "url": "https://codeberg.org/readeck/readeck/src/commit/aba83fc0b52836f2dea2ed7c02c54b8c9d9b5129/internal/httpclient/client.go#L36-L59",
+          "title": ""
+        },
+        {
+          "url": "https://www.vulncheck.com/advisories/readeck-through-0.23.6-server-side-request-forgery-via-wallabag-importer",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-918"
+      ],
+      "description_orig": "Readeck through 0.23.6 contains a server-side request forgery vulnerability in the Wallabag importer that allows authenticated users to reach internal hosts by supplying a crafted url form field. Attackers can submit requests to the wallabag import endpoints so wallabag.go uses http.DefaultClient against loopback, RFC1918 and link-local addresses, mapping internal HTTP services via error messages.",
+      "published_at": "2026-12-14",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
       "cve_id": "CVE-2026-150458",
       "title_ko": "BlackVue K970X Plus 메모리 손상 취약점",
       "summary_ko": "CVE-2026-150458는 BlackVue K970X Plus에서 확인된 메모리 손상 취약점입니다. CVSS 10점(치명적)으로 평가됐습니다. 향후 30일 내 악용될 확률(EPSS)은 0.9%(악용 위험 상위 37% 수준)입니다.",
@@ -36,7 +1330,7 @@
       "cvss_score": 10.0,
       "severity": "CRITICAL",
       "epss_score": 0.00945,
-      "epss_percentile": 0.62724,
+      "epss_percentile": 0.6273,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -77,8 +1371,8 @@
       ],
       "description_orig": "A security flaw has been discovered in BlackVue K970X Plus 1.003. Impacted is the function main of the file /res/System/www/blackvue_gps.cgi. The manipulation of the argument del results in stack-based buffer overflow. It is possible to launch the attack remotely. The exploit has been released to the public and may be used for attacks. The vendor was contacted early about this disclosure but did not respond in any way.",
       "published_at": "2026-12-13",
-      "updated_at": "2026-12-14 08:15:47 KST",
-      "analyzed_by": "fallback:ai-fail"
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
     },
     {
       "cve_id": "CVE-2026-150454",
@@ -89,7 +1383,7 @@
       "cvss_score": 10.0,
       "severity": "CRITICAL",
       "epss_score": 0.00658,
-      "epss_percentile": 0.53167,
+      "epss_percentile": 0.53162,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -129,19 +1423,19 @@
       ],
       "description_orig": "A vulnerability has been found in NASA Core Flight System up to 7.0.2-rc2-oss. Affected by this issue is the function TO_LAB_ProcessGroundCommand of the file apps/to_lab/fsw/src/to_lab_dispatch.c. Such manipulation leads to improper input validation. The attack can be executed remotely. The exploit has been disclosed to the public and may be used. The vendor was contacted early about this disclosure but did not respond in any way.",
       "published_at": "2026-12-13",
-      "updated_at": "2026-12-14 08:15:47 KST",
-      "analyzed_by": "fallback:ai-fail"
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
     },
     {
       "cve_id": "CVE-2026-150737",
       "title_ko": "Tenda AC8 메모리 손상 취약점",
-      "summary_ko": "CVE-2026-150737는 Tenda AC8에서 확인된 메모리 손상 취약점입니다. CVSS 9.9점(치명적)으로 평가됐습니다.",
+      "summary_ko": "CVE-2026-150737는 Tenda AC8에서 확인된 메모리 손상 취약점입니다. CVSS 9.9점(치명적)으로 평가됐습니다. 향후 30일 내 악용될 확률(EPSS)은 0.9%(악용 위험 상위 40% 수준)입니다.",
       "impact_ko": "메모리 오류를 악용해 서비스가 중단되거나 원격 코드 실행으로 이어질 수 있습니다.",
       "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
       "cvss_score": 9.9,
       "severity": "CRITICAL",
-      "epss_score": null,
-      "epss_percentile": null,
+      "epss_score": 0.00854,
+      "epss_percentile": 0.60001,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -186,7 +1480,7 @@
       ],
       "description_orig": "A flaw has been found in Tenda AC8 02.03.01.90_multi. The impacted element is an unknown function of the file /goform/setWifi. Executing a manipulation of the argument wifiSSID can lead to stack-based buffer overflow. It is possible to launch the attack remotely. The exploit has been published and may be used.",
       "published_at": "2026-12-13",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "fallback:breaker"
     },
     {
@@ -730,7 +2024,7 @@
       "cvss_score": 10.0,
       "severity": "CRITICAL",
       "epss_score": 0.01008,
-      "epss_percentile": 0.64662,
+      "epss_percentile": 0.64669,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -772,7 +2066,56 @@
       ],
       "description_orig": "A vulnerability was found in WAVLINK WL-WN570HA1-B and WL-WN570HA2 M_V260622. This impacts an unknown function of the file /protocol.csp of the component Login Handler. The manipulation results in missing authentication. The attack can be executed remotely. The exploit has been made public and could be used. The vendor was contacted early about this disclosure but did not respond in any way.",
       "published_at": "2026-12-12",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-150496",
+      "title_ko": "Red Hat OpenShift Lightspeed 권한 상승 취약점",
+      "summary_ko": "CVE-2026-150496는 Red Hat OpenShift Lightspeed에서 확인된 권한 상승 취약점입니다. CVSS 9.9점(치명적)으로 평가됐습니다. 향후 30일 내 악용될 확률(EPSS)은 0.9%(악용 위험 상위 37% 수준)입니다.",
+      "impact_ko": "낮은 권한의 사용자가 관리자 수준 권한을 얻어 시스템 전반을 통제할 수 있습니다.",
+      "remediation_ko": "① 영향받는 제품·버전을 자산 목록에서 확인하고, 벤더 보안 공지의 수정 버전으로 업데이트하세요. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 9.9,
+      "severity": "CRITICAL",
+      "epss_score": 0.00945,
+      "epss_percentile": 0.62732,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "Red Hat",
+      "product": "OpenShift Lightspeed",
+      "affected_products": [
+        "Red Hat OpenShift Lightspeed",
+        "Red Hat OpenShift Lightspeed"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://access.redhat.com/security/cve/CVE-2026-133354",
+          "title": ""
+        },
+        {
+          "url": "https://access.redhat.com/security/cve/CVE-2026-150496",
+          "title": ""
+        },
+        {
+          "url": "https://access.redhat.com/security/vulnerabilities/RHSB-2026-022",
+          "title": ""
+        },
+        {
+          "url": "https://bugzilla.redhat.com/show_bug.cgi?id=2596860",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-269"
+      ],
+      "description_orig": "Source review identified potential privilege escalation through the AgenticRun API bundled with Lightspeed Operator. Its schema permits Secret references, skills images and MCP endpoints that may be processed using a privileged agentic controller identity. If the external controller accepts tenant resources without proper authorization, these inputs could expose credentials or grant broader execution authority.",
+      "published_at": "2026-12-12",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "fallback:breaker"
     },
     {
@@ -784,7 +2127,7 @@
       "cvss_score": 9.9,
       "severity": "CRITICAL",
       "epss_score": 0.00764,
-      "epss_percentile": 0.57136,
+      "epss_percentile": 0.57135,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -817,7 +2160,7 @@
       ],
       "description_orig": "A flaw was found in external-secrets-operator. This issue allows privilege escalation when an authenticated user with permissions to manage secret resources configures provider settings that force the controller to send its internal service account token to an attacker-controlled destination. An attacker can use this intercepted credential to access sensitive cluster data and obtain full cluster administrator privileges.",
       "published_at": "2026-12-12",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "fallback:breaker"
     },
     {
@@ -829,7 +2172,7 @@
       "cvss_score": 9.9,
       "severity": "CRITICAL",
       "epss_score": 0.00726,
-      "epss_percentile": 0.55868,
+      "epss_percentile": 0.55867,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -861,7 +2204,7 @@
       ],
       "description_orig": "The Postiz support bot serves the Postiz community server on Discord. Its administrator commands, its web configuration panel and its billing commands decided who may use them only by asking whether the person held the Administrator permission in the server where the command was run. The bot did not check which server that was, registered its commands in every server it joined, kept one set of settings for all of them, and did not leave servers other than the Postiz one. Anyone who held the Administrator permission in another server the bot had joined could therefore use every administrator function: change the bot's integrations and settings, add themselves to the billing dashboard's allowed users, and use the billing commands that refund payments and cancel or change subscriptions of Postiz customers. Discord applications can be added to any server by anyone unless the application's owner turns off public installation, which is the default for a new application.",
       "published_at": "2026-12-12",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "fallback:breaker"
     },
     {
@@ -873,7 +2216,7 @@
       "cvss_score": 9.9,
       "severity": "CRITICAL",
       "epss_score": 0.00575,
-      "epss_percentile": 0.49102,
+      "epss_percentile": 0.49095,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -905,7 +2248,7 @@
       ],
       "description_orig": "Incus before 7.7.0 contains an authentication bypass vulnerability that allows restricted TLS certificate holders to impersonate other users by supplying X-Incus-forwarded-* headers on forwarded cluster requests. Attackers can send requests targeting instances on another member with headers claiming local administrator identity, passing permission checks and gaining unrestricted cluster access.",
       "published_at": "2026-12-12",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "fallback:breaker"
     },
     {
@@ -917,7 +2260,7 @@
       "cvss_score": 9.9,
       "severity": "CRITICAL",
       "epss_score": 0.00377,
-      "epss_percentile": 0.33695,
+      "epss_percentile": 0.33686,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -961,7 +2304,7 @@
       ],
       "description_orig": "Incus before 7.7.0 contains a privilege escalation vulnerability that allows restricted CA-issued clients to bypass project restrictions when core.trust_ca_certificates is enabled. Attackers can delete or re-key their trust entry, re-encode certificate signatures, abuse metrics certificates, or call /internal/sql during startup to gain unrestricted server control.",
       "published_at": "2026-12-12",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "fallback:breaker"
     },
     {
@@ -1454,7 +2797,7 @@
       "cvss_score": 9.1,
       "severity": "CRITICAL",
       "epss_score": 0.04264,
-      "epss_percentile": 0.91567,
+      "epss_percentile": 0.91569,
       "is_kev": true,
       "kev_date_added": "2026-12-11",
       "kev_due_date": "2026-12-14",
@@ -1469,31 +2812,31 @@
       "poc_count": 4,
       "poc_links": [
         {
-          "name": "radvansec/CVE-2026-140097",
-          "url": "https://github.com/radvansec/CVE-2026-140097",
-          "stars": 10,
           "description": "CVE-2026-140097: Vite dev-server RCE via unescaped module ID in __vite-browser-external. Requires network-exposed dev server. Fixed in vite 6.4.6+.",
-          "updated": "2026-12-13"
+          "name": "radvansec/CVE-2026-140097",
+          "stars": 15,
+          "updated": "2026-12-14T15:49:03Z",
+          "url": "https://github.com/radvansec/CVE-2026-140097"
+        },
+        {
+          "description": "CVE-2026-140097",
+          "name": "achrafzaryouh/CVE-2026-140097",
+          "stars": 0,
+          "updated": "2026-12-13T21:15:29Z",
+          "url": "https://github.com/achrafzaryouh/CVE-2026-140097"
+        },
+        {
+          "description": "Defensive notes for CVE-2026-140097 (Vite dev server, exploited): fixed Vite versions, exposure check, secret rotation, detection and HOL Guard.",
+          "name": "hashgraph-online/cve-2026-140097-vite-dev-server-rce",
+          "stars": 0,
+          "updated": "2026-12-11T13:34:49Z",
+          "url": "https://github.com/hashgraph-online/cve-2026-140097-vite-dev-server-rce"
         },
         {
           "name": "foxcornlab/vite-scanner",
           "url": "https://github.com/foxcornlab/vite-scanner",
           "stars": 1,
           "description": "Detection-only triage for Vite CVE-2026-140097 (CVSS 4.0 9.1, actively exploited): grades vite/vite-plus versions in lockfiles, flags exposed dev servers, hunts…",
-          "updated": "2026-12-11"
-        },
-        {
-          "name": "achrafzaryouh/CVE-2026-140097",
-          "url": "https://github.com/achrafzaryouh/CVE-2026-140097",
-          "stars": 0,
-          "description": "CVE-2026-140097",
-          "updated": "2026-12-13"
-        },
-        {
-          "name": "hashgraph-online/cve-2026-140097-vite-dev-server-rce",
-          "url": "https://github.com/hashgraph-online/cve-2026-140097-vite-dev-server-rce",
-          "stars": 0,
-          "description": "Defensive notes for CVE-2026-140097 (Vite dev server, exploited): fixed Vite versions, exposure check, secret rotation, detection and HOL Guard.",
           "updated": "2026-12-11"
         }
       ],
@@ -1536,19 +2879,19 @@
       ],
       "description_orig": "Vite contains an improper encoding or escaping of output vulnerability that allows an unauthenticated remote attacker to inject code through crafted module identifiers. Successful exploitation can result in arbitrary code execution.",
       "published_at": "2026-12-11",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "fallback:ai-fail",
       "alerts": [
+        {
+          "source": "The Hacker News",
+          "title": "Attackers Exploit Critical Vite Bug to Plant Backdoor Targeting Claude Code and Codex",
+          "url": "https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html",
+          "published_at": "2026-12-14"
+        },
         {
           "source": "CISA Alert",
           "title": "CISA Adds One Known Exploited Vulnerability to Catalog",
           "url": "https://www.cisa.gov/news-events/alerts/2026/12/11/cisa-adds-one-known-exploited-vulnerability-catalog",
-          "published_at": "2026-12-11"
-        },
-        {
-          "source": "The Hacker News",
-          "title": "Hackers Exploit Critical Vite Flaw to Deploy Havoc via Shellcode Hidden in Battery Chemistry Data",
-          "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html",
           "published_at": "2026-12-11"
         }
       ]
@@ -1687,6 +3030,52 @@
       "description_orig": "Incus incusd before 7.7.0 lets users confined to restricted projects reach the host because disk, unix and TPM device paths may contain '..', root-run QEMU tools follow guessed disk formats and QCOW2 backing files, and raw.idmap can bypass ID restrictions. Attackers, including local incus-user users, can mount host directories, read host files or Ceph RBD images, and gain host root.",
       "published_at": "2026-12-11",
       "updated_at": "2026-12-14 08:15:47 KST",
+      "analyzed_by": "fallback:breaker"
+    },
+    {
+      "cve_id": "CVE-2026-62261",
+      "title_ko": "OpenIdentityPlatform OpenAM 원격 코드 실행(RCE) 취약점",
+      "summary_ko": "CVE-2026-62261는 OpenIdentityPlatform OpenAM에서 확인된 원격 코드 실행(RCE) 취약점입니다. CVSS 9.9점(치명적)으로 평가됐습니다. 향후 30일 내 악용될 확률(EPSS)은 1.1%(악용 위험 상위 34% 수준)입니다.",
+      "impact_ko": "공격자가 원격에서 임의 코드를 실행해 서버를 완전히 장악하고, 내부 데이터 유출·추가 침해의 발판으로 삼을 수 있습니다.",
+      "remediation_ko": "① 영향 범위는 16.1.2 미만 버전이며, 자산 목록과 대조해 16.1.2 이상 버전으로 업데이트하면 해결됩니다. ② 인터넷에 직접 노출된 서비스는 접근 제어·WAF 차단 등 임시 완화 조치를 함께 적용하고, 침해 흔적 점검을 병행하세요.",
+      "cvss_score": 9.9,
+      "severity": "CRITICAL",
+      "epss_score": 0.01072,
+      "epss_percentile": 0.66494,
+      "is_kev": false,
+      "kev_date_added": "",
+      "kev_due_date": "",
+      "kev_required_action": "",
+      "kev_ransomware": "",
+      "vendor": "OpenIdentityPlatform",
+      "product": "OpenAM",
+      "affected_products": [
+        "OpenIdentityPlatform OpenAM (< 16.1.2)"
+      ],
+      "poc_count": 0,
+      "poc_links": [],
+      "references": [
+        {
+          "url": "https://github.com/OpenIdentityPlatform/OpenAM/security/advisories/GHSA-5hgj-6j53-p729",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/OpenIdentityPlatform/OpenAM/commit/57a39069631f4c79d7d21b86cf244fcfc650ba1a",
+          "title": ""
+        },
+        {
+          "url": "https://github.com/OpenIdentityPlatform/OpenAM/releases/tag/16.1.2",
+          "title": ""
+        }
+      ],
+      "cwe": [
+        "CWE-94",
+        "CWE-693",
+        "CWE-913"
+      ],
+      "description_orig": "Open Access Management (OpenAM) is an access management solution. Prior to 16.1.2, server-side Groovy script compilation permits compile-time transformations such as @groovy.transform.ASTTest and @Grab to execute arbitrary code before the runtime-only org.kohsuke.groovy.sandbox controls apply. CompilerConfiguration lacks a SecureASTCustomizer and does not reject these transformations. An authenticated user with script validation or creation rights in any realm, including a delegated realm administrator authorized through realm MODIFY delegation at /json/{realm}/scripts, can execute operating-system commands as the OpenAM JVM user and compromise the entire instance and every hosted realm or tenant. Validation alone triggers compilation, without persisting or executing the script through a scripting flow. The SecurityManager backstop is ineffective on modern JDKs and returns null on JDK 24 and later. This issue is fixed in version 16.1.2.",
+      "published_at": "2026-12-11",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "fallback:breaker"
     },
     {
@@ -2791,7 +4180,7 @@
       "cvss_score": 9.6,
       "severity": "CRITICAL",
       "epss_score": 0.04002,
-      "epss_percentile": 0.91066,
+      "epss_percentile": 0.91068,
       "is_kev": true,
       "kev_date_added": "2026-12-10",
       "kev_due_date": "2026-12-13",
@@ -2808,25 +4197,25 @@
       "poc_count": 4,
       "poc_links": [
         {
+          "description": "Threat Intelligence Advisory: Fortinet FortiManager / FortiAnalyzer Authentication Bypass (CVE-2026-147577). Includes IoCs, patch diff, detection rules, and private module details. Published by Sable Research.",
           "name": "Sable-Research/CVE-2026-147577-Private-Module",
-          "url": "https://github.com/Sable-Research/CVE-2026-147577-Private-Module",
           "stars": 1,
-          "description": "Threat Intelligence Advisory: Fortinet FortiManager / FortiAnalyzer Authentication Bypass (CVE-2026-147577). Includes IoCs, patch diff, detection rules, and pri…",
-          "updated": "2026-12-10"
+          "updated": "2026-12-10T18:39:21Z",
+          "url": "https://github.com/Sable-Research/CVE-2026-147577-Private-Module"
         },
         {
-          "name": "dexteon/CVE-2026-147577-poc",
-          "url": "https://github.com/dexteon/CVE-2026-147577-poc",
-          "stars": 0,
           "description": "",
-          "updated": "2026-12-12"
+          "name": "dexteon/CVE-2026-147577-poc",
+          "stars": 0,
+          "updated": "2026-12-12T10:02:51Z",
+          "url": "https://github.com/dexteon/CVE-2026-147577-poc"
         },
         {
-          "name": "hashgraph-online/cve-2026-147577-fortimanager-auth-bypass",
-          "url": "https://github.com/hashgraph-online/cve-2026-147577-fortimanager-auth-bypass",
-          "stars": 0,
           "description": "Defensive notes for CVE-2026-147577 (FortiManager and FortiAnalyzer, FG-IR-26-290, exploited): fixed builds, workarounds, compromise checks and HOL Guard.",
-          "updated": "2026-12-11"
+          "name": "hashgraph-online/cve-2026-147577-fortimanager-auth-bypass",
+          "stars": 0,
+          "updated": "2026-12-11T13:34:50Z",
+          "url": "https://github.com/hashgraph-online/cve-2026-147577-fortimanager-auth-bypass"
         },
         {
           "name": "ansonhsu-ai/fortimanager-fortianalyzer-cve-2026-147577-ste",
@@ -2847,7 +4236,7 @@
       ],
       "description_orig": "Fortinet FortiAnalyzer and FortiManager contain an improper authentication vulnerability that allows an unauthenticated attacker to execute administrative commands on the affected device via crafted HTTP or HTTPS requests.",
       "published_at": "2026-12-10",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -2879,7 +4268,7 @@
       "cvss_score": 9.1,
       "severity": "CRITICAL",
       "epss_score": 0.10789,
-      "epss_percentile": 0.96085,
+      "epss_percentile": 0.96086,
       "is_kev": true,
       "kev_date_added": "2026-12-10",
       "kev_due_date": "2026-12-13",
@@ -2893,11 +4282,11 @@
       "poc_count": 1,
       "poc_links": [
         {
+          "description": "Detection-only triage for JetBrains TeamCity CVE-2026-136858 (CVSS 9.1) — unauthenticated build-agent impersonation. Grades versions against the 2026.1.7 / 2026.2.3 / 2026.3 fixes, fingerprints live servers, hunts teamcity-server.log for takeover attempts.",
           "name": "foxcornlab/teamcity-scanner",
-          "url": "https://github.com/foxcornlab/teamcity-scanner",
-          "stars": 1,
-          "description": "Detection-only triage for JetBrains TeamCity CVE-2026-136858 (CVSS 9.1) — unauthenticated build-agent impersonation. Grades versions against the 2026.1.7 / 2026…",
-          "updated": "2026-12-11"
+          "stars": 0,
+          "updated": "2026-12-14T09:44:22Z",
+          "url": "https://github.com/foxcornlab/teamcity-scanner"
         }
       ],
       "references": [
@@ -2911,7 +4300,7 @@
       ],
       "description_orig": "JetBrains TeamCity On-Premises contains an authorization bypass through user-controlled key vulnerability in build-agent registration that allows an unauthenticated remote attacker to impersonate and take over an authorized build agent. Successful exploitation may allow an attacker to intercept builds, access build secrets, and tamper with build results and artifacts.",
       "published_at": "2026-12-10",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -2943,7 +4332,7 @@
       "cvss_score": 8.3,
       "severity": "HIGH",
       "epss_score": 0.01611,
-      "epss_percentile": 0.77195,
+      "epss_percentile": 0.772,
       "is_kev": true,
       "kev_date_added": "2026-12-10",
       "kev_due_date": "2026-12-24",
@@ -2959,18 +4348,18 @@
       "poc_count": 2,
       "poc_links": [
         {
+          "description": "Defensive analysis of PAN-OS CVE-2026-0342 covering SAML security, NGFW exposure assessment, Sentinel KQL threat hunting, patch validation, and incident response.  Copy description",
           "name": "donxud/PAN-OS-CVE-2026-0342-Defensive-Playbook",
-          "url": "https://github.com/donxud/PAN-OS-CVE-2026-0342-Defensive-Playbook",
           "stars": 1,
-          "description": "Defensive analysis of PAN-OS CVE-2026-0342 covering SAML security, NGFW exposure assessment, Sentinel KQL threat hunting, patch validation, and incident respons…",
-          "updated": "2026-12-11"
+          "updated": "2026-12-11T02:43:24Z",
+          "url": "https://github.com/donxud/PAN-OS-CVE-2026-0342-Defensive-Playbook"
         },
         {
-          "name": "hashgraph-online/cve-2026-0342-pan-os-saml",
-          "url": "https://github.com/hashgraph-online/cve-2026-0342-pan-os-saml",
-          "stars": 0,
           "description": "Defensive notes for CVE-2026-0342 (PAN-OS SAML signature flaw, on CISA KEV): fixed hotfix builds, mitigations, SAML inventory and HOL Guard.",
-          "updated": "2026-12-11"
+          "name": "hashgraph-online/cve-2026-0342-pan-os-saml",
+          "stars": 0,
+          "updated": "2026-12-11T13:34:45Z",
+          "url": "https://github.com/hashgraph-online/cve-2026-0342-pan-os-saml"
         }
       ],
       "references": [
@@ -2984,7 +4373,7 @@
       ],
       "description_orig": "Palo Alto Networks PAN-OS contains an improper verification of cryptographic signature vulnerability in SAML authentication that allows an unauthenticated attacker to cause a denial of service or cause the affected firewall to make unauthorized requests to internal services.",
       "published_at": "2026-12-10",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -3029,25 +4418,25 @@
       "poc_count": 3,
       "poc_links": [
         {
+          "description": "Check and fix NemesIIS (CVE-2026-142748), IIS2Bleed (CVE-2026-145705) and the IIS access bypass (CVE-2026-105519) on Windows Server 2016-2025, then rotate ASP.NET machine keys",
           "name": "axoncs/IIS2heal",
-          "url": "https://github.com/axoncs/IIS2heal",
-          "stars": 58,
-          "description": "Check and fix NemesIIS (CVE-2026-142748), IIS2Bleed (CVE-2026-145705) and the IIS access bypass (CVE-2026-105519) on Windows Server 2016-2025, then rotate ASP.N…",
-          "updated": "2026-12-13"
+          "stars": 65,
+          "updated": "2026-12-14T16:50:58Z",
+          "url": "https://github.com/axoncs/IIS2heal"
         },
         {
+          "description": "Detection, hunting & triage kit for CVE-2026-142748 (NemesIIS), CVE-2026-145705 (IIS2Bleed) the unauthenticated ASP.NET/IIS RCE and CVE-2026-105519. Suricata/ModSecurity, Sigma, Sentinel+Splunk, a stdlib IIS-log scanner, and a .NET patch checker",
           "name": "BLuef0x27/IIS2Bleed-Nemesiis-detection-kit",
-          "url": "https://github.com/BLuef0x27/IIS2Bleed-Nemesiis-detection-kit",
-          "stars": 26,
-          "description": "Detection, hunting & triage kit for CVE-2026-142748 (NemesIIS), CVE-2026-145705 (IIS2Bleed) the unauthenticated ASP.NET/IIS RCE and CVE-2026-105519. Suricata/Mo…",
-          "updated": "2026-12-12"
+          "stars": 27,
+          "updated": "2026-12-14T09:45:46Z",
+          "url": "https://github.com/BLuef0x27/IIS2Bleed-Nemesiis-detection-kit"
         },
         {
+          "description": "Read-only white-box PowerShell audit for the December 2026 IIS/ASP.NET vulnerabilities CVE-2026-142748 (NemesIIS, RCE) and CVE-2026-105519 (access-restriction bypass). Authorized use only; no exploit code.",
           "name": "mr-r3b00t/CVE-2026-142748-CVE-2026-105519-IIS-audit",
-          "url": "https://github.com/mr-r3b00t/CVE-2026-142748-CVE-2026-105519-IIS-audit",
           "stars": 25,
-          "description": "Read-only white-box PowerShell audit for the December 2026 IIS/ASP.NET vulnerabilities CVE-2026-142748 (NemesIIS, RCE) and CVE-2026-105519 (access-restriction b…",
-          "updated": "2026-12-13"
+          "updated": "2026-12-13T08:09:58Z",
+          "url": "https://github.com/mr-r3b00t/CVE-2026-142748-CVE-2026-105519-IIS-audit"
         }
       ],
       "references": [
@@ -3061,14 +4450,14 @@
       ],
       "description_orig": "Microsoft Windows Internet Information Services (IIS) contains an improper resolution of path equivalence vulnerability that allows an unauthenticated attacker to execute code over a network. Successful exploitation requires an affected application to use ASP.NET Forms authentication and configuration-based access restrictions on a protected endpoint.",
       "published_at": "2026-12-10",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
           "source": "Microsoft MSRC",
           "title": "CVE-2026-105519 Microsoft Internet Information Services Remote Code Execution Vulnerability",
           "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
-          "published_at": "2026-12-12"
+          "published_at": "2026-12-14"
         },
         {
           "source": "Palo Alto Unit 42",
@@ -3099,7 +4488,7 @@
       "cvss_score": 7.5,
       "severity": "HIGH",
       "epss_score": 0.00301,
-      "epss_percentile": 0.24346,
+      "epss_percentile": 0.24336,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -3125,7 +4514,7 @@
       ],
       "description_orig": "The Mindray TE5, TE7, and TE7 Max includes a legacy insecure update mechanism. During startup, the TE5, TE7, TE7 Max automatically checks for and downloads available updates for certain software components. This communication occurs over an unencrypted channel, with no cryptographic validation to ensure the binary originates from Mindray. If an attacker is able to control the network path, the attacker may supply malicious binary that could execute on the affected device.",
       "published_at": "2026-12-10",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -3145,7 +4534,7 @@
       "cvss_score": 7.3,
       "severity": "HIGH",
       "epss_score": 0.00298,
-      "epss_percentile": 0.23958,
+      "epss_percentile": 0.23951,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -3171,7 +4560,7 @@
       ],
       "description_orig": "The Mindray TE5, TE7, and TE7 Max application has several management accounts which utilize hardcoded credentials as well as preconfigured server addresses for servers no longer deployed. An actor who gains physical control of the device can access the management accounts which can allow device reconfiguration.",
       "published_at": "2026-12-10",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -3191,7 +4580,7 @@
       "cvss_score": 3.7,
       "severity": "LOW",
       "epss_score": 0.004,
-      "epss_percentile": 0.36321,
+      "epss_percentile": 0.3631,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -3217,7 +4606,7 @@
       ],
       "description_orig": "The Mindray TE5, TE7, and TE7 Max transmits operational device data over unencrypted communications channel. An actor who gains control of the network path may be able intercept the communications and gain access to operational data regarding the TE5, TE7, and TE7 Max device, status and configuration, no patient data is communicated or exposed using this communication path.",
       "published_at": "2026-12-10",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -4138,7 +5527,7 @@
       "cvss_score": 9.8,
       "severity": "CRITICAL",
       "epss_score": 0.1246,
-      "epss_percentile": 0.96451,
+      "epss_percentile": 0.96452,
       "is_kev": true,
       "kev_date_added": "2026-12-09",
       "kev_due_date": "2026-12-12",
@@ -4170,7 +5559,7 @@
       ],
       "description_orig": "F5 BIG-IP Access Policy Manager (APM) contains an improper neutralization of directives in dynamically evaluated code vulnerability when APM is provisioned and a Virtual Desktop Infrastructure (VDI) profile is configured. An unauthenticated remote attacker can send crafted requests that cause the Traffic Management Microkernel (TMM) to execute attacker-supplied code.",
       "published_at": "2026-12-09",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -4190,7 +5579,7 @@
       "cvss_score": 7.8,
       "severity": "HIGH",
       "epss_score": 0.00665,
-      "epss_percentile": 0.53469,
+      "epss_percentile": 0.53466,
       "is_kev": true,
       "kev_date_added": "2026-12-09",
       "kev_due_date": "2026-12-12",
@@ -4205,25 +5594,25 @@
       "poc_count": 3,
       "poc_links": [
         {
-          "name": "Markakd/Container_escape",
-          "url": "https://github.com/Markakd/Container_escape",
-          "stars": 51,
           "description": "container escape POCs for CVE-2026-80521 and CVE-2026-52910",
-          "updated": "2026-12-12"
+          "name": "Markakd/Container_escape",
+          "stars": 53,
+          "updated": "2026-12-14T19:37:45Z",
+          "url": "https://github.com/Markakd/Container_escape"
         },
         {
-          "name": "Dere3046/ScreenOff",
-          "url": "https://github.com/Dere3046/ScreenOff",
-          "stars": 11,
           "description": "CVE-2026-52910 kernel crash PoC. screen goes off.",
-          "updated": "2026-07-30"
+          "name": "Dere3046/ScreenOff",
+          "stars": 11,
+          "updated": "2026-07-30T12:49:48Z",
+          "url": "https://github.com/Dere3046/ScreenOff"
         },
         {
-          "name": "yolkfull/cve-2026-52910-poc",
-          "url": "https://github.com/yolkfull/cve-2026-52910-poc",
-          "stars": 1,
           "description": "POC of cve-2026-52910",
-          "updated": "2026-09-17"
+          "name": "yolkfull/cve-2026-52910-poc",
+          "stars": 1,
+          "updated": "2026-09-17T10:20:17Z",
+          "url": "https://github.com/yolkfull/cve-2026-52910-poc"
         }
       ],
       "references": [
@@ -4267,7 +5656,7 @@
       ],
       "description_orig": "Linux Kernel contains a race condition in the BPF reuseport mechanism due to improper synchronization when a cBPF program is detached while existing readers may still access it. This condition can result in use-after-free and memory corruption. An attacker with local access may exploit the vulnerability to escalate privileges and potentially obtain root-level execution.",
       "published_at": "2026-12-09",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -4287,7 +5676,7 @@
       "cvss_score": 6.5,
       "severity": "MEDIUM",
       "epss_score": 0.09974,
-      "epss_percentile": 0.95852,
+      "epss_percentile": 0.95853,
       "is_kev": true,
       "kev_date_added": "2026-12-09",
       "kev_due_date": "2026-12-12",
@@ -4301,11 +5690,11 @@
       "poc_count": 1,
       "poc_links": [
         {
-          "name": "slabbdev/cisco-esa-cve-2026-131530",
-          "url": "https://github.com/slabbdev/cisco-esa-cve-2026-131530",
-          "stars": 0,
           "description": "",
-          "updated": "2026-12-10"
+          "name": "slabbdev/cisco-esa-cve-2026-131530",
+          "stars": 0,
+          "updated": "2026-12-10T10:26:58Z",
+          "url": "https://github.com/slabbdev/cisco-esa-cve-2026-131530"
         }
       ],
       "references": [
@@ -4319,7 +5708,7 @@
       ],
       "description_orig": "Cisco AsyncOS Software for Cisco Secure Email Gateway contains an improper neutralization of directives in dynamically evaluated code vulnerability in the Anti-Spam engine's email-header parsing logic. An unauthenticated remote attacker can send a crafted email containing arbitrary code in certain SMTP headers, which may result in root-level command execution on the underlying operating system.",
       "published_at": "2026-12-09",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -4345,7 +5734,7 @@
       "cvss_score": 6.5,
       "severity": "MEDIUM",
       "epss_score": 0.0249,
-      "epss_percentile": 0.85453,
+      "epss_percentile": 0.85454,
       "is_kev": true,
       "kev_date_added": "2026-12-09",
       "kev_due_date": "2026-12-23",
@@ -4369,7 +5758,7 @@
       ],
       "description_orig": "F5 AI Guardrails and F5 AI Red Team contains a server-side request forgery vulnerability. When configured with the non-default CAI_MODERATOR_ALLOW_WORKFLOW_PRIVATE_URL setting enabled, an authenticated attacker with high-level administrative access may cause the affected system to send HTTP requests to services on the local network.",
       "published_at": "2026-12-09",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -4395,7 +5784,7 @@
       "cvss_score": 3.5,
       "severity": "LOW",
       "epss_score": 0.01586,
-      "epss_percentile": 0.76853,
+      "epss_percentile": 0.76858,
       "is_kev": true,
       "kev_date_added": "2026-12-09",
       "kev_due_date": "2026-12-23",
@@ -4410,11 +5799,11 @@
       "poc_count": 1,
       "poc_links": [
         {
-          "name": "fevar54/cve-2026-23871-detections-",
-          "url": "https://github.com/fevar54/cve-2026-23871-detections-",
-          "stars": 0,
           "description": "",
-          "updated": "2026-12-10"
+          "name": "fevar54/cve-2026-23871-detections-",
+          "stars": 0,
+          "updated": "2026-12-10T16:09:59Z",
+          "url": "https://github.com/fevar54/cve-2026-23871-detections-"
         }
       ],
       "references": [
@@ -4432,7 +5821,7 @@
       ],
       "description_orig": "Meta Platforms WhatsApp contains an improper input validation that could have caused a target's device to reveal its IP information to an attacker if an attacker sent media from an attacker-controlled URL when a crafted Click to WhatsApp ad-reply message was rendered and displayed in a message thread.",
       "published_at": "2026-12-09",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -4479,23 +5868,23 @@
         {
           "name": "AabyssZG/NemesIIS-CVE-2026-142748",
           "url": "https://github.com/AabyssZG/NemesIIS-CVE-2026-142748",
-          "stars": 301,
+          "stars": 312,
           "description": "NemesIIS-CVE-2026-142748-Exploit",
-          "updated": "2026-12-13"
+          "updated": "2026-12-14"
         },
         {
           "name": "dinosn/CVE-2026-142748",
           "url": "https://github.com/dinosn/CVE-2026-142748",
-          "stars": 207,
+          "stars": 215,
           "description": "PoC for CVE-2026-142748 (NemesIIS): unauthenticated RCE in IIS + ASP.NET Framework. One GET request against a stock IIS site; the injected VB.NET prints NEMESII…",
-          "updated": "2026-12-13"
+          "updated": "2026-12-14"
         },
         {
           "name": "ynsmroztas/IISniper",
           "url": "https://github.com/ynsmroztas/IISniper",
-          "stars": 181,
+          "stars": 184,
           "description": "IISniper - NemesIIS (CVE-2026-142748) Pre-Auth RCE for IIS + ASP.NET Framework",
-          "updated": "2026-12-13"
+          "updated": "2026-12-14"
         },
         {
           "name": "cssxn/CVE-2026-142748",
@@ -4516,9 +5905,15 @@
       ],
       "description_orig": "Microsoft .NET Framework contains a code injection vulnerability in the ASP.NET dynamic compilation pipeline that allows an unauthenticated attacker to execute arbitrary code via a specially crafted HTTP request path processed by an affected application.",
       "published_at": "2026-12-09",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
+        {
+          "source": "The Hacker News",
+          "title": "Etherscan Says Attackers Exploited ASP.NET and IIS Flaws to Breach Some Servers",
+          "url": "https://thehackernews.com/2026/12/etherscan-says-attackers-exploited.html",
+          "published_at": "2026-12-14"
+        },
         {
           "source": "Palo Alto Unit 42",
           "title": "NemesIIS: Critical Unauthenticated Vulnerabilities in Microsoft IIS, ASP.NET Actively Exploited (Updated Dec 12)",
@@ -4535,12 +5930,6 @@
           "source": "Sophos News",
           "title": "NemesIIS - Check your servers with Sophos AI Threat Hunter",
           "url": "https://www.sophos.com/en-us/blog/nemesiis-check-your-servers-with-sophos-ai-threat-hunter",
-          "published_at": "2026-12-11"
-        },
-        {
-          "source": "Wiz Blog",
-          "title": "Preventing Active NemesIIS (CVE-2026-142748) Exploitation with the Wiz Runtime Sensor",
-          "url": "https://www.wiz.io/blog/blocking-active-nemesiis-exploitation-with-the-wiz-sensor",
           "published_at": "2026-12-11"
         }
       ]
@@ -7469,7 +8858,7 @@
       "cvss_score": 9.3,
       "severity": "CRITICAL",
       "epss_score": 0.23785,
-      "epss_percentile": 0.97946,
+      "epss_percentile": 0.97947,
       "is_kev": true,
       "kev_date_added": "2026-12-07",
       "kev_due_date": "2026-12-10",
@@ -7483,25 +8872,25 @@
       "poc_count": 5,
       "poc_links": [
         {
-          "name": "slabbdev/exchange-owa-cve-2026-145693",
-          "url": "https://github.com/slabbdev/exchange-owa-cve-2026-145693",
-          "stars": 1,
           "description": "",
-          "updated": "2026-12-09"
+          "name": "slabbdev/exchange-owa-cve-2026-145693",
+          "stars": 1,
+          "updated": "2026-12-09T13:41:26Z",
+          "url": "https://github.com/slabbdev/exchange-owa-cve-2026-145693"
         },
         {
-          "name": "CVEs-Labs/CVE-2026-145693",
-          "url": "https://github.com/CVEs-Labs/CVE-2026-145693",
-          "stars": 0,
           "description": "Lab Environment for CVE-2026-145693",
-          "updated": "2026-12-08"
+          "name": "CVEs-Labs/CVE-2026-145693",
+          "stars": 0,
+          "updated": "2026-12-08T17:44:02Z",
+          "url": "https://github.com/CVEs-Labs/CVE-2026-145693"
         },
         {
+          "description": "Reconstructed PoC for CVE-2026-145693 — Microsoft Exchange Server SE OWA mail-body XSS zero-day (CVSS 9.3, exploited in the wild, no patch). Rebuilt from the CVE-2026-42897/OWAReaper lineage; authorized testing only.",
           "name": "ucanml/CVE-2026-145693-poc",
-          "url": "https://github.com/ucanml/CVE-2026-145693-poc",
           "stars": 0,
-          "description": "Reconstructed PoC for CVE-2026-145693 — Microsoft Exchange Server SE OWA mail-body XSS zero-day (CVSS 9.3, exploited in the wild, no patch). Rebuilt from the CV…",
-          "updated": "2026-12-08"
+          "updated": "2026-12-08T07:09:39Z",
+          "url": "https://github.com/ucanml/CVE-2026-145693-poc"
         },
         {
           "name": "AmesianX/CVE-2026-145693-poc",
@@ -7529,7 +8918,7 @@
       ],
       "description_orig": "Microsoft Exchange Server contains an improper neutralization of input during web page generation vulnerability in Outlook on the web. An unauthenticated attacker can send a specially crafted email that, when viewed by a user in OWA, can execute attacker-controlled script in the user's session, allowing the attacker to read or send mail as that user.",
       "published_at": "2026-12-07",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -9844,7 +11233,7 @@
       "cvss_score": 9.8,
       "severity": "CRITICAL",
       "epss_score": 0.09728,
-      "epss_percentile": 0.95772,
+      "epss_percentile": 0.95773,
       "is_kev": true,
       "kev_date_added": "2026-12-04",
       "kev_due_date": "2026-12-07",
@@ -9868,7 +11257,7 @@
       ],
       "description_orig": "Microsoft Azure API Management contains an incorrect authorization vulnerability that allows an unauthenticated remote attacker to send specially crafted requests to affected APIM Classic instances and perform unauthorized administrative operations, including secrets-management operations.",
       "published_at": "2026-12-04",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -9942,7 +11331,7 @@
       ],
       "description_orig": "Ping Identity PingIDM contains an incorrect permission assignment for critical resource vulnerability that allows an authenticated user to use policy object validation to execute arbitrary scripts on the IDM server. This could allow a user to gain unauthorized control over the application.",
       "published_at": "2026-12-04",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -9968,7 +11357,7 @@
       "cvss_score": 9.3,
       "severity": "CRITICAL",
       "epss_score": 0.02527,
-      "epss_percentile": 0.85696,
+      "epss_percentile": 0.85697,
       "is_kev": true,
       "kev_date_added": "2026-12-04",
       "kev_due_date": "2026-12-07",
@@ -9996,7 +11385,7 @@
       ],
       "description_orig": "Ping Identity PingIDM contains an improper preservation of permissions vulnerability that allows a lower privileged user to bypass field-level access controls through managed object copying. This could allow a user to obtain elevated privileges or gain unauthorized control over the application.",
       "published_at": "2026-12-04",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -10476,7 +11865,7 @@
       "cvss_score": 7.5,
       "severity": "HIGH",
       "epss_score": 0.04833,
-      "epss_percentile": 0.92435,
+      "epss_percentile": 0.92436,
       "is_kev": true,
       "kev_date_added": "2026-12-03",
       "kev_due_date": "2026-12-17",
@@ -10502,7 +11891,7 @@
       ],
       "description_orig": "Acronis Backup plugin for cPanel & WHM and Acronis Backup extension for Plesk contain an incorrect authorization vulnerability that allows for sensitive information disclosure.",
       "published_at": "2026-12-03",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -11544,7 +12933,7 @@
       "cvss_score": 9.8,
       "severity": "CRITICAL",
       "epss_score": 0.00858,
-      "epss_percentile": 0.60137,
+      "epss_percentile": 0.60141,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -11570,7 +12959,7 @@
       ],
       "description_orig": "If a new instance of Mirth Connect, Open Integration Engine, or BridgeLink is installed but remains default admin password is not changed and its API port is left exposed on the network, and the Role Based Access Control extension (Mirth Connect only) is not installed or configured to limit API privileges. A potential attacker could login to that server with the default admin credentials and create channels that execute arbitrary scripts that will run on that local machine.",
       "published_at": "2026-12-01",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -11590,7 +12979,7 @@
       "cvss_score": 9.1,
       "severity": "CRITICAL",
       "epss_score": 0.00337,
-      "epss_percentile": 0.28938,
+      "epss_percentile": 0.2893,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -11614,7 +13003,7 @@
       ],
       "description_orig": "An unauthenticated attacker could delete stored objects from a read-only storage area and insert different objects in their place.",
       "published_at": "2026-12-01",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -11634,7 +13023,7 @@
       "cvss_score": 6.5,
       "severity": "MEDIUM",
       "epss_score": 0.00387,
-      "epss_percentile": 0.34844,
+      "epss_percentile": 0.34835,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -11660,7 +13049,7 @@
       ],
       "description_orig": "The default installations of Mirth Connect, Open Integration Engine, and BridgeLink have no minimum length or minimum upper/lower/numeric/special character requirements set for passwords, unless you set those limits in the Install Wizard (Mirth Connect only) or in the mirth.properties configuration file",
       "published_at": "2026-12-01",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -11680,7 +13069,7 @@
       "cvss_score": 6.4,
       "severity": "MEDIUM",
       "epss_score": 0.00198,
-      "epss_percentile": 0.09793,
+      "epss_percentile": 0.09785,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -11705,7 +13094,7 @@
       ],
       "description_orig": "When keystore credentials are not explicitly set by the system administrator, those credentials may be left as default values and are not automatically changed to secure random values. In the case of Mirth Connect, this applies only to the official Docker image.",
       "published_at": "2026-12-01",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -11725,7 +13114,7 @@
       "cvss_score": 5.9,
       "severity": "MEDIUM",
       "epss_score": 0.00368,
-      "epss_percentile": 0.3262,
+      "epss_percentile": 0.32615,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -11749,7 +13138,7 @@
       ],
       "description_orig": "Quota eviction selects the oldest study, then deletes every index record where the Study Instance UID of the study to be deleted is a textual prefix of the Study Instance UID used in that index record.",
       "published_at": "2026-12-01",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -12222,8 +13611,8 @@
       "remediation_ko": "① CISA 권고에 따라 벤더 지침에 따른 완화 조치를 적용하고, BOD 26-04 위험 기반 패치 지침과 포렌식 트리아지 요구사항을 준수합니다. ② 인터넷에 노출된 HFS 인스턴스를 식별해 우선순위를 정하고, 완화책이 없으면 사용 중단을 검토합니다. ③ 포렌식 트리아지 요구사항에 따라 관리자 세션 및 접근 로그에서 세션 위조 흔적을 점검합니다.",
       "cvss_score": 9.3,
       "severity": "CRITICAL",
-      "epss_score": 0.5532,
-      "epss_percentile": 0.99098,
+      "epss_score": 0.53249,
+      "epss_percentile": 0.99055,
       "is_kev": true,
       "kev_date_added": "2026-11-30",
       "kev_due_date": "2026-12-03",
@@ -12237,25 +13626,25 @@
       "poc_count": 3,
       "poc_links": [
         {
+          "description": "Vulnerability research with proof. Each directory is one CVE — reproduced in a local lab, documented with raw evidence, shipped with detection rules. Latest: CVE-2026-120506, CVE-2026-97631, CVE-2026-134815, CVE-2026-136716, CVE-2026-125615, CVE-2026-61500, CVE-2026-134401, CVE-2026-132825",
           "name": "al4n4n/achilles-heel",
-          "url": "https://github.com/al4n4n/achilles-heel",
-          "stars": 12,
-          "description": "Vulnerability research with proof. Each directory is one CVE — reproduced in a local lab, documented with raw evidence, shipped with detection rules. Latest: CV…",
-          "updated": "2026-12-13"
+          "stars": 13,
+          "updated": "2026-12-14T04:17:11Z",
+          "url": "https://github.com/al4n4n/achilles-heel"
         },
         {
-          "name": "foxcornlab/hfs-scanner",
-          "url": "https://github.com/foxcornlab/hfs-scanner",
-          "stars": 2,
-          "description": "Detection-only triage scanner for Rejetto HFS CVE-2026-61500 (unauthenticated session forgery to RCE, CVSS 9.8, CISA KEV 30 Nov 2026). Grades versions, runs a v…",
-          "updated": "2026-12-11"
-        },
-        {
-          "name": "aramosf/CVE-2026-61500",
-          "url": "https://github.com/aramosf/CVE-2026-61500",
-          "stars": 1,
           "description": "CVE-2026-61500 Rejetto HFS predictable PRNG session forgery to RCE PoC and Docker lab",
-          "updated": "2026-12-03"
+          "name": "aramosf/CVE-2026-61500",
+          "stars": 1,
+          "updated": "2026-12-03T17:47:14Z",
+          "url": "https://github.com/aramosf/CVE-2026-61500"
+        },
+        {
+          "description": "Detection-only triage scanner for Rejetto HFS CVE-2026-61500 (unauthenticated session forgery to RCE, CVSS 9.8, CISA KEV 30 Nov 2026). Grades versions, runs a version-agnostic sid probe, hunts access logs. No payloads.",
+          "name": "foxcornlab/hfs-scanner",
+          "stars": 1,
+          "updated": "2026-12-14T09:43:05Z",
+          "url": "https://github.com/foxcornlab/hfs-scanner"
         }
       ],
       "references": [
@@ -12273,7 +13662,7 @@
       ],
       "description_orig": "Rejetto HTTP File Server (HFS) contains a use of cryptographically weak pseudo-random number generator vulnerability that allows an unauthenticated remote attacker to recover the session-cookie signing key from predictable values in login responses, forge an administrator session cookie, and execute arbitrary code via the server_code configuration feature.",
       "published_at": "2026-11-30",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -12299,7 +13688,7 @@
       "cvss_score": 6.3,
       "severity": "MEDIUM",
       "epss_score": 0.0092,
-      "epss_percentile": 0.61939,
+      "epss_percentile": 0.61946,
       "is_kev": true,
       "kev_date_added": "2026-11-30",
       "kev_due_date": "2026-12-14",
@@ -12335,7 +13724,7 @@
       ],
       "description_orig": "TYPO3 CMS contains a generation of error message containing sensitive information vulnerability that could allow an unauthenticated remote attacker to disclose upload storage paths and determine the public URL of attacker-uploaded files, potentially enabling cross-site scripting under affected configurations.",
       "published_at": "2026-11-30",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -15212,9 +16601,9 @@
         {
           "name": "al4n4n/achilles-heel",
           "url": "https://github.com/al4n4n/achilles-heel",
-          "stars": 12,
+          "stars": 13,
           "description": "Vulnerability research with proof. Each directory is one CVE — reproduced in a local lab, documented with raw evidence, shipped with detection rules. Latest: CV…",
-          "updated": "2026-12-13"
+          "updated": "2026-12-14"
         },
         {
           "name": "googlesky/CVE-2026-136716",
@@ -15249,7 +16638,7 @@
       ],
       "description_orig": "Drupal Core contains an improper check for unusual or exceptional conditions vulnerability that allows an unauthenticated remote attacker to take over a site via the exposed Drupal installer when the site is in one of the affected unusual or incomplete installation states.",
       "published_at": "2026-11-27",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -15289,18 +16678,18 @@
       "poc_count": 2,
       "poc_links": [
         {
+          "description": "Proof of concept for a pre-auth GeoServer RCE chain (CVE-2026-129244, CVE-2026-129243, CVE-2026-120705, CVE-2026-129245, CVE-2026-129242) via WFS stored queries, a forged remember-me cookie and HSQLDB deserialization. Fixed in 3.0.2, 2.28.6 and 2.27.7.",
           "name": "Crypto-Cat/geoserver-unauth-rce-poc",
-          "url": "https://github.com/Crypto-Cat/geoserver-unauth-rce-poc",
           "stars": 41,
-          "description": "Proof of concept for a pre-auth GeoServer RCE chain (CVE-2026-129244, CVE-2026-129243, CVE-2026-120705, CVE-2026-129245, CVE-2026-129242) via WFS stored queries…",
-          "updated": "2026-12-08"
+          "updated": "2026-12-08T02:18:23Z",
+          "url": "https://github.com/Crypto-Cat/geoserver-unauth-rce-poc"
         },
         {
+          "description": "Detection-only triage for the GeoServer November 2026 batch (CVE-2026-129245/129243/120705/129242/129244 + 14 more) — grades versions against the 3.0.2/2.28.6/2.27.7 fixes and hunts the watchTowr exploitation footprints. No payloads, no POSTs.",
           "name": "foxcornlab/geoserver-scanner",
-          "url": "https://github.com/foxcornlab/geoserver-scanner",
-          "stars": 1,
-          "description": "Detection-only triage for the GeoServer November 2026 batch (CVE-2026-129245/129243/120705/129242/129244 + 14 more) — grades versions against the 3.0.2/2.28.6/2…",
-          "updated": "2026-12-11"
+          "stars": 0,
+          "updated": "2026-12-14T09:42:12Z",
+          "url": "https://github.com/foxcornlab/geoserver-scanner"
         }
       ],
       "references": [
@@ -15330,7 +16719,7 @@
       ],
       "description_orig": "GeoServer contains an incorrect authorization vulnerability that allows an unauthenticated remote attacker to bypass service-level role checks and invoke operations protected solely by those checks via a request with a prefixed service parameter. This vulnerability can be chained with CVE-2026-129244, CVE-2026-120705, CVE-2026-129245, and CVE-2026-129242 to achieve unauthenticated remote code execution on an affected GeoServer instance.",
       "published_at": "2026-11-27",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -15356,7 +16745,7 @@
       "cvss_score": 8.6,
       "severity": "HIGH",
       "epss_score": 0.40193,
-      "epss_percentile": 0.9873,
+      "epss_percentile": 0.98731,
       "is_kev": true,
       "kev_date_added": "2026-11-27",
       "kev_due_date": "2026-11-30",
@@ -15370,25 +16759,25 @@
       "poc_count": 3,
       "poc_links": [
         {
+          "description": "Proof of concept for a pre-auth GeoServer RCE chain (CVE-2026-129244, CVE-2026-129243, CVE-2026-120705, CVE-2026-129245, CVE-2026-129242) via WFS stored queries, a forged remember-me cookie and HSQLDB deserialization. Fixed in 3.0.2, 2.28.6 and 2.27.7.",
           "name": "Crypto-Cat/geoserver-unauth-rce-poc",
-          "url": "https://github.com/Crypto-Cat/geoserver-unauth-rce-poc",
           "stars": 41,
-          "description": "Proof of concept for a pre-auth GeoServer RCE chain (CVE-2026-129244, CVE-2026-129243, CVE-2026-120705, CVE-2026-129245, CVE-2026-129242) via WFS stored queries…",
-          "updated": "2026-12-08"
+          "updated": "2026-12-08T02:18:23Z",
+          "url": "https://github.com/Crypto-Cat/geoserver-unauth-rce-poc"
         },
         {
+          "description": "GeoServer gs-wfs-core < 2.27.7/2.28.6/3.0.2 stored-query XXE (CVE-2026-120705, HIGH): caller-influenced XML is parsed without an entity resolver, so xi:include reads local files. Java differential from exact upstream fixture: vuln discloses a secret, fixed blocks. Includes lab, PoC, exploit.",
           "name": "googlesky/CVE-2026-120705",
-          "url": "https://github.com/googlesky/CVE-2026-120705",
           "stars": 1,
-          "description": "GeoServer gs-wfs-core < 2.27.7/2.28.6/3.0.2 stored-query XXE (CVE-2026-120705, HIGH): caller-influenced XML is parsed without an entity resolver, so xi:include…",
-          "updated": "2026-12-08"
+          "updated": "2026-12-08T02:19:36Z",
+          "url": "https://github.com/googlesky/CVE-2026-120705"
         },
         {
+          "description": "Detection-only triage for the GeoServer November 2026 batch (CVE-2026-129245/129243/120705/129242/129244 + 14 more) — grades versions against the 3.0.2/2.28.6/2.27.7 fixes and hunts the watchTowr exploitation footprints. No payloads, no POSTs.",
           "name": "foxcornlab/geoserver-scanner",
-          "url": "https://github.com/foxcornlab/geoserver-scanner",
-          "stars": 1,
-          "description": "Detection-only triage for the GeoServer November 2026 batch (CVE-2026-129245/129243/120705/129242/129244 + 14 more) — grades versions against the 3.0.2/2.28.6/2…",
-          "updated": "2026-12-11"
+          "stars": 0,
+          "updated": "2026-12-14T09:42:12Z",
+          "url": "https://github.com/foxcornlab/geoserver-scanner"
         }
       ],
       "references": [
@@ -15426,7 +16815,7 @@
       ],
       "description_orig": "OsGeo GeoServer contains an XML injection vulnerability that allows an unauthenticated remote attacker to cause the server to read local text files accessible to the GeoServer process or fetch attacker-specified HTTP or HTTPS URLs via a crafted ID parameter in the WFS 2.0 GetFeatureById stored query. This vulnerability can be chained with CVE-2026-129244, CVE-2026-129243, CVE-2026-129245, and CVE-2026-129242 to achieve unauthenticated remote code execution on an affected GeoServer instance.",
       "published_at": "2026-11-27",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -16266,7 +17655,7 @@
       "cvss_score": 10.0,
       "severity": "CRITICAL",
       "epss_score": 0.12422,
-      "epss_percentile": 0.96444,
+      "epss_percentile": 0.96445,
       "is_kev": true,
       "kev_date_added": "2026-11-25",
       "kev_due_date": "2026-11-28",
@@ -16312,7 +17701,7 @@
       ],
       "description_orig": "Mitel MiCollab contains an improper neutralization of special elements used in an OS command (OS command injection) vulnerability in its Audio, Web, and Video Conferencing (AWV) component that could allow an unauthenticated attacker to execute arbitrary system commands.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -16433,7 +17822,7 @@
       ],
       "description_orig": "Vates Xen Orchestra contains an improper validation of specified type of input vulnerability that could allow an unauthenticated attacker to bypass authentication and perform actions with administrative privileges via a specially crafted authentication token containing an empty JSON object.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -16670,7 +18059,7 @@
       "cvss_score": 5.9,
       "severity": "MEDIUM",
       "epss_score": 0.01128,
-      "epss_percentile": 0.67902,
+      "epss_percentile": 0.67906,
       "is_kev": true,
       "kev_date_added": "2026-11-25",
       "kev_due_date": "2026-12-09",
@@ -16694,7 +18083,7 @@
       ],
       "description_orig": "Mitel MiCollab contains a weak authentication vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an unauthenticated attacker to access sensitive information using a specific system-generated random identifier or pre-staged content.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -16714,7 +18103,7 @@
       "cvss_score": 5.3,
       "severity": "MEDIUM",
       "epss_score": 0.00973,
-      "epss_percentile": 0.6369,
+      "epss_percentile": 0.63698,
       "is_kev": true,
       "kev_date_added": "2026-11-25",
       "kev_due_date": "2026-11-28",
@@ -16738,7 +18127,7 @@
       ],
       "description_orig": "Mitel MiCollab contains a not failing securely vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an unauthenticated attacker to bypass authentication controls and perform unauthorized actions.",
       "published_at": "2026-11-25",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone",
       "alerts": [
         {
@@ -27784,15 +29173,7 @@
       "description_orig": "The labeled-response module in UnrealIRCd 6.0.0 before 6.2.7.1 does not escape the IRCv3 \"label\" message tag when echoing it into replies, which allows any user on a network with two or more linked servers to inject server-to-server commands that are executed with server authority.",
       "published_at": "2026-11-08",
       "updated_at": "2026-12-02 09:08:54 KST",
-      "analyzed_by": "exaone",
-      "alerts": [
-        {
-          "source": "The Hacker News",
-          "title": "Attackers Exploit UnrealIRCd Flaw That Enables Server-Level Command Injection",
-          "url": "https://thehackernews.com/2026/11/attackers-exploit-unrealircd-flaw-that.html",
-          "published_at": "2026-11-14"
-        }
-      ]
+      "analyzed_by": "exaone"
     },
     {
       "cve_id": "CVE-2026-90436",
@@ -30037,7 +31418,7 @@
       "cvss_score": 8.4,
       "severity": "HIGH",
       "epss_score": 0.01933,
-      "epss_percentile": 0.81098,
+      "epss_percentile": 0.81102,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -30061,7 +31442,7 @@
       ],
       "description_orig": "An OS command injection vulnerability in Genian SSL PNS allows an attacker who knows only the client access ID, without the password, to execute arbitrary commands remotely",
       "published_at": "2026-10-01",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone"
     },
     {
@@ -30146,7 +31527,7 @@
       "cvss_score": 5.9,
       "severity": "MEDIUM",
       "epss_score": 0.00403,
-      "epss_percentile": 0.36586,
+      "epss_percentile": 0.36576,
       "is_kev": false,
       "kev_date_added": "",
       "kev_due_date": "",
@@ -30181,7 +31562,7 @@
       ],
       "description_orig": "A path traversal (ZIP Slip) vulnerability caused by insufficient authorization and integrity verification in the agent upgrade feature of Genian NAC/ZTNA allows a remote attacker to execute arbitrary code",
       "published_at": "2026-10-01",
-      "updated_at": "2026-12-14 08:15:47 KST",
+      "updated_at": "2026-12-15 08:14:12 KST",
       "analyzed_by": "exaone"
     },
     {
