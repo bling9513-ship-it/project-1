@@ -108,11 +108,12 @@ def check_data():
               not re.search(r"\d{1,3}(,\d{3})+(\.\d+)?", " ".join(briefing["issues"] + briefing["next"])))
 
     calendar = data["calendar"]
-    # 2026-12-12: 연말에는 창(전날~+120일) 안 공식 일정이 3건까지 줄어든다
-    # (FOMC 의사록 12-31·Nasdaq 실적 2건). BLS 2026년 일정표의 남은 발표일은 CPI 12-10·
+    # 2026-12-15: 연말에는 창(전날~+120일) 안 공식 일정이 2건까지 줄어든다
+    # (FOMC 의사록 12-31·Nasdaq 실적 Micron 12-18). BLS 2026년 일정표의 남은 발표일은 CPI 12-10·
     # 고용보고서 12-04로 모두 지났고, 2027년 일정표는 보관 사본에 아직 없어 창 안 발표일이 없다.
+    # 미국 대형주 실적도 12월 중순 이후 분기 마감으로 끊겨 관심 목록 해당 기업이 1곳뿐이다.
     # 일정 수집 자체가 비지 않았는지로 본다.
-    check("일정 3건 이상", len(calendar) >= 3, len(calendar))
+    check("일정 2건 이상", len(calendar) >= 2, len(calendar))
     archive_rows = 0
     for row in calendar:
         tag = "일정 %s" % row["id"]
