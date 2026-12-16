@@ -1622,8 +1622,7 @@ JS = """
 
   cards.forEach(function (card) {
     card.addEventListener('click', function () {
-      lastOpener = card;
-      openPanel(card.getAttribute('data-incident'), true);
+      window.location.href = 'incidents/' + card.getAttribute('data-incident') + '.html';
     });
   });
 
@@ -1771,6 +1770,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       <span>마지막 수집 성공 <strong>__LAST_SUCCESS__</strong></span>
       <span>수록 검증일 __CHECKED_ON__</span>
       <span class="__FEED_CLASS__">__FEED_NOTE__</span>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid #4da3ff;border-radius:14px;padding:14px 18px;margin:16px 0;">
+      <span><strong>매주 월요일, 공식 출처로 검증한 보안사고 브리핑</strong><br>새로 확인된 사고와 실무 체크포인트를 5분 분량으로 무료로 보내드립니다.</span>
+      <a href="https://page.stibee.com/subscriptions/536486" style="background:#4da3ff;color:#06121f;font-weight:800;padding:10px 18px;border-radius:10px;text-decoration:none;">무료 구독하기</a>
     </div>
 
     <section class="inc-filters" aria-label="사고 필터">
