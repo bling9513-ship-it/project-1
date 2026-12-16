@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CJ대한통운(택배 서비스 오네 O-NE) 보안사고 타임라인 — 발생·발견·공개일 | Infosec Archive</title>
+<meta name="description" content="CJ대한통운은 택배 서비스 오네(O-NE) 챗봇을 통한 개인정보 유출 사실을 확인하고 2026년 12월 15일 공식 홈페이지에 추가 안내를 게시했습니다. 회사는 11월 16일경 오네 챗봇 서비스의 서버 로그와 데이터베이스 분석 과정에서 비정상적인 자동화 대량 접근을 발">
+<link rel="canonical" href="https://bling9513-ship-it.github.io/project-1/incidents/cj-logistics-one-chatbot-2026.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CJ대한통운(택배 서비스 오네 O-NE) 보안사고 타임라인 — 발생·발견·공개일 | Infosec Archive">
+<meta property="og:description" content="CJ대한통운은 택배 서비스 오네(O-NE) 챗봇을 통한 개인정보 유출 사실을 확인하고 2026년 12월 15일 공식 홈페이지에 추가 안내를 게시했습니다. 회사는 11월 16일경 오네 챗봇 서비스의 서버 로그와 데이터베이스 분석 과정에서 비정상적인 자동화 대량 접근을 발">
+<meta property="og:url" content="https://bling9513-ship-it.github.io/project-1/incidents/cj-logistics-one-chatbot-2026.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "CJ대한통운(택배 서비스 오네 O-NE) 보안사고 타임라인 — 발생·발견·공개일 | Infosec Archive", "description": "CJ대한통운은 택배 서비스 오네(O-NE) 챗봇을 통한 개인정보 유출 사실을 확인하고 2026년 12월 15일 공식 홈페이지에 추가 안내를 게시했습니다. 회사는 11월 16일경 오네 챗봇 서비스의 서버 로그와 데이터베이스 분석 과정에서 비정상적인 자동화 대량 접근을 발", "url": "https://bling9513-ship-it.github.io/project-1/incidents/cj-logistics-one-chatbot-2026.html", "author": {"@type": "Organization", "name": "Infosec Archive"}, "datePublished": "2026-11-18"}</script>
+<style>
+:root{--bg:#0b1220;--card:#111a2e;--text:#e8edf7;--muted:#9fb0cc;--accent:#4da3ff;--amber:#ffb454;--line:#22304d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,'Segoe UI','Malgun Gothic',sans-serif;line-height:1.65}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 64px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;color:var(--muted)}
+h1{font-size:1.7rem;line-height:1.35;margin:10px 0 6px}
+.headline{color:var(--muted);font-size:1.02rem;margin:0 0 18px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700;border:1px solid var(--line)}
+.badge.official{color:#7ee2a8}.badge.press{color:var(--amber)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
+.card h2{font-size:1.05rem;margin:0 0 10px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;width:110px}
+ul{margin:6px 0;padding-left:20px}li{margin:6px 0}
+.cta{border-color:var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:#06121f;font-weight:800;padding:11px 20px;border-radius:10px;margin-top:8px}
+.small{color:var(--muted);font-size:.88rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="eyebrow"><a href="https://bling9513-ship-it.github.io/project-1/incidents.html">← 보안사고 아카이브</a></p>
+<h1>CJ대한통운(택배 서비스 오네 O-NE) 보안사고 타임라인</h1>
+<p class="headline">오네 챗봇 비정상 자동화 대량 접근 — 운송장 기준 인수인 이름·동 단위 주소·일부 전화번호 유출 가능</p>
+<p><span class="badge press">언론 보도 · 공식 확인 전</span></p>
+<div class="card"><h2>요약</h2><p>CJ대한통운은 택배 서비스 오네(O-NE) 챗봇을 통한 개인정보 유출 사실을 확인하고 2026년 12월 15일 공식 홈페이지에 추가 안내를 게시했습니다. 회사는 11월 16일경 오네 챗봇 서비스의 서버 로그와 데이터베이스 분석 과정에서 비정상적인 자동화 대량 접근을 발견했고, 세부 분석을 통해 개인정보가 외부로 유출된 사실을 확인했습니다. 유출 가능 항목은 운송장번호를 기준으로 택배 인수인의 이름, 행정구역 동 단위 주소, 일부 전화번호(휴대전화번호 또는 기타 전화번호)입니다. 주민등록번호·여권번호·외국인등록번호·운전면허번호 등 고유식별정보와 연계정보(CI)는 포함되지 않았습니다. 11월 18일 최초 공지에서는 휴대전화번호가 대상이 아니라고 밝혔으나 추가 공지에서 일부 전화번호까지 유출 가능 항목에 포함했습니다. 정상 조회와 비정상 접근을 구분하기 어려워 정확한 유출 규모와 대상자는 아직 특정되지 않았고, 확인되는 대로 순차 개별 통지할 예정입니다. 회사는 챗봇 유입 구간에 웹방화벽(WAF) 기반 보안 체계를 적용하고 접근통제 정책 강화와 재발 모니터링을 진행하고 있습니다.</p></div>
+<div class="card"><h2>타임라인</h2><table><tr><th>발생일</th><td>2026-11-16</td></tr><tr><th>발견일</th><td>2026-11-16</td></tr><tr><th>공개일</th><td>2026-11-18</td></tr><tr><th>처분일</th><td>미확인</td></tr></table>
+<ul><li><b>2026-11-16</b> — 오네 챗봇 비정상 자동화 대량 접근 발견<br><span class='small'>오네 챗봇 서버 로그·DB 분석 과정에서 비정상적인 자동화 대량 접근 발견, 이후 세부 분석으로 유출 확인</span></li><li><b>2026-11-18</b> — 최초 공지 — 인수인 이름·동 단위 주소 가능성, 휴대전화번호는 제외<br><span class='small'>비정상 자동화 접근으로 조회 가능성이 있는 정보는 인수인 이름과 동 단위 주소이며 휴대전화번호는 해당되지 않는다고 공지</span></li><li><b>2026-12-15</b> — 추가 안내 — 유출 확인, 일부 전화번호 유출 가능 항목에 포함<br><span class='small'>개인정보 유출 사실 공식 확인, 일부 전화번호까지 유출 가능 항목에 포함. WAF 적용·접근통제 강화·재발 모니터링</span></li></ul></div>
+<div class="card"><h2>사고 정보</h2><table><tr><th>침해 경로</th><td>오네 챗봇에 대한 비정상적인 자동화 대량 접근(2026-11-16경 발견)</td></tr><tr><th>원인</th><td>비정상적인 자동화 대량 접근 — 정상 조회와 구분이 어려워 정확한 침투 수법은 미공개</td></tr><tr><th>영향</th><td>운송장번호 기준 택배 인수인 이름·행정구역 동 단위 주소·일부 전화번호(휴대전화번호 또는 기타 전화번호). 고유식별정보·연계정보(CI)는 미포함. 피해 규모·대상자 미확정</td></tr><tr><th>조치</th><td>챗봇 유입 구간 웹방화벽(WAF) 기반 보안 체계 적용, 접근통제 정책 강화, 비정상 접근 재발 모니터링, 피해 대상자 확인 후 순차 개별 통지, 배송 사칭 전화·문자·이메일 주의 안내</td></tr><tr><th>사고 유형</th><td>웹·시스템 취약점</td></tr><tr><th>상태</th><td>사고 대응 중 · 규제 미확인</td></tr></table>
+</div>
+<div class="card"><h2>공식 근거 링크</h2><ul><li>[언론] <a href="https://www.dailysecu.com/news/articleView.html?idxno=210268" rel="noopener">데일리시큐 — CJ대한통운 오네 챗봇 개인정보 유출 확인…당초 제외했던 휴대전화번호도 유출 가능성</a> <span class='small'>2026-12-16</span></li></ul>
+<p class="small">공식 확인 전인 내용은 언론 보도 단계로 구분해 표시합니다. 오류를 발견하시면 알려주세요. 확인 후 정정하고 이력을 남깁니다.</p></div>
+<div class="card cta"><h2>매주 월요일, 이런 사고를 5분 브리핑으로</h2>
+<p>공식 출처로 검증한 보안사고 타임라인을 무료로 보내드립니다.</p>
+<a class="btn" href="https://page.stibee.com/subscriptions/536486">무료 주간 브리핑 구독하기</a></div>
+<div class='card'><h2>관련 사고</h2><ul><li><a href="omega-2026.html">OMEGA(스와치 그룹) — 온라인 스토어 결제 연동 제3자 모듈 취약점 악용 — 2017~2021년 주문 고객 이름·이메일·전화번호·구매액 유출</a></li><li><a href="hostelworld-2026.html">호스텔월드(Hostelworld) — IT 시스템 취약점 악용 침해 — 고객 이름·이메일·전화번호·예약 정보 노출, 피싱·왓츠앱 사기 확산</a></li><li><a href="artbox-poom-2026.html">아트박스(온라인몰 &#x27;품(POOM)&#x27;) — 웹방화벽(WAF) 보안 필터 우회 공격으로 회원 약 4만 6,000명 개인정보 유출 — 이름·아이디·휴대전화·이메일·해시 처리 비밀번호 5개 항목</a></li></ul></div>
+</div>
+</body>
+</html>

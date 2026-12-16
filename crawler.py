@@ -4812,6 +4812,7 @@ def generate_readme(jobs, update_time_str):
         "# 🛡️ Infosec Archive · 정보보안 포지션 아카이브",
         "",
         f"> **🌐 공식 아카이브 웹사이트**: [https://bling9513-ship-it.github.io/project-1/](https://bling9513-ship-it.github.io/project-1/)",
+        "> **📬 주간 브리핑**: 한국 보안사고를 공식 출처로 검증한 타임라인, 매주 월요일 5분 [무료 구독하기](https://page.stibee.com/subscriptions/536486)",
         f"> **마지막 업데이트**: `{update_time_str}` (매일 08:00 KST 자동 수집)",
         f"> **아카이빙된 보안 공고**: 총 **{len(jobs)}**개 (직무 검증 및 중복 제거 완료)",
         f"> **마감 임박 공고**: 총 **{urgent_count}**개 (D-Day 및 마감 기한 순 정렬)",
