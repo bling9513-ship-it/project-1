@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>웅진씽크빅 보안사고 타임라인 — 발생·발견·공개일 | Infosec Archive</title>
+<meta name="description" content="학습지·에듀테크 기업 웅진씽크빅의 &#x27;DKT수학 진단평가&#x27; 응시 이력과 회원 개인정보가 외부 공격으로 유출됐습니다. 회사는 2026년 12월 4일 홈페이지에 사과문을 올리고, 유출 정보에 보호자 이름과 자녀의 이름·생년월일, 자녀가 어느 학년·학기에 평가를 치렀는지 알 ">
+<link rel="canonical" href="https://bling9513-ship-it.github.io/project-1/incidents/woongjin-thinkbig-2026.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="웅진씽크빅 보안사고 타임라인 — 발생·발견·공개일 | Infosec Archive">
+<meta property="og:description" content="학습지·에듀테크 기업 웅진씽크빅의 &#x27;DKT수학 진단평가&#x27; 응시 이력과 회원 개인정보가 외부 공격으로 유출됐습니다. 회사는 2026년 12월 4일 홈페이지에 사과문을 올리고, 유출 정보에 보호자 이름과 자녀의 이름·생년월일, 자녀가 어느 학년·학기에 평가를 치렀는지 알 ">
+<meta property="og:url" content="https://bling9513-ship-it.github.io/project-1/incidents/woongjin-thinkbig-2026.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "웅진씽크빅 보안사고 타임라인 — 발생·발견·공개일 | Infosec Archive", "description": "학습지·에듀테크 기업 웅진씽크빅의 'DKT수학 진단평가' 응시 이력과 회원 개인정보가 외부 공격으로 유출됐습니다. 회사는 2026년 12월 4일 홈페이지에 사과문을 올리고, 유출 정보에 보호자 이름과 자녀의 이름·생년월일, 자녀가 어느 학년·학기에 평가를 치렀는지 알 ", "url": "https://bling9513-ship-it.github.io/project-1/incidents/woongjin-thinkbig-2026.html", "author": {"@type": "Organization", "name": "Infosec Archive"}, "datePublished": "2026-12-04"}</script>
+<style>
+:root{--bg:#0b1220;--card:#111a2e;--text:#e8edf7;--muted:#9fb0cc;--accent:#4da3ff;--amber:#ffb454;--line:#22304d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,'Segoe UI','Malgun Gothic',sans-serif;line-height:1.65}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 64px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;color:var(--muted)}
+h1{font-size:1.7rem;line-height:1.35;margin:10px 0 6px}
+.headline{color:var(--muted);font-size:1.02rem;margin:0 0 18px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700;border:1px solid var(--line)}
+.badge.official{color:#7ee2a8}.badge.press{color:var(--amber)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
+.card h2{font-size:1.05rem;margin:0 0 10px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;width:110px}
+ul{margin:6px 0;padding-left:20px}li{margin:6px 0}
+.cta{border-color:var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:#06121f;font-weight:800;padding:11px 20px;border-radius:10px;margin-top:8px}
+.small{color:var(--muted);font-size:.88rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="eyebrow"><a href="https://bling9513-ship-it.github.io/project-1/incidents.html">← 보안사고 아카이브</a></p>
+<h1>웅진씽크빅 보안사고 타임라인</h1>
+<p class="headline">DKT수학 진단평가 API로 응시 이력 조회 — 보호자·자녀 개인정보 유출</p>
+<p><span class="badge press">언론 보도 · 공식 확인 전</span></p>
+<div class="card"><h2>요약</h2><p>학습지·에듀테크 기업 웅진씽크빅의 &#x27;DKT수학 진단평가&#x27; 응시 이력과 회원 개인정보가 외부 공격으로 유출됐습니다. 회사는 2026년 12월 4일 홈페이지에 사과문을 올리고, 유출 정보에 보호자 이름과 자녀의 이름·생년월일, 자녀가 어느 학년·학기에 평가를 치렀는지 알 수 있는 기록이 포함됐다고 밝혔습니다. 외부인은 12월 3일 오전 4시 1분부터 오전 11시 3분까지 응용프로그램 인터페이스(API)를 통해 진단평가 응시 이력을 조회했고, 회사는 같은 날 오후 4시 45분에 이를 확인했습니다. 공지된 유출 항목은 보호자·자녀 인적 사항과 회원코드, 진단평가 기록의 진단자 이름·응시 학년·학기이며, 평가 점수와 문항별 답안은 유출 항목에 기재되지 않았습니다. 회사는 이메일·휴대전화번호·주민등록번호·결제정보는 이번 유출에 포함되지 않았다고 설명했습니다. 피해 아동과 보호자가 몇 명인지는 공개하지 않았습니다.</p></div>
+<div class="card"><h2>타임라인</h2><table><tr><th>발생일</th><td>2026-12-03</td></tr><tr><th>발견일</th><td>2026-12-03</td></tr><tr><th>공개일</th><td>2026-12-04</td></tr><tr><th>처분일</th><td>미확인</td></tr></table>
+<ul><li><b>2026-12-03 04:01~11:03</b> — API로 응시 이력 조회<br><span class='small'>외부인이 API를 통해 DKT수학 진단평가 응시 이력을 조회(약 7시간)</span></li><li><b>2026-12-03 16:45</b> — 이상 접근 확인·차단<br><span class='small'>회사가 같은 날 오후 4시 45분 경 확인, 접속 차단·취약점 점검</span></li><li><b>2026-12-04</b> — 사과문 게시·기관 신고<br><span class='small'>홈페이지 사과문으로 유출 항목 공개, 개인정보보호위원회·KISA 신고, 고객 문자 통지</span></li></ul></div>
+<div class="card"><h2>사고 정보</h2><table><tr><th>침해 경로</th><td>응용프로그램 인터페이스(API)를 통한 진단평가 응시 이력 조회 — 2026-12-03 04:01~11:03</td></tr><tr><th>원인</th><td>API 접근 권한 검증 미흡으로 추정되나 침입 경로·취약점은 회사가 공개하지 않음</td></tr><tr><th>영향</th><td>보호자 이름, 자녀 이름·생년월일, 회원코드, 진단자 이름, 응시 학년·학기 유출. 이메일·휴대전화번호·주민등록번호·결제정보는 미포함이라고 회사 설명. 피해 인원 미공개</td></tr><tr><th>조치</th><td>공격자 접속 차단, 취약점 점검·보완, 개인정보보호위원회·한국인터넷진흥원(KISA) 신고, 유출 확인 고객 문자 통지, 홈페이지 &#x27;개인정보 유출 여부 조회하기&#x27; 제공, 개인정보 언급 연락·인증번호 요구 주의 안내</td></tr><tr><th>사고 유형</th><td>웹·시스템 취약점</td></tr><tr><th>상태</th><td>사고 대응 중 · 규제 미확인</td></tr></table>
+</div>
+<div class="card"><h2>공식 근거 링크</h2><ul><li>[언론] <a href="https://www.dailysecu.com/news/articleView.html?idxno=209981" rel="noopener">데일리시큐 — [단독] 웅진씽크빅 해킹, 보호자·자녀 개인정보 유출…자녀 이름·생년월일에 수학 진단평가 응시 이력까지</a> <span class='small'>2026-12-05</span></li></ul>
+<p class="small">공식 확인 전인 내용은 언론 보도 단계로 구분해 표시합니다. 오류를 발견하시면 알려주세요. 확인 후 정정하고 이력을 남깁니다.</p></div>
+<div class="card cta"><h2>매주 월요일, 이런 사고를 5분 브리핑으로</h2>
+<p>공식 출처로 검증한 보안사고 타임라인을 무료로 보내드립니다.</p>
+<a class="btn" href="https://page.stibee.com/subscriptions/536486">무료 주간 브리핑 구독하기</a></div>
+<div class='card'><h2>관련 사고</h2><ul><li><a href="artbox-poom-2026.html">아트박스(온라인몰 &#x27;품(POOM)&#x27;) — 웹방화벽(WAF) 보안 필터 우회 공격으로 회원 약 4만 6,000명 개인정보 유출 — 이름·아이디·휴대전화·이메일·해시 처리 비밀번호 5개 항목</a></li><li><a href="trend-micro-nemesiis-2026.html">트렌드마이크로(Trend Micro) — NemesIIS(CVE-2026-142748) 악용으로 일본 리소스 서버 1대 침해 — 파트너 포털 이름·회사명·이메일·사용자명·포털 비밀번호 유출</a></li><li><a href="moj-keta-2026.html">법무부(전자여행허가 K-ETA·비자포털·하이코리아) — 전자여행허가(K-ETA) 홈페이지 취약점 악용 공격 — 외국인 약 1만 2천명 신청 정보 유출 추정</a></li></ul></div>
+</div>
+</body>
+</html>

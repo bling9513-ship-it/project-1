@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인크루트㈜ 보안사고 타임라인 — 발생·발견·공개일 | Infosec Archive</title>
+<meta name="description" content="개인정보보호위원회는 2025년 10월 22일 전체회의에서 인크루트에 과징금 4억 6,300만 원과 시정명령을 의결했습니다. 조사 결과 신원 미상의 해커가 2025년 1월 인터넷망에 연결된 인크루트 직원 업무용 PC에 악성코드를 감염시키고 개인정보취급자의 DB 접속계정을">
+<link rel="canonical" href="https://bling9513-ship-it.github.io/project-1/incidents/incruit-2025.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="인크루트㈜ 보안사고 타임라인 — 발생·발견·공개일 | Infosec Archive">
+<meta property="og:description" content="개인정보보호위원회는 2025년 10월 22일 전체회의에서 인크루트에 과징금 4억 6,300만 원과 시정명령을 의결했습니다. 조사 결과 신원 미상의 해커가 2025년 1월 인터넷망에 연결된 인크루트 직원 업무용 PC에 악성코드를 감염시키고 개인정보취급자의 DB 접속계정을">
+<meta property="og:url" content="https://bling9513-ship-it.github.io/project-1/incidents/incruit-2025.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "인크루트㈜ 보안사고 타임라인 — 발생·발견·공개일 | Infosec Archive", "description": "개인정보보호위원회는 2025년 10월 22일 전체회의에서 인크루트에 과징금 4억 6,300만 원과 시정명령을 의결했습니다. 조사 결과 신원 미상의 해커가 2025년 1월 인터넷망에 연결된 인크루트 직원 업무용 PC에 악성코드를 감염시키고 개인정보취급자의 DB 접속계정을", "url": "https://bling9513-ship-it.github.io/project-1/incidents/incruit-2025.html", "author": {"@type": "Organization", "name": "Infosec Archive"}, "datePublished": null}</script>
+<style>
+:root{--bg:#0b1220;--card:#111a2e;--text:#e8edf7;--muted:#9fb0cc;--accent:#4da3ff;--amber:#ffb454;--line:#22304d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,'Segoe UI','Malgun Gothic',sans-serif;line-height:1.65}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 64px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;color:var(--muted)}
+h1{font-size:1.7rem;line-height:1.35;margin:10px 0 6px}
+.headline{color:var(--muted);font-size:1.02rem;margin:0 0 18px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700;border:1px solid var(--line)}
+.badge.official{color:#7ee2a8}.badge.press{color:var(--amber)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
+.card h2{font-size:1.05rem;margin:0 0 10px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;width:110px}
+ul{margin:6px 0;padding-left:20px}li{margin:6px 0}
+.cta{border-color:var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:#06121f;font-weight:800;padding:11px 20px;border-radius:10px;margin-top:8px}
+.small{color:var(--muted);font-size:.88rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="eyebrow"><a href="https://bling9513-ship-it.github.io/project-1/incidents.html">← 보안사고 아카이브</a></p>
+<h1>인크루트㈜ 보안사고 타임라인</h1>
+<p class="headline">직원 PC 악성코드로 DB 접속계정 탈취 — 회원 727만 명·438GB 유출, 과징금 4억 6,300만 원</p>
+<p><span class="badge press">언론 보도 · 공식 확인 전</span></p>
+<div class="card"><h2>요약</h2><p>개인정보보호위원회는 2025년 10월 22일 전체회의에서 인크루트에 과징금 4억 6,300만 원과 시정명령을 의결했습니다. 조사 결과 신원 미상의 해커가 2025년 1월 인터넷망에 연결된 인크루트 직원 업무용 PC에 악성코드를 감염시키고 개인정보취급자의 DB 접속계정을 탈취해 내부 시스템에 침투했습니다. 해커는 1월 19일부터 2월 23일까지 약 한 달간 전체 회원 727만 5,843명의 개인정보와 이력서·자기소개서·자격증 사본 등 개인 저장파일 5만 4,475건, 모두 438GB를 유출했습니다. 유출 항목은 이름·성별·휴대전화번호·학력·경력·사진과 장애·병역·고용지원금 대상 여부 등 18개입니다. 회사는 업무시간 외 비정상 DB 접속과 대용량 트래픽을 탐지하지 못해 두 달쯤 지나 해커의 협박 메일을 받고서야 유출을 인지했습니다. 2023년 7월에도 유출로 과징금 7,060만 원을 받은 뒤 3년 이내에 같은 위반이 반복돼 엄격한 기준이 적용됐습니다.</p></div>
+<div class="card"><h2>타임라인</h2><table><tr><th>발생일</th><td>2025-01-19</td></tr><tr><th>발견일</th><td>미확인</td></tr><tr><th>공개일</th><td>미확인</td></tr><tr><th>처분일</th><td>2025-10-22</td></tr></table>
+<ul><li><b>2025-01-19</b> — 악성코드 감염·DB 계정 탈취<br><span class='small'>직원 업무용 PC 악성코드 감염 후 DB 접속계정 탈취, 2월 23일까지 438GB 유출</span></li><li><b>2025년 2월</b> — 협박 메일로 유출 인지<br><span class='small'>유출 시작 약 두 달 뒤 해커 협박 메일을 받고 인지(정확한 인지일은 공개되지 않음)</span></li><li><b>2025-10-22</b> — 개인정보위 과징금 의결<br><span class='small'>과징금 4억 6,300만 원, CPO 지정·재발방지 계획 보고 시정명령 의결</span></li></ul></div>
+<div class="card"><h2>사고 정보</h2><table><tr><th>침해 경로</th><td>직원 업무용 PC 악성코드 감염 → 개인정보취급자 DB 접속계정 탈취 → 내부 시스템 침투</td></tr><tr><th>원인</th><td>업무시간 외 비정상 DB 접속·대용량 트래픽 미탐지, 개인정보취급자 PC의 인터넷망 분리 미실시 등 안전조치 의무 위반</td></tr><tr><th>영향</th><td>회원 7,275,843명 개인정보 18개 항목 + 이력서·자기소개서·자격증 사본 등 54,475건(약 438GB)</td></tr><tr><th>조치</th><td>과징금 4억 6,300만 원·공표 명령, 전문 CPO 신규 지정, 정보주체 피해회복 지원을 포함한 재발방지 계획 60일 내 보고 시정명령</td></tr><tr><th>사고 유형</th><td>계정·토큰 탈취</td></tr><tr><th>상태</th><td>사고 대응 중 · 규제 결정</td></tr></table>
+<h2>처분</h2><ul><li>과징금 463,000,000원 (결정) — 2023년 7월 유출 과징금 7,060만 원에 이어 3년 이내 반복 위반으로 엄격 적용.</li></ul></div>
+<div class="card"><h2>공식 근거 링크</h2><ul><li>[언론] <a href="https://www.hankyung.com/article/2025102401597" rel="noopener">한국경제 — 해커에 취준생 730만명 정보 털렸다…인크루트 과징금 4억6300만원</a> <span class='small'>2025-10-24</span></li><li>[언론] <a href="https://zdnet.co.kr/view/?no=20251023143507" rel="noopener">ZDNet Korea — 개보위, &#x27;취준생 730만명 정보 유출&#x27; 인크루트에 과징금 4.6억원</a> <span class='small'>2025-10-23</span></li><li>[언론] <a href="https://www.dt.co.kr/article/12024793" rel="noopener">디지털타임스 — 취업 포털 인크루트 개인정보 관리 소홀에 과징금</a> <span class='small'>2025-10-23</span></li></ul>
+<p class="small">공식 확인 전인 내용은 언론 보도 단계로 구분해 표시합니다. 오류를 발견하시면 알려주세요. 확인 후 정정하고 이력을 남깁니다.</p></div>
+<div class="card cta"><h2>매주 월요일, 이런 사고를 5분 브리핑으로</h2>
+<p>공식 출처로 검증한 보안사고 타임라인을 무료로 보내드립니다.</p>
+<a class="btn" href="https://page.stibee.com/subscriptions/536486">무료 주간 브리핑 구독하기</a></div>
+<div class='card'><h2>관련 사고</h2><ul><li><a href="us-unemployment-2026.html">미국 다수 주 실업급여 시스템(텍사스 노동위원회·메릴랜드 노동부 등) — 17개 주 이상 실업급여 시스템 공격 — 계정 탈취·시스템 중단, 연방 노동부 수사</a></li><li><a href="seoul-health-promotion-2026.html">서울시 통합건강증진사업지원단(건국대학교 글로컬산학협력단 위탁 운영) — 관리자 계정 탈취로 회원 2,832명 정보 유출 — 회원 DB·백업 파일까지 탈취</a></li><li><a href="hashicorp-github-2026.html">HashiCorp(IBM) — 봇 계정 2개 탈취로 12개 저장소에 악성 워크플로 주입 — 릴리스 서명 키·클라우드 토큰 유출</a></li></ul></div>
+</div>
+</body>
+</html>

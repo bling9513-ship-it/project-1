@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>넷마블(주) 보안사고 타임라인 — 발생·발견·공개일 | Infosec Archive</title>
+<meta name="description" content="넷마블은 2025년 11월 22일 오후 8시 56분 외부 해킹으로 PC 게임 사이트 고객정보 유출 정황을 확인하고 26일 공지했습니다. 신고서에 적힌 사고 내용은 &#x27;외부에 공개된 자산에서 SQL 쿼리가 가능한 파라미터 존재&#x27;로, 홈페이지를 통해 DB에 접근해 내부 정보">
+<link rel="canonical" href="https://bling9513-ship-it.github.io/project-1/incidents/netmarble-2025.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="넷마블(주) 보안사고 타임라인 — 발생·발견·공개일 | Infosec Archive">
+<meta property="og:description" content="넷마블은 2025년 11월 22일 오후 8시 56분 외부 해킹으로 PC 게임 사이트 고객정보 유출 정황을 확인하고 26일 공지했습니다. 신고서에 적힌 사고 내용은 &#x27;외부에 공개된 자산에서 SQL 쿼리가 가능한 파라미터 존재&#x27;로, 홈페이지를 통해 DB에 접근해 내부 정보">
+<meta property="og:url" content="https://bling9513-ship-it.github.io/project-1/incidents/netmarble-2025.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "넷마블(주) 보안사고 타임라인 — 발생·발견·공개일 | Infosec Archive", "description": "넷마블은 2025년 11월 22일 오후 8시 56분 외부 해킹으로 PC 게임 사이트 고객정보 유출 정황을 확인하고 26일 공지했습니다. 신고서에 적힌 사고 내용은 '외부에 공개된 자산에서 SQL 쿼리가 가능한 파라미터 존재'로, 홈페이지를 통해 DB에 접근해 내부 정보", "url": "https://bling9513-ship-it.github.io/project-1/incidents/netmarble-2025.html", "author": {"@type": "Organization", "name": "Infosec Archive"}, "datePublished": "2025-11-26"}</script>
+<style>
+:root{--bg:#0b1220;--card:#111a2e;--text:#e8edf7;--muted:#9fb0cc;--accent:#4da3ff;--amber:#ffb454;--line:#22304d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,'Segoe UI','Malgun Gothic',sans-serif;line-height:1.65}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 64px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;color:var(--muted)}
+h1{font-size:1.7rem;line-height:1.35;margin:10px 0 6px}
+.headline{color:var(--muted);font-size:1.02rem;margin:0 0 18px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700;border:1px solid var(--line)}
+.badge.official{color:#7ee2a8}.badge.press{color:var(--amber)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0}
+.card h2{font-size:1.05rem;margin:0 0 10px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;width:110px}
+ul{margin:6px 0;padding-left:20px}li{margin:6px 0}
+.cta{border-color:var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:#06121f;font-weight:800;padding:11px 20px;border-radius:10px;margin-top:8px}
+.small{color:var(--muted);font-size:.88rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="eyebrow"><a href="https://bling9513-ship-it.github.io/project-1/incidents.html">← 보안사고 아카이브</a></p>
+<h1>넷마블(주) 보안사고 타임라인</h1>
+<p class="headline">PC 게임 포털 SQL 쿼리 가능 파라미터 악용 — 회원 611만 명 정보 유출</p>
+<p><span class="badge official">공식 확인</span></p>
+<div class="card"><h2>요약</h2><p>넷마블은 2025년 11월 22일 오후 8시 56분 외부 해킹으로 PC 게임 사이트 고객정보 유출 정황을 확인하고 26일 공지했습니다. 신고서에 적힌 사고 내용은 &#x27;외부에 공개된 자산에서 SQL 쿼리가 가능한 파라미터 존재&#x27;로, 홈페이지를 통해 DB에 접근해 내부 정보를 탈취할 수 있는 허점이 있었던 것으로 해석됩니다. 유출 규모는 휴면 계정을 포함해 611만 명이며 이름·생년월일·암호화된 비밀번호가 포함됐습니다. 휴면 ID와 암호화된 비밀번호 3,100만 개, 2015년 이전 PC방 가맹점 약 6만 6,000곳, 전현직 임직원 1만 7,000여 건도 함께 유출됐습니다. 회사는 인지 후 약 72시간이 지난 25일 KISA에 신고해 늑장 신고 논란이 일었고, 과기정통부는 2026년 1월 과태료 600만 원을 확정했습니다.</p></div>
+<div class="card"><h2>타임라인</h2><table><tr><th>발생일</th><td>2025-11-22</td></tr><tr><th>발견일</th><td>2025-11-22</td></tr><tr><th>공개일</th><td>2025-11-26</td></tr><tr><th>처분일</th><td>미확인</td></tr></table>
+<ul><li><b>2025-11-22</b> — 해킹 정황 인지<br><span class='small'>오후 8시 56분 외부 해킹에 따른 고객정보 유출 정황 확인</span></li><li><b>2025-11-25</b> — KISA 신고<br><span class='small'>오후 8시 40분 KISA에 침해사고 신고(인지 후 약 72시간)</span></li><li><b>2025-11-27</b> — 공지·1차 조사 결과<br><span class='small'>611만 명 유출 등 자체 조사 결과 발표</span></li><li><b>2025-12-03</b> — 추가 유출 확인·통지<br><span class='small'>추가 유출 확인과 후속 통지, 사과문 게시</span></li></ul></div>
+<div class="card"><h2>사고 정보</h2><table><tr><th>침해 경로</th><td>외부에 공개된 자산에서 SQL 쿼리가 가능한 파라미터를 악용해 DB 접근·정보 탈취</td></tr><tr><th>원인</th><td>홈페이지에서 DB 조회가 가능한 파라미터 노출. 구체 취약점·공격자 미확인</td></tr><tr><th>영향</th><td>611만 명(휴면 포함) 이름·생년월일·암호화 비밀번호, 휴면 ID·암호화 비밀번호 3,100만 개, 2015년 이전 PC방 가맹점 약 6만 6,000곳, 임직원 1만 7,000여 건</td></tr><tr><th>조치</th><td>유출 경로 차단, 11-25 KISA 신고·개인정보위 신고, 비밀번호 변경 권고, 시스템 전반 확대 점검, 재발 방지 대책, 2026-01 과기정통부 과태료 600만 원 확정</td></tr><tr><th>사고 유형</th><td>웹·시스템 취약점</td></tr><tr><th>상태</th><td>사고 대응 중 · 규제 조사</td></tr></table>
+</div>
+<div class="card"><h2>공식 근거 링크</h2><ul><li>[공식] <a href="https://notice.netmarble.net/main/BbsContentView.asp?seq=13416597" rel="noopener">넷마블 공지사항 — 개인정보 유출에 대해서 사과드립니다</a> <span class='small'>2025-12-03</span></li><li>[언론] <a href="https://www.yna.co.kr/view/AKR20251127052500017" rel="noopener">연합뉴스 — 넷마블, 해킹 인지 3일 뒤 신고 논란…&quot;고의 지연 아냐&quot;</a> <span class='small'>2025-11-27</span></li></ul>
+<p class="small">공식 확인 전인 내용은 언론 보도 단계로 구분해 표시합니다. 오류를 발견하시면 알려주세요. 확인 후 정정하고 이력을 남깁니다.</p></div>
+<div class="card cta"><h2>매주 월요일, 이런 사고를 5분 브리핑으로</h2>
+<p>공식 출처로 검증한 보안사고 타임라인을 무료로 보내드립니다.</p>
+<a class="btn" href="https://page.stibee.com/subscriptions/536486">무료 주간 브리핑 구독하기</a></div>
+<div class='card'><h2>관련 사고</h2><ul><li><a href="artbox-poom-2026.html">아트박스(온라인몰 &#x27;품(POOM)&#x27;) — 웹방화벽(WAF) 보안 필터 우회 공격으로 회원 약 4만 6,000명 개인정보 유출 — 이름·아이디·휴대전화·이메일·해시 처리 비밀번호 5개 항목</a></li><li><a href="trend-micro-nemesiis-2026.html">트렌드마이크로(Trend Micro) — NemesIIS(CVE-2026-142748) 악용으로 일본 리소스 서버 1대 침해 — 파트너 포털 이름·회사명·이메일·사용자명·포털 비밀번호 유출</a></li><li><a href="moj-keta-2026.html">법무부(전자여행허가 K-ETA·비자포털·하이코리아) — 전자여행허가(K-ETA) 홈페이지 취약점 악용 공격 — 외국인 약 1만 2천명 신청 정보 유출 추정</a></li></ul></div>
+</div>
+</body>
+</html>
