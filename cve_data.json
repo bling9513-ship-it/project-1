@@ -6,7 +6,7 @@
     "kev": 163,
     "poc": 88,
     "collected_at": "2026-12-17 08:18:01 KST",
-    "built_at": "2026-12-17 08:28 KST",
+    "built_at": "2026-12-17 08:42 KST",
     "sources": [
       "CISA KEV",
       "CISA 경보",
@@ -1576,7 +1576,9 @@
       "kev_ransomware": "",
       "vendor": "",
       "product": "",
-      "affected_products": [],
+      "affected_products": [
+        "영향 제품"
+      ],
       "poc_count": 0,
       "poc_links": [],
       "references": [
@@ -1614,7 +1616,9 @@
       "kev_ransomware": "",
       "vendor": "",
       "product": "",
-      "affected_products": [],
+      "affected_products": [
+        "영향 제품"
+      ],
       "poc_count": 0,
       "poc_links": [],
       "references": [
@@ -1652,7 +1656,9 @@
       "kev_ransomware": "",
       "vendor": "",
       "product": "",
-      "affected_products": [],
+      "affected_products": [
+        "영향 제품"
+      ],
       "poc_count": 0,
       "poc_links": [],
       "references": [
@@ -1694,7 +1700,9 @@
       "kev_ransomware": "",
       "vendor": "",
       "product": "",
-      "affected_products": [],
+      "affected_products": [
+        "영향 제품"
+      ],
       "poc_count": 0,
       "poc_links": [],
       "references": [
