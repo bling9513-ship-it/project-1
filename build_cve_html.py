@@ -1579,6 +1579,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <button class="filter-pill" data-src="cisa">CISA <span class="count">__SRC_CISA__</span></button>
             <button class="filter-pill" data-src="kisa">KISA <span class="count">__SRC_KISA__</span></button>
             <button class="filter-pill" data-src="vendor">보안기업 <span class="count">__SRC_VENDOR__</span></button>
+            <button class="filter-pill" data-src="product">제품·OS 공지 <span class="count">__SRC_PRODUCT__</span></button>
           </div>
         </div>
 
@@ -1665,6 +1666,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <footer class="footer">
       Infosec Archive · CVE 취약점 리포트<br>
       수집 소스: CISA KEV · CISA 경보·권고 · KISA 보호나라 · MSRC · Google Cloud TI · Unit 42 · Qualys · Rapid7 · Sophos · Wiz · CIRCL CVE · NVD · FIRST EPSS · GitHub 공개 PoC · 보안 뉴스<br>
+      제품·OS·DB 공식 공지: Apache HTTP Server · Apache Tomcat 9/10/11 · NGINX · GitHub Security Advisories · PHP · OpenSSL · Node.js · Python · Kubernetes · OpenJDK · Ubuntu USN · Red Hat · Debian DSA · PostgreSQL · Oracle CPU<br>
       요약·원인·조치 방안은 수집 원문을 바탕으로 AI가 한국어로 정리한 것이며, 실제 적용 전 벤더 공지와 원문을 함께 확인하세요.
     </footer>
   </main>
@@ -1892,6 +1894,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     // CISA·KISA·보안기업 피드로 출처를 묶는다(카드의 경보·보도 줄과 같은 기준).
     const VENDOR_SOURCES = ['Microsoft MSRC', 'Google Cloud Threat Intelligence', 'Palo Alto Unit 42',
       'Qualys Blog', 'Rapid7 Blog', 'Sophos News', 'Wiz Blog'];
+    // 제품·런타임·OS·DB 벤더가 직접 낸 공식 보안 공지(cve_crawler.py PRODUCT_ADVISORY_SOURCES 와 같은 이름)
+    const PRODUCT_SOURCES = ['Apache HTTP Server', 'Apache Tomcat 11', 'Apache Tomcat 10', 'Apache Tomcat 9',
+      'NGINX', 'GitHub Security Advisories', 'PHP', 'OpenSSL', 'Node.js', 'Python', 'Kubernetes',
+      'OpenJDK', 'Ubuntu USN', 'Red Hat', 'Debian DSA', 'PostgreSQL', 'Oracle CPU'];
 
     function sourceMatches(it, src) {
       if (src === 'all') return true;
@@ -1899,6 +1905,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       if (src === 'cisa') return alerts.some(a => String(a.source || '').indexOf('CISA') === 0);
       if (src === 'kisa') return alerts.some(a => String(a.source || '').indexOf('KISA') === 0);
       if (src === 'vendor') return alerts.some(a => VENDOR_SOURCES.indexOf(a.source) !== -1);
+      if (src === 'product') return alerts.some(a => PRODUCT_SOURCES.indexOf(a.source) !== -1);
       return true;
     }
 
@@ -2422,6 +2429,32 @@ VENDOR_ALERT_SOURCES = {
     "Wiz Blog",
 }
 ALERT_WEIGHTS = {"CISA Alert": 15, "KISA 취약점 정보": 12, "CISA ICS Advisory": 6}
+# 제품·런타임·OS·DB 벤더의 공식 보안 공지 (cve_crawler.py PRODUCT_ADVISORY_SOURCES)
+#   보도보다 근거가 강하지만 CISA 경보는 아니므로 '신규 고위험' 판정에만 함께 쓴다.
+PRODUCT_ALERT_SOURCES = {
+    "Apache HTTP Server", "Apache Tomcat 11", "Apache Tomcat 10", "Apache Tomcat 9", "NGINX",
+    "GitHub Security Advisories", "PHP", "OpenSSL", "Node.js", "Python", "Kubernetes",
+    "OpenJDK", "Ubuntu USN", "Red Hat", "Debian DSA", "PostgreSQL", "Oracle CPU",
+}
+PRODUCT_SOURCE_LABELS = {
+    "Apache HTTP Server": "Apache HTTP",
+    "Apache Tomcat 11": "Tomcat 11",
+    "Apache Tomcat 10": "Tomcat 10",
+    "Apache Tomcat 9": "Tomcat 9",
+    "NGINX": "NGINX",
+    "GitHub Security Advisories": "GitHub GHSA",
+    "PHP": "PHP",
+    "OpenSSL": "OpenSSL",
+    "Node.js": "Node.js",
+    "Python": "Python",
+    "Kubernetes": "Kubernetes",
+    "OpenJDK": "OpenJDK",
+    "Ubuntu USN": "Ubuntu",
+    "Red Hat": "Red Hat",
+    "Debian DSA": "Debian",
+    "PostgreSQL": "PostgreSQL",
+    "Oracle CPU": "Oracle",
+}
 VENDOR_SOURCE_LABELS = {
     "Microsoft MSRC": "MSRC",
     "Google Cloud Threat Intelligence": "Google Cloud TI",
@@ -2493,7 +2526,7 @@ def build_briefing(items):
         if i.get("is_kev"):
             return False
         srcs = set(alert_sources(i))
-        if not (srcs & (set(ALERT_SOURCE_LABELS) | VENDOR_ALERT_SOURCES)):
+        if not (srcs & (set(ALERT_SOURCE_LABELS) | VENDOR_ALERT_SOURCES | PRODUCT_ALERT_SOURCES)):
             return False
         return cvss(i) >= 9.0 or poc_n(i) >= 2
 
@@ -2503,6 +2536,7 @@ def build_briefing(items):
         score = 7.0 * len(srcs)                       # 여러 곳이 독립적으로 다룰수록 파급이 크다
         score += 3 * poc_n(i) + 2 * cvss(i)
         score += sum(ALERT_WEIGHTS.get(s, 0) for s in srcs)
+        score += 3 * len(srcs & PRODUCT_ALERT_SOURCES)   # 벤더 공식 공지도 근거 가중치를 준다
         latest = max([(a.get("published_at") or "") for a in (i.get("alerts") or [])] or [""])
         try:
             age = (today - datetime.strptime(latest[:10], "%Y-%m-%d").date()).days
@@ -2538,6 +2572,7 @@ def build_briefing(items):
             parts = [tag] + [p for p in stats if p.startswith("PoC")]
         if not parts:
             vendors = [VENDOR_SOURCE_LABELS[s] for s in srcs if s in VENDOR_SOURCE_LABELS]
+            vendors += [PRODUCT_SOURCE_LABELS[s] for s in srcs if s in PRODUCT_SOURCE_LABELS]
             parts = [vendors[0] if vendors else "보도"]
         return esc(" · ".join(parts)), ("due due-alert" if tag else "due due-fresh")
 
@@ -2688,7 +2723,9 @@ def build():
     stats = get_cve_stats()
     kst = timezone(timedelta(hours=9))
     now = datetime.now(kst)
-    updated_at = now.strftime("%Y-%m-%d %H:%M KST")
+    # 초까지 남긴다 — 같은 분 안에서 수집(DB updated_at)과 빌드가 겹치면 검사(check_data_quality)가
+    # "페이지 시각 < 수집 시각" 으로 보던 문제가 생긴다.
+    updated_at = now.strftime("%Y-%m-%d %H:%M:%S KST")
 
     briefing, rows = build_briefing(items)
     collected = ""
@@ -2709,6 +2746,10 @@ def build():
         1 for i in items
         if any((a.get("source") or "") in VENDOR_ALERT_SOURCES for a in (i.get("alerts") or []))
     )
+    src_product = sum(
+        1 for i in items
+        if any((a.get("source") or "") in PRODUCT_ALERT_SOURCES for a in (i.get("alerts") or []))
+    )
 
     meta = {
         "total": stats["total"],
@@ -2722,6 +2763,9 @@ def build():
             "CISA KEV", "CISA 경보", "CISA ICS 권고", "CIRCL CVE", "NVD", "FIRST EPSS",
             "GitHub 공개 PoC", "KISA 보호나라", "MSRC", "Google Cloud TI", "Sophos",
             "Qualys", "Wiz", "Unit 42", "Rapid7", "보안 뉴스",
+            "Apache HTTP Server", "Apache Tomcat", "NGINX", "GitHub Security Advisories", "PHP",
+            "OpenSSL", "Node.js", "Python", "Kubernetes", "OpenJDK", "Ubuntu USN",
+            "Red Hat", "Debian DSA", "PostgreSQL", "Oracle CPU",
         ],
     }
 
@@ -2755,6 +2799,7 @@ def build():
     html = html.replace("__SRC_CISA__", str(src_cisa))
     html = html.replace("__SRC_KISA__", str(src_kisa))
     html = html.replace("__SRC_VENDOR__", str(src_vendor))
+    html = html.replace("__SRC_PRODUCT__", str(src_product))
 
     with open(CVE_HTML, "w", encoding="utf-8") as f:
         f.write(harden_html(ui_shell.apply(html, 'cve')))
