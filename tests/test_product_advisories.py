@@ -60,7 +60,7 @@ class serve_text:
     def __enter__(self):
         self.old = cc.http_text
 
-        def fake(url, timeout=45, accept=None):
+        def fake(url, timeout=45, accept=None, ua=None):
             for key, value in self.mapping.items():
                 if key in url:
                     return value
@@ -267,8 +267,13 @@ def test_sources_config():
     check("모든 출처에 cap 지정", all(s.get("cap") for s in cc.PRODUCT_ADVISORY_SOURCES))
     check("공식 출처 이름 집합 일치", cc.OFFICIAL_SOURCE_NAMES == set(names))
     for need in ("Apache HTTP Server", "NGINX", "PHP", "OpenSSL", "Node.js", "Kubernetes",
-                 "OpenJDK", "Ubuntu USN", "Red Hat", "Debian DSA", "PostgreSQL", "Oracle CPU"):
+                 "OpenJDK", "Ubuntu USN", "Red Hat", "Debian DSA", "PostgreSQL", "Oracle CPU",
+                 # 2차 확장 11곳
+                 "Cisco PSIRT", "Fortinet FortiGuard", "Palo Alto PSIRT", "GitLab", "Jenkins",
+                 "VMware/Broadcom", "Google Chrome", "Android Bulletin", "Apple Security",
+                 "Redis", "MariaDB"):
         check("%s 포함" % need, need in names)
+    check("출처 28곳", len(names) == 28, len(names))
 
 
 # ---------------------------------------------------------------------------
@@ -446,6 +451,274 @@ def test_oracle():
 
 
 # ---------------------------------------------------------------------------
+# 2차 확장 11곳(2026-12-17) — 실제 응답에서 가져온 형식 축약본
+# ---------------------------------------------------------------------------
+CISCO_RSS = """<?xml version="1.0" encoding="utf-8" ?>
+<rss version="2.0"><channel><title>Cisco Security Advisory</title>
+<item>
+  <title>Cisco Secure Firewall ASA Software Remote Code Execution Vulnerability</title>
+  <link>https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce</link>
+  <description>&lt;p&gt;A vulnerability in Cisco Secure Firewall ASA Software could allow an unauthenticated attacker
+  to execute arbitrary code as root. This vulnerability is identified by CVE-2026-131524.&lt;/p&gt;</description>
+  <pubDate>2026-12-16 16:00:53.0</pubDate>
+</item>
+<item>
+  <title>Cisco Event Response: General Security Advisory Without CVE</title>
+  <link>https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-event</link>
+  <description>&lt;p&gt;No identifier in this notice.&lt;/p&gt;</description>
+  <pubDate>2026-12-15 10:00:00.0</pubDate>
+</item>
+</channel></rss>"""
+
+FORTINET_RSS = """<?xml version='1.0' encoding='UTF-8'?>
+<rss version="2.0"><channel><title>FortiGuard Center - IR Advisories</title>
+<item><title>Path confusion vulnerability in GUI</title>
+<link>https://fortiguard.fortinet.com/psirt/FG-IR-26-280</link>
+<description><![CDATA[<p><strong>CVSSv3 Score:</strong> 9.8</p>
+<p>A path confusion vulnerability [CWE-22] in FortiWeb may allow an unauthenticated attacker to bypass the GUI
+login, tracked as CVE-2026-142383.</p>]]></description>
+<pubDate>Wed, 09 Dec 2026 00:00:00 -0700</pubDate></item>
+<item><title>Concurrent execution using shared resource</title>
+<link>https://fortiguard.fortinet.com/psirt/FG-IR-26-292</link>
+<description><![CDATA[<p><strong>CVSSv3 Score:</strong> 7.5</p><p>Race condition in Apache worker handling.</p>]]></description>
+<pubDate>Wed, 09 Dec 2026 00:00:00 -0700</pubDate></item>
+</channel></rss>"""
+
+PALOALTO_RSS = """<?xml version="1.0" encoding="utf-8" ?><rss version="2.0"><channel>
+<item><title>CVE-2026-0342 PAN-OS: Improper Signature Validation Vulnerability (Severity: HIGH)</title>
+<pubDate>2026-12-14T04:45:00.000Z</pubDate>
+<link>https://security.paloaltonetworks.com/CVE-2026-0342</link></item>
+<item><title>CVE-2026-0337 Idira PAM Self-Hosted - PSM: Sensitive Information Disclosure in Deployment Logs (Severity: MEDIUM)</title>
+<pubDate>2026-12-15T22:45:00.000Z</pubDate>
+<link>https://security.paloaltonetworks.com/CVE-2026-0337</link></item>
+</channel></rss>"""
+
+GITLAB_ATOM = """<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom">
+<title>GitLab Patch Releases</title>
+<entry><title>GitLab Patch Release: 19.6.3, 19.5.10, 19.4.12</title>
+<link href="https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-6-3-released/" rel="alternate"/>
+<published>2026-12-09T00:00:00Z</published>
+<content type="html"><![CDATA[<p>These versions contain important security fixes.</p>
+<p><a href="https://gitlab.com/gitlab-org/gitlab/-/issues/1">CVE-2026-137111</a> Stored XSS in wikis</p>
+<p>CVE-2026-137112 Denial of service in GraphQL</p>]]></content></entry>
+<entry><title>GitLab Patch Release: 19.6.2</title>
+<link href="https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-6-2-released/" rel="alternate"/>
+<published>2026-11-25T00:00:00Z</published>
+<content type="html"><![CDATA[<p>Bug fixes only, no security identifiers.</p>]]></content></entry>
+</feed>"""
+
+JENKINS_INDEX = """<div class='row'><ul>
+<li><a href='/security/advisory/2026-12-09/'> Jenkins Security Advisory 2026-12-09 </a><br>
+<small><ul><li><span>Affects Plugins:</span> <a href='https://plugins.jenkins.io/git-client'>Git client</a></li></ul></small></li>
+<li><a href='/security/advisory/2026-11-25/'> Jenkins Security Advisory 2026-11-25 </a><br>
+<small><ul><li>Affects Jenkins Core</li></ul></small></li>
+</ul></div>"""
+
+JENKINS_ADV = """<h2> Descriptions </h2>
+<h3 id='SECURITY-4266'> OS command injection vulnerability in Git client Plugin </h3>
+<strong> SECURITY-4266 / CVE-2026-148490 </strong> <br>
+<strong> Severity (CVSS): </strong> <a href='https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N'> High </a> <br>
+<strong> Affected plugin: <nobr> <a href='https://plugins.jenkins.io/git-client'> <code>git-client</code> </a> </nobr> </strong> <br>
+<strong> Description: </strong> <div class="paragraph"><p>Git client Plugin does not validate the remote URL.</p></div>
+<h3 id='SECURITY-4290'> Missing permission check in Generic Webhook Trigger Plugin </h3>
+<strong> SECURITY-4290 / CVE-2026-148491 </strong> <br>
+<strong> Severity (CVSS): </strong> <a href='https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N'> Medium </a> <br>
+<strong> Description: </strong> <div class="paragraph"><p>Missing permission check allows token capture.</p></div>"""
+
+BROADCOM_JSON = {"success": True, "data": {"list": [
+    {"affectedCve": "CVE-2026-123890, CVE-2026-123891", "documentId": "VCDSA39495",
+     "notificationUrl": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39495",
+     "published": "19 November 2026", "severity": "CRITICAL", "supportProducts": "VMware Cloud Foundation",
+     "title": "VMSA-2026-0009: VMware vCenter updates address multiple vulnerabilities (CVE-2026-123890, CVE-2026-123891)"},
+    {"affectedCve": "", "documentId": "VCDCA12345", "notificationUrl": "https://support.broadcom.com/x",
+     "published": "10 November 2026", "severity": "MEDIUM", "supportProducts": "VMware Cloud Foundation",
+     "title": "No CVE listed in this advisory"},
+], "pageInfo": {"totalCount": 2, "currentPage": 0}}}
+
+CHROME_ATOM = """<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom">
+<entry><title type="text">Stable Channel Update for Desktop</title>
+<link rel="alternate" type="text/html" href="https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop.html"/>
+<published>2026-12-15T00:00:00.000+00:00</published>
+<content type="html"><![CDATA[<p>The Stable channel has been updated.</p>
+<p>[$5000][1] High CVE-2026-153134: Type Confusion in V8. Reported by A on 2026-12-01</p>
+<p>[$3000][2] Medium CVE-2026-153207: Inappropriate implementation in Blink.</p>]]></content></entry>
+<entry><title type="text">Chrome for Android Update</title>
+<link rel="alternate" type="text/html" href="https://chromereleases.googleblog.com/2026/12/chrome-for-android-update.html"/>
+<published>2026-12-16T00:00:00.000+00:00</published>
+<content type="html"><![CDATA[<p>No security fixes, only version number.</p>]]></content></entry>
+</feed>"""
+
+ANDROID_OVERVIEW = """<table><tr><td><a href="/docs/security/bulletin/2026/2026-12-01">December 2026</a></td>
+<td>Translations coming soon</td><td>December 1, 2026</td><td>2026-12-01</td></tr>
+<tr><td><a href="/docs/security/bulletin/2026/2026-11-01">November 2026</a></td>
+<td>Translations coming soon</td><td>November 2, 2026</td><td>2026-11-01</td></tr></table>"""
+
+ANDROID_BULLETIN = """<h3 id="framework" data-text="Framework">Framework</h3>
+<table><tr><th>CVE</th><th>References</th><th>Type</th><th>Severity</th><th>Updated AOSP versions</th></tr>
+<tr><td>CVE-2026-58860</td><td><a href="https://android.googlesource.com/x">A-503541238</a></td>
+<td>EoP</td><td>High</td><td>14, 15, 16, 17</td></tr></table>
+<h3 id="system" data-text="System">System</h3>
+<table><tr><td>CVE-2026-58999</td><td><a href="https://android.googlesource.com/y">A-500000001</a></td>
+<td>RCE</td><td>Critical</td><td>16, 17</td></tr></table>"""
+
+APPLE_INDEX = """<table class="gb-table"><tbody>
+<tr><td><p><a href="https://support.apple.com/en-us/150141">iOS 27.3 and iPadOS 27.3</a></p></td>
+<td><p>iPhone 11 and later</p></td><td><p>14 Dec 2026</p></td></tr>
+<tr><td><p><a href="https://support.apple.com/en-us/150143">macOS Golden Gate 27.3</a></p></td>
+<td><p>macOS Golden Gate</p></td><td><p>14 Dec 2026</p></td></tr>
+</tbody></table>"""
+
+APPLE_PAGE = """<h2>iOS 27.3 and iPadOS 27.3</h2>
+<h3>Accessibility</h3>
+<p>Impact: An app may be able to access sensitive user data</p>
+<p>Description: A privacy issue was addressed by moving sensitive data.</p>
+<p>CVE-2026-113919: Stanislav Jelezoglo</p>
+<h3>Accounts</h3>
+<p>Impact: An app may be able to access sensitive user data</p>
+<p>CVE-2026-145419: an anonymous researcher</p>"""
+
+MARIADB_MD = """# Security Vulnerabilities (CVE) Fixed in MariaDB Community Server
+
+### 2026
+
+| CVE ID (with cve.org link) | CVE Published | CVSS base score (v3.1) | Community Server Releases |
+| --- | --- | --- | --- |
+| [CVE-2026-107823](https://www.cve.org/CVERecord?id=CVE-2026-107823) | 2026-10-09 | 7.2 | [12.3.3](https://mariadb.com/docs/x.md) (2026-08-24), [11.8.9](https://mariadb.com/docs/y.md) (2026-08-24) |
+| [CVE-2026-101802](https://www.cve.org/CVERecord?id=CVE-2026-101802) | 2026-10-20 | 6.5 | [12.3.4](https://mariadb.com/docs/z.md) (2026-11-16) |
+"""
+
+
+def test_cisco():
+    print("\n[18] Cisco PSIRT")
+    with serve_text({"cisco.com": CISCO_RSS}):
+        items = cc.fetch_product_advisories(real_source("Cisco PSIRT", days=3650))
+    check("CVE 있는 공지 1건", len(items) == 1, len(items))
+    check("요약문(description) 속 CVE", items[0]["cve_ids"] == ["CVE-2026-131524"], items[0]["cve_ids"])
+    check("'YYYY-MM-DD HH:MM:SS.x' pubDate 파싱", items[0]["published_at"] == "2026-12-16",
+          items[0]["published_at"])
+
+
+def test_fortinet():
+    print("\n[19] Fortinet FortiGuard")
+    with serve_text({"fortiguard.com": FORTINET_RSS}):
+        items = cc.fetch_product_advisories(real_source("Fortinet FortiGuard", days=3650))
+    check("CVE 있는 공지 1건(CVE 미부여 공지 제외)", len(items) == 1, len(items))
+    check("요약문 속 CVE", items[0]["cve_ids"] == ["CVE-2026-142383"], items[0]["cve_ids"])
+    check("CVSSv3 Score 파싱", items[0].get("cvss") == 9.8, items[0].get("cvss"))
+
+
+def test_paloalto():
+    print("\n[20] Palo Alto PSIRT")
+    with serve_text({"security.paloaltonetworks.com": PALOALTO_RSS}):
+        items = cc.fetch_product_advisories(real_source("Palo Alto PSIRT", days=3650))
+    check("CVE 있는 공지 2건", len(items) == 2, len(items))
+    check("제목 속 CVE", items[0]["cve_ids"] == ["CVE-2026-0342"], items[0]["cve_ids"])
+    check("제목의 위험도 값", items[0].get("severity") == "HIGH", items[0].get("severity"))
+    check("제목에서 '(Severity: …)' 제거", "Severity:" not in items[0]["title"], items[0]["title"])
+
+
+def test_gitlab():
+    print("\n[21] GitLab")
+    with serve_text({"about.gitlab.com": GITLAB_ATOM}):
+        items = cc.fetch_product_advisories(real_source("GitLab", days=3650))
+    check("CVE 있는 릴리스 1건", len(items) == 1, len(items))
+    check("본문 CVE 목록", items[0]["cve_ids"] == ["CVE-2026-137111", "CVE-2026-137112"],
+          items[0]["cve_ids"])
+    check("건수를 제목에 표기", "CVE 2건" in items[0]["title"], items[0]["title"])
+
+
+def test_jenkins():
+    print("\n[22] Jenkins")
+    with serve_text({"security/advisory/2026-12-09": JENKINS_ADV,
+                     "security/advisories/": JENKINS_INDEX}):
+        items = cc.fetch_product_advisories(real_source("Jenkins", days=3650, pages=1))
+    check("권고 1편에서 CVE 2건", len(items) == 2, len(items))
+    check("CVE ID", items[0]["cve_ids"] == ["CVE-2026-148490"], items[0]["cve_ids"])
+    check("위험도(Severity (CVSS))", items[0].get("severity") == "HIGH", items[0].get("severity"))
+    check("발행일 = 권고 날짜", items[0]["published_at"] == "2026-12-09", items[0]["published_at"])
+    check("상세 링크에 SECURITY 번호", items[0]["link"].endswith("#SECURITY-4266"), items[0]["link"])
+
+
+def test_broadcom():
+    print("\n[23] VMware/Broadcom")
+    calls = []
+
+    def fake_post(url, payload, **kw):
+        calls.append(payload)
+        if payload.get("segment") != "VC":
+            return {"success": True, "data": {"list": [], "pageInfo": {"totalCount": 0}}}
+        return BROADCOM_JSON
+
+    old = cc.http_post_json
+    cc.http_post_json = fake_post
+    try:
+        items = cc.fetch_product_advisories(real_source("VMware/Broadcom", days=3650))
+    finally:
+        cc.http_post_json = old
+    check("segment 별로 두 번 조회(VC·VA)", [c.get("segment") for c in calls] == ["VC", "VA"],
+          [c.get("segment") for c in calls])
+    check("affectedCve 가 빈 공지 제외", len(items) == 1, len(items))
+    check("affectedCve → cve_ids", items[0]["cve_ids"] == ["CVE-2026-123890", "CVE-2026-123891"],
+          items[0]["cve_ids"])
+    check("제목 끝 CVE 괄호 정리", items[0]["title"].startswith("VCDSA39495: VMSA-2026-0009")
+          and items[0]["title"].count("CVE-2026-123890") == 1, items[0]["title"])
+    check("영문 날짜 → ISO", items[0]["published_at"] == "2026-11-19", items[0]["published_at"])
+
+
+def test_chrome():
+    print("\n[24] Google Chrome")
+    seen = {}
+    old = cc.http_text
+
+    def fake(url, timeout=45, accept=None, ua=None):
+        seen["ua"] = ua
+        return CHROME_ATOM
+
+    cc.http_text = fake
+    try:
+        items = cc.fetch_product_advisories(real_source("Google Chrome", days=3650))
+    finally:
+        cc.http_text = old
+    check("캡차를 피해 브라우저 UA 로 읽음", seen.get("ua") == cc.BROWSER_UA, seen.get("ua"))
+    check("CVE 있는 글 1건", len(items) == 1, len(items))
+    check("본문 CVE 목록", items[0]["cve_ids"] == ["CVE-2026-153134", "CVE-2026-153207"],
+          items[0]["cve_ids"])
+
+
+def test_android():
+    print("\n[25] Android Security Bulletin")
+    with serve_text({"asb-overview": ANDROID_OVERVIEW, "2026-12-01": ANDROID_BULLETIN}):
+        items = cc.fetch_product_advisories(real_source("Android Bulletin", days=3650, pages=1))
+    check("표의 CVE 2건", len(items) == 2, len(items))
+    check("CVE ID", items[0]["cve_ids"] == ["CVE-2026-58860"], items[0]["cve_ids"])
+    check("섹션 이름", "Framework" in items[0]["title"], items[0]["title"])
+    check("유형·심각도 요약", "EoP" in items[0]["summary"] and "High" in items[0]["summary"],
+          items[0]["summary"])
+
+
+def test_apple():
+    print("\n[26] Apple Security")
+    with serve_text({"support.apple.com/en-us/100100": APPLE_INDEX,
+                     "support.apple.com/en-us/150141": APPLE_PAGE}):
+        items = cc.fetch_product_advisories(real_source("Apple Security", days=3650, pages=1))
+    check("컴포넌트별 CVE 2건", len(items) == 2, len(items))
+    check("릴리스·컴포넌트 제목", items[0]["title"].startswith("iOS 27.3 and iPadOS 27.3: Accessibility"),
+          items[0]["title"])
+    check("Impact 문장 요약", "sensitive user data" in items[0]["summary"], items[0]["summary"])
+    check("표의 릴리스 날짜", items[0]["published_at"] == "2026-12-14", items[0]["published_at"])
+
+
+def test_mariadb():
+    print("\n[27] MariaDB")
+    with serve_text({"mariadb.com": MARIADB_MD}):
+        items = cc.fetch_product_advisories(real_source("MariaDB", days=3650))
+    check("CVE 2건", len(items) == 2, len(items))
+    check("CVSS 표기", items[0].get("cvss") == 7.2, items[0].get("cvss"))
+    check("수정 릴리스(링크 → 버전)", "12.3.3" in items[0]["summary"], items[0]["summary"])
+    check("게시일", items[0]["published_at"] == "2026-10-09", items[0]["published_at"])
+
+
+# ---------------------------------------------------------------------------
 # 3) 실패 격리
 # ---------------------------------------------------------------------------
 def test_failure_isolation():
@@ -507,6 +780,16 @@ def main():
     test_debian()
     test_postgres()
     test_oracle()
+    test_cisco()
+    test_fortinet()
+    test_paloalto()
+    test_gitlab()
+    test_jenkins()
+    test_broadcom()
+    test_chrome()
+    test_android()
+    test_apple()
+    test_mariadb()
     test_failure_isolation()
     test_candidate_order()
     print("\n%s" % ("모든 검사 통과" if not failures else "실패 %d건" % len(failures)))

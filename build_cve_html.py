@@ -1667,6 +1667,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       Infosec Archive · CVE 취약점 리포트<br>
       수집 소스: CISA KEV · CISA 경보·권고 · KISA 보호나라 · MSRC · Google Cloud TI · Unit 42 · Qualys · Rapid7 · Sophos · Wiz · CIRCL CVE · NVD · FIRST EPSS · GitHub 공개 PoC · 보안 뉴스<br>
       제품·OS·DB 공식 공지: Apache HTTP Server · Apache Tomcat 9/10/11 · NGINX · GitHub Security Advisories · PHP · OpenSSL · Node.js · Python · Kubernetes · OpenJDK · Ubuntu USN · Red Hat · Debian DSA · PostgreSQL · Oracle CPU<br>
+      네트워크·가상화·브라우저·DB 공식 공지: Cisco PSIRT · Fortinet FortiGuard · Palo Alto PSIRT · GitLab · Jenkins · VMware/Broadcom(VMSA) · Google Chrome · Android Bulletin · Apple Security · Redis · MariaDB<br>
       요약·원인·조치 방안은 수집 원문을 바탕으로 AI가 한국어로 정리한 것이며, 실제 적용 전 벤더 공지와 원문을 함께 확인하세요.
     </footer>
   </main>
@@ -1897,7 +1898,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     // 제품·런타임·OS·DB 벤더가 직접 낸 공식 보안 공지(cve_crawler.py PRODUCT_ADVISORY_SOURCES 와 같은 이름)
     const PRODUCT_SOURCES = ['Apache HTTP Server', 'Apache Tomcat 11', 'Apache Tomcat 10', 'Apache Tomcat 9',
       'NGINX', 'GitHub Security Advisories', 'PHP', 'OpenSSL', 'Node.js', 'Python', 'Kubernetes',
-      'OpenJDK', 'Ubuntu USN', 'Red Hat', 'Debian DSA', 'PostgreSQL', 'Oracle CPU'];
+      'OpenJDK', 'Ubuntu USN', 'Red Hat', 'Debian DSA', 'PostgreSQL', 'Oracle CPU',
+      'Cisco PSIRT', 'Fortinet FortiGuard', 'Palo Alto PSIRT', 'GitLab', 'Jenkins', 'VMware/Broadcom',
+      'Google Chrome', 'Android Bulletin', 'Apple Security', 'Redis', 'MariaDB'];
 
     function sourceMatches(it, src) {
       if (src === 'all') return true;
@@ -2435,6 +2438,10 @@ PRODUCT_ALERT_SOURCES = {
     "Apache HTTP Server", "Apache Tomcat 11", "Apache Tomcat 10", "Apache Tomcat 9", "NGINX",
     "GitHub Security Advisories", "PHP", "OpenSSL", "Node.js", "Python", "Kubernetes",
     "OpenJDK", "Ubuntu USN", "Red Hat", "Debian DSA", "PostgreSQL", "Oracle CPU",
+    # 2차 확장 11곳 (2026-12-17)
+    "Cisco PSIRT", "Fortinet FortiGuard", "Palo Alto PSIRT", "GitLab", "Jenkins",
+    "VMware/Broadcom", "Google Chrome", "Android Bulletin", "Apple Security",
+    "Redis", "MariaDB",
 }
 PRODUCT_SOURCE_LABELS = {
     "Apache HTTP Server": "Apache HTTP",
@@ -2454,6 +2461,17 @@ PRODUCT_SOURCE_LABELS = {
     "Debian DSA": "Debian",
     "PostgreSQL": "PostgreSQL",
     "Oracle CPU": "Oracle",
+    "Cisco PSIRT": "Cisco",
+    "Fortinet FortiGuard": "Fortinet",
+    "Palo Alto PSIRT": "Palo Alto",
+    "GitLab": "GitLab",
+    "Jenkins": "Jenkins",
+    "VMware/Broadcom": "VMware",
+    "Google Chrome": "Chrome",
+    "Android Bulletin": "Android",
+    "Apple Security": "Apple",
+    "Redis": "Redis",
+    "MariaDB": "MariaDB",
 }
 VENDOR_SOURCE_LABELS = {
     "Microsoft MSRC": "MSRC",
@@ -2766,6 +2784,9 @@ def build():
             "Apache HTTP Server", "Apache Tomcat", "NGINX", "GitHub Security Advisories", "PHP",
             "OpenSSL", "Node.js", "Python", "Kubernetes", "OpenJDK", "Ubuntu USN",
             "Red Hat", "Debian DSA", "PostgreSQL", "Oracle CPU",
+            "Cisco PSIRT", "Fortinet FortiGuard", "Palo Alto PSIRT", "GitLab", "Jenkins",
+            "VMware/Broadcom", "Google Chrome", "Android Bulletin", "Apple Security",
+            "Redis", "MariaDB",
         ],
     }
 

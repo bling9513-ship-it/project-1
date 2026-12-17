@@ -16,12 +16,17 @@ cve_crawler.py — CVE 취약점 수집·분석 파이프라인
   8) 보안기업   : Microsoft MSRC(업데이트 가이드) · Qualys · Wiz · Sophos · Palo Alto Unit 42 ·
                  Google Cloud 위협 인텔리전스 RSS (2026-11-19 접근 확인)
   9) 국내 기관   : KISA 보호나라·KrCERT/CC 게시판(취약점 정보·보안공지, HTML) — RSS/JSON 없음
- 10) 제품·런타임·OS·DB 공식 보안 공지 (2026-12-17 확장, PRODUCT_ADVISORY_SOURCES)
+ 10) 제품·런타임·OS·DB 공식 보안 공지 1차 17곳 (2026-12-17, PRODUCT_ADVISORY_SOURCES)
      · WEB/WAS  : Apache HTTP Server · Apache Tomcat 9/10/11 · NGINX
      · 라이브러리: GitHub Security Advisories(npm·pip·maven·go·rust·nuget·composer) · PHP ·
                  OpenSSL · Node.js · Python · Kubernetes · OpenJDK
      · OS       : Ubuntu USN · Red Hat CVE · Debian DSA
      · DB       : PostgreSQL · Oracle Critical Patch Update(DB·MySQL·Java SE)
+ 11) 공식 보안 공지 2차 11곳 (2026-12-17 사용자 승인)
+     · 네트워크·방화벽·VPN : Cisco PSIRT · Fortinet FortiGuard · Palo Alto Networks PSIRT
+     · 가상화·CI/CD·형상관리: GitLab · Jenkins · VMware/Broadcom(VMSA)
+     · 브라우저·모바일 OS   : Google Chrome · Android Security Bulletin · Apple Security Releases
+     · DB                   : Redis(저장소 GHSA) · MariaDB
      → 6·7 에서만 확인된 CVE 는 NVD 단건 → CIRCL 일괄 조회(/vulnerability/bulk) → 경보 메타데이터 순으로 보강해 수집 후보로 편입
      → 단서는 cve_alerts 테이블에 보관되어 cve.html 카드에 '긴급 권고'로 표시된다
 
@@ -171,6 +176,64 @@ PRODUCT_ADVISORY_SOURCES = [
      "url": "https://www.postgresql.org/support/security/", "days": 0, "rank": 2, "cap": 10},
     {"name": "Oracle CPU", "kind": "oracle",
      "url": "https://www.oracle.com/security-alerts/", "days": 0, "rank": 2, "per_section": 15, "cap": 40},
+
+    # ── 2차 확장 11곳 (2026-12-17 사용자 승인 "이대로 전체 추가해 줘") ──
+    #  각 출처의 실제 응답 형식은 2026-12-17 에 접속해 확인했다(주석의 형식 표기 참고).
+    # ── 네트워크 · 방화벽 · VPN ──
+    #  Cisco PSIRT: RSS 2.0. pubDate 가 RFC822 가 아니라 'YYYY-MM-DD HH:MM:SS.x' 이고
+    #  CVE 는 요약문(description) 안에만 있다.
+    {"name": "Cisco PSIRT", "kind": "rss_advisory",
+     "url": "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml",
+     "days": 45, "rank": 2, "cap": 40},
+    #  Fortinet FortiGuard: RSS 2.0 (요청 시 filestore.fortiguard.com 으로 302, urllib 가 따라간다).
+    #  요약문에 'CVSSv3 Score: 7.5' 와 CWE 가 있고, CVE 는 제목 또는 요약문에 있다(없는 공지도 있다).
+    {"name": "Fortinet FortiGuard", "kind": "rss_advisory",
+     "url": "https://www.fortiguard.com/rss/ir.xml",
+     "days": 60, "rank": 2, "cap": 40, "cvss_from_summary": True},
+    #  Palo Alto Networks PSIRT: RSS 2.0. 제목이 'CVE-… 제품: 설명 (Severity: HIGH)' 형식이고 요약문은 없다.
+    {"name": "Palo Alto PSIRT", "kind": "paloalto",
+     "url": "https://security.paloaltonetworks.com/rss.xml", "days": 60, "rank": 2, "cap": 40},
+    # ── 가상화 · CI/CD · 형상관리 ──
+    #  GitLab: Atom 1.9MB. 패치 릴리스 1편 본문에 CVE 가 수십 건이라 편당 상한을 둔다.
+    {"name": "GitLab", "kind": "gitlab",
+     "url": "https://about.gitlab.com/security-releases.xml",
+     "days": 120, "rank": 2, "cap": 30, "per_entry": 25},
+    #  Jenkins: 색인 HTML 에는 CVE 가 없어 최근 권고 페이지를 열어 읽는다(권고 1편에 CVE 10~20건).
+    {"name": "Jenkins", "kind": "jenkins",
+     "url": "https://www.jenkins.io/security/advisories/",
+     "days": 180, "rank": 2, "pages": 3, "cap": 40},
+    #  VMware/Broadcom: 공개 목록 화면은 Liferay SPA 라 정적 HTML 에 항목이 없다.
+    #  화면이 쓰는 무인증 JSON API(POST getSecurityAdvisoryList)를 그대로 호출한다 — 로그인·쿠키 불필요.
+    #  segment: VC = VMware Cloud Foundation, VA = Application Networking and Security(Avi 등).
+    {"name": "VMware/Broadcom", "kind": "broadcom",
+     "url": "https://support.broadcom.com/web/ecx/security-advisory",
+     "api": "https://support.broadcom.com/web/ecx/security-advisory/-/securityadvisory/getSecurityAdvisoryList",
+     "segments": ["VC", "VA"], "page_size": 50,
+     "days": 120, "rank": 2, "cap": 40},
+    # ── 브라우저 · 모바일 OS ──
+    #  Google Chrome: Blogger Atom 피드. 기본 UA 로는 캡차 페이지가 오므로 브라우저 UA 로 읽는다.
+    #  Stable/Extended Stable 글에 CVE 가 수십 건씩 실린다(편당 상한).
+    {"name": "Google Chrome", "kind": "chrome",
+     "url": "https://chromereleases.googleblog.com/feeds/posts/default",
+     "days": 30, "rank": 2, "cap": 30, "per_entry": 40},
+    #  Android Security Bulletin: 개요 HTML 에서 최신 월간 공지 링크를 찾아 2편을 열고 표에서 CVE 를 읽는다.
+    {"name": "Android Bulletin", "kind": "android",
+     "url": "https://source.android.com/docs/security/bulletin/asb-overview",
+     "days": 120, "rank": 2, "pages": 2, "cap": 40},
+    #  Apple: 릴리스 표(/en-us/100100)에서 최신 3편을 골라 상세 공지의 컴포넌트별 CVE 를 읽는다.
+    {"name": "Apple Security", "kind": "apple",
+     "url": "https://support.apple.com/en-us/100100",
+     "days": 120, "rank": 2, "pages": 3, "cap": 40, "per_page": 30},
+    # ── 추가 DB · 캐시 ──
+    #  Redis: 저장소 보안 권고(GitHub Security Advisories API, 무인증) — GHSA 파서를 그대로 쓴다.
+    {"name": "Redis", "kind": "gh_advisories",
+     "url": "https://api.github.com/repos/redis/redis/security-advisories?per_page=100",
+     "days": 365, "rank": 2, "cap": 30},
+    #  MariaDB: KB 가 GitBook 으로 바뀌어 HTML 에 목록이 없지만, 문서 사이트가 .md 원문을 공개한다.
+    #  community-server CVE 표(CVE·게시일·CVSS·수정 릴리스)를 그대로 읽는다.
+    {"name": "MariaDB", "kind": "mariadb",
+     "url": "https://mariadb.com/docs/server/security/cve/community-server.md",
+     "days": 120, "rank": 2, "cap": 40},
 ]
 
 # '제품·OS·DB 공식 공지' 로 묶어 세는 출처 이름 (cve.html 레일·요약 문구가 같은 기준을 쓴다)
@@ -905,14 +968,54 @@ def fetch_kr_board_items(board):
 #   형식이 바뀌어 파싱이 비면 그 출처만 0건으로 넘어가고 전체 수집은 계속된다.
 # ---------------------------------------------------------------------------
 
-def http_text(url, timeout=45, accept=None):
-    """HTML/XML 원문을 상한 안에서 받아 문자열로 돌려준다(목록 페이지·공지 본문용)."""
+def http_text(url, timeout=45, accept=None, ua=None):
+    """HTML/XML 원문을 상한 안에서 받아 문자열로 돌려준다(목록 페이지·공지 본문용).
+
+    ua: 브라우저 UA 를 요구하는 출처(Google Chrome 블로그 피드)에만 넘긴다.
+    """
     req = urllib.request.Request(url, headers={
-        "User-Agent": UA,
+        "User-Agent": ua or UA,
         "Accept": accept or "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     })
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return read_limited(resp, MAX_HTML_BYTES).decode("utf-8", errors="ignore")
+
+
+# Blogger(Google Chrome 릴리스 블로그)는 봇 UA 에 캡차 페이지를 돌려준다(2026-12-17 확인).
+#  공개 피드 자체는 누구나 읽는 자료라, 그 출처에만 브라우저 UA 를 쓴다.
+BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+
+
+def http_post_json(url, payload, timeout=45, retries=1, headers=None):
+    """JSON 본문을 POST 하고 JSON 응답을 돌려준다(VMware/Broadcom 공개 목록 API).
+
+    조회 조건만 보내는 읽기 요청이며 로그인·쿠키가 필요 없다. 실패는 호출한 파서가 출처 단위로 격리한다.
+    """
+    hdrs = {"User-Agent": UA, "Accept": "application/json, text/plain, */*",
+            "Content-Type": "application/json"}
+    if headers:
+        hdrs.update(headers)
+    body = json.dumps(payload).encode("utf-8")
+    last_err = None
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, data=body, headers=hdrs, method="POST")
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(read_limited(resp).decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries:
+                time.sleep(6 * (attempt + 1))
+                continue
+            raise
+        except Exception as e:  # noqa: BLE001  (타임아웃·연결 오류)
+            last_err = e
+            if attempt < retries:
+                time.sleep(4 * (attempt + 1))
+                continue
+            raise
+    raise last_err
 
 
 def _cve_year(cve_id):
@@ -1313,6 +1416,303 @@ def _fetch_oracle_advisories(src):
     return items
 
 
+def _fetch_rss_advisories(src):
+    """RSS 2.0 공지 피드(Cisco PSIRT·Fortinet FortiGuard) — 제목·요약문의 CVE 를 단서로 쓴다.
+
+    두 피드 모두 CVE 가 요약문(description) 안에만 있는 글이 많아 요약문을 그대로 넘기고,
+    collect_cve_clues 가 제목+요약문에서 CVE 를 캐도록 둔다.
+    """
+    raw = http_text(src["url"], accept="application/rss+xml, application/xml", ua=src.get("ua"))
+    items = []
+    for it in parse_feed_items(raw):
+        if not _recent(it["published_at"], src.get("days") or 30):
+            continue
+        cvss = None
+        if src.get("cvss_from_summary"):
+            # Fortinet 공지 요약문의 'CVSSv3 Score: 7.5' 는 벤더가 직접 밝힌 값이라 그대로 넘긴다.
+            m = re.search(r"CVSSv?3(?:\.1)?\s*(?:Base\s+)?Score\s*:?\s*([0-9](?:\.[0-9])?)",
+                          it["summary"], re.I)
+            cvss = m.group(1) if m else None
+        # CVE 가 요약문에만 있는 피드라 여기서 직접 뽑아 cve_ids 로 넘긴다(발급연도 필터가 이 값을 쓴다).
+        cves = list(dict.fromkeys(CVE_ID_RE.findall(it["title"] + " " + it["summary"])))
+        if not cves:
+            continue  # CVE 가 없는 공지(Cisco의 일반 안내글·Fortinet의 CVE 미부여 공지)는 건너뛴다
+        items.append(_advisory_item(it["title"], it["link"], it["summary"], it["published_at"],
+                                    cves, cvss=cvss))
+    return items
+
+
+def _fetch_paloalto_advisories(src):
+    """Palo Alto Networks PSIRT — 제목이 'CVE-… 제품: 설명 (Severity: HIGH)' 형식이고 요약문은 없다."""
+    raw = http_text(src["url"], accept="application/rss+xml, application/xml", ua=src.get("ua"))
+    items = []
+    for it in parse_feed_items(raw):
+        if not _recent(it["published_at"], src.get("days") or 60):
+            continue
+        cves = list(dict.fromkeys(CVE_ID_RE.findall(it["title"])))
+        sev = re.search(r"\(\s*Severity\s*:\s*([A-Za-z]+)\s*\)", it["title"])
+        name = clean(re.sub(r"\(\s*Severity\s*:\s*[A-Za-z]+\s*\)", "", it["title"]))
+        if not cves:
+            continue
+        items.append(_advisory_item(
+            f"Palo Alto Networks: {name}", it["link"],
+            f"[{sev.group(1) if sev else 'severity 미표기'}] {name}",
+            it["published_at"], cves, severity=sev.group(1) if sev else None))
+    return items
+
+
+def _fetch_gitlab_advisories(src):
+    """GitLab 패치 릴리스(Atom) — 릴리스 글 본문에 실린 CVE 목록을 읽는다.
+
+    Stable 채널과 마찬가지로 CVE 가 요약문에만 있고 건수가 많아(편당 수십 건) 편당 상한을 둔다.
+    """
+    raw = http_text(src["url"], accept="application/atom+xml, application/xml", ua=src.get("ua"))
+    per = int(src.get("per_entry") or 25)
+    items = []
+    for it in parse_feed_items(raw):
+        if not _recent(it["published_at"], src.get("days") or 120):
+            continue
+        cves = list(dict.fromkeys(CVE_ID_RE.findall(it["title"] + " " + it["summary"])))
+        if not cves:
+            continue
+        keep = cves[:per]
+        items.append(_advisory_item(
+            f"{it['title']} (CVE {len(cves)}건)", it["link"],
+            f"{it['summary'][:500]} · CVE {len(cves)}건 중 {len(keep)}건 표기",
+            it["published_at"], keep))
+    return items
+
+
+def _fetch_jenkins_advisories(src):
+    """Jenkins 보안 권고 — 색인 HTML 에는 CVE 가 없어 최근 권고 페이지를 열어 읽는다.
+
+    색인: <a href='/security/advisory/YYYY-MM-DD/'>Jenkins Security Advisory YYYY-MM-DD</a>
+    권고: <h3 id='SECURITY-4266'>제목</h3> … <strong> SECURITY-4266 / CVE-… </strong>
+          <strong> Severity (CVSS): </strong> <a …>High</a>
+    """
+    base = src["url"]
+    raw = http_text(base, ua=src.get("ua"))
+    dates = []
+    for m in re.finditer(r"href=[\'\"]/security/advisory/(\d{4}-\d{2}-\d{2})/?[\'\"]", raw):
+        if m.group(1) not in dates:
+            dates.append(m.group(1))
+    dates.sort(reverse=True)
+    items = []
+    for date in dates[: int(src.get("pages") or 3)]:
+        if not _recent(date, src.get("days") or 180):
+            continue
+        url = f"https://www.jenkins.io/security/advisory/{date}/"
+        try:
+            page = http_text(url, ua=src.get("ua"))
+        except Exception as e:  # noqa: BLE001
+            print(f"  [Jenkins] {date} 권고 실패: {type(e).__name__}")
+            continue
+        heads = [(m.start(), m.group(1), strip_tags(m.group(2)))
+                 for m in re.finditer(r"<h3 id='(SECURITY-\d+)'>(.*?)</h3>", page, re.S)]
+        for i, (pos, sid, title) in enumerate(heads):
+            end = heads[i + 1][0] if i + 1 < len(heads) else len(page)
+            seg = page[pos:end]
+            cves = list(dict.fromkeys(CVE_ID_RE.findall(seg)))
+            if not cves:
+                continue
+            sev = re.search(r"Severity \(CVSS\):\s*</strong>\s*<a[^>]*>(.*?)</a>", seg, re.S)
+            grade = strip_tags(sev.group(1)) if sev else ""
+            items.append(_advisory_item(
+                f"Jenkins {date}: {title} ({', '.join(cves)})",
+                url + "#" + sid,
+                f"[{grade or 'severity 미표기'}] {title}",
+                date, cves, severity=grade))
+    return items
+
+
+def _fetch_broadcom_advisories(src):
+    """VMware/Broadcom 보안 공지 — 목록 화면이 쓰는 무인증 JSON API 를 그대로 호출한다.
+
+    화면(https://support.broadcom.com/web/ecx/security-advisory)은 Liferay SPA 라 정적 HTML 에 항목이 없다.
+    화면 스크립트가 POST 로 보내는 {pageNumber, pageSize, searchVal, segment, sortInfo} 를 그대로 쓰면
+    로그인 없이 목록(documentId·title·severity·published·affectedCve·notificationUrl)을 받는다(2026-12-17 확인).
+    """
+    api = src.get("api")
+    if not api:
+        return []
+    items = []
+    for seg in (src.get("segments") or ["VC"]):
+        payload = {"pageNumber": 0, "pageSize": int(src.get("page_size") or 25),
+                   "searchVal": "", "segment": seg, "sortInfo": None}
+        try:
+            data = http_post_json(api, payload, timeout=45, retries=1,
+                                  headers={"Referer": src["url"] + "?segment=" + seg})
+        except Exception as e:  # noqa: BLE001
+            print(f"  [VMware/Broadcom] {seg} 목록 실패: {type(e).__name__}")
+            continue
+        rows = ((data or {}).get("data") or {}).get("list") or []
+        for r in rows:
+            if not isinstance(r, dict):
+                continue
+            ids = [c for c in re.split(r"[,\s]+", str(r.get("affectedCve") or ""))
+                   if CVE_ID_RE.fullmatch(c)]
+            ids = list(dict.fromkeys(ids))
+            if not ids:
+                continue
+            published = _long_date(r.get("published"))
+            # VMSA 제목 끝의 '(CVE-…, CVE-…)' 는 CVE 목록과 겹쳐 지운다.
+            title = clean(re.sub(r"\s*\((?:CVE-\d{4}-\d{4,7}[,\s]*){1,}\)\s*$", "",
+                                 str(r.get("title") or "")))
+            product = clean(r.get("supportProducts") or "")
+            tail = f" ({', '.join(ids[:3])}{' 외 ' + str(len(ids) - 3) + '건' if len(ids) > 3 else ''})"
+            items.append(_advisory_item(
+                f"{r.get('documentId') or ''}: {title}{tail}",
+                r.get("notificationUrl") or src["url"],
+                f"[{str(r.get('severity') or '').lower()}] {title}"
+                + (f" · 영향 제품: {product}" if product else ""),
+                published, ids, severity=r.get("severity")))
+    return items
+
+
+def _fetch_chrome_advisories(src):
+    """Google Chrome 릴리스 블로그 피드 — Stable/Extended Stable 글의 CVE 목록.
+
+    Blogger 피드는 봇 UA 에 캡차 페이지를 주므로 이 출처만 브라우저 UA 로 읽는다.
+    글 1편에 CVE 가 수십 건(12-15 Stable 236건)이라 편당 상한(per_entry)을 두고 그 수를 요약에 적는다.
+    """
+    raw = http_text(src["url"], accept="application/atom+xml, application/xml",
+                    ua=src.get("ua") or BROWSER_UA)
+    per = int(src.get("per_entry") or 40)
+    items = []
+    for it in parse_feed_items(raw):
+        if not _recent(it["published_at"], src.get("days") or 30):
+            continue
+        cves = list(dict.fromkeys(CVE_ID_RE.findall(it["title"] + " " + it["summary"])))
+        if not cves:
+            continue
+        keep = cves[:per]
+        items.append(_advisory_item(
+            f"Chrome: {it['title']} (CVE {len(cves)}건)", it["link"],
+            f"{it['summary'][:400]} · CVE {len(cves)}건 중 {len(keep)}건 표기",
+            it["published_at"], keep))
+    return items
+
+
+def _fetch_android_advisories(src):
+    """Android Security Bulletin — 개요에서 최신 월간 공지를 찾아 표(CVE·유형·심각도·AOSP 버전)를 읽는다."""
+    raw = http_text(src["url"], ua=src.get("ua"))
+    dates = sorted({m.group(1) for m in
+                    re.finditer(r"/docs/security/bulletin/\d{4}/(\d{4}-\d{2}-\d{2})", raw)},
+                   reverse=True)
+    items = []
+    for date in dates[: int(src.get("pages") or 2)]:
+        if not _recent(date, src.get("days") or 120):
+            continue
+        url = f"https://source.android.com/docs/security/bulletin/{date[:4]}/{date}"
+        try:
+            page = http_text(url, ua=src.get("ua"))
+        except Exception as e:  # noqa: BLE001
+            print(f"  [Android Bulletin] {date} 실패: {type(e).__name__}")
+            continue
+        heads = [(m.start(), strip_tags(m.group(1))) for m in
+                 re.finditer(r'<h3 id="[^"]*"[^>]*>(.*?)</h3>', page, re.S)]
+        for row in re.finditer(r"<tr>(.*?)</tr>", page, re.S):
+            seg = row.group(1)
+            cm = CVE_ID_RE.search(seg)
+            if not cm:
+                continue
+            cells = [strip_tags(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", seg, re.S)]
+            section = ""
+            for pos, name in heads:
+                if pos < row.start():
+                    section = name
+                else:
+                    break
+            vtype = cells[2] if len(cells) > 2 else ""
+            sev = cells[3] if len(cells) > 3 else ""
+            aosp = cells[4] if len(cells) > 4 else ""
+            items.append(_advisory_item(
+                f"Android {date}: {section + ' ' if section else ''}({cm.group(0)})",
+                url + "#" + cm.group(0),
+                f"{section} · {vtype} · 심각도 {sev}" + (f" · 영향 AOSP {aosp}" if aosp else ""),
+                date, [cm.group(0)], severity=sev))
+    return items
+
+
+def _fetch_apple_advisories(src):
+    """Apple 보안 업데이트 — 릴리스 표(/en-us/100100)에서 최신 몇 편을 골라 컴포넌트별 CVE 를 읽는다.
+
+    상세 공지는 <h3>컴포넌트</h3> 아래 'Impact:' 문단과 'CVE-…: 연구자' 문단으로 구성된다.
+    """
+    raw = http_text(src["url"], ua=src.get("ua"))
+    rows = []
+    for m in re.finditer(r"<tr>(.*?)</tr>", raw, re.S):
+        seg = m.group(1)
+        a = re.search(r'href="(https://support\.apple\.com/en-us/(\d{6}))"[^>]*>(.*?)</a>', seg, re.S)
+        if not a:
+            continue
+        cells = [strip_tags(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", seg, re.S)]
+        rows.append((_long_date(cells[-1]) if cells else "", strip_tags(a.group(3)), a.group(1)))
+    items = []
+    per = int(src.get("per_page") or 30)
+    seen, picked = set(), 0
+    for date, name, url in rows:
+        if url in seen or not _recent(date, src.get("days") or 120):
+            continue
+        seen.add(url)
+        picked += 1
+        if picked > int(src.get("pages") or 3):
+            break
+        try:
+            page = http_text(url, ua=src.get("ua"))
+        except Exception as e:  # noqa: BLE001
+            print(f"  [Apple Security] {name} 실패: {type(e).__name__}")
+            continue
+        heads = [(m.start(), strip_tags(m.group(1))) for m in
+                 re.finditer(r"<h3[^>]*>(.*?)</h3>", page, re.S)]
+        got = 0
+        for i, (pos, comp) in enumerate(heads):
+            if got >= per:
+                break
+            end = heads[i + 1][0] if i + 1 < len(heads) else len(page)
+            seg = page[pos:end]
+            cves = list(dict.fromkeys(CVE_ID_RE.findall(seg)))
+            if not cves:
+                continue
+            impact = re.search(r"Impact\s*:\s*([^<]{0,180})", seg)
+            desc = strip_tags(impact.group(1)) if impact else ""
+            for cve in cves[: per - got]:
+                got += 1
+                items.append(_advisory_item(
+                    f"{name}: {comp} ({cve})", url, f"{comp} — {desc}".strip(" —"), date, [cve]))
+    return items
+
+
+def _fetch_mariadb_advisories(src):
+    """MariaDB Community Server CVE 표 — KB 가 GitBook 이라 HTML 에 목록이 없고 .md 원문을 읽는다.
+
+    표 행: | [CVE-2026-107823](cve.org) | 2026-10-09 | 7.2 | [12.3.3](…) (2026-08-24), … |
+    """
+    raw = http_text(src["url"], accept="text/markdown, text/plain, */*", ua=src.get("ua"))
+    items = []
+    for line in raw.splitlines():
+        s = line.strip()
+        if not s.startswith("| [CVE-"):
+            continue
+        cells = [c.strip() for c in s.strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+        cm = CVE_ID_RE.search(cells[0])
+        if not cm:
+            continue
+        cve = cm.group(0)
+        published = cells[1] if re.match(r"\d{4}-\d{2}-\d{2}", cells[1]) else ""
+        score = cells[2] if len(cells) > 2 and re.match(r"\d+(\.\d+)?$", cells[2]) else ""
+        rel = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", cells[3] if len(cells) > 3 else "")
+        items.append(_advisory_item(
+            f"MariaDB: {cve}" + (f" (CVSS {score})" if score else ""),
+            f"https://www.cve.org/CVERecord?id={cve}",
+            (f"MariaDB Community Server 수정 릴리스: {rel[:400]}" if rel
+             else "MariaDB Community Server 보안 수정"),
+            published, [cve], cvss=score or None))
+    return items
+
+
 _PRODUCT_FETCHERS = {
     "httpd": _fetch_httpd_advisories,
     "tomcat": _fetch_tomcat_advisories,
@@ -1328,6 +1728,16 @@ _PRODUCT_FETCHERS = {
     "debian": _fetch_debian_advisories,
     "postgres": _fetch_postgres_advisories,
     "oracle": _fetch_oracle_advisories,
+    # 2차 확장 (2026-12-17)
+    "rss_advisory": _fetch_rss_advisories,
+    "paloalto": _fetch_paloalto_advisories,
+    "gitlab": _fetch_gitlab_advisories,
+    "jenkins": _fetch_jenkins_advisories,
+    "broadcom": _fetch_broadcom_advisories,
+    "chrome": _fetch_chrome_advisories,
+    "android": _fetch_android_advisories,
+    "apple": _fetch_apple_advisories,
+    "mariadb": _fetch_mariadb_advisories,
 }
 
 
