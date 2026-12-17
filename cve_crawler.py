@@ -199,6 +199,11 @@ ALERT_CANDIDATE_LIMIT = int(os.environ.get("CVE_ALERT_CANDIDATE_LIMIT", "30"))
 # 경보 후보는 CIRCL 일괄 조회로 먼저 채우고, CIRCL 에 없는 소수만 NVD 단건 조회(45초×2회)로 보완한다.
 #  상한을 두지 않으면 회차 시간이 300초를 넘어 공지 수집이 잘린다.
 ALERT_NVD_LOOKUP_LIMIT = int(os.environ.get("CVE_ALERT_NVD_LOOKUP_LIMIT", "10"))
+# 한 회차에 한 출처에서 새로 편입할 최대 건수.
+#  Red Hat·Ubuntu·Debian 은 하루에도 수십 건이 올라와, 이 제한이 없으면 경보 후보 상한을
+#  OS 패키지 CVE 가 모두 차지해 같은 날 들어온 WEB/WAS·DB 공지가 순서에서 밀린다.
+#  (2026-12-17 첫 수집에서 Red Hat 59·Ubuntu 21·Debian 9 가 125건 중 89건을 차지했다.)
+ALERT_CANDIDATE_PER_SOURCE = int(os.environ.get("CVE_ALERT_PER_SOURCE", "4"))
 
 KEV_LIMIT = 25          # KEV 최근 추가분 (신규 카드로 세울 건수)
 KEV_INDEX_MAX_AGE_H = 6 # KEV 전체 카탈로그 색인 재사용 시간(시간)
@@ -1452,7 +1457,20 @@ def build_alert_records(clues, known_ids, limit=ALERT_CANDIDATE_LIMIT):
 
     candidates = [(cid, rows) for cid, rows in clues.items() if cid not in known_ids]
     candidates.sort(key=lambda kv: (kv[1][0]["rank"], _fresh_key(kv[1])))
-    candidates = candidates[:limit]
+    # 출처별 상한을 두어 한 출처(주로 OS 패키지)가 후보 자리를 모두 가져가지 않게 한다.
+    if ALERT_CANDIDATE_PER_SOURCE > 0:
+        picked, per_src = [], {}
+        for cid, rows in candidates:
+            src = rows[0].get("source") or ""
+            if per_src.get(src, 0) >= ALERT_CANDIDATE_PER_SOURCE:
+                continue
+            per_src[src] = per_src.get(src, 0) + 1
+            picked.append((cid, rows))
+            if len(picked) >= limit:
+                break
+        candidates = picked
+    else:
+        candidates = candidates[:limit]
     if not candidates:
         return []
     print(f"  [경보] NVD·KEV·CIRCL 에 없는 후보 CVE {len(candidates)}건 상세 보강 시도")
