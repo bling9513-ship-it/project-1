@@ -888,6 +888,15 @@ CSS = """
 
     .remed-box { background: var(--remed-bg); border: 1px solid var(--remed-border); }
 
+
+    .check-box { background: var(--impact-bg); border: 1px solid var(--border-default); }
+    .check-box summary { cursor: pointer; list-style: none; }
+    .check-box summary::-webkit-details-marker { display: none; }
+    .check-basis { font-size: 10.5px; font-weight: 700; color: var(--text-muted); border: 1px solid var(--border-default); border-radius: 999px; padding: 1px 7px; margin-left: 6px; }
+    .check-steps { margin: 6px 0 8px 18px; padding: 0; }
+    .check-steps li { font-size: 12.5px; line-height: 1.7; color: var(--text-secondary); margin-bottom: 3px; overflow-wrap: anywhere; }
+    .check-verdict { font-size: 12.5px; line-height: 1.7; color: var(--text-secondary); overflow-wrap: anywhere; }
+
     .poc-block {
       border-top: 1px solid var(--border-subtle);
       padding-top: 11px;
@@ -1964,7 +1973,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       if (activeFilter === 'medium' && it.severity !== 'MEDIUM') return false;
       if (!sourceMatches(it, activeSource)) return false;
       if (searchTerm) {
-        const hay = [it.cve_id, it.title_ko, it.summary_ko, it.impact_ko, it.remediation_ko,
+        const hay = [it.cve_id, it.title_ko, it.summary_ko, it.explain_ko, it.impact_ko, it.remediation_ko,
                      it.vendor, it.product, (it.affected_products || []).join(' '),
                      (it.cwe || []).join(' '), (it.poc_links || []).map(p => p.name).join(' '),
                      (it.alerts || []).map(a => (a.title || '') + ' ' + (a.source || '')).join(' ')]
@@ -2071,8 +2080,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         + (chips ? '<div class="chip-row">' + chips + '</div>' : '')
         + cweBox(it)
         + '<p class="cve-summary">' + escapeHtml(it.summary_ko) + '</p>'
+        + (it.explain_ko ? '<div class="detail-box impact-box"><span class="box-label">취약점 설명</span><p>' + escapeHtml(it.explain_ko) + '</p></div>' : '')
         + (it.impact_ko ? '<div class="detail-box impact-box"><span class="box-label">원인 및 영향 범위</span><p>' + escapeHtml(it.impact_ko) + '</p></div>' : '')
         + (it.remediation_ko ? '<div class="detail-box remed-box"><span class="box-label">조치 방안</span><p>' + escapeHtml(it.remediation_ko) + '</p></div>' : '')
+        + manualCheckHtml(it)
         + (pocs ? '<div class="poc-block"><span class="box-label">공개 PoC 경로</span>' + pocs + '</div>' : '')
         + actions
         + '<div class="cve-foot">'
@@ -2127,6 +2138,22 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
     // ---- 우선 조치 행 → 해당 CVE 카드로 이동 ----
     let jumpTimer = null;
+
+
+    const CHECK_BASIS_KO = { vendor: '벤더 공지 근거', nvd: 'NVD·KEV 근거', generic: '일반 절차' };
+    function manualCheckHtml(it) {
+      const mc = it.manual_check;
+      if (!mc || !mc.steps || !mc.steps.length) return '';
+      const basis = CHECK_BASIS_KO[mc.basis] || '일반 절차';
+      const steps = mc.steps.map(st => '<li>' + escapeHtml(st) + '</li>').join('');
+      return '<details class="detail-box check-box"><summary><span class="box-label">수동 확인 방법'
+        + '<span class="check-basis">' + escapeHtml(basis) + '</span></span></summary>'
+        + '<ol class="check-steps">' + steps + '</ol>'
+        + (mc.verdict ? '<p class="check-verdict"><b>판정 기준</b> ' + escapeHtml(mc.verdict) + '</p>' : '')
+        + (mc.recheck ? '<p class="check-verdict"><b>조치 후 재확인</b> ' + escapeHtml(mc.recheck) + '</p>' : '')
+        + (mc.basis_note ? '<p class="check-verdict">' + escapeHtml(mc.basis_note) + '</p>' : '')
+        + '</details>';
+    }
 
     function resetFiltersForJump() {
       searchInput.value = '';
@@ -2192,6 +2219,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       L.push(it.summary_ko || '-');
       if (it.impact_ko) { L.push(''); L.push('## 원인 및 영향 범위'); L.push(it.impact_ko); }
       if (it.remediation_ko) { L.push(''); L.push('## 조치 방안'); L.push(it.remediation_ko); }
+      if (it.explain_ko) { L.push(''); L.push('## 취약점 설명'); L.push(it.explain_ko); }
+      if (it.manual_check && it.manual_check.steps && it.manual_check.steps.length) {
+        L.push(''); L.push('## 수동 확인 방법 (' + (CHECK_BASIS_KO[it.manual_check.basis] || '일반 절차') + ')');
+        it.manual_check.steps.forEach((st, i) => L.push((i + 1) + '. ' + st));
+        if (it.manual_check.verdict) L.push('- 판정 기준: ' + it.manual_check.verdict);
+        if (it.manual_check.recheck) L.push('- 조치 후 재확인: ' + it.manual_check.recheck);
+      }
       if (it.poc_links && it.poc_links.length) {
         L.push(''); L.push('## 공개 PoC');
         it.poc_links.forEach(p => L.push('- [' + (p.name || p.url) + '](' + p.url + ') — 스타 ' + (p.stars || 0)));
@@ -2799,6 +2833,39 @@ def attach_alerts(items, days=30):
     return [it for _, it in sorted(enumerate(items), key=rank)]
 
 
+
+def generic_manual_check(it):
+    """AI 분석이 아직 없는 항목에도 쓸 수 있는 규칙 기반 수동 확인 절차 (basis=generic).
+
+    제품별 확인 경로는 지어내지 않는다. 자산·버전 확인 → 영향 범위 대조 →
+    노출 확인 → 벤더 공지 확인까지의 비파괴적 점검만 안내한다.
+    explain_ko/manual_check 가 이미 있으면(2단계 AI 생성·curated) 덮지 않는다.
+    """
+    product = (it.get("product") or it.get("vendor") or "해당 제품").strip()
+    affected = [a for a in (it.get("affected_products") or []) if a]
+    affected_text = "; ".join(affected[:3]) if affected else "벤더 공지의 영향 버전 범위"
+    steps = [
+        f"자산 목록에서 {product} 운영 여부와 설치 버전을 확인한다 (관리 콘솔·패키지 관리자 등 제품별 확인 경로는 벤더 공지 참조).",
+        f"확인한 버전을 영향 범위({affected_text})와 대조한다.",
+        "해당 자산이 인터넷에 노출돼 있는지, 관련 서비스가 외부에서 접근 가능한지 확인한다.",
+        "벤더 공지·NVD 상세에서 패치 버전과 완화 조치를 확인하고, 관련 로그에서 비정상 접근 흔적이 있는지 점검한다.",
+    ]
+    return {
+        "steps": steps,
+        "verdict": "영향 버전에 해당하면 '해당'(노출 시 우선 조치), 버전이 범위 밖이면 '미해당', 버전을 확인할 수 없으면 '확인 불가 — 벤더 공지 확인 필요'로 판정한다.",
+        "recheck": "패치 적용 후 같은 방법으로 버전이 수정 버전 이상인지 재확인한다.",
+        "basis": "generic",
+        "basis_note": "일반 절차 — 제품별 확인 경로는 벤더 공지에서 확인 필요",
+    }
+
+
+def attach_manual_checks(items):
+    for it in items:
+        if not it.get("manual_check"):
+            it["manual_check"] = generic_manual_check(it)
+    return items
+
+
 def build():
     init_db()
     fixed, still_empty = normalize_cve_published_dates()
@@ -2806,7 +2873,7 @@ def build():
         print(f"  [CVE] 공개일 {fixed}건 ISO(YYYY-MM-DD) 정규화")
     if still_empty:
         print(f"  [CVE] 공개일 미확인 {len(still_empty)}건 (목록 맨 아래로 정렬): {', '.join(still_empty[:6])}")
-    items = attach_alerts(get_cve_reports())
+    items = attach_manual_checks(attach_alerts(get_cve_reports()))
     # CWE 식별자의 공식 이름·요약 설명 — MITRE 사전(cwe_dict.py, 14일 캐시)에서 실제 쓰인 ID 만 붙인다
     cwe_names = cwe_dict.load()
     cwe_meta = cwe_dict.meta_for([c for it in items for c in (it.get("cwe") or [])], cwe_names)
