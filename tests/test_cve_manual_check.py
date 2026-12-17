@@ -16,6 +16,7 @@ if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
 import build_cve_html as b  # noqa: E402
+import cve_crawler as cc  # noqa: E402
 
 failures = []
 
@@ -42,6 +43,22 @@ items = [{"product": "A", "affected_products": []},
 b.attach_manual_checks(items)
 check("빈 항목에 generic 부착", items[0]["manual_check"]["basis"] == "generic")
 check("기존 manual_check 유지", items[1]["manual_check"]["basis"] == "vendor")
+
+rec = {"affected_products": ["Example Server (< 2.0)"]}
+good = {"steps": ["Example Server 버전을 관리 콘솔에서 확인한다", "영향 범위(< 2.0)와 대조한다",
+                  "인터넷 노출 여부를 확인한다"],
+        "verdict": "영향 버전이면 해당, 아니면 미해당", "recheck": "패치 후 버전 재확인", "basis": "vendor"}
+check("AI 절차 검증 통과", cc.validate_manual_check(good, rec)["basis"] == "vendor")
+bad = dict(good, steps=["curl 로 페이로드를 실행해 본다"] * 3)
+check("금지 패턴 절차 거부", cc.validate_manual_check(bad, rec) is None)
+off = dict(good, steps=["다른 제품 버전을 확인한다", "노출을 확인한다", "로그를 본다"])
+check("영향 제품 미인용 거부", cc.validate_manual_check(off, rec) is None)
+check("단계 부족 거부", cc.validate_manual_check(dict(good, steps=["하나"]), rec) is None)
+prompt = cc.build_ai_prompt([{"cve_id": "CVE-2026-0001", "product": "Example Server",
+                              "affected_products": ["Example Server (< 2.0)"],
+                              "description_orig": "desc"}])
+check("프롬프트에 새 필드 규칙", "explain_ko" in prompt and "manual_check" in prompt
+      and "비파괴적" in prompt)
 
 if failures:
     print("실패 %d건" % len(failures))

@@ -298,6 +298,8 @@ def init_db(db_path=DB_PATH):
         summary_ko TEXT NOT NULL,
         impact_ko TEXT,
         remediation_ko TEXT,
+        explain_ko TEXT,            -- 취약점 설명 (원인·공격 조건·영향)
+        manual_check_json TEXT,     -- 수동 확인 방법 JSON {steps,verdict,recheck,basis}
         cvss_score REAL,
         severity TEXT,              -- CRITICAL, HIGH, MEDIUM, LOW, UNKNOWN
         epss_score REAL,            -- 0~1 악용 확률
@@ -321,6 +323,13 @@ def init_db(db_path=DB_PATH):
         created_at TEXT
     );
     """)
+
+    # 기존 DB 마이그레이션: CVE 설명·수동 확인 컬럼 (2026-12-17)
+    cve_columns = {row[1] for row in cur.execute("PRAGMA table_info(cve_reports)")}
+    if "explain_ko" not in cve_columns:
+        cur.execute("ALTER TABLE cve_reports ADD COLUMN explain_ko TEXT")
+    if "manual_check_json" not in cve_columns:
+        cur.execute("ALTER TABLE cve_reports ADD COLUMN manual_check_json TEXT")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_cve_severity ON cve_reports(severity);")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_cve_kev ON cve_reports(is_kev);")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_cve_epss ON cve_reports(epss_score);")
@@ -1548,13 +1557,13 @@ def upsert_cve_reports(items, db_path=DB_PATH):
         poc_links = merge_poc_links(it["cve_id"], it.get("poc_links"))
         cur.execute("""
         INSERT INTO cve_reports (
-            cve_id, title_ko, summary_ko, impact_ko, remediation_ko,
+            cve_id, title_ko, summary_ko, impact_ko, remediation_ko, explain_ko, manual_check_json,
             cvss_score, severity, epss_score, epss_percentile, is_kev,
             kev_date_added, kev_due_date, kev_required_action, kev_ransomware,
             vendor, product, affected_products, poc_count, poc_links_json,
             references_json, cwe, description_orig, published_at, updated_at,
             analyzed_by, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(cve_id) DO UPDATE SET
             -- 한국어 폴백(구조화 템플릿)이 이미 확보된 EXAONE/큐레이션 분석을 덮어쓰지 않도록 방어한다.
             -- (수집만 하고 --analyze 없이 --finish 로 들어온 날, 분석 60건이 fallback:pending 으로
@@ -1575,6 +1584,8 @@ def upsert_cve_reports(items, db_path=DB_PATH):
                                    AND cve_reports.analyzed_by IN ('exaone', 'curated')
                                    AND COALESCE(cve_reports.title_ko, '') <> ''
                               THEN cve_reports.remediation_ko ELSE excluded.remediation_ko END,
+            explain_ko = CASE WHEN COALESCE(excluded.explain_ko, '') <> '' THEN excluded.explain_ko ELSE cve_reports.explain_ko END,
+            manual_check_json = CASE WHEN COALESCE(excluded.manual_check_json, '') <> '' THEN excluded.manual_check_json ELSE cve_reports.manual_check_json END,
             cvss_score = excluded.cvss_score,
             severity = excluded.severity,
             epss_score = excluded.epss_score,
@@ -1619,6 +1630,8 @@ def upsert_cve_reports(items, db_path=DB_PATH):
             it["summary_ko"],
             it.get("impact_ko", ""),
             it.get("remediation_ko", ""),
+            it.get("explain_ko", ""),
+            json.dumps(it["manual_check"], ensure_ascii=False) if it.get("manual_check") else "",
             it.get("cvss_score"),
             it.get("severity", "UNKNOWN"),
             it.get("epss_score"),
@@ -1847,7 +1860,7 @@ def get_cve_reports(limit=None, db_path=DB_PATH):
     conn = get_connection(db_path)
     cur = conn.cursor()
     sql = """
-    SELECT cve_id, title_ko, summary_ko, impact_ko, remediation_ko,
+    SELECT cve_id, title_ko, summary_ko, impact_ko, remediation_ko, explain_ko, manual_check_json,
            cvss_score, severity, epss_score, epss_percentile, is_kev,
            kev_date_added, kev_due_date, kev_required_action, kev_ransomware,
            vendor, product, affected_products, poc_count, poc_links_json,
@@ -1872,6 +1885,8 @@ def get_cve_reports(limit=None, db_path=DB_PATH):
             "summary_ko": r["summary_ko"],
             "impact_ko": r["impact_ko"] or "",
             "remediation_ko": r["remediation_ko"] or "",
+            "explain_ko": r["explain_ko"] or "",
+            "manual_check": json.loads(r["manual_check_json"]) if r["manual_check_json"] else None,
             "cvss_score": r["cvss_score"],
             "severity": r["severity"] or "UNKNOWN",
             "epss_score": r["epss_score"],
