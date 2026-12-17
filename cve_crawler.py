@@ -2810,7 +2810,7 @@ def build_ai_prompt(batch, desc_chars=AI_DESC_CHARS):
         "다음 CVE를 한국어로 분석해 JSON 배열로만 답하세요. 입력과 같은 순서·개수로 작성합니다.\n"
         "형식: [{\"cve_id\":\"CVE-...\",\"title_ko\":\"...\",\"summary_ko\":\"...\",\"impact_ko\":\"...\",\"remediation_ko\":\"...\"}]\n"
         "규칙: title_ko 45자 이내 '제품명+취약점 유형'(영문 제품명 유지) / summary_ko 2~3문장 200~330자(무엇이 문제이고 어떤 조건에서 악용되는지) / "
-        "impact_ko 1~2문장(유출·권한 탈취·서비스 중단) / remediation_ko '① … ② …' 한 문단(실무 조치 2~3개, CISA 권고 우선, 미확인 패치 버전 추측 금지, 인터넷 노출 자산 점검 포함). "
+        "impact_ko 1~2문장(유출·권한 탈취·서비스 중단) / explain_ko 3~5문장(근본 원인·공격 조건·성공 시 영향·악용 현황, 입력 사실만) / ""manual_check.steps 3~5개(자산·버전 확인→영향 범위 대조→노출·설정 확인→로그 점검, 비파괴적 점검만, 익스플로잇 실행·페이로드 금지, 입력에 없는 명령어·경로·설정명 지어내기 금지, 모르면 관리 콘솔 확인 수준으로) / ""manual_check.verdict 해당·미해당·확인 불가 판정 기준 1문장 / manual_check.recheck 패치 후 재확인 1문장 / manual_check.basis는 입력이 벤더 공지 근거면 vendor, 아니면 nvd / remediation_ko '① … ② …' 한 문단(실무 조치 2~3개, CISA 권고 우선, 미확인 패치 버전 추측 금지, 인터넷 노출 자산 점검 포함). "
         "모든 문장 한국어(고유명사·버전·CVE ID만 영문). 과장·추측 금지.\n\n"
         "입력:\n" + "\n".join(lines)
     )
@@ -2857,6 +2857,32 @@ def desc_hash(rec):
     return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:16]
 
 
+
+MANUAL_CHECK_FORBIDDEN = ("페이로드", "익스플로잇을 실행", "익스플로잇 실행", "curl ", "wget ",
+                          "실행해 본다", "실행해본다", "우회해 본다", "공격을 시도")
+
+
+def validate_manual_check(mc, rec):
+    """AI가 만든 수동 확인 절차 검증. 통과하면 정규화 dict, 아니면 None(generic으로 대체)."""
+    if not isinstance(mc, dict):
+        return None
+    steps = [clean(x, 220) for x in (mc.get("steps") or []) if clean(x, 220)]
+    verdict = clean(mc.get("verdict"), 300)
+    if not (3 <= len(steps) <= 5) or not verdict:
+        return None
+    joined = " ".join(steps) + " " + verdict
+    if any(w in joined for w in MANUAL_CHECK_FORBIDDEN):
+        return None
+    affected = [a for a in (rec.get("affected_products") or []) if a]
+    if affected and not any(a.split("(")[0].strip() in joined or a in joined for a in affected):
+        # 영향 제품/범위를 전혀 인용하지 않은 절차는 환각 가능성이 커서 버린다
+        return None
+    basis = mc.get("basis") if mc.get("basis") in ("vendor", "nvd") else "nvd"
+    return {"steps": steps, "verdict": verdict, "recheck": clean(mc.get("recheck"), 300),
+            "basis": basis,
+            "basis_note": "벤더 공지 근거" if basis == "vendor" else "NVD·KEV 정보 기반"}
+
+
 def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patient=False, caller=None):
     caller = caller or call_exaone
     key = get_api_key()
@@ -2881,7 +2907,7 @@ def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patien
             or (cached.get("desc_hash") and cached.get("desc_hash") == dh)
         )
         if same_source and cached.get("title_ko"):
-            r.update({k: cached[k] for k in ("title_ko", "summary_ko", "impact_ko", "remediation_ko")})
+            r.update({k: cached[k] for k in ("title_ko", "summary_ko", "impact_ko", "remediation_ko", "explain_ko", "manual_check") if cached.get(k)})
             r["analyzed_by"] = cached.get("analyzed_by", "cache")
             hits += 1
             continue
@@ -2898,7 +2924,7 @@ def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patien
         for r in rest:
             cached = cache["analysis"].get(r["cve_id"])
             if cached and cached.get("title_ko"):
-                r.update({k: cached[k] for k in ("title_ko", "summary_ko", "impact_ko", "remediation_ko")})
+                r.update({k: cached[k] for k in ("title_ko", "summary_ko", "impact_ko", "remediation_ko", "explain_ko", "manual_check") if cached.get(k)})
                 r["analyzed_by"] = cached.get("analyzed_by", "cache")
             else:
                 r.update(fallback_korean(r, "pending"))
@@ -2931,7 +2957,7 @@ def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patien
         batch = todo[i:i + AI_BATCH]
         prompt = build_ai_prompt(batch)
         # 배치가 클수록 출력이 길어져 2600 토큰에서 JSON이 잘리던 문제 → 건당 여유를 두고 상한을 올린다
-        max_tokens = min(8192, 1400 * len(batch) + 600)
+        max_tokens = min(8192, 2000 * len(batch) + 600)
         content = None
         for attempt, wait in enumerate((0, 8, 20, 40)):
             if wait:
@@ -2965,6 +2991,10 @@ def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patien
                 r["summary_ko"] = clean(got.get("summary_ko"), 700)
                 r["impact_ko"] = clean(got.get("impact_ko"), 500)
                 r["remediation_ko"] = clean(got.get("remediation_ko"), 700)
+                r["explain_ko"] = clean(got.get("explain_ko"), 900)
+                mc = validate_manual_check(got.get("manual_check"), r)
+                if mc:
+                    r["manual_check"] = mc
                 r["analyzed_by"] = "exaone"
                 cache["analysis"][r["cve_id"]] = {
                     "hash": r["_hash"],
@@ -2973,6 +3003,8 @@ def analyze_records(records, cache, ai_limit=None, budget=AI_TIME_BUDGET, patien
                     "summary_ko": r["summary_ko"],
                     "impact_ko": r["impact_ko"],
                     "remediation_ko": r["remediation_ko"],
+                    "explain_ko": r.get("explain_ko", ""),
+                    "manual_check": r.get("manual_check"),
                     "analyzed_by": "exaone",
                     "analyzed_at": now_str(),
                 }

@@ -1,11 +1,11 @@
 {
   "meta": {
-    "collectedAt": "2026-12-17 08:18:06 KST",
-    "collectedAtIso": "2026-12-17T08:18:06+09:00",
+    "collectedAt": "2026-12-18 08:33:04 KST",
+    "collectedAtIso": "2026-12-18T08:33:04+09:00",
     "ai": {
       "used": false,
       "analyzed": 0,
-      "fallback": 30,
+      "fallback": 31,
       "model": ""
     },
     "sources": [
@@ -14,21 +14,21 @@
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
         "status": "ok",
-        "count": 19
+        "count": 17
       },
       {
         "name": "CNBC Markets",
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html",
         "status": "ok",
-        "count": 3
+        "count": 4
       },
       {
         "name": "CNBC World Markets",
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
         "status": "ok",
-        "count": 6
+        "count": 5
       },
       {
         "name": "MarketWatch Top Stories",
@@ -42,7 +42,7 @@
         "kind": "공식 발표",
         "url": "https://www.federalreserve.gov/feeds/press_all.xml",
         "status": "ok",
-        "count": 0
+        "count": 2
       },
       {
         "name": "연준(FOMC)",
@@ -82,8 +82,8 @@
         "name": "Nasdaq 실적 캘린더",
         "kind": "공식 일정",
         "url": "https://www.nasdaq.com/market-activity/earnings",
-        "status": "ok",
-        "count": 1
+        "status": "일부 실패",
+        "count": 0
       }
     ],
     "notes": [
@@ -95,7 +95,7 @@
       "장 상태는 거래소 캘린더(휴장·조기 마감) 기준입니다. 임시 휴장·거래시간 변경은 거래소 공지를 확인하세요.",
       "일정의 한국시간은 서머타임에 따라 1시간 달라질 수 있습니다(현지 시각을 함께 적었습니다)."
     ],
-    "newsCount": 30,
+    "newsCount": 31,
     "calendarCount": 2
   },
   "sessions": {
@@ -106,14 +106,14 @@
       "marketName": "한국거래소(KRX)",
       "timezone": "Asia/Seoul",
       "tzLabel": "KST",
-      "localNow": "12-17 08:18",
-      "localDate": "2026-12-17",
+      "localNow": "12-18 08:33",
+      "localDate": "2026-12-18",
       "sessionText": "09:00~15:30",
       "earlyClose": false,
-      "lastTradingDate": "2026-12-16",
-      "lastTradingLabel": "12월 16일(수)",
-      "nextTradingDate": "2026-12-17",
-      "nextTradingLabel": "12월 17일(목)",
+      "lastTradingDate": "2026-12-17",
+      "lastTradingLabel": "12월 17일(목)",
+      "nextTradingDate": "2026-12-18",
+      "nextTradingLabel": "12월 18일(금)",
       "outsideCalendar": false,
       "calendarName": "한국거래소 증시일정(휴장일)",
       "calendarUrl": "https://www.krx.co.kr/main/main.jsp"
@@ -125,14 +125,14 @@
       "marketName": "NYSE·Nasdaq",
       "timezone": "America/New_York",
       "tzLabel": "ET",
-      "localNow": "12-16 18:18",
-      "localDate": "2026-12-16",
+      "localNow": "12-17 18:33",
+      "localDate": "2026-12-17",
       "sessionText": "09:30~16:00",
       "earlyClose": false,
-      "lastTradingDate": "2026-12-16",
-      "lastTradingLabel": "12월 16일(수)",
-      "nextTradingDate": "2026-12-17",
-      "nextTradingLabel": "12월 17일(목)",
+      "lastTradingDate": "2026-12-17",
+      "lastTradingLabel": "12월 17일(목)",
+      "nextTradingDate": "2026-12-18",
+      "nextTradingLabel": "12월 18일(금)",
       "outsideCalendar": false,
       "calendarName": "NYSE 거래시간·휴장일",
       "calendarUrl": "https://www.nyse.com/trade/hours-calendars"
@@ -195,23 +195,23 @@
     },
     "global": {
       "issues": [
-        "CNBC: Jim Cramer explains why Wall Street needs some bad news — but not too much…",
-        "CNBC: Pirro slams JPMorgan Chase, Capital One for debanking Trump but says no la…",
-        "CNBC: $200 million worth of Nvidia chips found in stolen tractor-trailers in Cal…"
+        "CNBC: Micron beats on earnings as revenue more than quadruples. Stock still drop…",
+        "CNBC: Jim Cramer says Wall Street’s worst fears didn’t materialize — and stocks…",
+        "MarketWatch: Chip stocks just entered a new bull market. Here’s what history say…"
       ],
       "next": [
         "현재 오늘 장 마감 · 거래 시간 09:30~16:00 ET",
-        "다음 일정 12/18 시간 미정 Micron Technology, Inc. 실적 발표",
-        "그다음 일정 12/31 04:00 FOMC 의사록 공개"
+        "다음 일정 12/31 04:00 FOMC 의사록 공개",
+        "그다음 일정 01/08 22:30 미 고용보고서(비농업 고용)"
       ]
     }
   },
   "issues": [
     {
-      "id": "abcc0d1418fb4de1",
+      "id": "47135cd402220359",
       "market": "global",
-      "title": "Jim Cramer explains why Wall Street needs some bad news — but not too much of it",
-      "titleOriginal": "Jim Cramer explains why Wall Street needs some bad news — but not too much of it",
+      "title": "Micron beats on earnings as revenue more than quadruples. Stock still drops",
+      "titleOriginal": "Micron beats on earnings as revenue more than quadruples. Stock still drops",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -220,32 +220,236 @@
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/cramer-why-wall-street-needs-some-bad-news-but-not-too-much-of-it.html",
-      "publishedKst": "12-17 08:14",
+      "url": "https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html",
+      "publishedKst": "12-18 08:21",
       "analyzedBy": "fallback"
     },
     {
-      "id": "916f8d996c51765c",
+      "id": "b38c2b951439252f",
       "market": "global",
-      "title": "Pirro slams JPMorgan Chase, Capital One for debanking Trump but says no laws were broken",
-      "titleOriginal": "Pirro slams JPMorgan Chase, Capital One for debanking Trump but says no laws were broken",
+      "title": "Jim Cramer says Wall Street’s worst fears didn’t materialize — and stocks soared",
+      "titleOriginal": "Jim Cramer says Wall Street’s worst fears didn’t materialize — and stocks soared",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/cramer-wall-streets-worst-fears-didnt-appear-and-stocks-soared.html",
+      "publishedKst": "12-18 08:15",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "a2032f3302e0345e",
+      "market": "global",
+      "title": "Chip stocks just entered a new bull market. Here’s what history says could happen next.",
+      "titleOriginal": "Chip stocks just entered a new bull market. Here’s what history says could happen next.",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/chip-stocks-just-entered-a-new-bull-market-heres-what-history-says-could-happen-next-b4544248?mod=mw_rss_topstories",
+      "publishedKst": "12-18 08:11",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "5bc06d2a025a1b38",
+      "market": "global",
+      "title": "Nike’s earnings test Wall Street’s patience with a turnaround that’s taking years to manifest",
+      "titleOriginal": "Nike’s earnings test Wall Street’s patience with a turnaround that’s taking years to manifest",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/nikes-earnings-test-wall-streets-patience-with-a-turnaround-thats-taking-years-to-manifest-3f13347a?mod=mw_rss_topstories",
+      "publishedKst": "12-18 07:27",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "efad9b22c9c87d60",
+      "market": "global",
+      "title": "Nike misses earnings and revenue estimates as sales drop in all key markets",
+      "titleOriginal": "Nike misses earnings and revenue estimates as sales drop in all key markets",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/nike-nke-q2-2027-earnings.html",
+      "publishedKst": "12-18 07:15",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "d11b284cadc19c48",
+      "market": "global",
+      "title": "Nvidia’s stock books its biggest gain since the day of Jensen Huang’s return as CEO",
+      "titleOriginal": "Nvidia’s stock books its biggest gain since the day of Jensen Huang’s return as CEO",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/nvidias-stock-is-on-track-for-its-biggest-gain-since-the-day-of-jensen-huangs-return-759828c6?mod=mw_rss_topstories",
+      "publishedKst": "12-18 06:44",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "715ba9fd4d11fb43",
+      "market": "global",
+      "title": "NYC Council passes delivery bill that targets Amazon’s package network",
+      "titleOriginal": "NYC Council passes delivery bill that targets Amazon’s package network",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/nyc-delivery-protection-act-amazon-delivery.html",
+      "publishedKst": "12-18 06:33",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "44703b5353d74a30",
+      "market": "global",
+      "title": "Moderna’s stock rallies as vaccine developed with Merck shows ‘encouraging’ results in bladder cancer",
+      "titleOriginal": "Moderna’s stock rallies as vaccine developed with Merck shows ‘encouraging’ results in bladder cancer",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/modernas-stock-soars-25-as-cancer-vaccine-developde-with-merck-shows-encouraging-results-in-bladder-cancer-092db6b4?mod=mw_rss_topstories",
+      "publishedKst": "12-18 06:28",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "3437e5e3fcaf0fc9",
+      "market": "global",
+      "title": "Cyberattacks disrupt unemployment claims and payments. Here’s where workers face delays",
+      "titleOriginal": "Cyberattacks disrupt unemployment claims and payments. Here’s where workers face delays",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/cyberattacks-unemployment-benefits.html",
+      "publishedKst": "12-18 06:14",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "81f22a0771fc1adf",
+      "market": "global",
+      "title": "Stellantis stock rebounds as automaker ‘firmly denies’ plans for a capital raise",
+      "titleOriginal": "Stellantis stock rebounds as automaker ‘firmly denies’ plans for a capital raise",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/stellantis-stla-stock-capital-raise.html",
+      "publishedKst": "12-18 06:13",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "54c40976c2aa4c5f",
+      "market": "global",
+      "title": "How Friday’s record $9 trillion ‘triple witching’ could clear a path for a monster year-end rally",
+      "titleOriginal": "How Friday’s record $9 trillion ‘triple witching’ could clear a path for a monster year-end rally",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/how-fridays-record-9-trillion-triple-witching-could-clear-a-path-for-a-monster-year-end-rally-f0c316ae?mod=mw_rss_topstories",
+      "publishedKst": "12-18 05:43",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "9454b6d099015c3b",
+      "market": "global",
+      "title": "Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy",
+      "titleOriginal": "Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
         "금융"
       ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/jeanine-pirro-jpmorgan-chase-capital-one-debanking-trump.html",
-      "publishedKst": "12-17 08:12",
+      "source": "연방준비제도",
+      "sourceSection": "보도자료",
+      "official": true,
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261217a.htm",
+      "publishedKst": "12-18 05:30",
       "analyzedBy": "fallback"
     },
     {
-      "id": "d4f0d602dd51ea1f",
+      "id": "43b1e6ea904b4d57",
       "market": "global",
-      "title": "$200 million worth of Nvidia chips found in stolen tractor-trailers in California",
-      "titleOriginal": "$200 million worth of Nvidia chips found in stolen tractor-trailers in California",
+      "title": "OpenAI eyes retail investors in new job posting ahead of expected IPO",
+      "titleOriginal": "OpenAI eyes retail investors in new job posting ahead of expected IPO",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "유통·소비"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/openai-retail-investor-relations-job-ipo.html",
+      "publishedKst": "12-18 04:53",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "9f92436ec50b662d",
+      "market": "global",
+      "title": "Oil prices surge 4% as Iran escalates attacks on Middle East tankers",
+      "titleOriginal": "Oil prices surge 4% as Iran escalates attacks on Middle East tankers",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "에너지·화학"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/oil-price-iran-war-strait-hormuz-tanker-attack.html",
+      "publishedKst": "12-18 04:47",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "fbb20f89fbe3a486",
+      "market": "global",
+      "title": "Chicago Fed's Goolsbee warns AI is posing 'dangerous' inflation threat",
+      "titleOriginal": "Chicago Fed's Goolsbee warns AI is posing 'dangerous' inflation threat",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -254,8 +458,93 @@
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/nvidia-chips-stolen-tractor-trailers.html",
-      "publishedKst": "12-17 08:11",
+      "url": "https://www.cnbc.com/2026/12/17/ai-inflation-goolsbee-fed.html",
+      "publishedKst": "12-18 04:40",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "e7a5ed47031d442d",
+      "market": "global",
+      "title": "Peterson: The financial system’s biggest cyber risk is the Fed’s $5 trillion-a-day Venmo on steroids",
+      "titleOriginal": "Peterson: The financial system’s biggest cyber risk is the Fed’s $5 trillion-a-day Venmo on steroids",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/fedwire-outage-bank-payments-cyber-risk-ai.html",
+      "publishedKst": "12-18 04:27",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "0cbbe39b5cb5196d",
+      "market": "global",
+      "title": "Nvidia options did something interesting during Lutnick's testimony",
+      "titleOriginal": "Nvidia options did something interesting during Lutnick's testimony",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/nvidia-options-did-something-interesting-during-lutnicks-testimony-.html",
+      "publishedKst": "12-18 04:19",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "a0a6368941b41acb",
+      "market": "global",
+      "title": "Micron reports after the closing bell. What Jim Cramer sees happening with the stock",
+      "titleOriginal": "Micron reports after the closing bell. What Jim Cramer sees happening with the stock",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/investingclub/2026/12/17/micron-reports-after-the-closing-bell-what-jim-cramer-sees-happening-with-the-stock.html",
+      "publishedKst": "12-18 02:44",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "64ed46fdc16a9780",
+      "market": "global",
+      "title": "How to protect your money and data from AI threats — and prepare for outages",
+      "titleOriginal": "How to protect your money and data from AI threats — and prepare for outages",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/how-to-protect-financial-accounts-from-cyberattacks.html",
+      "publishedKst": "12-18 01:26",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "9dde08bc6b2cc088",
+      "market": "global",
+      "title": "Federal Reserve Board issues enforcement action with former employee of Heritage State Bank",
+      "titleOriginal": "Federal Reserve Board issues enforcement action with former employee of Heritage State Bank",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "금융"
+      ],
+      "source": "연방준비제도",
+      "sourceSection": "보도자료",
+      "official": true,
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261217a.htm",
+      "publishedKst": "12-18 01:00",
       "analyzedBy": "fallback"
     },
     {
@@ -272,48 +561,65 @@
       "sourceSection": "Top News",
       "official": false,
       "url": "https://www.cnbc.com/2026/12/16/dr-mehmet-oz-trump-medicare-jpmorgan-stock-ethics-disclosure.html",
-      "publishedKst": "12-17 08:10",
+      "publishedKst": "12-18 00:30",
       "analyzedBy": "fallback"
     },
     {
-      "id": "018d075d2e3db5dd",
+      "id": "9f824b5906c834ef",
       "market": "global",
-      "title": "Salesforce’s stock could trail its rivals as AI worries turn into financial reality, analyst warns",
-      "titleOriginal": "Salesforce’s stock could trail its rivals as AI worries turn into financial reality, analyst warns",
+      "title": "European Central Bank follows Fed with rate hike after surprise UK hold",
+      "titleOriginal": "European Central Bank follows Fed with rate hike after surprise UK hold",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "금융"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Markets",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/boe-ecb-fed-interest-rates.html",
+      "publishedKst": "12-18 00:09",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "d7ad8ff7ea4d3a65",
+      "market": "global",
+      "title": "Chipotle’s removal of nonstick grill liners may be a tougher sell for other chains",
+      "titleOriginal": "Chipotle’s removal of nonstick grill liners may be a tougher sell for other chains",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
         "AI·반도체"
       ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
+      "source": "CNBC",
+      "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.marketwatch.com/story/salesforces-stock-could-trail-its-rivals-as-ai-worries-turn-into-financial-reality-analyst-warns-f7a1cb55?mod=mw_rss_topstories",
-      "publishedKst": "12-17 07:48",
+      "url": "https://www.cnbc.com/2026/12/17/chipotle-nonstick-grill-liners.html",
+      "publishedKst": "12-17 23:46",
       "analyzedBy": "fallback"
     },
     {
-      "id": "efda88cce535a091",
+      "id": "8ef7b7bd433db608",
       "market": "global",
-      "title": "Nvidia’s stock edges higher, but the company’s challenges are mounting",
-      "titleOriginal": "Nvidia’s stock edges higher, but the company’s challenges are mounting",
+      "title": "JPMorgan's bankers for the ultra rich are getting a small army of AI agents",
+      "titleOriginal": "JPMorgan's bankers for the ultra rich are getting a small army of AI agents",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
         "AI·반도체"
       ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
+      "source": "CNBC",
+      "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.marketwatch.com/story/nvidias-stock-rallies-but-the-companys-challenges-are-mounting-872c87f7?mod=mw_rss_topstories",
-      "publishedKst": "12-17 07:46",
+      "url": "https://www.cnbc.com/2026/12/17/jpmorgan-wealth-management-ai-agents.html",
+      "publishedKst": "12-17 23:30",
       "analyzedBy": "fallback"
     },
     {
-      "id": "043a10fc9f0d66fa",
+      "id": "fb43c699c007586a",
       "market": "global",
-      "title": "Uber snaps record losing streak as robotaxi pressure drags on the stock",
-      "titleOriginal": "Uber snaps record losing streak as robotaxi pressure drags on the stock",
+      "title": "SpaceX shares could reach Trump Accounts Tuesday, Musk says",
+      "titleOriginal": "SpaceX shares could reach Trump Accounts Tuesday, Musk says",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -322,8 +628,93 @@
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/uber-stock-robotaxi-pressures.html",
-      "publishedKst": "12-17 07:45",
+      "url": "https://www.cnbc.com/2026/12/17/trump-accounts-spacex-shares.html",
+      "publishedKst": "12-17 23:25",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "da51854932c060b6",
+      "market": "global",
+      "title": "Up-and-coming cybersecurity companies may get edge in battle against AI-driven cyberattacks. Here's why",
+      "titleOriginal": "Up-and-coming cybersecurity companies may get edge in battle against AI-driven cyberattacks. Here's why",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "World Markets",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/ai-cyberattacks-up-and-coming-cybersecurity-firms-may-help-win-fight.html",
+      "publishedKst": "12-17 22:51",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "23e1ee6488699dc2",
+      "market": "global",
+      "title": "Modi’s mega trade deals could turn India into a $2 trillion export powerhouse",
+      "titleOriginal": "Modi’s mega trade deals could turn India into a $2 trillion export powerhouse",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Markets",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/us-india-eu-trade-deal-modi.html",
+      "publishedKst": "12-17 17:56",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "07e9f55e5df3a777",
+      "market": "global",
+      "title": "Singapore non-oil exports growth plunges in November, missing expectations by a wide margin",
+      "titleOriginal": "Singapore non-oil exports growth plunges in November, missing expectations by a wide margin",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "에너지·화학"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Markets",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/singapore-nodx-exports-trade.html",
+      "publishedKst": "12-17 12:52",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "7996b255b303bddf",
+      "market": "global",
+      "title": "Europe’s major central banks poised to follow the Fed with year-end rate hikes",
+      "titleOriginal": "Europe’s major central banks poised to follow the Fed with year-end rate hikes",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "금융"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Markets",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/16/bank-of-england-ecb-interest-rate-decisions-december-2026.html",
+      "publishedKst": "12-17 09:01",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "916f8d996c51765c",
+      "market": "global",
+      "title": "Pirro slams JPMorgan Chase, Capital One for debanking Trump but says no laws were broken",
+      "titleOriginal": "Pirro slams JPMorgan Chase, Capital One for debanking Trump but says no laws were broken",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "금융"
+      ],
+      "source": "CNBC",
+      "sourceSection": "World Markets",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/16/jeanine-pirro-jpmorgan-chase-capital-one-debanking-trump.html",
+      "publishedKst": "12-17 08:48",
       "analyzedBy": "fallback"
     },
     {
@@ -337,406 +728,32 @@
         "금융"
       ],
       "source": "CNBC",
-      "sourceSection": "Top News",
+      "sourceSection": "World Markets",
       "official": false,
       "url": "https://www.cnbc.com/2026/12/16/bank-stocks-fall-for-12-days-as-yield-and-cyber-risks-mount.html",
       "publishedKst": "12-17 07:44",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "08355c286fb91320",
-      "market": "global",
-      "title": "Micron’s earnings report is expected to show major growth — but Wall Street is jittery",
-      "titleOriginal": "Micron’s earnings report is expected to show major growth — but Wall Street is jittery",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/microns-earnings-report-is-expected-to-show-major-growth-but-wall-street-is-jittery-beea1707?mod=mw_rss_topstories",
-      "publishedKst": "12-17 06:54",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "d1712934460bb01e",
-      "market": "global",
-      "title": "For the first time since 1941, the S&P 500 is on pace to book losses in each of the final four months of a year",
-      "titleOriginal": "For the first time since 1941, the S&P 500 is on pace to book losses in each of the final four months of a year",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/for-the-first-time-since-1941-the-s-p-500-is-on-pace-to-book-losses-in-each-of-the-final-four-months-of-a-year-55e93c38?mod=mw_rss_topstories",
-      "publishedKst": "12-17 06:41",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "80298ad752939553",
-      "market": "global",
-      "title": "Kalshi traders give nearly 50% odds that bitcoin hits $25,000 before $100,000",
-      "titleOriginal": "Kalshi traders give nearly 50% odds that bitcoin hits $25,000 before $100,000",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/nearly-50percent-odds-that-bitcoin-hits-25000-before-100000-per-kalshi-.html",
-      "publishedKst": "12-17 06:18",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "453cd4e7cbab8d7a",
-      "market": "global",
-      "title": "These hardware stocks look like the safest bets in an ‘AI doomsday’ scenario, analyst says",
-      "titleOriginal": "These hardware stocks look like the safest bets in an ‘AI doomsday’ scenario, analyst says",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/these-hardware-stocks-look-like-the-safest-bets-in-an-ai-doomsday-scenario-analyst-says-2f9760a1?mod=mw_rss_topstories",
-      "publishedKst": "12-17 06:13",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "c0d07ae2dbdcc11e",
-      "market": "global",
-      "title": "Apple announces $8.5 billion deal with Micron for memory",
-      "titleOriginal": "Apple announces $8.5 billion deal with Micron for memory",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/apple-micron-memory-deal.html",
-      "publishedKst": "12-17 05:48",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "71a82765744a33e9",
-      "market": "global",
-      "title": "Trump made a fortune in crypto. Now billions in family wealth are evaporating",
-      "titleOriginal": "Trump made a fortune in crypto. Now billions in family wealth are evaporating",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/trump-crypto-world-liberty-financial-losses.html",
-      "publishedKst": "12-17 05:33",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "7a48473bc6eb39ba",
-      "market": "global",
-      "title": "Principal CEO: Signs ‘AI was involved’ in cyberattack",
-      "titleOriginal": "Principal CEO: Signs ‘AI was involved’ in cyberattack",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/principal-ceo-cyberattack-ai.html",
-      "publishedKst": "12-17 05:33",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "44c82a4a4caa210a",
-      "market": "global",
-      "title": "Jeffries releases AI 'bill of rights,' laying out Democrats' plan to regulate the technology",
-      "titleOriginal": "Jeffries releases AI 'bill of rights,' laying out Democrats' plan to regulate the technology",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/ai-bill-of-rights-hakeem-jeffries.html",
-      "publishedKst": "12-17 04:46",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "c1ceb5dd1292fbfc",
-      "market": "global",
-      "title": "Anthropic, OpenAI, Meta, SpaceX, Alphabet sued by four states over safety concerns",
-      "titleOriginal": "Anthropic, OpenAI, Meta, SpaceX, Alphabet sued by four states over safety concerns",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/four-states-sue-anthropic-openai-meta-spacex-over-safety-concerns.html",
-      "publishedKst": "12-17 04:15",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "e433de4c9085c30d",
-      "market": "global",
-      "title": "Can the government, and billions of dollars, make flying safer and more efficient?",
-      "titleOriginal": "Can the government, and billions of dollars, make flying safer and more efficient?",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/airline-safety-air-traffic-control.html",
-      "publishedKst": "12-17 03:35",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "d12f13a6ff654eba",
-      "market": "global",
-      "title": "The 'Santa Claus' rally looks in doubt. Here's how to hedge",
-      "titleOriginal": "The 'Santa Claus' rally looks in doubt. Here's how to hedge",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/santa-claus-rally-qqq-put-spread-hedge.html",
-      "publishedKst": "12-17 03:19",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "7cb590f5021c0097",
-      "market": "global",
-      "title": "Google launches its most powerful cyber AI model as rival labs weigh hacking risks",
-      "titleOriginal": "Google launches its most powerful cyber AI model as rival labs weigh hacking risks",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/google-gemini-titanium-cybersecurity-ai-wiz.html",
-      "publishedKst": "12-17 01:39",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "70a5c414a79ba916",
-      "market": "global",
-      "title": "Homebuilders warn frozen housing market could impact 2027 economy, as sentiment drops to 15-year low",
-      "titleOriginal": "Homebuilders warn frozen housing market could impact 2027 economy, as sentiment drops to 15-year low",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/homebuilders-warn-frozen-housing-market-could-impact-2027-economy.html",
-      "publishedKst": "12-17 00:27",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "1865a90e729e19ca",
-      "market": "global",
-      "title": "Nvidia’s Huang admitted to affairs with more foreign nationals, sources say",
-      "titleOriginal": "Nvidia’s Huang admitted to affairs with more foreign nationals, sources say",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/15/nvidia-jensen-huang-affairs-foreign-nationals-congress.html",
-      "publishedKst": "12-16 21:55",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "6ac80869f56b030b",
-      "market": "global",
-      "title": "AI oversight bill proposes an FDA-like regulatory agency for industry",
-      "titleOriginal": "AI oversight bill proposes an FDA-like regulatory agency for industry",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/ai-commission-greg-landsman.html",
-      "publishedKst": "12-16 21:50",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "a08fcb6b21e78889",
-      "market": "global",
-      "title": "Trump's handling of AI gets low marks from most voters, CNBC survey shows",
-      "titleOriginal": "Trump's handling of AI gets low marks from most voters, CNBC survey shows",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/16/trump-ai-approval-cnbc-poll.html",
-      "publishedKst": "12-16 19:30",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "93b341159edb4673",
-      "market": "global",
-      "title": "New York Fed President Williams points to more rate hikes, cites AI's impact",
-      "titleOriginal": "New York Fed President Williams points to more rate hikes, cites AI's impact",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "World Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/15/rate-hikes-ai-new-york-fed-williams.html",
-      "publishedKst": "12-16 05:34",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "c59ae61c1e8df0cf",
-      "market": "global",
-      "title": "Prediction markets see a lower likelihood of the S&P 500 ending the year in positive territory",
-      "titleOriginal": "Prediction markets see a lower likelihood of the S&P 500 ending the year in positive territory",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "World Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/15/prediction-markets-sp-500-year-end-performance.html",
-      "publishedKst": "12-16 04:25",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "a9dcf9d6cd6abf72",
-      "market": "global",
-      "title": "The economy isn't doing Main Street many favors",
-      "titleOriginal": "The economy isn't doing Main Street many favors",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/15/us-economic-growth-wages-small-business.html",
-      "publishedKst": "12-16 02:00",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "e3a0652adc082ee4",
-      "market": "global",
-      "title": "Wholesale prices fell 0.1% in November, but core excluding food and energy rose 0.4%",
-      "titleOriginal": "Wholesale prices fell 0.1% in November, but core excluding food and energy rose 0.4%",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "에너지·화학"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html",
-      "publishedKst": "12-16 00:45",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "d8eb814a56754988",
-      "market": "global",
-      "title": "China's economy shows continued weakness in November as key economic indicators disappoint",
-      "titleOriginal": "China's economy shows continued weakness in November as key economic indicators disappoint",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/15/china-economy-retail-sales-november.html",
-      "publishedKst": "12-15 12:30",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "b792a8f0e39c7a26",
-      "market": "global",
-      "title": "Coalition of 24 states seek to halt federal regulator’s prediction market rule",
-      "titleOriginal": "Coalition of 24 states seek to halt federal regulator’s prediction market rule",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "World Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/14/24-states-challenge-cftcs-prediction-market-rule.html",
-      "publishedKst": "12-15 09:06",
       "analyzedBy": "fallback"
     }
   ],
   "sectors": [
     {
       "name": "AI·반도체",
-      "count": 11,
+      "count": 8,
       "items": [
         {
-          "title": "$200 million worth of Nvidia chips found in stolen tractor-trailers in California",
+          "title": "Chip stocks just entered a new bull market. Here’s what history says could happen next.",
+          "source": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/chip-stocks-just-entered-a-new-bull-market-heres-what-history-says-could-happen-next-b4544248?mod=mw_rss_topstories"
+        },
+        {
+          "title": "Nvidia’s stock books its biggest gain since the day of Jensen Huang’s return as CEO",
+          "source": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/nvidias-stock-is-on-track-for-its-biggest-gain-since-the-day-of-jensen-huangs-return-759828c6?mod=mw_rss_topstories"
+        },
+        {
+          "title": "Chicago Fed's Goolsbee warns AI is posing 'dangerous' inflation threat",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/16/nvidia-chips-stolen-tractor-trailers.html"
-        },
-        {
-          "title": "Salesforce’s stock could trail its rivals as AI worries turn into financial reality, analyst warns",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/salesforces-stock-could-trail-its-rivals-as-ai-worries-turn-into-financial-reality-analyst-warns-f7a1cb55?mod=mw_rss_topstories"
-        },
-        {
-          "title": "Nvidia’s stock edges higher, but the company’s challenges are mounting",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/nvidias-stock-rallies-but-the-companys-challenges-are-mounting-872c87f7?mod=mw_rss_topstories"
+          "url": "https://www.cnbc.com/2026/12/17/ai-inflation-goolsbee-fed.html"
         }
       ]
     },
@@ -757,17 +774,22 @@
     },
     {
       "name": "금융",
-      "count": 2,
+      "count": 6,
       "items": [
         {
-          "title": "Pirro slams JPMorgan Chase, Capital One for debanking Trump but says no laws were broken",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/16/jeanine-pirro-jpmorgan-chase-capital-one-debanking-trump.html"
+          "title": "Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy",
+          "source": "연방준비제도",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261217a.htm"
         },
         {
-          "title": "Banks’ record losing streak plunges sector into bear market. Two major worries plague the industry",
+          "title": "Federal Reserve Board issues enforcement action with former employee of Heritage State Bank",
+          "source": "연방준비제도",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261217a.htm"
+        },
+        {
+          "title": "European Central Bank follows Fed with rate hike after surprise UK hold",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/16/bank-stocks-fall-for-12-days-as-yield-and-cyber-risks-mount.html"
+          "url": "https://www.cnbc.com/2026/12/17/boe-ecb-fed-interest-rates.html"
         }
       ]
     },
@@ -783,19 +805,30 @@
     },
     {
       "name": "에너지·화학",
-      "count": 1,
+      "count": 2,
       "items": [
         {
-          "title": "Wholesale prices fell 0.1% in November, but core excluding food and energy rose 0.4%",
+          "title": "Oil prices surge 4% as Iran escalates attacks on Middle East tankers",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html"
+          "url": "https://www.cnbc.com/2026/12/17/oil-price-iran-war-strait-hormuz-tanker-attack.html"
+        },
+        {
+          "title": "Singapore non-oil exports growth plunges in November, missing expectations by a wide margin",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/17/singapore-nodx-exports-trade.html"
         }
       ]
     },
     {
       "name": "유통·소비",
-      "count": 0,
-      "items": []
+      "count": 1,
+      "items": [
+        {
+          "title": "OpenAI eyes retail investors in new job posting ahead of expected IPO",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/17/openai-retail-investor-relations-job-ipo.html"
+        }
+      ]
     },
     {
       "name": "인터넷·플랫폼",
@@ -804,39 +837,27 @@
     },
     {
       "name": "매크로",
-      "count": 16,
+      "count": 14,
       "items": [
         {
-          "title": "Jim Cramer explains why Wall Street needs some bad news — but not too much of it",
+          "title": "Micron beats on earnings as revenue more than quadruples. Stock still drops",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/16/cramer-why-wall-street-needs-some-bad-news-but-not-too-much-of-it.html"
+          "url": "https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html"
         },
         {
-          "title": "Dr. Oz missed ethics deadline, sold hospital bonds on day of federal funding announcement",
+          "title": "Jim Cramer says Wall Street’s worst fears didn’t materialize — and stocks soared",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/16/dr-mehmet-oz-trump-medicare-jpmorgan-stock-ethics-disclosure.html"
+          "url": "https://www.cnbc.com/2026/12/17/cramer-wall-streets-worst-fears-didnt-appear-and-stocks-soared.html"
         },
         {
-          "title": "Uber snaps record losing streak as robotaxi pressure drags on the stock",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/16/uber-stock-robotaxi-pressures.html"
+          "title": "Nike’s earnings test Wall Street’s patience with a turnaround that’s taking years to manifest",
+          "source": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/nikes-earnings-test-wall-streets-patience-with-a-turnaround-thats-taking-years-to-manifest-3f13347a?mod=mw_rss_topstories"
         }
       ]
     }
   ],
   "calendar": [
-    {
-      "id": "earn-2026-12-17-MU",
-      "date": "2026-12-18",
-      "timeKst": "",
-      "title": "Micron Technology, Inc. 실적 발표",
-      "category": "실적",
-      "region": "해외",
-      "note": "현지 장 마감 후(한국 다음 날 새벽)",
-      "source": "Nasdaq 실적 캘린더",
-      "sourceUrl": "https://www.nasdaq.com/market-activity/earnings",
-      "localDate": "2026-12-17"
-    },
     {
       "id": "fomc-2026-12-30",
       "date": "2026-12-31",
@@ -848,6 +869,20 @@
       "source": "연방준비제도(Federal Reserve)",
       "sourceUrl": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
       "localDate": "2026-12-30"
+    },
+    {
+      "id": "jobs-2027-01-08",
+      "date": "2027-01-08",
+      "timeKst": "22:30",
+      "title": "미 고용보고서(비농업 고용)",
+      "category": "고용",
+      "region": "해외",
+      "note": "현지 08:30 발표",
+      "source": "미 노동통계국(BLS)",
+      "sourceUrl": "https://www.bls.gov/schedule/news_release/empsit.htm",
+      "localDate": "2027-01-08",
+      "snapshotDate": "2026-12-14",
+      "archiveUrl": "https://web.archive.org/web/20261214054011/https://www.bls.gov/schedule/news_release/empsit.htm"
     }
   ]
 }
