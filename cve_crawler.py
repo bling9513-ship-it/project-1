@@ -16,6 +16,12 @@ cve_crawler.py — CVE 취약점 수집·분석 파이프라인
   8) 보안기업   : Microsoft MSRC(업데이트 가이드) · Qualys · Wiz · Sophos · Palo Alto Unit 42 ·
                  Google Cloud 위협 인텔리전스 RSS (2026-11-19 접근 확인)
   9) 국내 기관   : KISA 보호나라·KrCERT/CC 게시판(취약점 정보·보안공지, HTML) — RSS/JSON 없음
+       ↳ 2026-12-17 실시간 공식 스트림 4종 합류 (사용자 승인 1번)
+          · MITRE CVEListV5 delta.json — CNA 가 신규 등록·수정한 최신 CVE 원문(설명·CVSS·CWE·제품)
+          · ENISA EUVD lastvulnerabilities — EU 취약점 DB 최근 공개분(별칭의 CVE ID 로 편입)
+          · Google OSV(생태계 색인) — PyPI·npm·Maven·Go·Debian 최근 수정 권고의 CVE
+          · NVD lastModStartDate 1일 창 — 방금 CVSS·CWE 가 붙은 CVE 로 카드 빈 칸 보강
+       · CWE 식별자의 공식 이름·설명은 MITRE CWE 사전(cwe_dict.py, 14일 캐시)을 빌드에서 붙인다
  10) 제품·런타임·OS·DB 공식 보안 공지 1차 17곳 (2026-12-17, PRODUCT_ADVISORY_SOURCES)
      · WEB/WAS  : Apache HTTP Server · Apache Tomcat 9/10/11 · NGINX
      · 라이브러리: GitHub Security Advisories(npm·pip·maven·go·rust·nuget·composer) · PHP ·
@@ -46,6 +52,7 @@ cve_crawler.py — CVE 취약점 수집·분석 파이프라인
   python3 cve_crawler.py --analyze --limit-ai 12  # 보관된 수집본을 제한 시간·건수만큼 분석
   python3 cve_crawler.py --finish         # 분석 결과를 DB에 적재
   python3 cve_crawler.py --ai-only        # DB에 적재된 항목 중 폴백 항목만 재분석
+  python3 cve_crawler.py --streams        # 실시간 공식 스트림(CVEListV5·EUVD·OSV)과 NVD 수정분만 확인
   python3 cve_crawler.py --curated-sync    # cve_curated.json 에만 있는 CVE 를 DB 에 적재
   python3 cve_crawler.py --kev-sync        # KEV 카탈로그 전체로 is_kev·조치기한 동기화(유실 복구)
   python3 cve_crawler.py --kev-sync --since 2026-10-01  # 색인에만 있던 최근 KEV 도 DB 에 보충
@@ -96,6 +103,9 @@ EPSS_URL = "https://api.first.org/data/v1/epss?cve={ids}"
 GH_SEARCH_URL = ("https://api.github.com/search/repositories"
                  "?q={q}+in:name,description&sort=stars&per_page=3")
 NVD_CVE_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId={cve_id}"
+# NVD 수정분(lastMod) — 방금 CVSS·CWE·CPE 가 붙은 CVE 보강용(2026-12-17 실시간 스트림 4번째)
+NVD_MOD_URL = ("https://services.nvd.nist.gov/rest/json/cves/2.0"
+               "?lastModStartDate={start}&lastModEndDate={end}&resultsPerPage={limit}")
 
 # 경보·보안 뉴스에서 CVE 를 캐내는 소스 (NVD/CIRCL/KEV 반영보다 빠른 경우가 있다)
 CISA_ADVISORY_FEED = "https://www.cisa.gov/cybersecurity-advisories/all.xml"
@@ -274,6 +284,27 @@ KEV_IMPORT_DAYS = 90    # 색인에만 있고 DB에 없는 KEV 항목을 보충�
 KEV_FIELDS = ("kev_date_added", "kev_due_date", "kev_required_action", "kev_ransomware")
 NVD_DAYS = 3            # NVD 최근 공개 범위(일)
 NVD_LIMIT = 25          # NVD 신규 CVE 최대 건수
+
+# ── 실시간 CVE 공식 스트림 4종 (2026-12-17 사용자 승인) ──
+#  매일 08:00 자동 수집에 합류한다(별도 1~2시간 감시 스케줄 없음).
+CVE_DELTA_URL = "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/delta.json"
+CVE_DELTA_LIMIT = 12      # delta 에서 원문(CVE JSON)을 받아 카드로 세울 최대 건수
+EUVD_LAST_URL = "https://euvdservices.enisa.europa.eu/api/lastvulnerabilities"
+EUVD_VULN_URL = "https://euvd.enisa.europa.eu/vulnerability/{id}"
+OSV_MODIFIED_URL = "https://osv-vulnerabilities.storage.googleapis.com/{eco}/modified_id.csv"
+OSV_VULN_URL = "https://api.osv.dev/v1/vulns/{id}"
+OSV_ECOSYSTEMS = ("PyPI", "npm", "Maven", "Go", "Debian")
+# 생태계 색인은 최신 수정순 CSV(전체는 npm 8.9MB) — 앞부분 64KB 만 읽어 최근 권고만 고른다.
+OSV_CSV_BYTES = 64 * 1024
+OSV_INDEX_SCAN = 400      # 색인에서 볼 최대 줄 수(악성 패키지 MAL- 항목이 앞을 차지한다)
+OSV_INDEX_KEEP = 8        # 생태계별로 고를 최근 권고 수
+OSV_LOOKUP_LIMIT = 15     # 상세(/v1/vulns) 조회 최대 건수
+OSV_SEVERITY_MAP = {"CRITICAL": "CRITICAL", "HIGH": "HIGH", "MODERATE": "MEDIUM",
+                    "MEDIUM": "MEDIUM", "LOW": "LOW"}
+# NVD lastModStartDate 창 — 방금 CVSS·CWE·CPE 가 붙거나 수정된 CVE 를 '카드 보강'에 쓴다.
+#  1일 창은 2,000건 상한(resultsPerPage) 안에 들어와 응답이 8MB 가드를 넘지 않는다.
+NVD_MOD_DAYS = 1
+NVD_MOD_LIMIT = 2000
 CIRCL_EXTRA_LIMIT = 10  # CIRCL 경량 색인에서 새로 편입할 CVE 최대 건수
 CIRCL_DISCOVER_DAYS = 2 # CIRCL 경량 색인 조회 범위(일) — NVD 3일 창과 겹쳐 신규만 추림
 POC_QUERY_LIMIT = 38    # GitHub PoC 조회 최대 CVE 수
@@ -790,6 +821,455 @@ def fetch_nvd(days=NVD_DAYS, limit=NVD_LIMIT):
     picked = records[:limit]
     print(f"  [NVD] 최근 {days}일 공개 CVE {len(records)}건 중 {len(picked)}건 선별")
     return picked
+
+
+# ---------------------------------------------------------------------------
+# 1-a-2) 실시간 CVE 공식 스트림 4종 (2026-12-17 사용자 승인)
+#   NVD·CIRCL 반영보다 빠르거나 다른 경로로 올라오는 공식 데이터를 매일 08:00 수집에 합류시킨다.
+#   ① MITRE CVEListV5 delta — CNA 가 등록·수정한 최신 CVE 원문(설명·CVSS·CWE·제품·공개일)
+#   ② ENISA EUVD lastvulnerabilities — EU 취약점 DB 가 마지막으로 공개·갱신한 항목
+#   ③ Google OSV 생태계 색인 — PyPI·npm·Maven·Go·Debian 최근 수정 권고의 CVE 별칭
+#   ④ NVD lastModStartDate 창 — 방금 CVSS·CWE·CPE 가 붙은 CVE(새 카드가 아니라 '빈 칸 보강')
+#   각 스트림은 형식이 바뀌거나 호출이 실패해도 다른 스트림·기존 수집을 멈추지 않는다.
+# ---------------------------------------------------------------------------
+
+def _stream_year_ok(cve_id):
+    """실시간 스트림도 오래된 CVE 는 싣지 않는다 — 제품 공지와 같은 3년 기준."""
+    return _cve_year(cve_id) >= now_kst().year - ADVISORY_CVE_YEAR_SPAN
+
+
+def _cvelist_link(cve_id):
+    """delta 행에 githubLink 가 없을 때 쓰는 cvelistV5 원문 경로(저장소 경로 규칙)."""
+    parts = str(cve_id or "").upper().split("-")
+    if len(parts) < 3 or not parts[2].isdigit():
+        return ""
+    num = parts[2]
+    series = num[:3] if len(num) > 3 else num
+    return ("https://raw.githubusercontent.com/CVEProject/cvelistV5/main/"
+            f"cves/{parts[1]}/{series}xxx/{parts[0]}-{parts[1]}-{num}.json")
+
+
+def fetch_cvelistv5_delta(limit=CVE_DELTA_LIMIT):
+    """MITRE CVEListV5 delta.json → (레코드, 경보 단서).
+
+    delta.json 은 CNA 가 방금 등록(new)·수정(updated)한 CVE 의 식별자와 원문 링크만 준다
+    (건수가 계속 바뀌는 짧은 수명 파일). 원문 JSON 은 CVE 5.x 형식이라 CIRCL 파서를
+    그대로 쓴다 — 설명·CVSS·CWE·영향 제품을 같은 기준으로 읽는다.
+    """
+    records, clues = [], []
+    try:
+        delta = http_json(CVE_DELTA_URL, timeout=40, retries=2)
+    except Exception as e:  # noqa: BLE001
+        print(f"  [CVEListV5] delta 조회 실패: {type(e).__name__}")
+        return records, clues
+    if not isinstance(delta, dict):
+        print(f"  [CVEListV5] 예상 밖 응답 형식: {type(delta).__name__}")
+        return records, clues
+    rows = []
+    for state in ("new", "updated"):
+        for row in delta.get(state) or []:
+            if isinstance(row, dict) and row.get("cveId"):
+                rows.append((state, row))
+    rows.sort(key=lambda kv: kv[1].get("dateUpdated") or "", reverse=True)
+    picked, seen, stale = [], set(), 0
+    for state, row in rows:
+        cid = str(row.get("cveId") or "").strip().upper()
+        if not CVE_ID_RE.fullmatch(cid) or cid in seen:
+            continue
+        if not _stream_year_ok(cid):
+            stale += 1
+            continue
+        seen.add(cid)
+        picked.append((state, cid, row))
+        if len(picked) >= limit:
+            break
+    failed = 0
+    for state, cid, row in picked:
+        link = row.get("githubLink") or _cvelist_link(cid)
+        doc = None
+        try:
+            if link:
+                doc = http_json(link, timeout=40, retries=1)
+        except Exception as e:  # noqa: BLE001
+            failed += 1
+            print(f"  [CVEListV5] {cid} 원문 조회 실패: {type(e).__name__}")
+        detail = None
+        if doc:
+            detail = parse_circl_record(doc)
+            if not detail:  # REJECTED 이거나 비어 있는 레코드는 카드로 세우지 않는다
+                print(f"  [CVEListV5] {cid} — 철회(REJECTED)·원문 비어 있음으로 제외")
+                continue
+        desc = (detail or {}).get("description_orig") or ""
+        if detail:
+            # 원문을 받은 건만 카드로 세운다. 원문이 없으면 경보 단서로만 남겨
+            # 기존 경보 후보 경로(CIRCL 일괄 → NVD 단건 → 공지 메타데이터)가 상세를 채우게 한다.
+            records.append({
+                "cve_id": cid,
+                "source": "CVEListV5",
+                "vendor": detail.get("vendor") or "",
+                "product": detail.get("product") or "",
+                "published_at": detail.get("published_at") or (row.get("dateUpdated") or "")[:10],
+                "cvss_score": detail.get("cvss_score"),
+                "severity": detail.get("severity") or "UNKNOWN",
+                "is_kev": False,
+                "description_orig": desc,
+                "affected_products": detail.get("affected_products") or [],
+                "references": detail.get("references") or [],
+                "cwe": detail.get("cwe") or [],
+            })
+        clues.append({
+            "cve_id": cid,
+            "source": "CVEListV5",
+            "title": ("CNA 신규 등록 " if state == "new" else "CNA 레코드 갱신 ") + cid,
+            "link": row.get("cveOrgLink") or f"https://www.cve.org/CVERecord?id={cid}",
+            "published_at": (row.get("dateUpdated") or "")[:10],
+            "summary": clean(desc, 400) or f"{cid} — MITRE CVEListV5 {'신규 등록' if state == 'new' else '갱신'}",
+            "rank": 2,
+            "cve_ids": [cid],
+        })
+        time.sleep(0.25)
+    note = f" · {now_kst().year - ADVISORY_CVE_YEAR_SPAN}년 이전 {stale}건 제외" if stale else ""
+    note += f" · 원문 실패 {failed}건" if failed else ""
+    print(f"  [CVEListV5] delta {len(rows)}건 중 카드 편입 {len(records)}건{note}")
+    return records, clues
+
+
+_EUVD_MONTHS = {m: i + 1 for i, m in enumerate(
+    ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"))}
+
+
+def _euvd_date(value):
+    """EUVD 의 'Dec 17, 2026, 10:23:15 AM' → 'YYYY-MM-DD' (로케일과 무관하게 직접 파싱)."""
+    m = re.match(r"([A-Za-z]{3})[a-z]*\s+(\d{1,2}),\s*(\d{4})", str(value or "").strip())
+    if not m:
+        return ""
+    month = _EUVD_MONTHS.get(m.group(1)[:1].upper() + m.group(1)[1:3].lower())
+    if not month:
+        return ""
+    return f"{int(m.group(3)):04d}-{month:02d}-{int(m.group(2)):02d}"
+
+
+def parse_euvd_item(item):
+    """EUVD 응답 1건을 파이프라인 레코드로 바꾼다 (별칭에 CVE 가 없는 EUVD 단독 항목은 None)."""
+    if not isinstance(item, dict):
+        return None
+    aliases = [a.strip().upper() for a in str(item.get("aliases") or "").split("\n") if a.strip()]
+    cve_id = next((a for a in aliases if CVE_ID_RE.fullmatch(a)), "")
+    if not cve_id:
+        return None
+    try:
+        score = float(item["baseScore"]) if item.get("baseScore") is not None else None
+    except (TypeError, ValueError):
+        score = None
+    vendors, products = [], []
+    for row in item.get("enisaIdVendor") or []:
+        name = clean(((row or {}).get("vendor") or {}).get("name"), 80)
+        if name and name not in vendors:
+            vendors.append(name)
+    for row in item.get("enisaIdProduct") or []:
+        name = clean(((row or {}).get("product") or {}).get("name"), 80)
+        if name and name not in products:
+            products.append(name)
+    refs = [u.strip() for u in str(item.get("references") or "").split("\n")
+            if u.strip().startswith("http")]
+    vendor = vendors[0] if vendors else ""
+    product = products[0] if products else ""
+    label = " ".join(x for x in (vendor, product) if x)
+    return {
+        "cve_id": cve_id,
+        "source": "ENISA EUVD",
+        "vendor": vendor,
+        "product": product,
+        "published_at": _euvd_date(item.get("datePublished")),
+        "cvss_score": score,
+        "severity": classify_severity(score) if score is not None else "UNKNOWN",
+        "is_kev": False,
+        "description_orig": clean(item.get("description"), 1400),
+        "affected_products": [label] if label else [],
+        "references": [{"url": u, "title": ""} for u in refs[:6]],
+        "cwe": [],
+    }
+
+
+def fetch_euvd():
+    """ENISA EUVD lastvulnerabilities → (레코드, 경보 단서).
+
+    이 엔드포인트는 최근 공개·갱신 항목을 8건까지만 준다(2026-12-17 확인 — 개수 파라미터 없음).
+    별칭(aliases)에 CVE ID 가 있는 항목만 편입하고, EUVD 전용 ID 뿐이면 건너뛴다.
+    """
+    records, clues = [], []
+    try:
+        items = http_json(EUVD_LAST_URL, timeout=45, retries=2)
+    except Exception as e:  # noqa: BLE001
+        print(f"  [ENISA EUVD] 조회 실패: {type(e).__name__}")
+        return records, clues
+    if isinstance(items, dict):  # {"items": […]} 봉투 형태도 받아준다
+        items = items.get("items") or items.get("data") or []
+    if not isinstance(items, list):
+        print(f"  [ENISA EUVD] 예상 밖 응답 형식: {type(items).__name__}")
+        return records, clues
+    no_cve, stale = 0, 0
+    for item in items:
+        rec = parse_euvd_item(item)
+        if not rec:
+            no_cve += 1
+            continue
+        if not _stream_year_ok(rec["cve_id"]):
+            stale += 1
+            continue
+        records.append(rec)
+        euvd_id = str((item or {}).get("id") or "")
+        clue = {
+            "cve_id": rec["cve_id"],
+            "source": "ENISA EUVD",
+            "title": clean((item or {}).get("description"), 110) or f"EUVD {euvd_id}",
+            "link": EUVD_VULN_URL.format(id=euvd_id) if euvd_id else "",
+            "published_at": rec["published_at"],
+            "summary": clean((item or {}).get("description"), 400),
+            "rank": 3,
+            "cve_ids": [rec["cve_id"]],
+        }
+        if rec["cvss_score"] is not None:
+            clue["cvss"] = rec["cvss_score"]
+        if rec["severity"] not in ("", "UNKNOWN"):
+            clue["severity"] = rec["severity"]
+        clues.append(clue)
+    note = f" · CVE 별칭 없음 {no_cve}건" if no_cve else ""
+    note += f" · {now_kst().year - ADVISORY_CVE_YEAR_SPAN}년 이전 {stale}건 제외" if stale else ""
+    print(f"  [ENISA EUVD] 최근 공개 {len(items)}건 중 카드 편입 {len(records)}건{note}")
+    return records, clues
+
+
+_OSV_ADVISORY_PREFIXES = ("GHSA-", "PYSEC-", "GO-", "RUSTSEC-", "OSV-", "DEBIAN-CVE-",
+                          "UBUNTU-CVE-", "MAVEN-", "NPM-", "NUGET-", "PACKAGIST-",
+                          "CRAN-", "SWIFT-", "HEX-", "PUB-")
+
+
+def _osv_recent_ids(eco, scan=OSV_INDEX_SCAN, keep=OSV_INDEX_KEEP):
+    """생태계 색인(modified_id.csv) 앞부분만 받아 최근 수정된 권고 ID 를 고른다.
+
+    색인은 최신 수정순 CSV 이고 전체 크기가 npm 8.9MB·Debian 4.1MB 라 통째로 받지 않는다.
+    앞 64KB 만 읽고(잘린 마지막 줄 버림) 악성 패키지(MAL-…)는 CVE 가 없어 건너뛴다.
+    """
+    url = OSV_MODIFIED_URL.format(eco=eco)
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=45) as resp:
+        raw = resp.read(OSV_CSV_BYTES)
+    lines = raw.decode("utf-8", "ignore").splitlines()
+    if lines:
+        lines = lines[:-1]
+    out = []
+    for line in lines[:scan]:
+        if "," not in line:
+            continue
+        stamp, vid = line.rsplit(",", 1)
+        vid = vid.strip()
+        if not vid or not vid.upper().startswith(_OSV_ADVISORY_PREFIXES):
+            continue
+        out.append((stamp.strip(), vid))
+        if len(out) >= keep:
+            break
+    return out
+
+
+def parse_osv_vuln(doc):
+    """OSV 상세(/v1/vulns/{id}) 1건 → 레코드. CVE 별칭이 없으면 None.
+
+    OSV 는 CVSS '벡터'만 주고 점수는 주지 않으므로 cvss_score 는 비워 두고
+    (database_specific.severity 는 GitHub 가 매긴 등급 — 실제 공개값)
+    수집 뒤 CIRCL·NVD 보강 단계에서 점수를 채운다.
+    """
+    if not isinstance(doc, dict):
+        return None
+    aliases = [str(a).strip().upper() for a in (doc.get("aliases") or []) if a]
+    cve_id = next((a for a in aliases if CVE_ID_RE.fullmatch(a)), "")
+    if not cve_id:
+        return None
+    db = doc.get("database_specific") or {}
+    cwe = [str(c).strip().upper() for c in (db.get("cwe_ids") or [])
+           if str(c).upper().startswith("CWE-")]
+    if not cwe:  # 일부 생태계 권고는 affected 쪽 database_specific 에 CWE 를 둔다
+        for aff in doc.get("affected") or []:
+            for c in ((aff or {}).get("database_specific") or {}).get("cwe_ids") or []:
+                if str(c).upper().startswith("CWE-") and str(c).upper() not in cwe:
+                    cwe.append(str(c).upper())
+    labels, eco, first_name = [], "", ""
+    for aff in doc.get("affected") or []:
+        pkg = (aff or {}).get("package") or {}
+        name = clean(pkg.get("name"), 60)
+        if not name:
+            continue
+        pkg_eco = clean(pkg.get("ecosystem"), 30)
+        label = f"{pkg_eco} {name}".strip()
+        if label not in labels:
+            labels.append(label)
+        if not eco:
+            eco = pkg_eco
+        if not first_name:
+            first_name = name
+    summary = clean(doc.get("summary"), 300)
+    details = clean(doc.get("details"), 1100)
+    desc = summary
+    if details and details != summary:
+        desc = (summary + ". " if summary else "") + details
+    refs = []
+    for r in doc.get("references") or []:
+        u = (r or {}).get("url")
+        if u:
+            refs.append({"url": u, "title": ""})
+    return {
+        "cve_id": cve_id,
+        "source": "Google OSV",
+        "vendor": eco,
+        "product": first_name,
+        "published_at": (doc.get("published") or "")[:10],
+        "cvss_score": None,
+        "severity": OSV_SEVERITY_MAP.get(str(db.get("severity") or "").upper(), "UNKNOWN"),
+        "is_kev": False,
+        "description_orig": desc,
+        "affected_products": labels[:4],
+        "references": refs[:8],
+        "cwe": cwe[:4],
+    }
+
+
+def fetch_osv(limit=OSV_LOOKUP_LIMIT):
+    """Google OSV — 생태계 색인 → 상세 조회로 CVE 별칭이 있는 최근 권고만 편입한다."""
+    records, clues = [], []
+    candidates = []
+    for eco in OSV_ECOSYSTEMS:
+        try:
+            rows = _osv_recent_ids(eco)
+        except Exception as e:  # noqa: BLE001
+            print(f"  [Google OSV] {eco} 색인 조회 실패: {type(e).__name__}")
+            continue
+        if rows:
+            candidates.append((eco, rows))
+    # 생태계를 번갈아 가며 상세를 조회한다 — 한 생태계가 조회 한도를 다 쓰지 않게
+    order = []
+    for i in range(max((len(rows) for _eco, rows in candidates), default=0)):
+        for eco, rows in candidates:
+            if i < len(rows):
+                order.append((eco, rows[i][1]))
+    looked, seen = 0, set()
+    for eco, osv_id in order:
+        if looked >= limit:
+            break
+        looked += 1
+        try:
+            doc = http_json(OSV_VULN_URL.format(id=urllib.parse.quote(osv_id)), timeout=40, retries=1)
+        except Exception as e:  # noqa: BLE001
+            print(f"  [Google OSV] {osv_id} 상세 조회 실패: {type(e).__name__}")
+            continue
+        rec = parse_osv_vuln(doc)
+        if not rec:
+            continue  # CVE 별칭 없는 권고(GHSA 단독 등)
+        if not _stream_year_ok(rec["cve_id"]) or rec["cve_id"] in seen:
+            continue
+        seen.add(rec["cve_id"])
+        records.append(rec)
+        clues.append({
+            "cve_id": rec["cve_id"],
+            "source": "Google OSV",
+            "title": clean(doc.get("summary"), 110) or osv_id,
+            "link": f"https://osv.dev/vulnerability/{osv_id}",
+            "published_at": rec["published_at"],
+            "summary": clean(doc.get("details"), 400),
+            "rank": 3,
+            "cve_ids": [rec["cve_id"]],
+        })
+        time.sleep(0.2)
+    print(f"  [Google OSV] 생태계 {len(OSV_ECOSYSTEMS)}곳 색인 · 상세 조회 {looked}건 중 카드 편입 {len(records)}건")
+    return records, clues
+
+
+def fetch_nvd_modified(days=NVD_MOD_DAYS, limit=NVD_MOD_LIMIT):
+    """NVD lastModStartDate 창 — 방금 CVSS·CWE·CPE 가 붙거나 수정된 CVE 색인.
+
+    최근 공개(pubStartDate)만 보면 몇 달 전 공개된 CVE 에 지금 점수·CWE 가 붙은 경우를 놓친다.
+    한 번에 받을 건수를 2,000건(resultsPerPage 상한)으로 묶고 실패해도 수집은 계속한다.
+    """
+    end = datetime.now(timezone.utc)
+    start = end - timedelta(days=days)
+    url = NVD_MOD_URL.format(
+        start=start.strftime("%Y-%m-%dT%H:%M:%S.000"),
+        end=end.strftime("%Y-%m-%dT%H:%M:%S.000"),
+        limit=limit,
+    )
+    try:
+        data = http_json(url, timeout=120, retries=1)
+    except Exception as e:  # noqa: BLE001
+        print(f"  [NVD] 최근 {days}일 수정분 조회 실패: {type(e).__name__}")
+        return {}
+    index = {}
+    for wrap in data.get("vulnerabilities") or []:
+        rec = parse_nvd_cve((wrap or {}).get("cve") or {})
+        if rec and rec.get("cve_id"):
+            index[str(rec["cve_id"]).upper()] = rec
+    print(f"  [NVD] 최근 {days}일 수정분 {len(index)}건 색인(보강용)")
+    return index
+
+
+def apply_nvd_mod_enrichment(records, index, only_empty=True):
+    """NVD 수정분 색인으로 카드의 빈 칸(CVSS·CWE·제품·영향 제품)만 채운다.
+
+    이미 있는 값은 건드리지 않는다 — KEV·CNA 가 준 제품명을 덮지 않기 위해서다.
+    """
+    if not index:
+        return []
+    filled = []
+    for r in records:
+        mod = index.get(str(r.get("cve_id") or "").upper())
+        if not mod:
+            continue
+        changed = []
+        if r.get("cvss_score") is None and mod.get("cvss_score") is not None:
+            r["cvss_score"] = mod["cvss_score"]
+            r["severity"] = mod.get("severity") or classify_severity(mod["cvss_score"])
+            changed.append("CVSS")
+        if not r.get("cwe") and mod.get("cwe"):
+            r["cwe"] = mod["cwe"]
+            changed.append("CWE")
+        if only_empty and not (r.get("product") or "").strip() and (mod.get("product") or "").strip():
+            r["vendor"] = mod.get("vendor") or r.get("vendor") or ""
+            r["product"] = mod["product"]
+            changed.append("제품")
+        if not r.get("affected_products") and mod.get("affected_products"):
+            r["affected_products"] = mod["affected_products"]
+            changed.append("영향제품")
+        if changed:
+            refresh_stale_cvss_text(r)
+            filled.append((r["cve_id"], changed))
+    if filled:
+        by_field = {}
+        for _cid, fields in filled:
+            for f in fields:
+                by_field[f] = by_field.get(f, 0) + 1
+        summary = " · ".join(f"{k} {v}건" for k, v in by_field.items())
+        print(f"  [NVD] 수정분으로 카드 {len(filled)}건 보강 ({summary})")
+    else:
+        print("  [NVD] 수정분으로 보강할 빈 칸 없음")
+    return filled
+
+
+def collect_realtime_streams():
+    """실시간 공식 스트림 3종(CVEListV5·EUVD·OSV)을 모아 (레코드, 단서, 통계) 로 돌려준다."""
+    records, clues, stats = [], [], {}
+    for name, fetcher in (("CVEListV5", fetch_cvelistv5_delta),
+                          ("ENISA EUVD", fetch_euvd),
+                          ("Google OSV", fetch_osv)):
+        try:
+            recs, items = fetcher()
+        except Exception as e:  # noqa: BLE001  (한 스트림의 형식 변경이 배치를 멈추지 않게)
+            print(f"  [{name}] 스트림 수집 실패: {type(e).__name__}")
+            recs, items = [], []
+        stats[name] = len(recs)
+        records.extend(recs)
+        clues.extend(items)
+    total = len({r["cve_id"] for r in records})
+    print(f"  [스트림] 실시간 공식 스트림 CVE {total}건 "
+          + " / ".join(f"{k} {v}" for k, v in stats.items()))
+    return records, clues, stats
 
 
 # ---------------------------------------------------------------------------
@@ -1782,8 +2262,11 @@ def fetch_product_advisories(src):
     return items
 
 
-def collect_cve_clues():
-    """경보·보안 뉴스·기관/기업/제품 공식 공지에서 '이 CVE 가 어디서 언급됐는가'를 모아 cve_id 별로 묶는다."""
+def collect_cve_clues(extra_items=()):
+    """경보·보안 뉴스·기관/기업/제품 공식 공지에서 '이 CVE 가 어디서 언급됐는가'를 모아 cve_id 별로 묶는다.
+
+    extra_items: 실시간 공식 스트림(CVEListV5·EUVD·OSV)이 만들어 준 단서 — 같은 형식이므로 함께 묶는다.
+    """
     items = fetch_cisa_items()
     for feed in NEWS_CVE_FEEDS:
         items.extend(fetch_news_items(feed))
@@ -1793,6 +2276,7 @@ def collect_cve_clues():
         items.extend(fetch_kr_board_items(board))
     for src in PRODUCT_ADVISORY_SOURCES:
         items.extend(fetch_product_advisories(src))
+    items.extend(extra_items or [])
     clues = {}
     for it in items:
         blob = " ".join([it.get("title", ""), it.get("summary", "")])
@@ -2922,12 +3406,16 @@ def collect_all():
     kev_catalog = kev_index(cache)
     kev = fetch_kev(index=kev_catalog)
     nvd = fetch_nvd()
-    circl = fetch_circl(exclude={r["cve_id"] for r in (kev + nvd)})
-    records = merge_records(kev, nvd, circl)
+    # 실시간 공식 스트림 3종(CVEListV5·EUVD·OSV) + NVD 수정분 색인 (2026-12-17)
+    streams, stream_clues, _stream_stats = collect_realtime_streams()
+    nvd_mod = fetch_nvd_modified()
+    circl = fetch_circl(exclude={r["cve_id"] for r in (kev + nvd + streams)})
+    # KEV·NVD 값이 우선이고, 스트림(CNA·EUVD·OSV)은 빈 칸만 채운다
+    records = merge_records(kev, nvd, streams, circl)
     print(f"  [통합] 피드 기준 CVE {len(records)}건")
 
     # 경보·보안 뉴스·공식 공지에서만 확인된 CVE 를 후보로 편입 (NVD·CIRCL·KEV 반영 지연 대비)
-    clues = collect_cve_clues()
+    clues = collect_cve_clues(stream_clues)
     if clues:
         upsert_cve_alerts(clue_rows(clues))
     # 이미 DB 에 있는 CVE 는 후보에서 뺍다 — 공식 공지는 수개월치 목록이라
@@ -2941,6 +3429,8 @@ def collect_all():
 
     # 수집 경로와 무관하게 KEV 카탈로그 전체와 대조 (최근 25건 밖으로 밀린 KEV 복원)
     apply_kev_index(records, kev_catalog)
+    # NVD lastMod 1일 창으로 방금 점수·CWE 가 붙은 카드의 빈 칸만 보강
+    apply_nvd_mod_enrichment(records, nvd_mod)
 
     epss = fetch_epss([r["cve_id"] for r in records])
     for r in records:
@@ -3144,6 +3634,15 @@ def main():
     if "--curated-sync" in args:
         init_db()
         ensure_curated_reports()
+        return
+    if "--streams" in args:
+        # 실시간 공식 스트림 3종과 NVD 수정분만 확인한다(DB·수집 파일은 건드리지 않는다)
+        recs, cles, stats = collect_realtime_streams()
+        idx = fetch_nvd_modified()
+        for r in recs:
+            print(f"  - {r['cve_id']} [{r['source']}] {r.get('severity')} {r.get('cvss_score')}"
+                  f" | {(r.get('product') or '제품 미상')[:38]} | CWE {','.join(r.get('cwe') or []) or '-'}")
+        print(f"  단서 {len(cles)}건 · NVD 수정분 색인 {len(idx)}건 · 출처별 {stats}")
         return
     if "--alerts" in args:
         # 경보·보안 뉴스에서 어떤 CVE 가 잡히는지 확인만 하고 DB 레코드는 건드리지 않는다
