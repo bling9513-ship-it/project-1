@@ -1674,7 +1674,10 @@ def upsert_cve_alerts(rows, db_path=DB_PATH):
         WHERE cve_id = ? AND source = ? ORDER BY rowid ASC LIMIT 1
         """, (cve_id, source))
         existing = cur.fetchone()
-        if existing and existing["published_at"] != published:
+        # 같은 (cve_id, source) 가 이미 있으면 발행일과 무관하게 그 행을 갱신한다.
+        #  (발행일이 같은데 URL 만 다른 기사가 오면 INSERT ... ON CONFLICT(cve_id, url) 경로로
+        #   떨어져 두 번째 행이 생기던 구멍 — 2026-12-17 점검에서 4묶음 재발)
+        if existing:
             # 이미 있는 경보가 더 새 발행본이면 덮지 않는다(새 행도 만들지 않는다).
             if (existing["published_at"] or "") > published:
                 cur.execute("UPDATE cve_alerts SET fetched_at = ? WHERE rowid = ?;",
@@ -1892,6 +1895,19 @@ def get_cve_reports(limit=None, db_path=DB_PATH):
         })
     conn.close()
     return items
+
+
+def get_cve_ids(db_path=DB_PATH):
+    """이미 다룬 CVE ID 집합만 가볍게 돌려준다.
+
+    경보·공식 공지에서 새 CVE 후보를 고를 때, DB 에 이미 있는 CVE 를 다시
+    NVD 조회·분석 대상으로 세우지 않기 위한 필터용이다(수집 후보 선정).
+    """
+    conn = get_connection(db_path)
+    cur = conn.cursor()
+    ids = {row["cve_id"] for row in cur.execute("SELECT cve_id FROM cve_reports")}
+    conn.close()
+    return ids
 
 
 def get_cve_stats(db_path=DB_PATH):

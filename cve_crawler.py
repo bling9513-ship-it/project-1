@@ -16,6 +16,12 @@ cve_crawler.py — CVE 취약점 수집·분석 파이프라인
   8) 보안기업   : Microsoft MSRC(업데이트 가이드) · Qualys · Wiz · Sophos · Palo Alto Unit 42 ·
                  Google Cloud 위협 인텔리전스 RSS (2026-11-19 접근 확인)
   9) 국내 기관   : KISA 보호나라·KrCERT/CC 게시판(취약점 정보·보안공지, HTML) — RSS/JSON 없음
+ 10) 제품·런타임·OS·DB 공식 보안 공지 (2026-12-17 확장, PRODUCT_ADVISORY_SOURCES)
+     · WEB/WAS  : Apache HTTP Server · Apache Tomcat 9/10/11 · NGINX
+     · 라이브러리: GitHub Security Advisories(npm·pip·maven·go·rust·nuget·composer) · PHP ·
+                 OpenSSL · Node.js · Python · Kubernetes · OpenJDK
+     · OS       : Ubuntu USN · Red Hat CVE · Debian DSA
+     · DB       : PostgreSQL · Oracle Critical Patch Update(DB·MySQL·Java SE)
      → 6·7 에서만 확인된 CVE 는 NVD 단건 → CIRCL 일괄 조회(/vulnerability/bulk) → 경보 메타데이터 순으로 보강해 수집 후보로 편입
      → 단서는 cve_alerts 테이블에 보관되어 cve.html 카드에 '긴급 권고'로 표시된다
 
@@ -65,7 +71,7 @@ if BASE_DIR not in sys.path:
     sys.path.append(BASE_DIR)
 
 from db_manager import (init_db, upsert_cve_reports, get_cve_reports,  # noqa: E402
-                          upsert_cve_alerts)
+                          upsert_cve_alerts, get_cve_ids)
 
 KST = timezone(timedelta(hours=9))
 UA = "InfosecArchive-CVE/1.0 (+https://github.com/bling9513-ship-it/project-1)"
@@ -114,6 +120,65 @@ KR_INSTITUTION_BOARDS = [
     {"name": "KISA 보안공지", "url": "https://www.boho.or.kr/kr/bbs/list.do?menuNo=205020&bbsId=B0000133", "days": 30, "rank": 3},
 ]
 
+# 제품·런타임·OS·DB 공식 보안 공지 (2026-12-17 사용자 승인으로 확장)
+#   kind  : 어떤 파서로 읽을지(_PRODUCT_FETCHERS 키)
+#   days  : 최근 발행 범위(일). 0 = 게시판에 날짜가 없어 목록 앞쪽 최신분만 본다(cap)
+#   rank  : 2 = 벤더 공식 공지(기관 공지급), 3 = 생태계 색인·보조 자료
+#   cap   : 한 출처에서 이번 수집에 볼 최대 항목 수(과거 공지까지 긁지 않도록)
+PRODUCT_ADVISORY_SOURCES = [
+    # ── WEB / WAS ──
+    {"name": "Apache HTTP Server", "kind": "httpd",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html", "days": 180, "rank": 2, "cap": 40},
+    {"name": "Apache Tomcat 11", "kind": "tomcat",
+     "url": "https://tomcat.apache.org/security-11.html", "days": 120, "rank": 2, "cap": 30},
+    {"name": "Apache Tomcat 10", "kind": "tomcat",
+     "url": "https://tomcat.apache.org/security-10.html", "days": 120, "rank": 2, "cap": 30},
+    {"name": "Apache Tomcat 9", "kind": "tomcat",
+     "url": "https://tomcat.apache.org/security-9.html", "days": 120, "rank": 2, "cap": 30},
+    {"name": "NGINX", "kind": "nginx",
+     "url": "https://nginx.org/en/security_advisories.html", "days": 0, "rank": 2, "cap": 12},
+    # ── 라이브러리·런타임·인프라 ──
+    {"name": "GitHub Security Advisories", "kind": "gh_advisories",
+     "url": "https://api.github.com/advisories?sort=published&direction=desc&per_page=100",
+     "days": 14, "rank": 3, "cap": 100},
+    {"name": "PHP", "kind": "gh_advisories",
+     "url": "https://api.github.com/repos/php/php-src/security-advisories?per_page=50",
+     "days": 365, "rank": 2, "cap": 20},
+    {"name": "OpenSSL", "kind": "openssl",
+     "url": "https://openssl-library.org/news/vulnerabilities/", "days": 365, "rank": 2, "cap": 40},
+    {"name": "Node.js", "kind": "node",
+     "url": "https://nodejs.org/en/feed/vulnerability.xml", "days": 120, "rank": 2, "pages": 2, "cap": 30},
+    {"name": "Python", "kind": "python",
+     "url": "https://python-security.readthedocs.io/", "days": 0, "rank": 3, "cap": 10},
+    {"name": "Kubernetes", "kind": "kubernetes",
+     "url": "https://kubernetes.io/docs/reference/issues-security/official-cve-feed/index.json",
+     "days": 180, "rank": 2, "cap": 50},
+    {"name": "OpenJDK", "kind": "openjdk",
+     "url": "https://openjdk.org/groups/vulnerability/advisories/", "days": 365, "rank": 2, "pages": 2, "cap": 30},
+    # ── OS ──
+    #  Ubuntu: 보안 공지 RSS(/security/notices/rss.xml)와 같은 목록의 JSON 판을 읽는다 —
+    #  RSS 에는 CVE ID 가 없고 공지 본문을 40번 더 열어야 하는데, notices.json 은 한 응답에 cves 까지 준다.
+    #  limit 은 20 을 넘기면 422 Unprocessable Content 라 20 으로 고정한다.
+    {"name": "Ubuntu USN", "kind": "ubuntu",
+     "url": "https://ubuntu.com/security/notices.json?limit=20", "days": 10, "rank": 2, "cap": 40},
+    {"name": "Red Hat", "kind": "redhat",
+     "url": "https://access.redhat.com/hydra/rest/securitydata/cve.json?per_page=100&after={after}",
+     "days": 7, "rank": 2, "cap": 60},
+    {"name": "Debian DSA", "kind": "debian",
+     "url": "https://www.debian.org/security/dsa-long", "days": 14, "rank": 2, "pages": 5, "cap": 30},
+    # ── DB ──
+    {"name": "PostgreSQL", "kind": "postgres",
+     "url": "https://www.postgresql.org/support/security/", "days": 0, "rank": 2, "cap": 10},
+    {"name": "Oracle CPU", "kind": "oracle",
+     "url": "https://www.oracle.com/security-alerts/", "days": 0, "rank": 2, "per_section": 15, "cap": 40},
+]
+
+# '제품·OS·DB 공식 공지' 로 묶어 세는 출처 이름 (cve.html 레일·요약 문구가 같은 기준을 쓴다)
+OFFICIAL_SOURCE_NAMES = {s["name"] for s in PRODUCT_ADVISORY_SOURCES}
+# 공식 공지에서 새로 편입할 CVE 의 발급연도 범위(올해 포함 몇 년).
+#  Python 보안 색인처럼 최신 글이 없는 아카이브 페이지에서 2013~2015년 항목이 들어오는 것을 막는다.
+ADVISORY_CVE_YEAR_SPAN = 3
+
 # 별칭으로 더 잘 검색되는 CVE (GitHub PoC 검색 보강)
 POC_ALIASES = {
     "CVE-2026-123007": ["nginx2root"],
@@ -126,7 +191,14 @@ POC_ALIASES = {
 CVE_ID_RE = re.compile(r"CVE-\d{4}-\d{4,7}")
 ALERT_FEED_DAYS = 14        # CISA 피드에서 볼 최근 발행 범위(일)
 NEWS_CVE_DAYS = 7           # 뉴스 RSS 에서 볼 최근 발행 범위(일)
-ALERT_CANDIDATE_LIMIT = 10  # 경보·뉴스에서만 확인된 CVE 를 새로 수집할 최대 건수
+# 경보·공식 공지에서만 확인된 CVE 를 새로 수집할 최대 건수.
+#  출처가 17곳 늘어(2026-12-17) 10건으로는 공식 공지가 하루에 소화되지 못해 30건으로 올렸다.
+#  이 상한은 '하루에 새로 편입하는 양'만 제한하고, 남은 단서는 cve_alerts 에 남아 다음 회차에 이어진다.
+#  밀린 후보를 한 번에 따라잡을 때는 CVE_ALERT_CANDIDATE_LIMIT=90 처럼 환경변수로 올린다.
+ALERT_CANDIDATE_LIMIT = int(os.environ.get("CVE_ALERT_CANDIDATE_LIMIT", "30"))
+# 경보 후보는 CIRCL 일괄 조회로 먼저 채우고, CIRCL 에 없는 소수만 NVD 단건 조회(45초×2회)로 보완한다.
+#  상한을 두지 않으면 회차 시간이 300초를 넘어 공지 수집이 잘린다.
+ALERT_NVD_LOOKUP_LIMIT = int(os.environ.get("CVE_ALERT_NVD_LOOKUP_LIMIT", "10"))
 
 KEV_LIMIT = 25          # KEV 최근 추가분 (신규 카드로 세울 건수)
 KEV_INDEX_MAX_AGE_H = 6 # KEV 전체 카탈로그 색인 재사용 시간(시간)
@@ -820,8 +892,483 @@ def fetch_kr_board_items(board):
     return items
 
 
+# ---------------------------------------------------------------------------
+# 1-c) 제품·런타임·OS·DB 공식 보안 공지 (2026-12-17 확장)
+#   NVD·CIRCL·KEV 는 CVE 레코드가 등록된 뒤에야 잡히므로, 벤더가 먼저 공지하고
+#   레코드 등록이 늦는 제품(HTTP 서버·WAS·런타임·OS·DB) 취약점을 공지 원문에서 바로 읽는다.
+#   각 출처의 실제 응답 형식은 2026-12-17 에 접속해 확인했고, 파서는 그 구조만 가정한다.
+#   형식이 바뀌어 파싱이 비면 그 출처만 0건으로 넘어가고 전체 수집은 계속된다.
+# ---------------------------------------------------------------------------
+
+def http_text(url, timeout=45, accept=None):
+    """HTML/XML 원문을 상한 안에서 받아 문자열로 돌려준다(목록 페이지·공지 본문용)."""
+    req = urllib.request.Request(url, headers={
+        "User-Agent": UA,
+        "Accept": accept or "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    })
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return read_limited(resp, MAX_HTML_BYTES).decode("utf-8", errors="ignore")
+
+
+def _cve_year(cve_id):
+    """CVE-YYYY-NNNNN → YYYY(정수). 형식이 아니면 0."""
+    m = re.match(r"CVE-(\d{4})-", str(cve_id or ""))
+    return int(m.group(1)) if m else 0
+
+
+def strip_tags(value):
+    """태그를 지우고 엔티티를 풀어 한 줄 문자열로 만든다."""
+    return clean(html.unescape(re.sub(r"<[^>]+>", " ", value or "")))
+
+
+def _long_date(value):
+    """'1 December 2026' · 'December 2026' 같은 영문 표기를 'YYYY-MM-DD' 로 바꾼다(일자 없으면 '')."""
+    s = clean(value)
+    if not s:
+        return ""
+    for fmt in ("%d %B %Y", "%d %b %Y", "%B %d, %Y", "%b %d, %Y", "%d %B, %Y"):
+        try:
+            return datetime.strptime(s, fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    m = re.search(r"(\d{4})-(\d{2})-(\d{2})", s)
+    return m.group(0) if m else ""
+
+
+SEVERITY_WORDS = {
+    "critical": "CRITICAL", "중요": "HIGH", "important": "HIGH", "high": "HIGH",
+    "moderate": "MEDIUM", "medium": "MEDIUM", "low": "LOW", "negligible": "LOW",
+}
+
+
+def _advisory_item(title, link, summary, published="", cve_ids=None, severity=None, cvss=None):
+    """공지 항목 하나 — severity·cvss 는 벤더가 공지에 적은 위험도(원본 값)만 담는다.
+
+    NVD·CIRCL 에 CVSS 가 비어 있는 신규 CVE 가 '미평가' 로만 남지 않도록, 공지에 표기된
+    위험도(critical/important/moderate/low 등)를 후보 단계에서 함께 넘긴다(추정값 아님).
+    """
+    item = {"title": clean(title), "link": link, "summary": clean(summary),
+            "published_at": published or "",
+            "cve_ids": list(dict.fromkeys(cve_ids or []))}
+    sev = SEVERITY_WORDS.get(str(severity or "").strip().lower())
+    if sev:
+        item["severity"] = sev
+    try:
+        if cvss is not None and str(cvss).strip():
+            item["cvss"] = float(str(cvss).strip())
+    except (TypeError, ValueError):
+        pass
+    return item
+
+
+def _fetch_httpd_advisories(src):
+    """Apache HTTP Server 취약점 목록 — 릴리스('Fixed in … 2.4.66')별 CVE 블록."""
+    raw = http_text(src["url"])
+    heads = [(m.start(), m.group(1)) for m in
+             re.finditer(r'<h1 id="([\d.]+)">Fixed in Apache HTTP Server [\d.]+</h1>', raw)]
+    items = []
+    for i, (pos, ver) in enumerate(heads):
+        end = heads[i + 1][0] if i + 1 < len(heads) else len(raw)
+        seg = raw[pos:end]
+        dm = re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})"', seg[:1500])
+        published = dm.group(1) if dm else ""
+        for m in re.finditer(r'<h3 id="(CVE-\d{4}-\d{4,7})">(.{0,600}?)</h3>', seg, re.S):
+            cve, block = m.group(1), m.group(2)
+            sev = re.search(r'\((critical|important|moderate|low)\)', block, re.I)
+            name = re.search(r'<name name="[^"]*">(.*?)</name>', block, re.S)
+            title = strip_tags(name.group(1)) if name else cve
+            items.append(_advisory_item(
+                f"Apache HTTP Server {ver}: {title}",
+                f"{src['url']}#{cve}",
+                f"[{sev.group(1) if sev else 'severity 미표기'}] {title} — {ver} 에서 수정",
+                published, [cve], severity=sev.group(1) if sev else None))
+    return items
+
+
+def _fetch_tomcat_advisories(src):
+    """Apache Tomcat 보안 페이지 — 'Fixed in Apache Tomcat 10.1.63'(날짜) + CVE 문단."""
+    raw = http_text(src["url"])
+    heads = [(m.start(), m.group(1), m.group(2)) for m in re.finditer(
+        r'<h3 id="Fixed_in_Apache_Tomcat_[^"]*"><span class="pull-right">(\d{4}-\d{2}-\d{2})</span>'
+        r'\s*Fixed in Apache Tomcat ([^<]*)</h3>', raw)]
+    items = []
+    for i, (pos, published, ver) in enumerate(heads):
+        end = heads[i + 1][0] if i + 1 < len(heads) else len(raw)
+        seg = raw[pos:end]
+        for p in re.finditer(r'<p>(.*?)</p>', seg, re.S):
+            block = p.group(1)
+            cves = list(dict.fromkeys(CVE_ID_RE.findall(block)))
+            if not cves:
+                continue
+            strong = re.search(r'<strong>(.*?)</strong>', block, re.S)
+            title = strip_tags(strong.group(1)) if strong else ""
+            sev = re.match(r'\s*(Critical|Important|Moderate|Low)\s*[:：]\s*', title, re.I)
+            grade = sev.group(1) if sev else "severity 미표기"
+            if sev:
+                title = title[sev.end():]
+            items.append(_advisory_item(
+                f"Apache Tomcat {ver.strip()}: {title} ({', '.join(cves)})",
+                src["url"] + "#" + re.sub(r"[^A-Za-z0-9]+", "_", ver.strip()),
+                f"[{grade}] {title}",
+                published, cves, severity=sev.group(1) if sev else None))
+    return items
+
+
+def _fetch_nginx_advisories(src):
+    """NGINX 보안 공지 — 목록 항목(제목 + CVE 링크). 게시판에 날짜가 없어 앞쪽 최신분만 본다."""
+    raw = http_text(src["url"])
+    items = []
+    for m in re.finditer(r'<li><p>(.*?)</p></li>', raw, re.S):
+        body = m.group(1)
+        cves = list(dict.fromkeys(CVE_ID_RE.findall(body)))
+        if not cves:
+            continue
+        parts = re.split(r'<br\s*/?>', body)
+        title = strip_tags(parts[0]) if parts else ""
+        adv = re.search(r'href="([^"]+)"', body)
+        items.append(_advisory_item(
+            f"NGINX: {title} ({', '.join(cves)})",
+            html.unescape(adv.group(1)) if adv else src["url"],
+            strip_tags(body), "", cves))
+    return items
+
+
+def _fetch_gh_advisories(src):
+    """GitHub Security Advisories API(전역 생태계 색인·PHP 저장소 권고 공통) — JSON 목록."""
+    data = http_json(src["url"], timeout=45, retries=1,
+                     headers={"Accept": "application/vnd.github+json"})
+    if isinstance(data, dict):
+        data = data.get("items") or []
+    items = []
+    for a in data or []:
+        if not isinstance(a, dict):
+            continue
+        ids = [str(x.get("value") or "") for x in (a.get("identifiers") or [])
+               if str(x.get("type") or "").upper() == "CVE"]
+        if a.get("cve_id"):
+            ids.append(str(a["cve_id"]))
+        ids = list(dict.fromkeys([x for x in ids if CVE_ID_RE.fullmatch(x)]))
+        if not ids:
+            continue  # CVE 가 붙지 않은 GHSA 단독 권고는 이 리포트의 키가 없어 건너뛴다
+        pkgs = []
+        for v in (a.get("vulnerabilities") or [])[:3]:
+            pkg = v.get("package") or {}
+            if pkg.get("name"):
+                pkgs.append(f"{pkg.get('ecosystem', '')}/{pkg['name']}".strip("/"))
+        summary = strip_tags(a.get("summary") or "")
+        items.append(_advisory_item(
+            f"{summary} ({', '.join(ids)})",
+            a.get("html_url") or src["url"],
+            f"[{str(a.get('severity') or 'unknown').lower()}] {summary}"
+            + (f" · 영향 패키지: {', '.join(pkgs)}" if pkgs else ""),
+            (a.get("published_at") or "")[:10], ids, severity=a.get("severity")))
+    return items
+
+
+def _fetch_openssl_advisories(src):
+    """OpenSSL 취약점 목록 — CVE 별 Severity/Published at/Title 격자."""
+    raw = http_text(src["url"], timeout=60)
+    items = []
+    for m in re.finditer(r'<h3 id="(CVE-\d{4}-\d{4,7})">', raw):
+        cve = m.group(1)
+        seg = raw[m.start(): m.start() + 3000]
+
+        def field(label):
+            mm = re.search(r'>' + label + r'</span></div>\s*<div class="col-span-5">(.*?)</div>', seg, re.S)
+            return strip_tags(mm.group(1)) if mm else ""
+
+        items.append(_advisory_item(
+            f"OpenSSL: {field('Title') or cve} ({cve})",
+            src["url"] + "#" + cve,
+            f"[{field('Severity') or 'severity 미표기'}] {field('Title')}",
+            _long_date(field("Published at")), [cve], severity=field("Severity")))
+    return items
+
+
+def _fetch_node_advisories(src):
+    """Node.js 취약점 RSS → 각 'Security Releases' 블로그 본문의 CVE 절."""
+    raw = http_text(src["url"], accept="application/rss+xml, application/xml")
+    feed = [it for it in parse_feed_items(raw) if _recent(it["published_at"], src.get("days") or 120)]
+    items = []
+    for it in feed[: int(src.get("pages") or 2)]:
+        try:
+            page = http_text(it["link"])
+        except Exception as e:  # noqa: BLE001
+            print(f"  [Node.js] {it['link']} 본문 실패: {type(e).__name__}")
+            continue
+        for m in re.finditer(r'<h3[^>]*>(.*?)</h3>\s*<p>(.*?)</p>', page, re.S):
+            head, para = m.group(1), m.group(2)
+            cves = list(dict.fromkeys(CVE_ID_RE.findall(head) or CVE_ID_RE.findall(para)))
+            if not cves:
+                continue
+            head_text = strip_tags(head)
+            grade = re.search(r'\(\s*(critical|high|medium|low)\s*\)\s*$', head_text, re.I)
+            items.append(_advisory_item(
+                f"Node.js: {head_text}",
+                it["link"] + "#" + cves[0].lower(),
+                strip_tags(para), it["published_at"], cves,
+                severity=grade.group(1) if grade else None))
+    return items
+
+
+def _fetch_python_advisories(src):
+    """Python 보안 취약점 색인 — 제목에 CVE 가 있는 항목만(문서 사이트라 최신 공지 피드는 없다)."""
+    raw = http_text(src["url"])
+    items = []
+    for m in re.finditer(r'<a class="reference internal" href="(vuln/[^"]+)">(.*?)</a>', raw, re.S):
+        title = strip_tags(m.group(2))
+        cves = list(dict.fromkeys(CVE_ID_RE.findall(title)))
+        if not cves:
+            continue
+        items.append(_advisory_item(
+            f"Python: {title}", urllib.parse.urljoin(src["url"], html.unescape(m.group(1))),
+            title, "", cves))
+    return items
+
+
+def _fetch_kubernetes_advisories(src):
+    """Kubernetes 공식 CVE 피드(JSON Feed) — 항목 id 가 CVE ID."""
+    data = http_json(src["url"], timeout=60, retries=1)
+    items = []
+    for it in (data or {}).get("items") or []:
+        cid = str(it.get("id") or "")
+        ids = [cid] if CVE_ID_RE.fullmatch(cid) else CVE_ID_RE.findall(it.get("content_text") or "")
+        ids = list(dict.fromkeys(ids))
+        if not ids:
+            continue
+        summary = strip_tags(it.get("summary") or "") or strip_tags(it.get("content_text") or "")
+        body = strip_tags(it.get("content_text") or "")
+        grade = re.search(r'rated\s+\*{0,2}(Critical|High|Medium|Low)', body, re.I)
+        score = re.search(r'CVSS:[^)]*?,\s*([0-9]+(?:\.[0-9]+)?)\s*\)', body)
+        items.append(_advisory_item(
+            f"Kubernetes: {summary} ({', '.join(ids)})",
+            it.get("url") or src["url"],
+            body[:900], (it.get("date_published") or "")[:10], ids,
+            severity=grade.group(1) if grade else None,
+            cvss=score.group(1) if score else None))
+    return items
+
+
+def _fetch_openjdk_advisories(src):
+    """OpenJDK 취약점 권고 — 색인에서 최근 권고 페이지를 열어 리스크 매트릭스(CVE·컴포넌트·CVSS)를 읽는다."""
+    raw = http_text(src["url"])
+    advs = [(m.group(1), urllib.parse.urljoin(src["url"], m.group(1)))
+            for m in re.finditer(r'<li><a href="(\d{4}-\d{2}-\d{2})"', raw)]
+    items = []
+    for date, url in advs[: int(src.get("pages") or 2)]:
+        if not _recent(date, src.get("days") or 365):
+            continue
+        try:
+            page = http_text(url)
+        except Exception as e:  # noqa: BLE001
+            print(f"  [OpenJDK] {date} 권고 실패: {type(e).__name__}")
+            continue
+        for m in re.finditer(
+                r'<tr><td[^>]*><a href="[^"]*(CVE-\d{4}-\d{4,7})"[^>]*>.*?</td>'
+                r'<td[^>]*>(.*?)</td><td[^>]*>(.*?)</td>', page, re.S):
+            cve, comp, cvss = m.group(1), strip_tags(m.group(2)), strip_tags(m.group(3))
+            score = re.match(r'([\d.]+)', cvss)
+            items.append(_advisory_item(
+                f"OpenJDK: {comp} ({cve})",
+                url, f"OpenJDK {date} 권고 · {comp} · CVSS {score.group(1) if score else '미표기'}",
+                date, [cve], cvss=score.group(1) if score else None))
+    return items
+
+
+def _fetch_ubuntu_advisories(src):
+    """Ubuntu 보안 공지(USN) — notices.json 한 응답에 공지별 CVE 목록(cves)까지 들어 있다."""
+    data = http_json(src["url"], timeout=45, retries=1)
+    items = []
+    for n in (data or {}).get("notices") or []:
+        if n.get("is_hidden"):
+            continue
+        ids = [str(c.get("id") or "") for c in (n.get("cves") or [])]
+        ids = list(dict.fromkeys([x for x in ids if CVE_ID_RE.fullmatch(x)]))
+        if not ids:
+            continue
+        pkgs = sorted({str(p.get("name")) for rel in (n.get("release_packages") or {}).values()
+                       for p in (rel or []) if p.get("is_source") and p.get("name")})
+        items.append(_advisory_item(
+            f"{n.get('id')}: {strip_tags(n.get('title'))} ({', '.join(ids)})",
+            f"https://ubuntu.com/security/notices/{n.get('id')}",
+            strip_tags(n.get("description") or n.get("summary") or "")
+            + (f" · 대상 패키지: {', '.join(pkgs[:6])}" if pkgs else ""),
+            (n.get("published") or "")[:10], ids, severity=n.get("priority")))
+    return items
+
+
+def _fetch_redhat_advisories(src):
+    """Red Hat 보안 데이터 API — 최근 공개된 CVE 목록(JSON)."""
+    days = int(src.get("days") or 7)
+    after = (now_kst().date() - timedelta(days=days)).isoformat()
+    url = src["url"].format(after=after)
+    data = http_json(url, timeout=60, retries=1)
+    items = []
+    for r in data or []:
+        cid = str(r.get("CVE") or "")
+        if not CVE_ID_RE.fullmatch(cid):
+            continue
+        desc = strip_tags(r.get("bugzilla_description") or "")
+        items.append(_advisory_item(
+            f"Red Hat: {desc or cid} ({cid})",
+            f"https://access.redhat.com/security/cve/{cid}",
+            f"[{str(r.get('severity') or 'unknown').lower()}] {desc}"
+            + (f" · CVSS {r.get('cvss3_score')}" if r.get("cvss3_score") else ""),
+            (r.get("public_date") or "")[:10], [cid],
+            severity=r.get("severity"), cvss=r.get("cvss3_score")))
+    return items
+
+
+def _fetch_debian_advisories(src):
+    """Debian 보안 권고(DSA) — RSS 1.0 목록. 항목 설명에 CVE 가 없으면 추적 페이지에서 읽는다."""
+    raw = http_text(src["url"], accept="application/rss+xml, application/xml")
+    rows = []
+    for block in re.findall(r'<item\b.*?</item>', raw, re.S):
+        title = strip_tags((re.search(r'<title>(.*?)</title>', block, re.S) or [None, ""])[1])
+        link = (re.search(r'<link>(.*?)</link>', block, re.S) or [None, ""])[1].strip()
+        date = strip_tags((re.search(r'<dc:date>(.*?)</dc:date>', block, re.S) or [None, ""])[1])[:10]
+        if not title or not _recent(date, src.get("days") or 30):
+            continue
+        rows.append((title, link, date, block))
+    items = []
+    for title, link, date, block in rows[: int(src.get("pages") or 5)]:
+        ids = list(dict.fromkeys(CVE_ID_RE.findall(block)))
+        if not ids:
+            m = re.search(r'(DSA-\d+-\d+)', title)
+            if m:
+                try:
+                    page = http_text("https://security-tracker.debian.org/tracker/" + m.group(1), timeout=30)
+                    ids = list(dict.fromkeys(CVE_ID_RE.findall(page)))
+                except Exception as e:  # noqa: BLE001
+                    print(f"  [Debian DSA] {m.group(1)} 추적 페이지 실패: {type(e).__name__}")
+        if not ids:
+            continue
+        items.append(_advisory_item(
+            f"{title} ({', '.join(ids)})", link or src["url"], title, date, ids))
+    return items
+
+
+def _fetch_postgres_advisories(src):
+    """PostgreSQL 보안 페이지 — 지원 버전 표(CVE·영향 버전·수정 버전·CVSS·설명). 날짜 열은 없다."""
+    raw = http_text(src["url"])
+    items = []
+    for m in re.finditer(r'<tr>(.*?)</tr>', raw, re.S):
+        row = m.group(1)
+        cm = re.search(r'/support/security/(CVE-\d{4}-\d{4,7})/', row)
+        if not cm:
+            continue
+        cve = cm.group(1)
+        cells = [strip_tags(c) for c in re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)]
+        desc = cells[-1] if cells else ""
+        score = re.search(r'\b([0-9]\.[0-9])\b', cells[3]) if len(cells) > 3 else None
+        items.append(_advisory_item(
+            f"PostgreSQL: {desc} ({cve})", f"https://www.postgresql.org/support/security/{cve}/",
+            f"영향 {cells[1]} · 수정 {cells[2]} · {cells[3] if len(cells) > 3 else ''} · {desc}"
+            if len(cells) > 3 else desc, "", [cve],
+            cvss=score.group(1) if score else None))
+    return items
+
+
+def _fetch_oracle_advisories(src):
+    """Oracle Critical Patch Update — 최신 CPU 의 DB·MySQL·Java SE 부록에서 CVE 를 읽는다.
+
+    1,400건이 넘는 CPU 전체 CVE 를 다 넣지 않고, 사용자가 요청한 DB·MySQL·Java 영역으로 좁힌다.
+    """
+    raw = http_text(src["url"], timeout=60)
+    months = {"jan": 1, "apr": 4, "jul": 7, "oct": 10}
+    latest = None
+    for m in re.finditer(r'href="/security-alerts/cpu(jan|apr|jul|oct)(\d{4})\.html"', raw):
+        key = (int(m.group(2)), months[m.group(1)])
+        if latest is None or key > latest[0]:
+            latest = (key, m.group(1), m.group(2))
+    if latest is None:
+        return []
+    (year, month), token, year_s = latest
+    label = f"CPU {token.upper()} {year_s}"
+    page = http_text(f"https://www.oracle.com/security-alerts/cpu{token}{year_s}.html", timeout=90)
+    anchors, seen = [], set()
+    for m in re.finditer(r'id="(Appendix[A-Za-z0-9_]+)"', page):
+        if m.group(1) in seen:
+            continue
+        seen.add(m.group(1))
+        anchors.append((m.start(), m.group(1)))
+    wanted = {"AppendixDB": "Oracle Database Server", "AppendixMSQL": "Oracle MySQL",
+              "AppendixJAVA": "Oracle Java SE"}
+    per_section = int(src.get("per_section") or 15)
+    items = []
+    for i, (pos, name) in enumerate(anchors):
+        if name not in wanted:
+            continue
+        end = anchors[i + 1][0] if i + 1 < len(anchors) else len(page)
+        ids = list(dict.fromkeys(CVE_ID_RE.findall(page[pos:end])))[:per_section]
+        for cve in ids:
+            items.append(_advisory_item(
+                f"{wanted[name]}: {label} ({cve})", src["url"],
+                f"{label} 부록({wanted[name]})에서 공지", "", [cve]))
+    return items
+
+
+_PRODUCT_FETCHERS = {
+    "httpd": _fetch_httpd_advisories,
+    "tomcat": _fetch_tomcat_advisories,
+    "nginx": _fetch_nginx_advisories,
+    "gh_advisories": _fetch_gh_advisories,
+    "openssl": _fetch_openssl_advisories,
+    "node": _fetch_node_advisories,
+    "python": _fetch_python_advisories,
+    "kubernetes": _fetch_kubernetes_advisories,
+    "openjdk": _fetch_openjdk_advisories,
+    "ubuntu": _fetch_ubuntu_advisories,
+    "redhat": _fetch_redhat_advisories,
+    "debian": _fetch_debian_advisories,
+    "postgres": _fetch_postgres_advisories,
+    "oracle": _fetch_oracle_advisories,
+}
+
+
+def fetch_product_advisories(src):
+    """공식 보안 공지 한 곳을 읽어 경보 단서 항목으로 돌려준다(출처별 실패는 격리)."""
+    fetcher = _PRODUCT_FETCHERS.get(src.get("kind"))
+    if not fetcher:
+        print(f"  [{src.get('name')}] 알 수 없는 수집 유형({src.get('kind')})")
+        return []
+    try:
+        items = fetcher(src) or []
+    except Exception as e:  # noqa: BLE001  (한 출처의 타임아웃·차단·형식 변경이 전체 배치를 멈추지 않게)
+        print(f"  [{src.get('name')}] 공지 수집 실패: {type(e).__name__}")
+        return []
+    for it in items:
+        it["source"] = src["name"]
+        it["rank"] = src.get("rank", 2)
+    days = int(src.get("days") or 0)
+    if days:
+        items = [it for it in items if _recent(it.get("published_at"), days)]
+    # 날짜가 없는 게시판 목록(nginx·postgres·python)·CPU 부록은 오래된 항목까지 들어 있다.
+    # 이 리포트는 최근 취약점 현황이므로 CVE 발급연도 기준 3년 안쪽만 싣는다.
+    min_year = now_kst().year - ADVISORY_CVE_YEAR_SPAN
+    stale = 0
+    fresh = []
+    for it in items:
+        keep = [c for c in (it.get("cve_ids") or []) if _cve_year(c) >= min_year]
+        stale += len(it.get("cve_ids") or []) - len(keep)
+        if keep:
+            it["cve_ids"] = keep
+            fresh.append(it)
+    items = fresh
+    cap = src.get("cap")
+    if cap:
+        items = items[: int(cap)]
+    cve_n = len({c for it in items for c in (it.get("cve_ids") or [])})
+    stale_note = f" · {min_year}년 이전 CVE {stale}건 제외" if stale else ""
+    if items:
+        print(f"  [{src['name']}] 공지 {len(items)}건 · CVE {cve_n}건{stale_note}")
+    else:
+        print(f"  [{src['name']}] 최근 {days or '목록'} 범위에서 쓸 CVE 없음{stale_note}")
+    return items
+
+
 def collect_cve_clues():
-    """경보·보안 뉴스·기관/기업 피드에서 '이 CVE 가 어디서 언급됐는가'를 모아 cve_id 별로 묶는다."""
+    """경보·보안 뉴스·기관/기업/제품 공식 공지에서 '이 CVE 가 어디서 언급됐는가'를 모아 cve_id 별로 묶는다."""
     items = fetch_cisa_items()
     for feed in NEWS_CVE_FEEDS:
         items.extend(fetch_news_items(feed))
@@ -829,12 +1376,15 @@ def collect_cve_clues():
         items.extend(fetch_vendor_items(feed))
     for board in KR_INSTITUTION_BOARDS:
         items.extend(fetch_kr_board_items(board))
+    for src in PRODUCT_ADVISORY_SOURCES:
+        items.extend(fetch_product_advisories(src))
     clues = {}
     for it in items:
         blob = " ".join([it.get("title", ""), it.get("summary", "")])
-        ids = list(dict.fromkeys(CVE_ID_RE.findall(blob)))
+        # 벤더 공지는 '위험도·컴포넌트' 같은 구조화 필드를 파서가 직접 CVE ID 로 넘겨준다.
+        ids = list(dict.fromkeys(list(it.get("cve_ids") or []) + CVE_ID_RE.findall(blob)))
         for cve_id in ids:
-            clues.setdefault(cve_id, []).append({
+            clue = {
                 "cve_id": cve_id,
                 "source": it["source"],
                 "title": it.get("title", ""),
@@ -842,30 +1392,47 @@ def collect_cve_clues():
                 "published_at": it.get("published_at", ""),
                 "summary": clean(it.get("summary", ""), 1200),
                 "rank": it.get("rank", 3),
-            })
+            }
+            if it.get("severity"):  # 벤더가 공지에 적은 위험도(추정 아님)
+                clue["severity"] = it["severity"]
+            if it.get("cvss") is not None:
+                clue["cvss"] = it["cvss"]
+            clues.setdefault(cve_id, []).append(clue)
     for cve_id, rows in clues.items():
         rows.sort(key=lambda r: (r["rank"], r["published_at"]), reverse=False)
         # rank 우선, 같은 rank 안에서는 최신 발행 우선
         rows.sort(key=lambda r: r["published_at"], reverse=True)
         rows.sort(key=lambda r: r["rank"])
     with_alert = sum(1 for rows in clues.values() if any(r["rank"] == 0 for r in rows))
-    print(f"  [경보] CISA·보안 뉴스에서 CVE {len(clues)}건 확인 (CISA 경보 언급 {with_alert}건)")
+    official = sum(1 for rows in clues.values()
+                   if any(r["source"] in OFFICIAL_SOURCE_NAMES for r in rows))
+    print(f"  [경보] 경보·뉴스·공식 공지에서 CVE {len(clues)}건 확인 "
+          f"(CISA 경보 {with_alert}건 · 제품·OS·DB 공식 공지 {official}건)")
     return clues
 
 
 def clue_rows(clues):
-    """cve_alerts 테이블에 적재할 평평한 단서 목록."""
+    """cve_alerts 테이블에 적재할 평평한 단서 목록.
+
+    severity·cvss 는 컬럼이 아니라 레코드 생성(build_alert_records) 쪽에서 쓰는 힌트라
+    함께 넘긴다 — upsert_cve_alerts 는 아는 키만 읽으므로 저장에는 영향이 없다.
+    """
     rows = []
     for cve_id, items in clues.items():
         for it in items:
-            rows.append({
+            row = {
                 "cve_id": cve_id,
                 "source": it["source"],
                 "title": it["title"],
                 "url": it["url"],
                 "published_at": it["published_at"],
                 "summary": it["summary"],
-            })
+            }
+            if it.get("severity"):
+                row["severity"] = it["severity"]
+            if it.get("cvss") is not None:
+                row["cvss"] = it["cvss"]
+            rows.append(row)
     return rows
 
 
@@ -875,30 +1442,33 @@ def build_alert_records(clues, known_ids, limit=ALERT_CANDIDATE_LIMIT):
     ① NVD 단건 조회 → ② CIRCL 일괄 조회(/vulnerability/bulk) → ③ 경보·기사 메타데이터만으로 기본 레코드.
     (NVD·CIRCL 에 아직 없더라도 그날 바로 리포트에 세우기 위한 마지막 단계)
     """
+    def _fresh_key(rows):
+        """같은 순위 안에서는 최근 발행분부터, 발행일이 없는 공지(벤더 목록)는 그 뒤로. """
+        raw = (rows[0].get("published_at") or "")[:10]
+        try:
+            return -datetime.strptime(raw, "%Y-%m-%d").toordinal()
+        except ValueError:
+            return 0
+
     candidates = [(cid, rows) for cid, rows in clues.items() if cid not in known_ids]
-    candidates.sort(key=lambda kv: (kv[1][0]["rank"], kv[1][0]["published_at"]), reverse=False)
+    candidates.sort(key=lambda kv: (kv[1][0]["rank"], _fresh_key(kv[1])))
     candidates = candidates[:limit]
     if not candidates:
         return []
     print(f"  [경보] NVD·KEV·CIRCL 에 없는 후보 CVE {len(candidates)}건 상세 보강 시도")
     out = []
-    nvd_recs = {}
-    unresolved = []
-    for cve_id, _rows in candidates:
-        rec = fetch_nvd_cve(cve_id)
-        if rec:
-            nvd_recs[cve_id] = rec
-        else:
-            unresolved.append(cve_id)
-        time.sleep(0.4)
-    # CIRCL 은 후보 전부를 한 요청으로 묶어 조회한다 (20회/분 제한 대비)
-    circl_recs = circl_bulk_records(unresolved) if unresolved else {}
+    # CIRCL 일괄 조회를 먼저 쓴다.
+    #  공식 공지 출처가 17곳 늘면서 후보가 하루 30~60건이 되었고, NVD 단건 조회(45초×2회
+    #  재시도)를 후보마다 돌리면 공지 수집만으로 회차 시간이 넘었다. CIRCL bulk 는 같은
+    #  CVE 레코드(설명·CVSS·CWE·영향 제품)를 100건씩 한 요청에 주므로 먼저 채우고,
+    #  CIRCL 에 없는 소수만 NVD 단건으로 보완한다.
+    circl_recs = circl_bulk_records([cid for cid, _rows in candidates]) if candidates else {}
+    nvd_budget = ALERT_NVD_LOOKUP_LIMIT
     for cve_id, rows in candidates:
-        rec = nvd_recs.get(cve_id)
-        if not rec:
-            detail = parse_circl_record(circl_recs.get(cve_id.upper()))
-            if detail:
-                rec = {
+        rec = None
+        detail = parse_circl_record(circl_recs.get(cve_id.upper()))
+        if detail:
+            rec = {
                     "cve_id": cve_id,
                     "source": "CIRCL CVE",
                     "vendor": detail.get("vendor", ""),
@@ -912,6 +1482,10 @@ def build_alert_records(clues, known_ids, limit=ALERT_CANDIDATE_LIMIT):
                     "references": detail.get("references", []),
                     "cwe": detail.get("cwe", []),
                 }
+        if not rec and nvd_budget > 0:
+            nvd_budget -= 1
+            rec = fetch_nvd_cve(cve_id)
+            time.sleep(0.4)
         if not rec:
             top = rows[0]
             print(f"  [경보] {cve_id} — NVD·CIRCL 미등록, 기사·경보 메타데이터로 기본 레코드 생성 ({top['source']})")
@@ -929,6 +1503,17 @@ def build_alert_records(clues, known_ids, limit=ALERT_CANDIDATE_LIMIT):
                 "references": [],
                 "cwe": [],
             }
+        # NVD·CIRCL 레코드에 점수·등급이 비어 있으면, 공지에 적힌 벤더 위험도로 채운다.
+        #  (추정이 아니라 해당 벤더가 공지에 표기한 값. 점수가 있으면 등급은 점수 기준으로 다시 매긴다.)
+        if str(rec.get("severity") or "UNKNOWN").upper() in ("", "UNKNOWN"):
+            hint = next((r for r in rows if r.get("severity")), None)
+            if hint:
+                rec["severity"] = hint["severity"]
+        if rec.get("cvss_score") is None:
+            hint = next((r for r in rows if r.get("cvss") is not None), None)
+            if hint:
+                rec["cvss_score"] = hint["cvss"]
+                rec["severity"] = classify_severity(hint["cvss"])
         # 경보·기사 링크를 참고 자료에 남긴다 (중복 URL 은 한 번만)
         refs = list(rec.get("references") or [])
         seen = {r.get("url") for r in refs if isinstance(r, dict)}
@@ -1913,11 +2498,14 @@ def collect_all():
     records = merge_records(kev, nvd, circl)
     print(f"  [통합] 피드 기준 CVE {len(records)}건")
 
-    # 경보·보안 뉴스에서만 확인된 CVE 를 후보로 편입 (NVD·CIRCL·KEV 반영 지연 대비)
+    # 경보·보안 뉴스·공식 공지에서만 확인된 CVE 를 후보로 편입 (NVD·CIRCL·KEV 반영 지연 대비)
     clues = collect_cve_clues()
     if clues:
         upsert_cve_alerts(clue_rows(clues))
-    extra = build_alert_records(clues, {r["cve_id"] for r in records})
+    # 이미 DB 에 있는 CVE 는 후보에서 뺍다 — 공식 공지는 수개월치 목록이라
+    # 매번 같은 CVE 를 후보로 다시 세우면 NVD 조회·분석이 하루치 새 CVE 를 못 돌린다.
+    known_ids = {r["cve_id"] for r in records} | get_cve_ids()
+    extra = build_alert_records(clues, known_ids)
     if extra:
         records = merge_records(records, extra)
         print(f"  [통합] 경보·뉴스에서 추가된 CVE {len(extra)}건 반영")
