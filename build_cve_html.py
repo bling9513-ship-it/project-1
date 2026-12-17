@@ -14,6 +14,7 @@ from db_manager import (init_db, get_cve_reports, get_cve_stats, get_cve_alerts,
                         normalize_cve_published_dates)
 from html_guard import harden_html, safe_json_for_script
 import ui_shell
+import cwe_dict
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CVE_DATA_JSON = os.path.join(BASE_DIR, "cve_data.json")
@@ -824,6 +825,34 @@ CSS = """
       max-width: 100%;
       overflow-wrap: anywhere;
     }
+
+    .cwe-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+
+    .cwe-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-variant-numeric: tabular-nums;
+      cursor: help;
+    }
+
+    .cwe-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      padding: 10px 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .cwe-item { margin-top: 6px; font-size: 12px; line-height: 1.55; color: var(--text-secondary); }
+    .cwe-item:first-of-type { margin-top: 0; }
+    .cwe-item b { font-weight: 600; color: var(--text-primary); margin-right: 6px; font-variant-numeric: tabular-nums; }
+    .cwe-ko { font-weight: 600; color: var(--text-secondary); }
+    .cwe-en { display: block; color: var(--text-muted); font-size: 11.5px; }
+    .cwe-desc { display: block; color: var(--text-muted); font-size: 11.5px; margin-top: 1px; }
 
     .cve-summary {
       font-size: 13.5px;
@@ -1666,6 +1695,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <footer class="footer">
       Infosec Archive · CVE 취약점 리포트<br>
       수집 소스: CISA KEV · CISA 경보·권고 · KISA 보호나라 · MSRC · Google Cloud TI · Unit 42 · Qualys · Rapid7 · Sophos · Wiz · CIRCL CVE · NVD · FIRST EPSS · GitHub 공개 PoC · 보안 뉴스<br>
+      실시간 CVE 공식 스트림: MITRE CVEListV5(delta) · ENISA EUVD · Google OSV(PyPI·npm·Maven·Go·Debian) · NVD 최근 수정분 · MITRE CWE 공식 사전<br>
       제품·OS·DB 공식 공지: Apache HTTP Server · Apache Tomcat 9/10/11 · NGINX · GitHub Security Advisories · PHP · OpenSSL · Node.js · Python · Kubernetes · OpenJDK · Ubuntu USN · Red Hat · Debian DSA · PostgreSQL · Oracle CPU<br>
       네트워크·가상화·브라우저·DB 공식 공지: Cisco PSIRT · Fortinet FortiGuard · Palo Alto PSIRT · GitLab · Jenkins · VMware/Broadcom(VMSA) · Google Chrome · Android Bulletin · Apple Security · Redis · MariaDB<br>
       요약·원인·조치 방안은 수집 원문을 바탕으로 AI가 한국어로 정리한 것이며, 실제 적용 전 벤더 공지와 원문을 함께 확인하세요.
@@ -1675,6 +1705,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <script>
     const CVE_ITEMS = __ITEMS_JSON__;
     const CVE_META = __META_JSON__;
+    // CWE 공식 사전(MITRE cwec) — ID 별 영문 공식명·한국어 짧은 이름·요약 설명
+    const CWE_META = __CWE_META_JSON__;
 
     // ---- Theme (index.html / study.html / ai.html 과 동일한 secjobs-theme 동기화) ----
     const themeToggle = document.getElementById('themeToggle');
@@ -1942,6 +1974,42 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return true;
     }
 
+    // CWE 식별자 → MITRE 공식 사전의 이름·요약 설명 (CWE_META 는 빌드 때 실제 쓰인 ID 만 담는다)
+    function cweInfo(id) {
+      const key = String(id || '').toUpperCase();
+      return (CWE_META && CWE_META[key]) || null;
+    }
+
+    function cweTitle(id) {
+      const m = cweInfo(id);
+      if (!m) return id;
+      return [id, m.ko || '', m.name || '', m.desc || ''].filter(Boolean).join(' · ');
+    }
+
+    function cweTag(id) {
+      return '<span class="cwe-tag" title="' + escapeHtml(cweTitle(id)) + '">' + escapeHtml(id) + '</span>';
+    }
+
+    function cweLabel(id) {
+      const m = cweInfo(id);
+      const short = m && (m.ko || m.name);
+      return short ? id + ' ' + short : id;
+    }
+
+    function cweBox(it) {
+      const cwes = it.cwe || [];
+      if (!cwes.length) return '';
+      const rows = cwes.map(id => {
+        const m = cweInfo(id) || {};
+        return '<div class="cwe-item"><b>' + escapeHtml(id) + '</b>'
+          + (m.ko ? '<span class="cwe-ko">' + escapeHtml(m.ko) + '</span>' : '')
+          + (m.name ? '<span class="cwe-en">' + escapeHtml(m.name) + '</span>' : '')
+          + (m.desc ? '<span class="cwe-desc">' + escapeHtml(m.desc) + '</span>' : '')
+          + '</div>';
+      }).join('');
+      return '<div class="detail-box cwe-box"><span class="box-label">취약점 유형(CWE)</span>' + rows + '</div>';
+    }
+
     function renderCard(it) {
       const sev = sevClass(it.severity);
       const top = [];
@@ -1961,7 +2029,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const ep = epssText(it);
       if (ep) metrics.push('<span title="FIRST EPSS: 향후 30일 내 실제 악용될 확률 추정치"><b>' + escapeHtml(ep) + '</b></span>');
       if (it.kev_due_date) metrics.push('<span>조치 기한 <b>' + escapeHtml(formatDate(it.kev_due_date)) + '</b></span>');
-      if (it.cwe && it.cwe.length) metrics.push('<span>' + escapeHtml(it.cwe.join(' · ')) + '</span>');
+      if (it.cwe && it.cwe.length) metrics.push('<span class="cwe-tags">' + it.cwe.map(cweTag).join('') + '</span>');
 
       const alertRow = (it.alerts && it.alerts.length)
         ? '<div class="alert-row"><span>경보·보도</span>' + (it.alerts || []).slice(0, 3).map(a =>
@@ -2001,6 +2069,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         + (metrics.length ? '<div class="cve-metrics">' + metrics.join('') + '</div>' : '')
         + alertRow
         + (chips ? '<div class="chip-row">' + chips + '</div>' : '')
+        + cweBox(it)
         + '<p class="cve-summary">' + escapeHtml(it.summary_ko) + '</p>'
         + (it.impact_ko ? '<div class="detail-box impact-box"><span class="box-label">원인 및 영향 범위</span><p>' + escapeHtml(it.impact_ko) + '</p></div>' : '')
         + (it.remediation_ko ? '<div class="detail-box remed-box"><span class="box-label">조치 방안</span><p>' + escapeHtml(it.remediation_ko) + '</p></div>' : '')
@@ -2116,7 +2185,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         L.push(k);
       }
       if (it.affected_products && it.affected_products.length) L.push('- 영향 제품: ' + it.affected_products.join(' / '));
-      if (it.cwe && it.cwe.length) L.push('- CWE: ' + it.cwe.join(', '));
+      if (it.cwe && it.cwe.length) L.push('- CWE: ' + it.cwe.map(cweLabel).join(', '));
       if (it.published_at) L.push('- 공개일: ' + formatDate(it.published_at));
       L.push('');
       L.push('## 개요');
@@ -2738,6 +2807,12 @@ def build():
     if still_empty:
         print(f"  [CVE] 공개일 미확인 {len(still_empty)}건 (목록 맨 아래로 정렬): {', '.join(still_empty[:6])}")
     items = attach_alerts(get_cve_reports())
+    # CWE 식별자의 공식 이름·요약 설명 — MITRE 사전(cwe_dict.py, 14일 캐시)에서 실제 쓰인 ID 만 붙인다
+    cwe_names = cwe_dict.load()
+    cwe_meta = cwe_dict.meta_for([c for it in items for c in (it.get("cwe") or [])], cwe_names)
+    if cwe_meta:
+        print(f"  [CVE] CWE 공식 설명 {len(cwe_meta)}종 연결"
+              f" (CWE 미표기 {sum(1 for it in items if not it.get('cwe'))}건)")
     stats = get_cve_stats()
     kst = timezone(timedelta(hours=9))
     now = datetime.now(kst)
@@ -2787,11 +2862,13 @@ def build():
             "Cisco PSIRT", "Fortinet FortiGuard", "Palo Alto PSIRT", "GitLab", "Jenkins",
             "VMware/Broadcom", "Google Chrome", "Android Bulletin", "Apple Security",
             "Redis", "MariaDB",
+            # 실시간 CVE 공식 스트림 4종 · CWE 사전 (2026-12-17)
+            "CVEListV5", "ENISA EUVD", "Google OSV", "NVD lastMod", "MITRE CWE",
         ],
     }
 
     with open(CVE_DATA_JSON, "w", encoding="utf-8") as f:
-        json.dump({"meta": meta, "items": items}, f, ensure_ascii=False, indent=2)
+        json.dump({"meta": meta, "cwe_meta": cwe_meta, "items": items}, f, ensure_ascii=False, indent=2)
 
     # 화면에는 한국어 정리본만 싣는다 (영문 원문·CISA 원문 권고는 데이터 파일에만 보관)
     ui_items = []
@@ -2804,6 +2881,7 @@ def build():
     html = HTML_TEMPLATE
     html = html.replace("__CSS__", CSS)
     html = html.replace("__ITEMS_JSON__", safe_json_for_script(json.dumps(ui_items, ensure_ascii=False)))
+    html = html.replace("__CWE_META_JSON__", safe_json_for_script(json.dumps(cwe_meta, ensure_ascii=False)))
     html = html.replace("__META_JSON__", safe_json_for_script(json.dumps(meta, ensure_ascii=False)))
     html = html.replace("__UPDATED_AT__", esc(updated_at))
     html = html.replace("__COLLECTED_AT__", esc(collected or updated_at))
