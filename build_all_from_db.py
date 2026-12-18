@@ -30,7 +30,7 @@ import json
 from datetime import datetime, timezone, timedelta
 
 sys.path.append(os.path.dirname(__file__))
-from db_manager import get_connection, init_db, mark_expired_jobs, refresh_deadline_statuses, get_active_jobs, get_db_stats, export_study_data_from_db, expire_platform_conflict_duplicates, deduplicate_active_jobs, migrate_job_keys
+from db_manager import get_connection, init_db, mark_expired_jobs, expire_unseen_jobs, refresh_deadline_statuses, get_active_jobs, get_db_stats, export_study_data_from_db, expire_platform_conflict_duplicates, deduplicate_active_jobs, migrate_job_keys
 from crawler import generate_html, generate_readme
 
 def build_all():
@@ -47,6 +47,9 @@ def build_all():
     
     # 1. 마감일 지난 공고 정리 (EXPIRED 전환)
     expired_count = mark_expired_jobs(today_date)
+    unseen_count = expire_unseen_jobs(today_date)
+    if unseen_count:
+        print(f"-> 미확인 만료: {unseen_count}건 (7일 이상 수집에서 안 보인 공고)")
     # 1-a. 플랫폼별 마감 표기 불일치 복제 행 정리 (예: 14시마감 ↔ D-Day 오늘 마감)
     conflict_count = expire_platform_conflict_duplicates(today_date)
     # 1-a-2. 같은 공고 중복 행 병합 — 회사 표기 차이((주)·㈜·괄호 별칭)·제목 앞머리 태그·플랫폼 재등록

@@ -645,8 +645,15 @@ def fetch_saramin(today_date):
         url = f"https://www.saramin.co.kr/zf_user/search/recruit?searchword={encoded}&recruitPage=1"
         try:
             req = urllib.request.Request(url, headers=SARAMIN_HEADERS)
-            with urllib.request.urlopen(req, timeout=15) as res:
-                page = read_limited(res).decode("utf-8", errors="ignore")
+            page = ""
+            for attempt in range(2):
+                try:
+                    with urllib.request.urlopen(req, timeout=25) as res:
+                        page = read_limited(res).decode("utf-8", errors="ignore")
+                    break
+                except Exception:
+                    if attempt == 1:
+                        raise
                 # 각 공고 단위(item_recruit)로 분할하여 회사명-공고명-마감일의 1:1 매칭 보장
                 items = page.split('class="item_recruit"')[1:]
                 for it in items:
@@ -971,8 +978,8 @@ def fetch_alio(today_date):
                     "experience": "",
                     "deadline": _deadline_from_date(close_at, today_date),
                 })
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"[수집 경고] 알리오 '{q}' 검색 실패: {type(e).__name__}")
 
     def _alio_experience(jid):
         # 목록에는 경력이 없고 상세의 '채용구분'(신입/경력/신입+경력)에 있다.
@@ -1295,9 +1302,324 @@ def fetch_work24(today_date):
     return results
 
 
+
+KBCARD_KEYWORDS = ["정보보안", "정보보호", "취약점", "침해대응", "침해사고", "모의해킹"]
+
+
+def parse_kbcard_list(html_text, today_date):
+    """KB국민카드 채용 목록 HTML에서 보안 키워드 공고만 추출한다 (2026-12-18 추가).
+
+    목록은 번호·제목 표(hirelist.asp)라 제목 링크와 주변 날짜 텍스트로 판정한다.
+    공고가 없을 때('등록된 채용공고가 없습니다')는 빈 목록을 반환한다.
+    """
+    results = []
+    seen = set()
+    for m in re.finditer(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', html_text, re.DOTALL | re.IGNORECASE):
+        href, title = m.group(1).strip(), clean_text(m.group(2))
+        if not title or len(title) < 5:
+            continue
+        if not any(k in title for k in KBCARD_KEYWORDS):
+            continue
+        if href.startswith("/"):
+            href = "https://kbcard.incruit.com" + href
+        elif not href.startswith("http"):
+            href = "https://kbcard.incruit.com/hire/" + href.lstrip("./")
+        if href in seen:
+            continue
+        seen.add(href)
+        # 제목 주변(뒤 300자)에서 접수기간 종료일을 찾는다
+        row_end = html_text.find("</tr>", m.end())
+        window = clean_text(html_text[m.end():(row_end if row_end != -1 else m.end() + 600)])
+        deadline = "채용시 마감"
+        dates = re.findall(r'(20\d{2})[./-](\d{1,2})[./-](\d{1,2})', window)
+        if dates:
+            y, mo, d = (int(x) for x in dates[-1])
+            try:
+                target = date(y, mo, d)
+                diff = (target - today_date).days
+                ws = ["월", "화", "수", "목", "금", "토", "일"][target.weekday()]
+                if diff < 0:
+                    continue  # 이미 마감된 공고는 수집하지 않는다
+                deadline = (f"D-Day (~{mo:02d}/{d:02d} {ws})" if diff == 0
+                            else f"D-{diff} (~{mo:02d}/{d:02d} {ws})")
+            except ValueError:
+                pass
+        ext = re.search(r'[?&](?:projectId|idx|no|seq)=(\d+)', href, re.IGNORECASE)
+        results.append({
+            "platform": "KB국민카드",
+            "external_id": ext.group(1) if ext else "",
+            "company": "KB국민카드",
+            "title": title,
+            "url": href,
+            "location": "서울",
+            "experience": "",
+            "deadline": deadline,
+        })
+    return results
+
+
+def fetch_kbcard(today_date):
+    """KB국민카드 채용사이트(kbcard.incruit.com) 보안 공고 수집."""
+    url = "https://kbcard.incruit.com/hire/hirelist.asp"
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers=INCRUIT_HEADERS)
+            with urllib.request.urlopen(req, timeout=20) as res:
+                raw = read_limited(res)
+            for enc in ("euc-kr", "utf-8"):
+                try:
+                    return parse_kbcard_list(raw.decode(enc), today_date)
+                except UnicodeDecodeError:
+                    continue
+            return parse_kbcard_list(raw.decode("euc-kr", errors="ignore"), today_date)
+        except Exception as e:
+            if attempt == 1:
+                print(f"[수집 경고] KB국민카드 수집 실패: {type(e).__name__}")
+                return []
+    return []
+
+
+
+SECURITY_TITLE_KEYWORDS = ["정보보안", "정보보호", "취약점", "침해대응", "침해사고", "모의해킹",
+                           "보안", "security", "cert"]
+
+
+def _deadline_label(target, today_date):
+    diff = (target - today_date).days
+    ws = ["월", "화", "수", "목", "금", "토", "일"][target.weekday()]
+    if diff < 0:
+        return None
+    return (f"D-Day (~{target.month:02d}/{target.day:02d} {ws})" if diff == 0
+            else f"D-{diff} (~{target.month:02d}/{target.day:02d} {ws})")
+
+
+def parse_incruit_company_list(html_text, company, base_url, today_date):
+    """인크루트 채용홈페이지(recruit.incruit.com/<slug>) 목록 파서 (2026-12-18).
+
+    공고 링크(/job/<ID>) 안에 제목·접수기간이 함께 들어 있는 구조다.
+    보안 키워드 제목만, 접수마감 표기와 종료일 지난 공고는 제외한다.
+    """
+    results, seen = [], set()
+    for m in re.finditer(r'<a[^>]+href="([^"]*/job(?:cont)?/(\d+)[^"]*)"[^>]*>(.*?)</a>',
+                         html_text, re.DOTALL | re.IGNORECASE):
+        href, ext_id, body = m.group(1), m.group(2), clean_text(m.group(3))
+        if ext_id in seen or "접수마감" in body:
+            continue
+        title = re.split(r"접수기간", body)[0].strip(" =")
+        if not any(k in title for k in SECURITY_TITLE_KEYWORDS):
+            continue
+        dates = re.findall(r"(20\d{2})\.(\d{1,2})\.(\d{1,2})", body)
+        deadline = "채용시 마감"
+        if dates:
+            y, mo, d = (int(x) for x in dates[-1])
+            try:
+                deadline = _deadline_label(date(y, mo, d), today_date)
+            except ValueError:
+                deadline = "채용시 마감"
+            if deadline is None:
+                continue
+        seen.add(ext_id)
+        if href.startswith("/"):
+            href = "https://recruit.incruit.com" + href
+        elif not href.startswith("http"):
+            href = base_url.rstrip("/") + "/" + href.lstrip("./")
+        results.append({"platform": company, "external_id": ext_id, "company": company,
+                        "title": title, "url": href, "location": "서울",
+                        "experience": "", "deadline": deadline})
+    return results
+
+
+def fetch_incruit_company(company, slug, today_date):
+    url = f"https://recruit.incruit.com/{slug}"
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers=INCRUIT_HEADERS)
+            with urllib.request.urlopen(req, timeout=20) as res:
+                raw = read_limited(res)
+            for enc in ("utf-8", "euc-kr"):
+                try:
+                    return parse_incruit_company_list(raw.decode(enc), company, url, today_date)
+                except UnicodeDecodeError:
+                    continue
+            return parse_incruit_company_list(raw.decode("utf-8", errors="ignore"), company, url, today_date)
+        except Exception as e:
+            if attempt == 1:
+                print(f"[수집 경고] {company} 수집 실패: {type(e).__name__}")
+                return []
+    return []
+
+
+def parse_nonghyup_list(html_text, today_date):
+    """범농협 채용시스템 목록에서 NH농협은행 보안 공고만 추출 (2026-12-18)."""
+    results, seen = [], set()
+    for m in re.finditer(r'<a[^>]+href="([^"]*jbnfDtl\.do\?jbnfSqno=(\d+)[^"]*)"[^>]*>(.*?)</a>',
+                         html_text, re.DOTALL | re.IGNORECASE):
+        href, ext_id, title = m.group(1), m.group(2), clean_text(m.group(3))
+        if ext_id in seen or not any(k in title for k in SECURITY_TITLE_KEYWORDS):
+            continue
+        row_start = html_text.rfind("<tr", 0, m.start())
+        row_end = html_text.find("</tr>", m.end())
+        row = clean_text(html_text[row_start if row_start != -1 else m.start():
+                                   row_end if row_end != -1 else m.end() + 400])
+        if "NH농협은행" not in row and "농협은행" not in row:
+            continue
+        dates = re.findall(r"(20\d{2})-(\d{1,2})-(\d{1,2})", row)
+        deadline = "채용시 마감"
+        if dates:
+            y, mo, d = (int(x) for x in dates[-1])
+            try:
+                deadline = _deadline_label(date(y, mo, d), today_date)
+            except ValueError:
+                deadline = "채용시 마감"
+            if deadline is None:
+                continue
+        seen.add(ext_id)
+        if href.startswith("/"):
+            href = "https://with.nonghyup.com" + href
+        elif not href.startswith("http"):
+            href = "https://with.nonghyup.com/jbnf/" + href.lstrip("./")
+        results.append({"platform": "NH농협은행", "external_id": ext_id, "company": "NH농협은행",
+                        "title": title, "url": href, "location": "",
+                        "experience": "", "deadline": deadline})
+    return results
+
+
+def fetch_nonghyup(today_date):
+    url = "https://with.nonghyup.com/jbnf/jbnfLst.do"
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers=INCRUIT_HEADERS)
+            with urllib.request.urlopen(req, timeout=20) as res:
+                raw = read_limited(res)
+            return parse_nonghyup_list(raw.decode("utf-8", errors="ignore"), today_date)
+        except Exception as e:
+            if attempt == 1:
+                print(f"[수집 경고] NH농협은행 수집 실패: {type(e).__name__}")
+                return []
+    return []
+
+
+
+def _is_security_title(title):
+    t = title.lower()
+    return any(k in t for k in SECURITY_TITLE_KEYWORDS)
+
+
+def parse_recruiter_list(html_text, company, subdomain, today_date):
+    """리크루터(recruiter.co.kr) 채용 목록 파서 (2026-12-18).
+
+    Next.js 클라이언트 렌더링이라 원본 HTML의 임베디드 데이터에서
+    /career/jobs/<ID> 주변 텍스트(제목·접수기간)를 추출한다. 접수마감 제외.
+    """
+    text = html_text.encode("utf-8", "ignore").decode("unicode_escape", "ignore") \
+        if "\\u" in html_text else html_text
+    plain = clean_text(text)
+    results, seen = [], set()
+    for m in re.finditer(r"/career/jobs/(\d+)", text):
+        ext_id = m.group(1)
+        if ext_id in seen:
+            continue
+        window = clean_text(text[m.start():m.end() + 500])
+        if "접수마감" in window and "접수중" not in window:
+            continue
+        # 제목 후보: 따옴표 안 문자열 중 보안 키워드 포함
+        titles = [t for t in re.findall(r'"([^"<>]{5,120})"', window)
+                  if _is_security_title(t) and "recruiter" not in t]
+        if not titles:
+            continue
+        title = max(titles, key=len)
+        dates = re.findall(r"(20\d{2})[.-](\d{1,2})[.-](\d{1,2})", window)
+        deadline = "채용시 마감"
+        if dates:
+            y, mo, d = (int(x) for x in dates[-1])
+            try:
+                deadline = _deadline_label(date(y, mo, d), today_date)
+            except ValueError:
+                deadline = "채용시 마감"
+            if deadline is None:
+                continue
+        seen.add(ext_id)
+        results.append({"platform": company, "external_id": ext_id, "company": company,
+                        "title": title,
+                        "url": f"https://{subdomain}.recruiter.co.kr/career/jobs/{ext_id}",
+                        "location": "서울", "experience": "", "deadline": deadline})
+    return results
+
+
+def fetch_recruiter(company, subdomain, today_date):
+    url = f"https://{subdomain}.recruiter.co.kr/career/jobs"
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS_BASE)
+            with urllib.request.urlopen(req, timeout=20) as res:
+                raw = read_limited(res)
+            return parse_recruiter_list(raw.decode("utf-8", errors="ignore"),
+                                        company, subdomain, today_date)
+        except Exception as e:
+            if attempt == 1:
+                print(f"[수집 경고] {company} 수집 실패: {type(e).__name__}")
+                return []
+    return []
+
+
+
+def parse_generic_career_list(html_text, company, base_url, today_date):
+    """기업 채용 목록 범용 파서 (2026-12-18): 보안 키워드 제목 링크 + 주변 마감일."""
+    from urllib.parse import urljoin
+    results, seen = [], set()
+    for m in re.finditer(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', html_text, re.DOTALL | re.IGNORECASE):
+        href, title = m.group(1).strip(), clean_text(m.group(2))
+        if not title or len(title) < 5 or href.startswith(("javascript:", "#", "mailto:")):
+            continue
+        if not _is_security_title(title):
+            continue
+        url = urljoin(base_url, href)
+        if url in seen:
+            continue
+        window = clean_text(html_text[m.end():m.end() + 500])
+        if "접수마감" in window[:200] or "마감되었습니다" in window[:200]:
+            continue
+        dates = re.findall(r"(20\d{2})[./-](\d{1,2})[./-](\d{1,2})", window)
+        deadline = "채용시 마감"
+        if dates:
+            y, mo, d = (int(x) for x in dates[-1])
+            try:
+                deadline = _deadline_label(date(y, mo, d), today_date)
+            except ValueError:
+                deadline = "채용시 마감"
+            if deadline is None:
+                continue
+        seen.add(url)
+        ext = re.search(r"(\d{4,})", url)
+        results.append({"platform": company, "external_id": ext.group(1) if ext else "",
+                        "company": company, "title": title, "url": url,
+                        "location": "서울", "experience": "", "deadline": deadline})
+    return results
+
+
+def fetch_generic_career(company, url, today_date):
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS_BASE)
+            with urllib.request.urlopen(req, timeout=20) as res:
+                raw = read_limited(res)
+            for enc in ("utf-8", "euc-kr"):
+                try:
+                    return parse_generic_career_list(raw.decode(enc), company, url, today_date)
+                except UnicodeDecodeError:
+                    continue
+            return parse_generic_career_list(raw.decode("utf-8", errors="ignore"),
+                                             company, url, today_date)
+        except Exception as e:
+            if attempt == 1:
+                print(f"[수집 경고] {company} 수집 실패: {type(e).__name__}")
+                return []
+    return []
+
+
 def collect_all_jobs():
     today_date = get_today_kst()
-    print("=== 정보보안 채용 정보 정밀 수집 시작 (11대 플랫폼 병렬) ===")
+    print("=== 정보보안 채용 정보 정밀 수집 시작 (24대 플랫폼 병렬) ===")
     
     tasks = {
         "원티드": lambda: fetch_wanted(),
@@ -1311,10 +1633,23 @@ def collect_all_jobs():
         "랠릿": lambda: fetch_rallit(today_date),
         "링커리어": lambda: fetch_linkareer(today_date),
         "고용24": lambda: fetch_work24(today_date),
+        "KB국민카드": lambda: fetch_kbcard(today_date),
+        "KB국민은행": lambda: fetch_incruit_company("KB국민은행", "kbstar", today_date),
+        "우리은행": lambda: fetch_incruit_company("우리은행", "wooribank", today_date),
+        "NH농협은행": lambda: fetch_nonghyup(today_date),
+        "신한은행": lambda: fetch_recruiter("신한은행", "shinhan", today_date),
+        "현대카드": lambda: fetch_recruiter("현대카드", "careerhyundai", today_date),
+        "하나은행": lambda: fetch_recruiter("하나은행", "hanabank", today_date),
+        "신한카드": lambda: fetch_generic_career("신한카드", "https://shcard.incruit.com/hire/hirelist.asp", today_date),
+        "현대오토에버": lambda: fetch_generic_career("현대오토에버", "https://career.hyundai-autoever.com", today_date),
+        "쿠팡": lambda: fetch_generic_career("쿠팡", "https://www.coupang.jobs/kr/jobs/", today_date),
+        "카카오": lambda: fetch_generic_career("카카오", "https://careers.kakao.com/jobs", today_date),
+        "카카오뱅크": lambda: fetch_generic_career("카카오뱅크", "https://recruit.kakaobank.com/jobs", today_date),
+        "토스": lambda: fetch_generic_career("토스", "https://toss.im/career/jobs", today_date),
     }
     
     platform_results = {}
-    with ThreadPoolExecutor(max_workers=11) as executor:
+    with ThreadPoolExecutor(max_workers=24) as executor:
         futures = {executor.submit(fn): name for name, fn in tasks.items()}
         for future in futures:
             name = futures[future]
@@ -1335,11 +1670,27 @@ def collect_all_jobs():
     rallit_jobs = platform_results.get("랠릿", [])
     linkareer_jobs = platform_results.get("링커리어", [])
     work24_jobs = platform_results.get("고용24", [])
+    kbcard_jobs = platform_results.get("KB국민카드", [])
+    finance_jobs = (platform_results.get("KB국민은행", [])
+                    + platform_results.get("우리은행", [])
+                    + platform_results.get("NH농협은행", [])
+                    + platform_results.get("신한은행", [])
+                    + platform_results.get("현대카드", [])
+                    + platform_results.get("하나은행", [])
+                    + platform_results.get("신한카드", [])
+                    + platform_results.get("현대오토에버", [])
+                    + platform_results.get("쿠팡", [])
+                    + platform_results.get("카카오", [])
+                    + platform_results.get("카카오뱅크", [])
+                    + platform_results.get("토스", []))
     
+    zero_platforms = [name for name, rows in platform_results.items() if not rows]
+    if zero_platforms:
+        print(f"[수집 경고] 0건 플랫폼: {', '.join(zero_platforms)} (사이트 장애·차단·실제 공고 없음 중 하나)")
     print(f"-> 플랫폼별 검증 수집 결과: 원티드 {len(wanted_jobs)}건, 점핏 {len(jumpit_jobs)}건, 사람인 {len(saramin_jobs)}건, 리멤버 {len(remember_jobs)}건, 잡코리아 {len(jobkorea_jobs)}건, 인크루트 {len(incruit_jobs)}건, "
-          f"알리오 {len(alio_jobs)}건, 나라일터 {len(gojobs_jobs)}건, 랠릿 {len(rallit_jobs)}건, 링커리어 {len(linkareer_jobs)}건, 고용24 {len(work24_jobs)}건")
+          f"알리오 {len(alio_jobs)}건, 나라일터 {len(gojobs_jobs)}건, 랠릿 {len(rallit_jobs)}건, 링커리어 {len(linkareer_jobs)}건, 고용24 {len(work24_jobs)}건, KB국민카드 {len(kbcard_jobs)}건")
     raw_jobs = (wanted_jobs + jumpit_jobs + saramin_jobs + remember_jobs + jobkorea_jobs + incruit_jobs
-                + alio_jobs + gojobs_jobs + rallit_jobs + linkareer_jobs + work24_jobs)
+                + alio_jobs + gojobs_jobs + rallit_jobs + linkareer_jobs + work24_jobs + kbcard_jobs + finance_jobs)
     print(f"-> 유효 보안 공고 총합: {len(raw_jobs)}건")
     
     # 중복 제거 및 직무 기반 정확한 카테고리 태깅
