@@ -1519,7 +1519,7 @@ def parse_recruiter_list(html_text, company, subdomain, today_date):
         ext_id = m.group(1)
         if ext_id in seen:
             continue
-        window = clean_text(text[max(0, m.start() - 800):m.end() + 800])
+        window = clean_text(text[m.start():m.end() + 500])
         if "접수마감" in window and "접수중" not in window:
             continue
         # 제목 후보: 따옴표 안 문자열 중 보안 키워드 포함
