@@ -645,8 +645,15 @@ def fetch_saramin(today_date):
         url = f"https://www.saramin.co.kr/zf_user/search/recruit?searchword={encoded}&recruitPage=1"
         try:
             req = urllib.request.Request(url, headers=SARAMIN_HEADERS)
-            with urllib.request.urlopen(req, timeout=15) as res:
-                page = read_limited(res).decode("utf-8", errors="ignore")
+            page = ""
+            for attempt in range(2):
+                try:
+                    with urllib.request.urlopen(req, timeout=25) as res:
+                        page = read_limited(res).decode("utf-8", errors="ignore")
+                    break
+                except Exception:
+                    if attempt == 1:
+                        raise
                 # 각 공고 단위(item_recruit)로 분할하여 회사명-공고명-마감일의 1:1 매칭 보장
                 items = page.split('class="item_recruit"')[1:]
                 for it in items:
@@ -971,8 +978,8 @@ def fetch_alio(today_date):
                     "experience": "",
                     "deadline": _deadline_from_date(close_at, today_date),
                 })
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"[수집 경고] 알리오 '{q}' 검색 실패: {type(e).__name__}")
 
     def _alio_experience(jid):
         # 목록에는 경력이 없고 상세의 '채용구분'(신입/경력/신입+경력)에 있다.
@@ -1295,9 +1302,86 @@ def fetch_work24(today_date):
     return results
 
 
+
+KBCARD_KEYWORDS = ["정보보안", "정보보호", "취약점", "침해대응", "침해사고", "모의해킹"]
+
+
+def parse_kbcard_list(html_text, today_date):
+    """KB국민카드 채용 목록 HTML에서 보안 키워드 공고만 추출한다 (2026-12-18 추가).
+
+    목록은 번호·제목 표(hirelist.asp)라 제목 링크와 주변 날짜 텍스트로 판정한다.
+    공고가 없을 때('등록된 채용공고가 없습니다')는 빈 목록을 반환한다.
+    """
+    results = []
+    seen = set()
+    for m in re.finditer(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', html_text, re.DOTALL | re.IGNORECASE):
+        href, title = m.group(1).strip(), clean_text(m.group(2))
+        if not title or len(title) < 5:
+            continue
+        if not any(k in title for k in KBCARD_KEYWORDS):
+            continue
+        if href.startswith("/"):
+            href = "https://kbcard.incruit.com" + href
+        elif not href.startswith("http"):
+            href = "https://kbcard.incruit.com/hire/" + href.lstrip("./")
+        if href in seen:
+            continue
+        seen.add(href)
+        # 제목 주변(뒤 300자)에서 접수기간 종료일을 찾는다
+        row_end = html_text.find("</tr>", m.end())
+        window = clean_text(html_text[m.end():(row_end if row_end != -1 else m.end() + 600)])
+        deadline = "채용시 마감"
+        dates = re.findall(r'(20\d{2})[./-](\d{1,2})[./-](\d{1,2})', window)
+        if dates:
+            y, mo, d = (int(x) for x in dates[-1])
+            try:
+                target = date(y, mo, d)
+                diff = (target - today_date).days
+                ws = ["월", "화", "수", "목", "금", "토", "일"][target.weekday()]
+                if diff < 0:
+                    continue  # 이미 마감된 공고는 수집하지 않는다
+                deadline = (f"D-Day (~{mo:02d}/{d:02d} {ws})" if diff == 0
+                            else f"D-{diff} (~{mo:02d}/{d:02d} {ws})")
+            except ValueError:
+                pass
+        ext = re.search(r'[?&](?:projectId|idx|no|seq)=(\d+)', href, re.IGNORECASE)
+        results.append({
+            "platform": "KB국민카드",
+            "external_id": ext.group(1) if ext else "",
+            "company": "KB국민카드",
+            "title": title,
+            "url": href,
+            "location": "서울",
+            "experience": "",
+            "deadline": deadline,
+        })
+    return results
+
+
+def fetch_kbcard(today_date):
+    """KB국민카드 채용사이트(kbcard.incruit.com) 보안 공고 수집."""
+    url = "https://kbcard.incruit.com/hire/hirelist.asp"
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers=INCRUIT_HEADERS)
+            with urllib.request.urlopen(req, timeout=20) as res:
+                raw = read_limited(res)
+            for enc in ("euc-kr", "utf-8"):
+                try:
+                    return parse_kbcard_list(raw.decode(enc), today_date)
+                except UnicodeDecodeError:
+                    continue
+            return parse_kbcard_list(raw.decode("euc-kr", errors="ignore"), today_date)
+        except Exception as e:
+            if attempt == 1:
+                print(f"[수집 경고] KB국민카드 수집 실패: {type(e).__name__}")
+                return []
+    return []
+
+
 def collect_all_jobs():
     today_date = get_today_kst()
-    print("=== 정보보안 채용 정보 정밀 수집 시작 (11대 플랫폼 병렬) ===")
+    print("=== 정보보안 채용 정보 정밀 수집 시작 (12대 플랫폼 병렬) ===")
     
     tasks = {
         "원티드": lambda: fetch_wanted(),
@@ -1311,10 +1395,11 @@ def collect_all_jobs():
         "랠릿": lambda: fetch_rallit(today_date),
         "링커리어": lambda: fetch_linkareer(today_date),
         "고용24": lambda: fetch_work24(today_date),
+        "KB국민카드": lambda: fetch_kbcard(today_date),
     }
     
     platform_results = {}
-    with ThreadPoolExecutor(max_workers=11) as executor:
+    with ThreadPoolExecutor(max_workers=12) as executor:
         futures = {executor.submit(fn): name for name, fn in tasks.items()}
         for future in futures:
             name = futures[future]
@@ -1335,11 +1420,15 @@ def collect_all_jobs():
     rallit_jobs = platform_results.get("랠릿", [])
     linkareer_jobs = platform_results.get("링커리어", [])
     work24_jobs = platform_results.get("고용24", [])
+    kbcard_jobs = platform_results.get("KB국민카드", [])
     
+    zero_platforms = [name for name, rows in platform_results.items() if not rows]
+    if zero_platforms:
+        print(f"[수집 경고] 0건 플랫폼: {', '.join(zero_platforms)} (사이트 장애·차단·실제 공고 없음 중 하나)")
     print(f"-> 플랫폼별 검증 수집 결과: 원티드 {len(wanted_jobs)}건, 점핏 {len(jumpit_jobs)}건, 사람인 {len(saramin_jobs)}건, 리멤버 {len(remember_jobs)}건, 잡코리아 {len(jobkorea_jobs)}건, 인크루트 {len(incruit_jobs)}건, "
-          f"알리오 {len(alio_jobs)}건, 나라일터 {len(gojobs_jobs)}건, 랠릿 {len(rallit_jobs)}건, 링커리어 {len(linkareer_jobs)}건, 고용24 {len(work24_jobs)}건")
+          f"알리오 {len(alio_jobs)}건, 나라일터 {len(gojobs_jobs)}건, 랠릿 {len(rallit_jobs)}건, 링커리어 {len(linkareer_jobs)}건, 고용24 {len(work24_jobs)}건, KB국민카드 {len(kbcard_jobs)}건")
     raw_jobs = (wanted_jobs + jumpit_jobs + saramin_jobs + remember_jobs + jobkorea_jobs + incruit_jobs
-                + alio_jobs + gojobs_jobs + rallit_jobs + linkareer_jobs + work24_jobs)
+                + alio_jobs + gojobs_jobs + rallit_jobs + linkareer_jobs + work24_jobs + kbcard_jobs)
     print(f"-> 유효 보안 공고 총합: {len(raw_jobs)}건")
     
     # 중복 제거 및 직무 기반 정확한 카테고리 태깅
