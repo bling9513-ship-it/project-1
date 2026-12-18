@@ -1257,6 +1257,62 @@ def mark_expired_jobs(today_date=None, db_path=DB_PATH, now_dt=None):
     conn.close()
     return len(expired_ids)
 
+
+UNSEEN_EXPIRE_DAYS = 7
+
+
+def expire_unseen_jobs(today_date=None, db_path=DB_PATH, now_dt=None, unseen_days=UNSEEN_EXPIRE_DAYS):
+    """수집에서 오래 안 보인 ACTIVE 공고를 EXPIRED 로 전환한다 (2026-12-18).
+
+    마감일 기준 만료(mark_expired_jobs)는 상시채용·채용시 마감과, 마감일이 아직
+    남은 D-N 공고가 플랫폼에서 조기 삭제된 경우를 잡지 못해, 마지막 확인이
+    12일 전인 공고가 'D-Day' 로 표시되는 일이 있었다. last_seen_at 이
+    unseen_days 일 이상 지난 공고는 마감 표기와 무관하게 만료한다.
+
+    단, 플랫폼 수집 자체가 멈춘 경우(예: 알리오 0건) 그 플랫폼 공고를 한꺼번에
+    죽이지 않도록, 최근 2일 안에 그 플랫폼 공고가 하나라도 확인된 플랫폼만
+    대상으로 한다. 플랫폼 정보가 없는 행은 대상에서 제외한다.
+    """
+    now = get_kst_now(now_dt)
+    if not today_date:
+        today_date = now.date()
+    conn = get_connection(db_path)
+    cur = conn.cursor()
+    cur.execute("SELECT id, platforms, last_seen_at FROM jobs WHERE status = 'ACTIVE';")
+    rows = cur.fetchall()
+
+    def platforms_of(row):
+        try:
+            plats = json.loads(row["platforms"]) if row["platforms"] else []
+        except (TypeError, ValueError):
+            plats = []
+        return [p for p in plats if p] if isinstance(plats, list) else []
+
+    fresh_platforms = set()
+    for row in rows:
+        seen = parse_seen_date(row["last_seen_at"])
+        if seen and (today_date - seen).days <= 2:
+            fresh_platforms.update(platforms_of(row))
+
+    expired_ids = []
+    for row in rows:
+        seen = parse_seen_date(row["last_seen_at"])
+        if not seen or (today_date - seen).days < unseen_days:
+            continue
+        plats = platforms_of(row)
+        if not plats or not any(p in fresh_platforms for p in plats):
+            continue
+        expired_ids.append(row["id"])
+
+    if expired_ids:
+        cur.executemany(
+            "UPDATE jobs SET status = 'EXPIRED', deadline_status = 'EXPIRED' WHERE id = ?;",
+            [(x,) for x in expired_ids])
+        conn.commit()
+    conn.close()
+    return len(expired_ids)
+
+
 def refresh_deadline_statuses(today_date=None, db_path=DB_PATH, now_dt=None):
     """ACTIVE 공고의 deadline_status를 현재 기준으로 재계산 (마감 판정 로직 변경 시 DB 재정규화)"""
     now = get_kst_now(now_dt)
