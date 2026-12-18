@@ -1562,9 +1562,64 @@ def fetch_recruiter(company, subdomain, today_date):
     return []
 
 
+
+def parse_generic_career_list(html_text, company, base_url, today_date):
+    """기업 채용 목록 범용 파서 (2026-12-18): 보안 키워드 제목 링크 + 주변 마감일."""
+    from urllib.parse import urljoin
+    results, seen = [], set()
+    for m in re.finditer(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', html_text, re.DOTALL | re.IGNORECASE):
+        href, title = m.group(1).strip(), clean_text(m.group(2))
+        if not title or len(title) < 5 or href.startswith(("javascript:", "#", "mailto:")):
+            continue
+        if not _is_security_title(title):
+            continue
+        url = urljoin(base_url, href)
+        if url in seen:
+            continue
+        window = clean_text(html_text[m.end():m.end() + 500])
+        if "접수마감" in window[:200] or "마감되었습니다" in window[:200]:
+            continue
+        dates = re.findall(r"(20\d{2})[./-](\d{1,2})[./-](\d{1,2})", window)
+        deadline = "채용시 마감"
+        if dates:
+            y, mo, d = (int(x) for x in dates[-1])
+            try:
+                deadline = _deadline_label(date(y, mo, d), today_date)
+            except ValueError:
+                deadline = "채용시 마감"
+            if deadline is None:
+                continue
+        seen.add(url)
+        ext = re.search(r"(\d{4,})", url)
+        results.append({"platform": company, "external_id": ext.group(1) if ext else "",
+                        "company": company, "title": title, "url": url,
+                        "location": "서울", "experience": "", "deadline": deadline})
+    return results
+
+
+def fetch_generic_career(company, url, today_date):
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS_BASE)
+            with urllib.request.urlopen(req, timeout=20) as res:
+                raw = read_limited(res)
+            for enc in ("utf-8", "euc-kr"):
+                try:
+                    return parse_generic_career_list(raw.decode(enc), company, url, today_date)
+                except UnicodeDecodeError:
+                    continue
+            return parse_generic_career_list(raw.decode("utf-8", errors="ignore"),
+                                             company, url, today_date)
+        except Exception as e:
+            if attempt == 1:
+                print(f"[수집 경고] {company} 수집 실패: {type(e).__name__}")
+                return []
+    return []
+
+
 def collect_all_jobs():
     today_date = get_today_kst()
-    print("=== 정보보안 채용 정보 정밀 수집 시작 (18대 플랫폼 병렬) ===")
+    print("=== 정보보안 채용 정보 정밀 수집 시작 (24대 플랫폼 병렬) ===")
     
     tasks = {
         "원티드": lambda: fetch_wanted(),
@@ -1585,10 +1640,16 @@ def collect_all_jobs():
         "신한은행": lambda: fetch_recruiter("신한은행", "shinhan", today_date),
         "현대카드": lambda: fetch_recruiter("현대카드", "careerhyundai", today_date),
         "하나은행": lambda: fetch_recruiter("하나은행", "hanabank", today_date),
+        "신한카드": lambda: fetch_generic_career("신한카드", "https://shcard.incruit.com/hire/hirelist.asp", today_date),
+        "현대오토에버": lambda: fetch_generic_career("현대오토에버", "https://career.hyundai-autoever.com", today_date),
+        "쿠팡": lambda: fetch_generic_career("쿠팡", "https://www.coupang.jobs/kr/jobs/", today_date),
+        "카카오": lambda: fetch_generic_career("카카오", "https://careers.kakao.com/jobs", today_date),
+        "카카오뱅크": lambda: fetch_generic_career("카카오뱅크", "https://recruit.kakaobank.com/jobs", today_date),
+        "토스": lambda: fetch_generic_career("토스", "https://toss.im/career/jobs", today_date),
     }
     
     platform_results = {}
-    with ThreadPoolExecutor(max_workers=18) as executor:
+    with ThreadPoolExecutor(max_workers=24) as executor:
         futures = {executor.submit(fn): name for name, fn in tasks.items()}
         for future in futures:
             name = futures[future]
@@ -1615,7 +1676,13 @@ def collect_all_jobs():
                     + platform_results.get("NH농협은행", [])
                     + platform_results.get("신한은행", [])
                     + platform_results.get("현대카드", [])
-                    + platform_results.get("하나은행", []))
+                    + platform_results.get("하나은행", [])
+                    + platform_results.get("신한카드", [])
+                    + platform_results.get("현대오토에버", [])
+                    + platform_results.get("쿠팡", [])
+                    + platform_results.get("카카오", [])
+                    + platform_results.get("카카오뱅크", [])
+                    + platform_results.get("토스", []))
     
     zero_platforms = [name for name, rows in platform_results.items() if not rows]
     if zero_platforms:
