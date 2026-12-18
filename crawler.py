@@ -1380,7 +1380,8 @@ def fetch_kbcard(today_date):
 
 
 
-SECURITY_TITLE_KEYWORDS = ["정보보안", "정보보호", "취약점", "침해대응", "침해사고", "모의해킹"]
+SECURITY_TITLE_KEYWORDS = ["정보보안", "정보보호", "취약점", "침해대응", "침해사고", "모의해킹",
+                           "보안", "security", "cert"]
 
 
 def _deadline_label(target, today_date):
@@ -1498,9 +1499,72 @@ def fetch_nonghyup(today_date):
     return []
 
 
+
+def _is_security_title(title):
+    t = title.lower()
+    return any(k in t for k in SECURITY_TITLE_KEYWORDS)
+
+
+def parse_recruiter_list(html_text, company, subdomain, today_date):
+    """리크루터(recruiter.co.kr) 채용 목록 파서 (2026-12-18).
+
+    Next.js 클라이언트 렌더링이라 원본 HTML의 임베디드 데이터에서
+    /career/jobs/<ID> 주변 텍스트(제목·접수기간)를 추출한다. 접수마감 제외.
+    """
+    text = html_text.encode("utf-8", "ignore").decode("unicode_escape", "ignore") \
+        if "\\u" in html_text else html_text
+    plain = clean_text(text)
+    results, seen = [], set()
+    for m in re.finditer(r"/career/jobs/(\d+)", text):
+        ext_id = m.group(1)
+        if ext_id in seen:
+            continue
+        window = clean_text(text[max(0, m.start() - 800):m.end() + 800])
+        if "접수마감" in window and "접수중" not in window:
+            continue
+        # 제목 후보: 따옴표 안 문자열 중 보안 키워드 포함
+        titles = [t for t in re.findall(r'"([^"<>]{5,120})"', window)
+                  if _is_security_title(t) and "recruiter" not in t]
+        if not titles:
+            continue
+        title = max(titles, key=len)
+        dates = re.findall(r"(20\d{2})[.-](\d{1,2})[.-](\d{1,2})", window)
+        deadline = "채용시 마감"
+        if dates:
+            y, mo, d = (int(x) for x in dates[-1])
+            try:
+                deadline = _deadline_label(date(y, mo, d), today_date)
+            except ValueError:
+                deadline = "채용시 마감"
+            if deadline is None:
+                continue
+        seen.add(ext_id)
+        results.append({"platform": company, "external_id": ext_id, "company": company,
+                        "title": title,
+                        "url": f"https://{subdomain}.recruiter.co.kr/career/jobs/{ext_id}",
+                        "location": "서울", "experience": "", "deadline": deadline})
+    return results
+
+
+def fetch_recruiter(company, subdomain, today_date):
+    url = f"https://{subdomain}.recruiter.co.kr/career/jobs"
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS_BASE)
+            with urllib.request.urlopen(req, timeout=20) as res:
+                raw = read_limited(res)
+            return parse_recruiter_list(raw.decode("utf-8", errors="ignore"),
+                                        company, subdomain, today_date)
+        except Exception as e:
+            if attempt == 1:
+                print(f"[수집 경고] {company} 수집 실패: {type(e).__name__}")
+                return []
+    return []
+
+
 def collect_all_jobs():
     today_date = get_today_kst()
-    print("=== 정보보안 채용 정보 정밀 수집 시작 (15대 플랫폼 병렬) ===")
+    print("=== 정보보안 채용 정보 정밀 수집 시작 (18대 플랫폼 병렬) ===")
     
     tasks = {
         "원티드": lambda: fetch_wanted(),
@@ -1518,10 +1582,13 @@ def collect_all_jobs():
         "KB국민은행": lambda: fetch_incruit_company("KB국민은행", "kbstar", today_date),
         "우리은행": lambda: fetch_incruit_company("우리은행", "wooribank", today_date),
         "NH농협은행": lambda: fetch_nonghyup(today_date),
+        "신한은행": lambda: fetch_recruiter("신한은행", "shinhan", today_date),
+        "현대카드": lambda: fetch_recruiter("현대카드", "careerhyundai", today_date),
+        "하나은행": lambda: fetch_recruiter("하나은행", "hanabank", today_date),
     }
     
     platform_results = {}
-    with ThreadPoolExecutor(max_workers=15) as executor:
+    with ThreadPoolExecutor(max_workers=18) as executor:
         futures = {executor.submit(fn): name for name, fn in tasks.items()}
         for future in futures:
             name = futures[future]
@@ -1545,7 +1612,10 @@ def collect_all_jobs():
     kbcard_jobs = platform_results.get("KB국민카드", [])
     finance_jobs = (platform_results.get("KB국민은행", [])
                     + platform_results.get("우리은행", [])
-                    + platform_results.get("NH농협은행", []))
+                    + platform_results.get("NH농협은행", [])
+                    + platform_results.get("신한은행", [])
+                    + platform_results.get("현대카드", [])
+                    + platform_results.get("하나은행", []))
     
     zero_platforms = [name for name, rows in platform_results.items() if not rows]
     if zero_platforms:
