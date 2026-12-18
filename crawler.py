@@ -1487,7 +1487,7 @@ def fetch_nonghyup(today_date):
     url = "https://with.nonghyup.com/jbnf/jbnfLst.do"
     for attempt in range(2):
         try:
-            req = urllib.request.Request(url, headers=HEADERS)
+            req = urllib.request.Request(url, headers=INCRUIT_HEADERS)
             with urllib.request.urlopen(req, timeout=20) as res:
                 raw = read_limited(res)
             return parse_nonghyup_list(raw.decode("utf-8", errors="ignore"), today_date)
