@@ -1546,8 +1546,8 @@ def parse_recruiter_list(html_text, company, subdomain, today_date):
     return results
 
 
-def fetch_recruiter(company, subdomain, today_date):
-    url = f"https://{subdomain}.recruiter.co.kr/career/jobs"
+def fetch_recruiter(company, subdomain, today_date, path="jobs"):
+    url = f"https://{subdomain}.recruiter.co.kr/career/{path}"
     for attempt in range(2):
         try:
             req = urllib.request.Request(url, headers=HEADERS_BASE)
@@ -1638,10 +1638,10 @@ def collect_all_jobs():
         "우리은행": lambda: fetch_incruit_company("우리은행", "wooribank", today_date),
         "NH농협은행": lambda: fetch_nonghyup(today_date),
         "신한은행": lambda: fetch_recruiter("신한은행", "shinhan", today_date),
-        "현대카드": lambda: fetch_recruiter("현대카드", "careerhyundai", today_date),
+        "현대카드": lambda: fetch_recruiter("현대카드", "careerhyundai", today_date, path="recruit"),
         "하나은행": lambda: fetch_recruiter("하나은행", "hanabank", today_date),
         "신한카드": lambda: fetch_generic_career("신한카드", "https://shcard.incruit.com/hire/hirelist.asp", today_date),
-        "현대오토에버": lambda: fetch_generic_career("현대오토에버", "https://career.hyundai-autoever.com", today_date),
+        "현대오토에버": lambda: fetch_generic_career("현대오토에버", "https://career.hyundai-autoever.com/ko/apply", today_date),
         "쿠팡": lambda: fetch_generic_career("쿠팡", "https://www.coupang.jobs/kr/jobs/", today_date),
         "카카오": lambda: fetch_generic_career("카카오", "https://careers.kakao.com/jobs", today_date),
         "카카오뱅크": lambda: fetch_generic_career("카카오뱅크", "https://recruit.kakaobank.com/jobs", today_date),
