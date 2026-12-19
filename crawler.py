@@ -1568,7 +1568,11 @@ def parse_generic_career_list(html_text, company, base_url, today_date):
     from urllib.parse import urljoin
     results, seen = [], set()
     for m in re.finditer(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', html_text, re.DOTALL | re.IGNORECASE):
-        href, title = m.group(1).strip(), clean_text(m.group(2))
+        href, anchor_html = m.group(1).strip(), m.group(2)
+        # 현대오토에버 등: 앵커 안에 카테고리(…/보안)·경력·마감일이 함께 들어 있어
+        # 전체 텍스트로 판정하면 비보안 공고가 섞인다. 제목 전용 span이 있으면 그것만 쓴다.
+        title_m = re.search(r'OpeningListItemTitle[^>]*>(.*?)</span>', anchor_html, re.DOTALL)
+        title = clean_text(title_m.group(1)) if title_m else clean_text(anchor_html)
         if not title or len(title) < 5 or href.startswith(("javascript:", "#", "mailto:")):
             continue
         if not _is_security_title(title):
@@ -1579,7 +1583,10 @@ def parse_generic_career_list(html_text, company, base_url, today_date):
         window = clean_text(html_text[m.end():m.end() + 500])
         if "접수마감" in window[:200] or "마감되었습니다" in window[:200]:
             continue
-        dates = re.findall(r"(20\d{2})[./-](\d{1,2})[./-](\d{1,2})", window)
+        anchor_text = clean_text(anchor_html)
+        dates = re.findall(r"(20\d{2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{1,2})(?:[,\s]+\d{1,2}:\d{2})?\s*까지", anchor_text)
+        if not dates:
+            dates = re.findall(r"(20\d{2})[./-](\d{1,2})[./-](\d{1,2})", window)
         deadline = "채용시 마감"
         if dates:
             y, mo, d = (int(x) for x in dates[-1])
@@ -1639,14 +1646,14 @@ def parse_kakao_jobs(payload, today_date):
         if not isinstance(it, dict):
             continue
         title = ""
-        for k in ("title", "jobTitle", "name", "subject", "jobName"):
+        for k in ("jobOfferTitle", "title", "jobTitle", "name", "subject", "jobName"):
             if it.get(k):
                 title = clean_text(str(it[k]))
                 break
         if not title or not _is_security_title(title):
             continue
         jid = ""
-        for k in ("id", "jobId", "job_id", "code", "jobCode"):
+        for k in ("realId", "jobOfferId", "id", "jobId", "job_id", "code", "jobCode"):
             if it.get(k):
                 jid = str(it[k])
                 break
