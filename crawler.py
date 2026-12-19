@@ -1617,6 +1617,74 @@ def fetch_generic_career(company, url, today_date):
     return []
 
 
+
+def parse_kakao_jobs(payload, today_date):
+    """카카오 채용 공개 API 응답에서 보안 공고 추출 (2026-12-19).
+
+    필드명이 확정되지 않아 제목/ID/마감일 후보 키를 폭넓게 본다.
+    """
+    items = []
+    if isinstance(payload, dict):
+        for key in ("jobs", "jobList", "list", "data", "items", "result"):
+            if isinstance(payload.get(key), list):
+                items = payload[key]
+                break
+        if not items and isinstance(payload.get("data"), dict):
+            items = parse_kakao_jobs(payload["data"], today_date)
+            return items
+    elif isinstance(payload, list):
+        items = payload
+    results = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        title = ""
+        for k in ("title", "jobTitle", "name", "subject", "jobName"):
+            if it.get(k):
+                title = clean_text(str(it[k]))
+                break
+        if not title or not _is_security_title(title):
+            continue
+        jid = ""
+        for k in ("id", "jobId", "job_id", "code", "jobCode"):
+            if it.get(k):
+                jid = str(it[k])
+                break
+        deadline = "채용시 마감"
+        for k in ("endDate", "closeDate", "deadline", "applyEndDate", "end_date"):
+            v = str(it.get(k) or "")
+            m = re.search(r"(20\d{2})[./-](\d{1,2})[./-](\d{1,2})", v)
+            if m:
+                y, mo, d = (int(x) for x in m.groups())
+                try:
+                    deadline = _deadline_label(date(y, mo, d), today_date)
+                except ValueError:
+                    deadline = "채용시 마감"
+                break
+        if deadline is None:
+            continue
+        url = f"https://careers.kakao.com/jobs/{jid}" if jid else "https://careers.kakao.com/jobs"
+        results.append({"platform": "카카오", "external_id": jid, "company": "카카오",
+                        "title": title, "url": url, "location": "경기 성남시 분당구",
+                        "experience": "", "deadline": deadline})
+    return results
+
+
+def fetch_kakao(today_date):
+    url = "https://careers.kakao.com/public/api/job-list"
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers={**HEADERS_BASE, "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=20) as res:
+                payload = json.loads(read_limited(res).decode("utf-8", errors="ignore"))
+            return parse_kakao_jobs(payload, today_date)
+        except Exception as e:
+            if attempt == 1:
+                print(f"[수집 경고] 카카오 수집 실패: {type(e).__name__}")
+                return []
+    return []
+
+
 def collect_all_jobs():
     today_date = get_today_kst()
     print("=== 정보보안 채용 정보 정밀 수집 시작 (24대 플랫폼 병렬) ===")
@@ -1643,7 +1711,7 @@ def collect_all_jobs():
         "신한카드": lambda: fetch_generic_career("신한카드", "https://shcard.incruit.com/hire/hirelist.asp", today_date),
         "현대오토에버": lambda: fetch_generic_career("현대오토에버", "https://career.hyundai-autoever.com/ko/apply", today_date),
         "쿠팡": lambda: fetch_generic_career("쿠팡", "https://www.coupang.jobs/kr/jobs/", today_date),
-        "카카오": lambda: fetch_generic_career("카카오", "https://careers.kakao.com/jobs", today_date),
+        "카카오": lambda: fetch_kakao(today_date),
         "카카오뱅크": lambda: fetch_generic_career("카카오뱅크", "https://recruit.kakaobank.com/jobs", today_date),
         "토스": lambda: fetch_generic_career("토스", "https://toss.im/career/jobs", today_date),
     }
