@@ -1,11 +1,11 @@
 {
   "meta": {
-    "collectedAt": "2026-12-20 08:21:43 KST",
-    "collectedAtIso": "2026-12-20T08:21:43+09:00",
+    "collectedAt": "2026-12-21 08:13:47 KST",
+    "collectedAtIso": "2026-12-21T08:13:47+09:00",
     "ai": {
       "used": false,
       "analyzed": 0,
-      "fallback": 18,
+      "fallback": 13,
       "model": ""
     },
     "sources": [
@@ -14,28 +14,28 @@
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
         "status": "ok",
-        "count": 15
+        "count": 9
       },
       {
         "name": "CNBC Markets",
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html",
         "status": "ok",
-        "count": 1
+        "count": 0
       },
       {
         "name": "CNBC World Markets",
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
         "status": "ok",
-        "count": 4
+        "count": 1
       },
       {
         "name": "MarketWatch Top Stories",
         "kind": "뉴스",
         "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
         "status": "ok",
-        "count": 2
+        "count": 4
       },
       {
         "name": "연방준비제도 보도자료",
@@ -95,19 +95,19 @@
       "장 상태는 거래소 캘린더(휴장·조기 마감) 기준입니다. 임시 휴장·거래시간 변경은 거래소 공지를 확인하세요.",
       "일정의 한국시간은 서머타임에 따라 1시간 달라질 수 있습니다(현지 시각을 함께 적었습니다)."
     ],
-    "newsCount": 18,
+    "newsCount": 13,
     "calendarCount": 2
   },
   "sessions": {
     "domestic": {
-      "state": "holiday",
-      "stateLabel": "휴장",
-      "reason": "주말",
+      "state": "preopen",
+      "stateLabel": "개장 전",
+      "reason": "",
       "marketName": "한국거래소(KRX)",
       "timezone": "Asia/Seoul",
       "tzLabel": "KST",
-      "localNow": "12-20 08:21",
-      "localDate": "2026-12-20",
+      "localNow": "12-21 08:13",
+      "localDate": "2026-12-21",
       "sessionText": "09:00~15:30",
       "earlyClose": false,
       "lastTradingDate": "2026-12-18",
@@ -125,8 +125,8 @@
       "marketName": "NYSE·Nasdaq",
       "timezone": "America/New_York",
       "tzLabel": "ET",
-      "localNow": "12-19 18:21",
-      "localDate": "2026-12-19",
+      "localNow": "12-20 18:13",
+      "localDate": "2026-12-20",
       "sessionText": "09:30~16:00",
       "earlyClose": false,
       "lastTradingDate": "2026-12-18",
@@ -188,16 +188,16 @@
         "국내 공식 발표(한국은행) 일정은 아래 '이번 주 시장 일정'에 정리했습니다."
       ],
       "next": [
-        "현재 휴장(주말) · 거래 시간 09:00~15:30 KST",
+        "현재 개장 전 · 거래 시간 09:00~15:30 KST",
         "예정된 공식 일정이 없습니다. 거래소·기관 일정표를 확인하세요.",
         "시세는 이 페이지에 싣지 않습니다. 위 '공식 시세 확인' 링크를 쓰세요."
       ]
     },
     "global": {
       "issues": [
-        "MarketWatch: ‘This keeps me awake at night’: Could rogue AI agents empty my bank…",
-        "MarketWatch: Why cybersecurity stocks are a ‘contra-AI trade’ built to win in al…",
-        "CNBC: From market rout to rally: How we navigated Wall Street's wild week in sto…"
+        "CNBC: Senate approves AI chip export control bills amid Nvidia scandal, sends to…",
+        "CNBC: Anthropic to block Claude from being used to pretrain new AI models",
+        "MarketWatch: ‘This keeps me awake at night’: Could rogue AI agents empty my bank…"
       ],
       "next": [
         "현재 휴장(주말) · 거래 시간 09:30~16:00 ET",
@@ -207,6 +207,40 @@
     }
   },
   "issues": [
+    {
+      "id": "8b353ce6acc5092d",
+      "market": "global",
+      "title": "Senate approves AI chip export control bills amid Nvidia scandal, sends to House",
+      "titleOriginal": "Senate approves AI chip export control bills amid Nvidia scandal, sends to House",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html",
+      "publishedKst": "12-21 05:06",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "461cbb4b959b4d1f",
+      "market": "global",
+      "title": "Anthropic to block Claude from being used to pretrain new AI models",
+      "titleOriginal": "Anthropic to block Claude from being used to pretrain new AI models",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/20/anthropic-ai-claude.html",
+      "publishedKst": "12-21 04:30",
+      "analyzedBy": "fallback"
+    },
     {
       "id": "3e6ea46c57fafd66",
       "market": "global",
@@ -221,7 +255,126 @@
       "sourceSection": "Top Stories",
       "official": false,
       "url": "https://www.marketwatch.com/story/this-keeps-me-awake-at-night-could-rogue-ai-agents-empty-my-bank-account-and-life-savings-814bf053?mod=mw_rss_topstories",
-      "publishedKst": "12-20 06:30",
+      "publishedKst": "12-21 02:05",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "cb54ccca078a88e0",
+      "market": "global",
+      "title": "Can stocks pull off the sort of Christmas miracle we haven’t seen in 18 years?",
+      "titleOriginal": "Can stocks pull off the sort of Christmas miracle we haven’t seen in 18 years?",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/can-stocks-pull-off-a-christmas-miracle-like-we-havent-seen-in-18-years-a3384e74?mod=mw_rss_topstories",
+      "publishedKst": "12-20 23:59",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "106231f809de2aaa",
+      "market": "global",
+      "title": "Dec. 31 is the deadline to sign up for a bigger federal student loan autopay discount. Here’s how to get it",
+      "titleOriginal": "Dec. 31 is the deadline to sign up for a bigger federal student loan autopay discount. Here’s how to get it",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/20/federal-student-loan-autopay-interest-rate-discount.html",
+      "publishedKst": "12-20 23:30",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "b62d9a9883585cfc",
+      "market": "global",
+      "title": "Airlines bet on the rich like never before to fuel profits for years to come",
+      "titleOriginal": "Airlines bet on the rich like never before to fuel profits for years to come",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/18/airlines-premium-seats-coach-cabins.html",
+      "publishedKst": "12-20 22:08",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "79e9d3537402b1a2",
+      "market": "global",
+      "title": "Running shoes are booming. Wall Street isn't sold",
+      "titleOriginal": "Running shoes are booming. Wall Street isn't sold",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/20/running-shoe-sales-on-deckers-stock.html",
+      "publishedKst": "12-20 22:00",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "697ad61babc6d6f8",
+      "market": "global",
+      "title": "Beware AI toys this holiday season: They could make raising successful kids harder, childhood development experts say",
+      "titleOriginal": "Beware AI toys this holiday season: They could make raising successful kids harder, childhood development experts say",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/make-it/2026/12/20/ai-toys-kids-child-development.html",
+      "publishedKst": "12-20 22:00",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "c16ebd2e36cc9ff7",
+      "market": "global",
+      "title": "Stocks just surged out of correction territory — why that’s actually bad news for the bulls",
+      "titleOriginal": "Stocks just surged out of correction territory — why that’s actually bad news for the bulls",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/stocks-just-surged-out-of-correction-territory-why-thats-actually-bad-news-for-the-bulls-fb09e4c4?mod=mw_rss_topstories",
+      "publishedKst": "12-20 22:00",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "ffe6e1ec2c5d197c",
+      "market": "global",
+      "title": "Dividend investing trounced the S&P 500 this year. Here's your income shopping list for 2027",
+      "titleOriginal": "Dividend investing trounced the S&P 500 this year. Here's your income shopping list for 2027",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/20/dividend-stocks-to-watch-2027.html",
+      "publishedKst": "12-20 21:45",
       "analyzedBy": "fallback"
     },
     {
@@ -239,23 +392,6 @@
       "official": false,
       "url": "https://www.marketwatch.com/story/why-cybersecurity-stocks-are-a-contra-ai-trade-built-to-win-in-almost-any-scenario-according-to-bofa-3e4ebaee?mod=mw_rss_topstories",
       "publishedKst": "12-20 04:31",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "10cf46e4a4e7e0c7",
-      "market": "global",
-      "title": "From market rout to rally: How we navigated Wall Street's wild week in stocks",
-      "titleOriginal": "From market rout to rally: How we navigated Wall Street's wild week in stocks",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/investingclub/2026/12/19/from-market-rout-to-rally-how-we-navigated-wall-streets-wild-week-in-stocks.html",
-      "publishedKst": "12-20 03:19",
       "analyzedBy": "fallback"
     },
     {
@@ -291,248 +427,27 @@
       "url": "https://www.cnbc.com/2026/12/18/polymarket-maduro-raid-gannon-van-dyke-wire-fraud-verdict.html",
       "publishedKst": "12-19 13:28",
       "analyzedBy": "fallback"
-    },
-    {
-      "id": "6c0f68c20623bfed",
-      "market": "global",
-      "title": "Prediction market odds of Lutnick leaving Commerce fall after Senate hearing",
-      "titleOriginal": "Prediction market odds of Lutnick leaving Commerce fall after Senate hearing",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/18/howard-lutnick-kalshi-odds-senate-hearing.html",
-      "publishedKst": "12-19 07:43",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "0b9e349c1c661533",
-      "market": "global",
-      "title": "Anthropic soars 12% to close above $2 trillion market cap for the first time",
-      "titleOriginal": "Anthropic soars 12% to close above $2 trillion market cap for the first time",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/18/anthropic-stock-ipo-market-cap.html",
-      "publishedKst": "12-19 07:13",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "ecd32ad88ef249dd",
-      "market": "global",
-      "title": "Chocolate, beer and auto parts once fueled this corner of the Rust Belt. Now comes Micron’s $100 billion AI chip bet",
-      "titleOriginal": "Chocolate, beer and auto parts once fueled this corner of the Rust Belt. Now comes Micron’s $100 billion AI chip bet",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/18/microns-100-billion-ai-chip-bet-comes-for-new-yorks-rust-belt.html",
-      "publishedKst": "12-19 06:26",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "8d69f40be5dd8c67",
-      "market": "global",
-      "title": "Microsoft accelerates post-quantum cryptography readiness to 2027 after NSA warning",
-      "titleOriginal": "Microsoft accelerates post-quantum cryptography readiness to 2027 after NSA warning",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/18/microsoft-post-quantum-cryptography.html",
-      "publishedKst": "12-19 04:58",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "b3acb69fbfad90ee",
-      "market": "global",
-      "title": "New York Fed President Williams says AI-driven inflation likely will require higher interest rates",
-      "titleOriginal": "New York Fed President Williams says AI-driven inflation likely will require higher interest rates",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/18/fed-williams-ai-inflation-interest-rates.html",
-      "publishedKst": "12-19 04:54",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "05402fc03e75d9c9",
-      "market": "global",
-      "title": "Amazon signs deal with rival Zipline to boost drone deliveries",
-      "titleOriginal": "Amazon signs deal with rival Zipline to boost drone deliveries",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/18/amazon-signs-deal-with-rival-zipline-to-boost-drone-deliveries.html",
-      "publishedKst": "12-19 04:25",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "0fe964bfb7ddb5c6",
-      "market": "global",
-      "title": "Google launches Gemini Helium AI model that can cut coding costs",
-      "titleOriginal": "Google launches Gemini Helium AI model that can cut coding costs",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/18/google-gemini-helium-ai-model.html",
-      "publishedKst": "12-19 04:20",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "5939480cce4bf1da",
-      "market": "global",
-      "title": "The Fed is rethinking how it signals interest rates. What could replace the ‘dot plot’?",
-      "titleOriginal": "The Fed is rethinking how it signals interest rates. What could replace the ‘dot plot’?",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/18/fed-dot-plot-interest-rate-projections-2027.html",
-      "publishedKst": "12-19 02:11",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "b62d9a9883585cfc",
-      "market": "global",
-      "title": "Airlines bet on the rich like never before to fuel profits for years to come",
-      "titleOriginal": "Airlines bet on the rich like never before to fuel profits for years to come",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/18/airlines-premium-seats-coach-cabins.html",
-      "publishedKst": "12-19 00:21",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "c12d359ab89d17f3",
-      "market": "global",
-      "title": "An eerie similarity to 1929 emerges as markets head toward record-breaking options expiry",
-      "titleOriginal": "An eerie similarity to 1929 emerges as markets head toward record-breaking options expiry",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/18/an-eerie-similarity-to-1929-emerges-as-markets-head-toward-record-breaking-options-expiry.html",
-      "publishedKst": "12-19 00:15",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "8eec6df2381a6cac",
-      "market": "global",
-      "title": "Anthropic is set to join the Nasdaq-100. The shares should be in demand",
-      "titleOriginal": "Anthropic is set to join the Nasdaq-100. The shares should be in demand",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/18/anthropic-is-set-to-join-the-nasdaq-100-the-shares-should-be-in-demand-next-week.html",
-      "publishedKst": "12-19 00:00",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "fc318d65ab1ebaa9",
-      "market": "global",
-      "title": "Nvidia is making AI cloud providers police their customers’ customers, documents show",
-      "titleOriginal": "Nvidia is making AI cloud providers police their customers’ customers, documents show",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/18/nvidia-ai-cloud-compliance.html",
-      "publishedKst": "12-18 22:49",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "86750baea07e1235",
-      "market": "global",
-      "title": "Japan raises rates to fresh 31-year high as core inflation surges to highest in a year",
-      "titleOriginal": "Japan raises rates to fresh 31-year high as core inflation surges to highest in a year",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Markets",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/18/japan-november-inflation-boj-rates.html",
-      "publishedKst": "12-18 12:58",
-      "analyzedBy": "fallback"
     }
   ],
   "sectors": [
     {
       "name": "AI·반도체",
-      "count": 7,
+      "count": 6,
       "items": [
+        {
+          "title": "Senate approves AI chip export control bills amid Nvidia scandal, sends to House",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html"
+        },
+        {
+          "title": "Anthropic to block Claude from being used to pretrain new AI models",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/20/anthropic-ai-claude.html"
+        },
         {
           "title": "‘This keeps me awake at night’: Could rogue AI agents empty my bank account and life savings?",
           "source": "MarketWatch",
           "url": "https://www.marketwatch.com/story/this-keeps-me-awake-at-night-could-rogue-ai-agents-empty-my-bank-account-and-life-savings-814bf053?mod=mw_rss_topstories"
-        },
-        {
-          "title": "Why cybersecurity stocks are a ‘contra-AI trade’ built to win in almost any scenario, according to BofA",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/why-cybersecurity-stocks-are-a-contra-ai-trade-built-to-win-in-almost-any-scenario-according-to-bofa-3e4ebaee?mod=mw_rss_topstories"
-        },
-        {
-          "title": "How a bootleg console-only version of GTA VI got running on PCs, thanks in part to AI",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/19/gta-6-ai-pc-builds.html"
         }
       ]
     },
@@ -583,22 +498,22 @@
     },
     {
       "name": "매크로",
-      "count": 11,
+      "count": 7,
       "items": [
         {
-          "title": "From market rout to rally: How we navigated Wall Street's wild week in stocks",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/investingclub/2026/12/19/from-market-rout-to-rally-how-we-navigated-wall-streets-wild-week-in-stocks.html"
+          "title": "Can stocks pull off the sort of Christmas miracle we haven’t seen in 18 years?",
+          "source": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/can-stocks-pull-off-a-christmas-miracle-like-we-havent-seen-in-18-years-a3384e74?mod=mw_rss_topstories"
         },
         {
-          "title": "U.S. soldier convicted of wire fraud in Polymarket bets case over Maduro raid",
+          "title": "Dec. 31 is the deadline to sign up for a bigger federal student loan autopay discount. Here’s how to get it",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/18/polymarket-maduro-raid-gannon-van-dyke-wire-fraud-verdict.html"
+          "url": "https://www.cnbc.com/2026/12/20/federal-student-loan-autopay-interest-rate-discount.html"
         },
         {
-          "title": "Prediction market odds of Lutnick leaving Commerce fall after Senate hearing",
+          "title": "Airlines bet on the rich like never before to fuel profits for years to come",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/18/howard-lutnick-kalshi-odds-senate-hearing.html"
+          "url": "https://www.cnbc.com/2026/12/18/airlines-premium-seats-coach-cabins.html"
         }
       ]
     }
