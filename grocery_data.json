@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-20 08:23 KST",
+  "generated": "2026-12-21 08:15 KST",
   "window": {
-    "start": "2026-11-23",
-    "end": "2026-12-20",
+    "start": "2026-11-24",
+    "end": "2026-12-21",
     "days": 28
   },
   "regionList": [
@@ -35,12 +35,12 @@
       "byRegion": {
         "seoul": {
           "latest": {
-            "date": "2026-12-19",
+            "date": "2026-12-20",
             "price": 3998
           },
           "prev": {
-            "date": "2026-12-18",
-            "price": 4011
+            "date": "2026-12-19",
+            "price": 3998
           },
           "median": 4010,
           "gapPct": -0.3,
@@ -54,10 +54,6 @@
           },
           "observations": 27,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 3998
-            },
             {
               "d": "2026-11-24",
               "p": 3995
@@ -161,6 +157,10 @@
             {
               "d": "2026-12-19",
               "p": 3998
+            },
+            {
+              "d": "2026-12-20",
+              "p": 3998
             }
           ],
           "compare": {
@@ -169,20 +169,20 @@
             "avgYear": null
           },
           "compareRaw": {},
-          "observedDate": "2026-12-19",
-          "fetchedDate": "2026-12-20",
+          "observedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
           "staleDays": 1,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=500&itemcode=9903&kindcode=21&productrankcode=0&countycode="
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=500&itemcode=9903&kindcode=21&productrankcode=0&countycode="
         },
         "suwon": {
           "latest": {
-            "date": "2026-12-19",
+            "date": "2026-12-20",
             "price": 3998
           },
           "prev": {
-            "date": "2026-12-18",
-            "price": 4011
+            "date": "2026-12-19",
+            "price": 3998
           },
           "median": 4010,
           "gapPct": -0.3,
@@ -196,10 +196,6 @@
           },
           "observations": 27,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 3998
-            },
             {
               "d": "2026-11-24",
               "p": 3995
@@ -303,6 +299,10 @@
             {
               "d": "2026-12-19",
               "p": 3998
+            },
+            {
+              "d": "2026-12-20",
+              "p": 3998
             }
           ],
           "compare": {
@@ -311,11 +311,11 @@
             "avgYear": null
           },
           "compareRaw": {},
-          "observedDate": "2026-12-19",
-          "fetchedDate": "2026-12-20",
+          "observedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
           "staleDays": 1,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=500&itemcode=9903&kindcode=21&productrankcode=0&countycode="
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=500&itemcode=9903&kindcode=21&productrankcode=0&countycode="
         }
       }
     },
@@ -337,22 +337,18 @@
             "date": "2026-12-17",
             "price": 3486
           },
-          "median": 3009,
-          "gapPct": 17.4,
+          "median": 3018,
+          "gapPct": 17.1,
           "min": {
-            "date": "2026-11-23",
-            "price": 2446
+            "date": "2026-11-24",
+            "price": 2456
           },
           "max": {
             "date": "2026-12-18",
             "price": 3533
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 2446
-            },
             {
               "d": "2026-11-24",
               "p": 2456
@@ -427,20 +423,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 2348,
-            "prevYear": 3810,
-            "avgYear": 3689
+            "prevMonth": 2695,
+            "prevYear": 3567,
+            "avgYear": 3700
           },
           "compareRaw": {
-            "전월순": 2348,
-            "전년순": 3810,
-            "순평년": 3689
+            "전월순": 2695,
+            "전년순": 3567,
+            "순평년": 3700
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=200&itemcode=246&productrankcode=0&countycode=1101"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=200&itemcode=246&productrankcode=0&countycode=1101"
         },
         "suwon": {
           "latest": {
@@ -451,22 +447,18 @@
             "date": "2026-12-17",
             "price": 2555
           },
-          "median": 2170,
-          "gapPct": 17.7,
+          "median": 2200,
+          "gapPct": 16.1,
           "min": {
-            "date": "2026-11-23",
+            "date": "2026-11-24",
             "price": 1920
           },
           "max": {
             "date": "2026-12-16",
             "price": 2555
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 1920
-            },
             {
               "d": "2026-11-24",
               "p": 1920
@@ -541,20 +533,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 1894,
-            "prevYear": 2560,
-            "avgYear": 2696
+            "prevMonth": 2045,
+            "prevYear": 2448,
+            "avgYear": 2670
           },
           "compareRaw": {
-            "전월순": 1894,
-            "전년순": 2560,
-            "순평년": 2696
+            "전월순": 2045,
+            "전년순": 2448,
+            "순평년": 2670
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=200&itemcode=246&kindcode=00&productrankcode=0&countycode=3111"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=200&itemcode=246&kindcode=00&productrankcode=0&countycode=3111"
         }
       }
     },
@@ -576,8 +568,8 @@
             "date": "2026-12-17",
             "price": 3359
           },
-          "median": 2816,
-          "gapPct": 19.4,
+          "median": 2823,
+          "gapPct": 19.1,
           "min": {
             "date": "2026-11-24",
             "price": 2269
@@ -586,12 +578,8 @@
             "date": "2026-12-18",
             "price": 3363
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 2420
-            },
             {
               "d": "2026-11-24",
               "p": 2269
@@ -666,20 +654,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 2259,
-            "prevYear": 4556,
-            "avgYear": 3697
+            "prevMonth": 2374,
+            "prevYear": 4585,
+            "avgYear": 3806
           },
           "compareRaw": {
-            "전월순": 2259,
-            "전년순": 4556,
-            "순평년": 3697
+            "전월순": 2374,
+            "전년순": 4585,
+            "순평년": 3806
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=200&itemcode=211&productrankcode=0&countycode=1101"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=200&itemcode=211&productrankcode=0&countycode=1101"
         },
         "suwon": {
           "latest": {
@@ -700,12 +688,8 @@
             "date": "2026-12-18",
             "price": 3663
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 2995
-            },
             {
               "d": "2026-11-24",
               "p": 2995
@@ -780,20 +764,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 3386,
-            "prevYear": 5077,
-            "avgYear": 3905
+            "prevMonth": 2995,
+            "prevYear": 4464,
+            "avgYear": 3914
           },
           "compareRaw": {
-            "전월순": 3386,
-            "전년순": 5077,
-            "순평년": 3905
+            "전월순": 2995,
+            "전년순": 4464,
+            "순평년": 3914
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=200&itemcode=211&productrankcode=0&countycode=3111"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=200&itemcode=211&productrankcode=0&countycode=3111"
         }
       }
     },
@@ -815,8 +799,8 @@
             "date": "2026-12-17",
             "price": 1967
           },
-          "median": 1971,
-          "gapPct": 0.7,
+          "median": 1977.5,
+          "gapPct": 0.3,
           "min": {
             "date": "2026-12-16",
             "price": 1825
@@ -825,12 +809,8 @@
             "date": "2026-12-09",
             "price": 2194
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 1904
-            },
             {
               "d": "2026-11-24",
               "p": 1900
@@ -905,20 +885,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 1840,
-            "prevYear": 2325,
-            "avgYear": 2083
+            "prevMonth": 1903,
+            "prevYear": 2022,
+            "avgYear": 1914
           },
           "compareRaw": {
-            "전월순": 1840,
-            "전년순": 2325,
-            "순평년": 2083
+            "전월순": 1903,
+            "전년순": 2022,
+            "순평년": 1914
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=200&itemcode=231&productrankcode=0&countycode=1101"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=200&itemcode=231&productrankcode=0&countycode=1101"
         },
         "suwon": {
           "latest": {
@@ -929,8 +909,8 @@
             "date": "2026-12-17",
             "price": 1990
           },
-          "median": 2000,
-          "gapPct": -0.4,
+          "median": 1996.5,
+          "gapPct": -0.2,
           "min": {
             "date": "2026-11-24",
             "price": 1805
@@ -939,12 +919,8 @@
             "date": "2026-12-02",
             "price": 2330
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 2255
-            },
             {
               "d": "2026-11-24",
               "p": 1805
@@ -1019,20 +995,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 2074,
-            "prevYear": 2346,
-            "avgYear": 2003
+            "prevMonth": 2055,
+            "prevYear": 2094,
+            "avgYear": 1992
           },
           "compareRaw": {
-            "전월순": 2074,
-            "전년순": 2346,
-            "순평년": 2003
+            "전월순": 2055,
+            "전년순": 2094,
+            "순평년": 1992
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=200&itemcode=231&productrankcode=0&countycode=3111"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=200&itemcode=231&productrankcode=0&countycode=3111"
         }
       }
     },
@@ -1057,19 +1033,15 @@
           "median": 2512,
           "gapPct": 2.5,
           "min": {
-            "date": "2026-11-23",
-            "price": 1689
+            "date": "2026-11-24",
+            "price": 1699
           },
           "max": {
             "date": "2026-12-14",
             "price": 2766
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 1689
-            },
             {
               "d": "2026-11-24",
               "p": 1699
@@ -1144,20 +1116,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 1935,
-            "prevYear": 2087,
-            "avgYear": 2186
+            "prevMonth": 1794,
+            "prevYear": 1976,
+            "avgYear": 2187
           },
           "compareRaw": {
-            "전월순": 1935,
-            "전년순": 2087,
-            "순평년": 2186
+            "전월순": 1794,
+            "전년순": 1976,
+            "순평년": 2187
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=200&itemcode=245&productrankcode=0&countycode=1101"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=200&itemcode=245&productrankcode=0&countycode=1101"
         },
         "suwon": {
           "latest": {
@@ -1178,12 +1150,8 @@
             "date": "2026-12-14",
             "price": 1930
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 1760
-            },
             {
               "d": "2026-11-24",
               "p": 1760
@@ -1258,20 +1226,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 1734,
-            "prevYear": 1866,
-            "avgYear": 2063
+            "prevMonth": 1732,
+            "prevYear": 1808,
+            "avgYear": 2022
           },
           "compareRaw": {
-            "전월순": 1734,
-            "전년순": 1866,
-            "순평년": 2063
+            "전월순": 1732,
+            "전년순": 1808,
+            "순평년": 2022
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=200&itemcode=245&productrankcode=0&countycode=3111"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=200&itemcode=245&productrankcode=0&countycode=3111"
         }
       }
     },
@@ -1293,8 +1261,8 @@
             "date": "2026-12-17",
             "price": 1050
           },
-          "median": 1104,
-          "gapPct": -1.4,
+          "median": 1107,
+          "gapPct": -1.7,
           "min": {
             "date": "2026-11-27",
             "price": 1013
@@ -1303,12 +1271,8 @@
             "date": "2026-12-15",
             "price": 1196
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 1096
-            },
             {
               "d": "2026-11-24",
               "p": 1103
@@ -1383,20 +1347,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 1012,
-            "prevYear": 1002,
-            "avgYear": 759
+            "prevMonth": 1080,
+            "prevYear": 988,
+            "avgYear": 808
           },
           "compareRaw": {
-            "전월순": 1012,
-            "전년순": 1002,
-            "순평년": 759
+            "전월순": 1080,
+            "전년순": 988,
+            "순평년": 808
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=200&itemcode=213&productrankcode=0&countycode=1101"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=200&itemcode=213&productrankcode=0&countycode=1101"
         },
         "suwon": {
           "latest": {
@@ -1417,12 +1381,8 @@
             "date": "2026-12-03",
             "price": 1015
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 960
-            },
             {
               "d": "2026-11-24",
               "p": 1000
@@ -1497,20 +1457,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 807,
-            "prevYear": 735,
-            "avgYear": 620
+            "prevMonth": 952,
+            "prevYear": 721,
+            "avgYear": 697
           },
           "compareRaw": {
-            "전월순": 807,
-            "전년순": 735,
-            "순평년": 620
+            "전월순": 952,
+            "전년순": 721,
+            "순평년": 697
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=200&itemcode=213&kindcode=00&productrankcode=0&countycode=3111"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=200&itemcode=213&kindcode=00&productrankcode=0&countycode=3111"
         }
       }
     },
@@ -1532,22 +1492,18 @@
             "date": "2026-12-17",
             "price": 2983
           },
-          "median": 1839,
-          "gapPct": 68.2,
+          "median": 1846.5,
+          "gapPct": 67.6,
           "min": {
-            "date": "2026-11-23",
-            "price": 1359
+            "date": "2026-11-24",
+            "price": 1394
           },
           "max": {
             "date": "2026-12-18",
             "price": 3094
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 1359
-            },
             {
               "d": "2026-11-24",
               "p": 1394
@@ -1622,20 +1578,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 1762,
-            "prevYear": 1493,
-            "avgYear": 1740
+            "prevMonth": 1522,
+            "prevYear": 1782,
+            "avgYear": 2146
           },
           "compareRaw": {
-            "전월순": 1762,
-            "전년순": 1493,
-            "순평년": 1740
+            "전월순": 1522,
+            "전년순": 1782,
+            "순평년": 2146
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=200&itemcode=224&productrankcode=0&countycode=1101"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=200&itemcode=224&productrankcode=0&countycode=1101"
         },
         "suwon": {
           "latest": {
@@ -1656,12 +1612,8 @@
             "date": "2026-12-17",
             "price": 2565
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 1690
-            },
             {
               "d": "2026-11-24",
               "p": 1690
@@ -1736,20 +1688,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 1669,
-            "prevYear": 1745,
-            "avgYear": 1728
+            "prevMonth": 1788,
+            "prevYear": 1834,
+            "avgYear": 1976
           },
           "compareRaw": {
-            "전월순": 1669,
-            "전년순": 1745,
-            "순평년": 1728
+            "전월순": 1788,
+            "전년순": 1834,
+            "순평년": 1976
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=200&itemcode=224&kindcode=01&productrankcode=0&countycode=3111"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=200&itemcode=224&kindcode=01&productrankcode=0&countycode=3111"
         }
       }
     },
@@ -1771,8 +1723,8 @@
             "date": "2026-12-17",
             "price": 17500
           },
-          "median": 16743,
-          "gapPct": 3.2,
+          "median": 16828,
+          "gapPct": 2.7,
           "min": {
             "date": "2026-11-24",
             "price": 15711
@@ -1781,12 +1733,8 @@
             "date": "2026-12-09",
             "price": 18063
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 16133
-            },
             {
               "d": "2026-11-24",
               "p": 15711
@@ -1861,20 +1809,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 17183,
-            "prevYear": 26747,
-            "avgYear": 25477
+            "prevMonth": 16387,
+            "prevYear": 27898,
+            "avgYear": 26180
           },
           "compareRaw": {
-            "전월순": 17183,
-            "전년순": 26747,
-            "순평년": 25477
+            "전월순": 16387,
+            "전년순": 27898,
+            "순평년": 26180
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=400&itemcode=411&productrankcode=0&countycode=1101"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=400&itemcode=411&productrankcode=0&countycode=1101"
         },
         "suwon": {
           "latest": {
@@ -1892,15 +1840,11 @@
             "price": 15150
           },
           "max": {
-            "date": "2026-11-23",
+            "date": "2026-12-10",
             "price": 17900
           },
-          "observations": 19,
+          "observations": 18,
           "series": [
-            {
-              "d": "2026-11-23",
-              "p": 17900
-            },
             {
               "d": "2026-11-24",
               "p": 17050
@@ -1975,20 +1919,20 @@
             }
           ],
           "compare": {
-            "prevMonth": 19600,
-            "prevYear": 25300,
-            "avgYear": 25390
+            "prevMonth": 16625,
+            "prevYear": 26600,
+            "avgYear": 26819
           },
           "compareRaw": {
-            "전월순": 19600,
-            "전년순": 25300,
-            "순평년": 25390
+            "전월순": 16625,
+            "전년순": 26600,
+            "순평년": 26819
           },
           "observedDate": "2026-12-18",
-          "fetchedDate": "2026-12-20",
+          "fetchedDate": "2026-12-21",
           "stale": false,
-          "staleDays": 2,
-          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.23&endday=2026.12.20&itemcategorycode=400&itemcode=411&kindcode=05&productrankcode=0&countycode=3111"
+          "staleDays": 3,
+          "sourceUrl": "https://www.kamis.or.kr/customer/info/retail/period.do?action=daily&startday=2026.11.24&endday=2026.12.21&itemcategorycode=400&itemcode=411&kindcode=05&productrankcode=0&countycode=3111"
         }
       }
     }

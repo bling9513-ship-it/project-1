@@ -1567,12 +1567,14 @@ def parse_generic_career_list(html_text, company, base_url, today_date):
     """기업 채용 목록 범용 파서 (2026-12-18): 보안 키워드 제목 링크 + 주변 마감일."""
     from urllib.parse import urljoin
     results, seen = [], set()
-    for m in re.finditer(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', html_text, re.DOTALL | re.IGNORECASE):
+    for m in re.finditer(r"<a[^>]+href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", html_text, re.DOTALL | re.IGNORECASE):
         href, anchor_html = m.group(1).strip(), m.group(2)
         # 현대오토에버 등: 앵커 안에 카테고리(…/보안)·경력·마감일이 함께 들어 있어
         # 전체 텍스트로 판정하면 비보안 공고가 섞인다. 제목 전용 span이 있으면 그것만 쓴다.
         title_m = re.search(r'OpeningListItemTitle[^>]*>(.*?)</span>', anchor_html, re.DOTALL)
         title = clean_text(title_m.group(1)) if title_m else clean_text(anchor_html)
+        # 하나은행 등: 숨은 모집분야수 표기 '(1)'이 제목 끝에 붙어 나온다.
+        title = re.sub(r"\(\d+\)$", "", title).strip()
         if not title or len(title) < 5 or href.startswith(("javascript:", "#", "mailto:")):
             continue
         if not _is_security_title(title):
@@ -1580,7 +1582,11 @@ def parse_generic_career_list(html_text, company, base_url, today_date):
         url = urljoin(base_url, href)
         if url in seen:
             continue
-        window = clean_text(html_text[m.end():m.end() + 500])
+        row_end = html_text.find("</tr>", m.end())
+        if row_end != -1 and row_end - m.end() < 1000:
+            window = clean_text(html_text[m.end():row_end])
+        else:
+            window = clean_text(html_text[m.end():m.end() + 500])
         if "접수마감" in window[:200] or "마감되었습니다" in window[:200]:
             continue
         anchor_text = clean_text(anchor_html)
@@ -1692,6 +1698,79 @@ def fetch_kakao(today_date):
     return []
 
 
+def parse_toss_jobs(html_text, today_date):
+    """토스 채용 보안 카테고리 목록 파서 (2026-12-20).
+
+    /career/jobs 는 홈으로 리다이렉트돼 블로그 카드가 공고로 오인됐고,
+    실제 목록은 ?job_category=security 페이지의 __NEXT_DATA__ 안에
+    listing.groups(공고 그룹) → positions(회사별 포지션)로 들어 있다.
+    category 가 security 인 그룹만, 그룹당 1건으로 수집한다.
+    """
+    m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html_text, re.DOTALL)
+    if not m:
+        return []
+    try:
+        payload = json.loads(m.group(1))
+    except ValueError:
+        return []
+
+    groups = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            listing = node.get("listing")
+            if isinstance(listing, dict) and isinstance(listing.get("groups"), list):
+                groups.extend(listing["groups"])
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(payload)
+    results, seen = [], set()
+    for group in groups:
+        if not isinstance(group, dict):
+            continue
+        positions = [p for p in group.get("positions") or []
+                     if isinstance(p, dict) and p.get("category") == "security"]
+        if not positions:
+            continue
+        gid = str(group.get("id") or positions[0].get("id") or "")
+        title = clean_text(str(group.get("title") or positions[0].get("title") or ""))
+        if not gid or not title or gid in seen:
+            continue
+        seen.add(gid)
+        companies = []
+        for p in positions:
+            name = clean_text(str(p.get("company") or ""))
+            if name and name not in companies:
+                companies.append(name)
+        results.append({
+            "platform": "토스", "external_id": gid,
+            "company": companies[0] if len(companies) == 1 else "토스",
+            "title": title,
+            "url": f"https://toss.im/career/job-detail?job_id={gid}&job_category=security",
+            "location": "서울", "experience": "", "deadline": "채용시 마감",
+        })
+    return results
+
+
+def fetch_toss(today_date):
+    url = "https://toss.im/career/jobs?job_category=security"
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS_BASE)
+            with urllib.request.urlopen(req, timeout=20) as res:
+                raw = read_limited(res)
+            return parse_toss_jobs(raw.decode("utf-8", errors="ignore"), today_date)
+        except Exception as e:
+            if attempt == 1:
+                print(f"[수집 경고] 토스 수집 실패: {type(e).__name__}")
+                return []
+    return []
+
+
 def collect_all_jobs():
     today_date = get_today_kst()
     print("=== 정보보안 채용 정보 정밀 수집 시작 (24대 플랫폼 병렬) ===")
@@ -1714,13 +1793,13 @@ def collect_all_jobs():
         "NH농협은행": lambda: fetch_nonghyup(today_date),
         "신한은행": lambda: fetch_recruiter("신한은행", "shinhan", today_date),
         "현대카드": lambda: fetch_recruiter("현대카드", "careerhyundai", today_date, path="recruit"),
-        "하나은행": lambda: fetch_recruiter("하나은행", "hanabank", today_date),
+        "하나은행": lambda: fetch_generic_career("하나은행", "https://hanabankhr.career.co.kr/jobs/", today_date),
         "신한카드": lambda: fetch_generic_career("신한카드", "https://shcard.incruit.com/hire/hirelist.asp", today_date),
         "현대오토에버": lambda: fetch_generic_career("현대오토에버", "https://career.hyundai-autoever.com/ko/apply", today_date),
         "쿠팡": lambda: fetch_generic_career("쿠팡", "https://www.coupang.jobs/kr/jobs/", today_date),
         "카카오": lambda: fetch_kakao(today_date),
         "카카오뱅크": lambda: fetch_generic_career("카카오뱅크", "https://recruit.kakaobank.com/jobs", today_date),
-        "토스": lambda: fetch_generic_career("토스", "https://toss.im/career/jobs", today_date),
+        "토스": lambda: fetch_toss(today_date),
     }
     
     platform_results = {}
