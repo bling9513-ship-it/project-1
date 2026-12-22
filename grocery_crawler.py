@@ -343,6 +343,26 @@ def _inherit(previous, item_id, region_id, today):
                 carried["staleDays"] = (today - observed_date).days
                 carried["stale"] = True
                 carried["inherited"] = True
+                # 창이 하루 넘어가면 직전 28일 창의 첫 관측치가 새 창 밖으로 나간다.
+                # 승계한 series 를 새 창 안으로 자르고 파생 수치를 다시 계산해 둔다
+                # (그대로 두면 화면의 기간 라벨과 관측일이 어긋나고 테스트의 창 안 검사가 깨진다).
+                start = today - timedelta(days=WINDOW_DAYS - 1)
+                series = [row for row in (carried.get("series") or [])
+                          if row.get("d") and row["d"] >= start.isoformat()]
+                if series:
+                    prices = [row["p"] for row in series]
+                    median = statistics.median(prices)
+                    prev = series[-2] if len(series) > 1 else None
+                    latest_row = series[-1]
+                    carried["series"] = series
+                    carried["observations"] = len(series)
+                    carried["latest"] = {"date": latest_row["d"], "price": latest_row["p"]}
+                    carried["prev"] = {"date": prev["d"], "price": prev["p"]} if prev else None
+                    carried["median"] = int(median) if float(median).is_integer() else round(median, 1)
+                    gap = (latest_row["p"] - median) / median * 100 if median else 0.0
+                    carried["gapPct"] = round(gap, 1)
+                    carried["min"] = {"date": series[prices.index(min(prices))]["d"], "price": min(prices)}
+                    carried["max"] = {"date": series[prices.index(max(prices))]["d"], "price": max(prices)}
                 return carried
     return None
 
