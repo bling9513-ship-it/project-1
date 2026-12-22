@@ -1535,7 +1535,10 @@ def _advisory_item(title, link, summary, published="", cve_ids=None, severity=No
     NVD·CIRCL 에 CVSS 가 비어 있는 신규 CVE 가 '미평가' 로만 남지 않도록, 공지에 표기된
     위험도(critical/important/moderate/low 등)를 후보 단계에서 함께 넘긴다(추정값 아님).
     """
-    item = {"title": clean(title), "link": link, "summary": clean(summary),
+    # 제목은 카드·경보 단서에 그대로 실리므로 300자로 제한한다. CVE 목록이 긴 공지(예: USN-9892-1
+    # Linux kernel 패키지 — CVE 3,000건 이상)에서 제목이 54KB 로 부풀어 cve_alerts 가 185MB 가 되고,
+    # SQLite 정렬 임시 파일이 /tmp 상한을 넘어 'database or disk is full' 로 빌드가 멈추던 결함 방지.
+    item = {"title": clean(title, 300), "link": link, "summary": clean(summary),
             "published_at": published or "",
             "cve_ids": list(dict.fromkeys(cve_ids or []))}
     sev = SEVERITY_WORDS.get(str(severity or "").strip().lower())
@@ -1776,8 +1779,9 @@ def _fetch_ubuntu_advisories(src):
             continue
         pkgs = sorted({str(p.get("name")) for rel in (n.get("release_packages") or {}).values()
                        for p in (rel or []) if p.get("is_source") and p.get("name")})
+        shown_ids = ", ".join(ids[:8]) + (f" 외 {len(ids) - 8}건" if len(ids) > 8 else "")
         items.append(_advisory_item(
-            f"{n.get('id')}: {strip_tags(n.get('title'))} ({', '.join(ids)})",
+            f"{n.get('id')}: {strip_tags(n.get('title'))} ({shown_ids})",
             f"https://ubuntu.com/security/notices/{n.get('id')}",
             strip_tags(n.get("description") or n.get("summary") or "")
             + (f" · 대상 패키지: {', '.join(pkgs[:6])}" if pkgs else ""),
@@ -2286,7 +2290,7 @@ def collect_cve_clues(extra_items=()):
             clue = {
                 "cve_id": cve_id,
                 "source": it["source"],
-                "title": it.get("title", ""),
+                "title": clean(it.get("title", ""), 300),
                 "url": it.get("link", ""),
                 "published_at": it.get("published_at", ""),
                 "summary": clean(it.get("summary", ""), 1200),

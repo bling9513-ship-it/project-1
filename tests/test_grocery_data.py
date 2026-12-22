@@ -238,9 +238,23 @@ def check_stale():
 
     with open(HTML, encoding="utf-8") as handle:
         live = handle.read()
-    check("실데이터 화면엔 승계 카드 없음",
-          not re.search(r'<article class="gp-card"[^>]*data-stale="1"', live), "실제 페이지에 승계 카드")
-    check("실데이터 화면 제외 안내 숨김", 'id="gpStaleNote" hidden' in live, "제외 안내가 보임")
+    # 실제 수집일(KAMIS 응답 정상)에는 승계 카드가 없고 제외 안내가 숨는다.
+    # KAMIS 장애로 전체가 승계된 날에는 승계 품목 수만큼 카드가 표시되고 제외 안내가 보인다.
+    live_stale_items = [item for item in data["items"]
+                        if is_stale(item["byRegion"][region])]
+    live_stale_cards = re.findall(r'<article class="gp-card"[^>]*data-stale="1"', live)
+    if not live_stale_items:
+        check("실데이터 화면엔 승계 카드 없음", not live_stale_cards, "실제 페이지에 승계 카드")
+        check("실데이터 화면 제외 안내 숨김", 'id="gpStaleNote" hidden' in live, "제외 안내가 보임")
+    else:
+        check("실데이터 화면 승계 카드 = 승계 품목 수",
+              len(live_stale_cards) == len(live_stale_items),
+              (len(live_stale_cards), len(live_stale_items)))
+        note = re.search(r'id="gpStaleNote"([^>]*)>([^<]*)<', live)
+        check("실데이터 화면 제외 안내 표시",
+              note and "hidden" not in note.group(1)
+              and note.group(2) == "이전 수집값 %d건 제외" % len(live_stale_items),
+              note and (note.group(1), note.group(2)))
 
 
 def check_html(src, data):

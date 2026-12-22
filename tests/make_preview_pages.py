@@ -62,6 +62,14 @@ def build_grocery_preview(out_html=None, out_json=None):
 
     for item in data["items"]:
         if item["id"] != STALE_ITEM:
+            # KAMIS 수집 실패일에는 실제 데이터 전체가 승계값일 수 있다. 미리보기의 전제는
+            # '정상 수집일 + 승계 1품목' 이므로, 대상 외 품목은 정상 수집 상태로 되돌려 그린다.
+            for stats in (item.get("byRegion") or {}).values():
+                stats["stale"] = False
+                stats.pop("inherited", None)
+                od = stats.get("observedDate") or (stats.get("latest") or {}).get("date")
+                if od:
+                    stats["staleDays"] = (today - date.fromisoformat(od)).days
             continue
         for rid in item["byRegion"]:
             inherited = grocery_crawler._inherit(previous, item["id"], rid, today)
