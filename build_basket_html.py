@@ -9,7 +9,8 @@
     S/A/B/C 등급을 낸다.
   · 미션은 KST 날짜만으로 정해진다(화면 JS 도 같은 식). 다만 그날 시세로 100점(S) 조합이 나오지 않는 날
     (예: 사과 10개처럼 비싼 품목이 낀 날)에는 목록 안에서 목표 예산을 가까운 값으로 올려 만점이 나오게 하고,
-    올린 사유는 화면과 데이터에 함께 적는다(budgetAdjustedFrom).
+    올린 사유는 화면과 데이터에 함께 적는다(budgetAdjustedFrom). 예산을 올려도 조건을 만족하는 조합이 없으면
+    최소 품목 수를 목록 안에서 낮추고(minItemsAdjustedFrom) 같은 사유를 적는다.
   · 미션·등급 규칙은 파이썬(build)과 화면 JS가 같은 식으로 계산한다. 날짜만 같으면 두 곳의 결과가 같다
     (tests/test_basket_mission.py 가 두 식을 대조한다).
   · 연속 참여 스트릭·최고 등급 localStorage 저장(`secjobs-basket-v1`), 결과 한 줄 복사,
@@ -196,6 +197,18 @@ def mission_for(day, data=None):
         if is_winnable(candidate, data):
             candidate["budgetAdjustedFrom"] = mission["budget"]
             return candidate
+    # 예산을 올려도 조건·최소 품목을 만족하는 조합이 없으면(예: 비싼 과일 + 달걀 + 최소 5품목)
+    # 최소 품목 수를 목록 안에서 낮춰 100점 조합이 나오게 한다.
+    if mission["minItems"] > min(MIN_ITEMS_CHOICES):
+        for budget in sorted(BUDGETS, key=lambda value: (abs(value - mission["budget"]), value)):
+            candidate = dict(mission)
+            candidate["budget"] = budget
+            candidate["minItems"] = min(MIN_ITEMS_CHOICES)
+            candidate["minItemsAdjustedFrom"] = mission["minItems"]
+            if budget != mission["budget"]:
+                candidate["budgetAdjustedFrom"] = mission["budget"]
+            if is_winnable(candidate, data):
+                return candidate
     return mission
 
 
@@ -343,10 +356,15 @@ def build(out_path=None, today=None):
             .replace("__MINITEMS__", str(mission["minItems"]))
             .replace("__CONDITIONS__", "".join(
                 '<li>%s</li>' % condition["label"] for condition in mission["conditions"]))
-            .replace("__BUDGET_NOTE__", (
-                '<p class="bk-note">오늘 시세로 100점 조합이 나오도록 목표 예산을 %s원 → %s원으로 올렸습니다.</p>'
-                % (format(mission["budgetAdjustedFrom"], ","), format(mission["budget"], ","))
-                if mission.get("budgetAdjustedFrom") else ""))
+            .replace("__BUDGET_NOTE__", "".join(
+                '<p class="bk-note">%s</p>' % note for note in (
+                    ("오늘 시세로 100점 조합이 나오도록 목표 예산을 %s원 → %s원으로 올렸습니다."
+                     % (format(mission["budgetAdjustedFrom"], ","), format(mission["budget"], ",")))
+                    if mission.get("budgetAdjustedFrom") else "",
+                    ("오늘 시세로 100점 조합이 나오도록 최소 품목을 %d가지 → %d가지로 조정했습니다."
+                     % (mission["minItemsAdjustedFrom"], mission["minItems"]))
+                    if mission.get("minItemsAdjustedFrom") else "",
+                ) if note))
             .replace("__BEST__", best_text(best, items))
             .replace("__DATA_JSON__", safe_json_for_script(json.dumps(payload, ensure_ascii=False,
                                                                       separators=(",", ":"))))

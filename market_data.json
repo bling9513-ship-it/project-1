@@ -1,11 +1,11 @@
 {
   "meta": {
-    "collectedAt": "2026-12-23 08:45:56 KST",
-    "collectedAtIso": "2026-12-23T08:45:56+09:00",
+    "collectedAt": "2026-12-24 08:23:33 KST",
+    "collectedAtIso": "2026-12-24T08:23:33+09:00",
     "ai": {
       "used": false,
       "analyzed": 0,
-      "fallback": 23,
+      "fallback": 30,
       "model": ""
     },
     "sources": [
@@ -14,28 +14,28 @@
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
         "status": "ok",
-        "count": 18
+        "count": 19
       },
       {
         "name": "CNBC Markets",
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html",
         "status": "ok",
-        "count": 1
+        "count": 3
       },
       {
         "name": "CNBC World Markets",
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
         "status": "ok",
-        "count": 0
+        "count": 2
       },
       {
         "name": "MarketWatch Top Stories",
         "kind": "뉴스",
         "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
         "status": "ok",
-        "count": 5
+        "count": 6
       },
       {
         "name": "연방준비제도 보도자료",
@@ -95,7 +95,7 @@
       "장 상태는 거래소 캘린더(휴장·조기 마감) 기준입니다. 임시 휴장·거래시간 변경은 거래소 공지를 확인하세요.",
       "일정의 한국시간은 서머타임에 따라 1시간 달라질 수 있습니다(현지 시각을 함께 적었습니다)."
     ],
-    "newsCount": 23,
+    "newsCount": 30,
     "calendarCount": 3
   },
   "sessions": {
@@ -106,14 +106,14 @@
       "marketName": "한국거래소(KRX)",
       "timezone": "Asia/Seoul",
       "tzLabel": "KST",
-      "localNow": "12-23 08:45",
-      "localDate": "2026-12-23",
+      "localNow": "12-24 08:23",
+      "localDate": "2026-12-24",
       "sessionText": "09:00~15:30",
       "earlyClose": false,
-      "lastTradingDate": "2026-12-22",
-      "lastTradingLabel": "12월 22일(화)",
-      "nextTradingDate": "2026-12-23",
-      "nextTradingLabel": "12월 23일(수)",
+      "lastTradingDate": "2026-12-23",
+      "lastTradingLabel": "12월 23일(수)",
+      "nextTradingDate": "2026-12-24",
+      "nextTradingLabel": "12월 24일(목)",
       "outsideCalendar": false,
       "calendarName": "한국거래소 증시일정(휴장일)",
       "calendarUrl": "https://www.krx.co.kr/main/main.jsp"
@@ -125,14 +125,14 @@
       "marketName": "NYSE·Nasdaq",
       "timezone": "America/New_York",
       "tzLabel": "ET",
-      "localNow": "12-22 18:45",
-      "localDate": "2026-12-22",
+      "localNow": "12-23 18:23",
+      "localDate": "2026-12-23",
       "sessionText": "09:30~16:00",
       "earlyClose": false,
-      "lastTradingDate": "2026-12-22",
-      "lastTradingLabel": "12월 22일(화)",
-      "nextTradingDate": "2026-12-23",
-      "nextTradingLabel": "12월 23일(수)",
+      "lastTradingDate": "2026-12-23",
+      "lastTradingLabel": "12월 23일(수)",
+      "nextTradingDate": "2026-12-24",
+      "nextTradingLabel": "12월 24일(목)",
       "outsideCalendar": false,
       "calendarName": "NYSE 거래시간·휴장일",
       "calendarUrl": "https://www.nyse.com/trade/hours-calendars"
@@ -195,9 +195,9 @@
     },
     "global": {
       "issues": [
-        "CNBC: This Nvidia ETF is up about 40% in the quarter. Think twice before you hop…",
-        "CNBC: Jim Cramer identifies 5 stock market ‘no-fly zones’ for investors to avoid",
-        "MarketWatch: Nvidia and other chip stocks slide after the Match Act passes. Chin…"
+        "CNBC: Stake in Golden State Warriors parent company being sold at roughly $11 bi…",
+        "MarketWatch: As Trump signs farm bill into law, there’s a boost in it for grocer…",
+        "CNBC: U.S., China extend trade truce by six months as Trump weighs AI chip expor…"
       ],
       "next": [
         "현재 오늘 장 마감 · 거래 시간 09:30~16:00 ET",
@@ -208,27 +208,10 @@
   },
   "issues": [
     {
-      "id": "0c3e8d402f497cf4",
+      "id": "1b88407cd8154016",
       "market": "global",
-      "title": "This Nvidia ETF is up about 40% in the quarter. Think twice before you hop in",
-      "titleOriginal": "This Nvidia ETF is up about 40% in the quarter. Think twice before you hop in",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/22/nvidia-inverse-etf-performance-and-risks.html",
-      "publishedKst": "12-23 08:24",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "8c06fa0d9a4fc327",
-      "market": "global",
-      "title": "Jim Cramer identifies 5 stock market ‘no-fly zones’ for investors to avoid",
-      "titleOriginal": "Jim Cramer identifies 5 stock market ‘no-fly zones’ for investors to avoid",
+      "title": "Stake in Golden State Warriors parent company being sold at roughly $11 billion valuation",
+      "titleOriginal": "Stake in Golden State Warriors parent company being sold at roughly $11 billion valuation",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -237,76 +220,93 @@
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/2026/12/22/jim-cramer-5-stock-market-no-fly-zones-for-investors-to-avoid.html",
-      "publishedKst": "12-23 08:12",
+      "url": "https://www.cnbc.com/2026/12/23/stake-in-golden-state-warriors-parent-company-being-sold-for-about-11-billion-valuation.html",
+      "publishedKst": "12-24 08:02",
       "analyzedBy": "fallback"
     },
     {
-      "id": "00893d39302344d7",
+      "id": "b9f9a986b429460b",
       "market": "global",
-      "title": "Nvidia and other chip stocks slide after the Match Act passes. China’s next move is the big question.",
-      "titleOriginal": "Nvidia and other chip stocks slide after the Match Act passes. China’s next move is the big question.",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/nvidia-and-asml-stock-fall-after-congress-passes-the-match-act-why-beijing-may-hold-its-fire-e17ea024?mod=mw_rss_topstories",
-      "publishedKst": "12-23 07:45",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "90d81765db46e17b",
-      "market": "global",
-      "title": "Trump leaves open whether he’ll sign AI chip export control bill",
-      "titleOriginal": "Trump leaves open whether he’ll sign AI chip export control bill",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/22/trump-ai-chip-export-controls-bill-china-nvidia.html",
-      "publishedKst": "12-23 07:38",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "9ba292f58816819f",
-      "market": "global",
-      "title": "What happens if Jensen Huang gets ‘hit by a bus’? Nvidia now has a partial answer on succession.",
-      "titleOriginal": "What happens if Jensen Huang gets ‘hit by a bus’? Nvidia now has a partial answer on succession.",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/what-happens-if-jensen-huang-gets-hit-by-a-bus-nvidia-now-has-a-partial-answer-on-succession-0938d70b?mod=mw_rss_topstories",
-      "publishedKst": "12-23 06:18",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "48c4b01b0663379c",
-      "market": "global",
-      "title": "10-year yield remains above 5% as investors look ahead to a key inflation gauge",
-      "titleOriginal": "10-year yield remains above 5% as investors look ahead to a key inflation gauge",
+      "title": "As Trump signs farm bill into law, there’s a boost in it for grocery stocks",
+      "titleOriginal": "As Trump signs farm bill into law, there’s a boost in it for grocery stocks",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
         "매크로"
       ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/as-trump-signs-farm-bill-into-law-theres-a-boost-in-it-for-grocery-stocks-f131e2ac?mod=mw_rss_topstories",
+      "publishedKst": "12-24 07:13",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "aac11fa5d9dca5df",
+      "market": "global",
+      "title": "U.S., China extend trade truce by six months as Trump weighs AI chip export bill",
+      "titleOriginal": "U.S., China extend trade truce by six months as Trump weighs AI chip export bill",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/2026/12/22/us-treasury-yields-investors-key-inflation-gauge.html",
-      "publishedKst": "12-23 06:02",
+      "url": "https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html",
+      "publishedKst": "12-24 07:12",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "93116f76844b7b89",
+      "market": "global",
+      "title": "U.S. and China extend trade truce by six months as tensions mount over chip-export bill",
+      "titleOriginal": "U.S. and China extend trade truce by six months as tensions mount over chip-export bill",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/rare-earth-stocks-surge-as-china-weighs-banning-critical-mineral-exports-threatening-new-u-s-trade-war-fe6a5c3f?mod=mw_rss_topstories",
+      "publishedKst": "12-24 07:03",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "f421a149db2afb5b",
+      "market": "global",
+      "title": "Anthropic’s stock jumps 10% as analysts chart a path to more gains in 2027",
+      "titleOriginal": "Anthropic’s stock jumps 10% as analysts chart a path to more gains in 2027",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/anthropics-stock-jumps-10-as-analysts-chart-a-path-to-more-gains-in-2027-5713d15e?mod=mw_rss_topstories",
+      "publishedKst": "12-24 06:44",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "0f56d9fd559bf562",
+      "market": "global",
+      "title": "Altimeter’s Gerstner got back into buying Nvidia and CoreWeave after stocks got ‘too cheap to ignore’",
+      "titleOriginal": "Altimeter’s Gerstner got back into buying Nvidia and CoreWeave after stocks got ‘too cheap to ignore’",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html",
+      "publishedKst": "12-24 06:37",
       "analyzedBy": "fallback"
     },
     {
@@ -323,14 +323,14 @@
       "sourceSection": "Top Stories",
       "official": false,
       "url": "https://www.marketwatch.com/story/this-keeps-me-awake-at-night-could-rogue-ai-agents-empty-my-bank-account-and-life-savings-814bf053?mod=mw_rss_topstories",
-      "publishedKst": "12-23 06:00",
+      "publishedKst": "12-24 06:30",
       "analyzedBy": "fallback"
     },
     {
-      "id": "f67e9c76c16a35d7",
+      "id": "69c37d2c4de7d82c",
       "market": "global",
-      "title": "SpaceX achieves its ‘holy grail’ — and Wall Street should pay attention",
-      "titleOriginal": "SpaceX achieves its ‘holy grail’ — and Wall Street should pay attention",
+      "title": "Does the stock market close early tomorrow for Christmas Eve? What’s open on Christmas Day?",
+      "titleOriginal": "Does the stock market close early tomorrow for Christmas Eve? What’s open on Christmas Day?",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -339,32 +339,83 @@
       "source": "MarketWatch",
       "sourceSection": "Top Stories",
       "official": false,
-      "url": "https://www.marketwatch.com/story/spacex-achieves-its-holy-grail-and-wall-street-should-pay-attention-cdfa384f?mod=mw_rss_topstories",
-      "publishedKst": "12-23 06:00",
+      "url": "https://www.marketwatch.com/story/does-the-stock-market-close-early-tomorrow-for-christmas-eve-whats-open-on-christmas-day-cb31faa4?mod=mw_rss_topstories",
+      "publishedKst": "12-24 06:22",
       "analyzedBy": "fallback"
     },
     {
-      "id": "8673fda19e7f998f",
+      "id": "137e4ffd28fe2280",
       "market": "global",
-      "title": "Moderna is leading the S&P 500 this year. Here’s what next for its personalized cancer vaccine.",
-      "titleOriginal": "Moderna is leading the S&P 500 this year. Here’s what next for its personalized cancer vaccine.",
+      "title": "10-year Treasury yield rises to 5.02% as inflation remains elevated",
+      "titleOriginal": "10-year Treasury yield rises to 5.02% as inflation remains elevated",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
         "매크로"
       ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
+      "source": "CNBC",
+      "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.marketwatch.com/story/moderna-is-this-years-top-stock-heres-what-next-for-its-personalized-cancer-vaccine-08fabd3c?mod=mw_rss_topstories",
-      "publishedKst": "12-23 05:19",
+      "url": "https://www.cnbc.com/2026/12/23/treasury-yields-bonds-fed.html",
+      "publishedKst": "12-24 06:10",
       "analyzedBy": "fallback"
     },
     {
-      "id": "4812d3bf0f59e322",
+      "id": "a71ba352410b2e16",
       "market": "global",
-      "title": "The S&P 500's biggest winner this year isn't an AI name. How to trade it from here",
-      "titleOriginal": "The S&P 500's biggest winner this year isn't an AI name. How to trade it from here",
+      "title": "Bitcoin's four-year cycle faces a major test in 2027 as rate hikes, quantum concerns challenge institutional demand",
+      "titleOriginal": "Bitcoin's four-year cycle faces a major test in 2027 as rate hikes, quantum concerns challenge institutional demand",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/23/bitcoin-four-year-cycle-2027-outlook.html",
+      "publishedKst": "12-24 06:02",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "5769555358172605",
+      "market": "global",
+      "title": "Goldman Sachs' once-hot stock has cooled off. What could drive a rebound in 2027",
+      "titleOriginal": "Goldman Sachs' once-hot stock has cooled off. What could drive a rebound in 2027",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/investingclub/2026/12/23/goldman-sachs-once-hot-stock-has-cooled-off-what-could-drive-a-rebound-in-2027.html",
+      "publishedKst": "12-24 05:23",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "7380512f9841bc67",
+      "market": "global",
+      "title": "Retailers are patenting tech that could use your data to set in-store prices — and takes it further online",
+      "titleOriginal": "Retailers are patenting tech that could use your data to set in-store prices — and takes it further online",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "유통·소비"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/retailers-are-patenting-tech-that-could-use-your-data-to-set-in-store-prices-and-takes-it-further-online-de179efa?mod=mw_rss_topstories",
+      "publishedKst": "12-24 05:21",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "7e62e5abf43652be",
+      "market": "global",
+      "title": "ASML plans lobbying push against U.S. AI chip bill that targeted Nvidia",
+      "titleOriginal": "ASML plans lobbying push against U.S. AI chip bill that targeted Nvidia",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -373,8 +424,246 @@
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/2026/12/22/the-sp-500s-biggest-winner-this-year-isnt-an-ai-name-how-to-trade-it-from-here.html",
-      "publishedKst": "12-23 05:17",
+      "url": "https://www.cnbc.com/2026/12/23/asml-ai-chip-export-bill-china.html",
+      "publishedKst": "12-24 02:10",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "813dea7d57c18aa5",
+      "market": "global",
+      "title": "UAE ‘Spy Sheikh’ gives up 49% Trump crypto stake weeks before Democrats gain power",
+      "titleOriginal": "UAE ‘Spy Sheikh’ gives up 49% Trump crypto stake weeks before Democrats gain power",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/23/trump-crypto-world-liberty-financial-uae-spy-sheikh.html",
+      "publishedKst": "12-24 01:40",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "61a6bb584f825353",
+      "market": "global",
+      "title": "Looking to 'cash-maxx' in the new year? Here's when financial planners say a higher rate is worth switching banks",
+      "titleOriginal": "Looking to 'cash-maxx' in the new year? Here's when financial planners say a higher rate is worth switching banks",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "금융"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/make-it/2026/12/23/when-to-switch-savings-accounts.html",
+      "publishedKst": "12-24 01:30",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "d5cf1b1a270cb9c5",
+      "market": "global",
+      "title": "This consumer stock just went through a dramatic momentum shift. How to trade it from here",
+      "titleOriginal": "This consumer stock just went through a dramatic momentum shift. How to trade it from here",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "유통·소비"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/23/this-consumer-stocks-just-went-through-a-dramatic-momentum-shift-how-to-trade-it-from-here.html",
+      "publishedKst": "12-24 01:22",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "90d81765db46e17b",
+      "market": "global",
+      "title": "Trump leaves open whether he’ll sign AI chip export control bill",
+      "titleOriginal": "Trump leaves open whether he’ll sign AI chip export control bill",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/22/trump-ai-chip-export-controls-bill-china-nvidia.html",
+      "publishedKst": "12-24 01:04",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "248a3a122aebf849",
+      "market": "global",
+      "title": "'Not a glass-half-empty market': Pimco sees fixed income ETFs as key tool for fighting volatility",
+      "titleOriginal": "'Not a glass-half-empty market': Pimco sees fixed income ETFs as key tool for fighting volatility",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "World Markets",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/12/pimcos-playbook-for-fighting-market-volatility-includes-bond-etfs.html",
+      "publishedKst": "12-24 00:56",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "da51854932c060b6",
+      "market": "global",
+      "title": "Up-and-coming cybersecurity companies may get edge in battle against AI-driven cyberattacks. Here's why",
+      "titleOriginal": "Up-and-coming cybersecurity companies may get edge in battle against AI-driven cyberattacks. Here's why",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "World Markets",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/17/ai-cyberattacks-up-and-coming-cybersecurity-firms-may-help-win-fight.html",
+      "publishedKst": "12-24 00:55",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "50d71f2b7486ae2a",
+      "market": "global",
+      "title": "Core inflation accelerated to a three-year high, Fed’s preferred measure shows",
+      "titleOriginal": "Core inflation accelerated to a three-year high, Fed’s preferred measure shows",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Markets",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/23/pce-inflation-november.html",
+      "publishedKst": "12-24 00:16",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "ce9a0362ba167b81",
+      "market": "global",
+      "title": "AI enters its voice era as OpenAI, Anthropic and Meta vie to win users",
+      "titleOriginal": "AI enters its voice era as OpenAI, Anthropic and Meta vie to win users",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/23/openai-anthropic-meta-expand-ai-voice-tools.html",
+      "publishedKst": "12-23 21:00",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "031a0ea07c685365",
+      "market": "global",
+      "title": "Nvidia’s $70 billion investment spree in 2026 deepens AI companies’ reliance on chipmaker",
+      "titleOriginal": "Nvidia’s $70 billion investment spree in 2026 deepens AI companies’ reliance on chipmaker",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/23/nvidia-investment-spree-2026.html",
+      "publishedKst": "12-23 17:46",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "f6b6356ff2b5647e",
+      "market": "global",
+      "title": "Japan’s megabanks are betting billions on India’s credit boom",
+      "titleOriginal": "Japan’s megabanks are betting billions on India’s credit boom",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "금융"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Markets",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/23/japan-bank-india-economy-invest.html",
+      "publishedKst": "12-23 14:07",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "25a988ca92792463",
+      "market": "global",
+      "title": "OpenAI’s ‘wedding’ report shows the risks of humanizing AI, experts say",
+      "titleOriginal": "OpenAI’s ‘wedding’ report shows the risks of humanizing AI, experts say",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/23/openai-wedding-ai-language-trust.html",
+      "publishedKst": "12-23 13:45",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "8fa96bbe0928a5ad",
+      "market": "global",
+      "title": "Bitcoin rallies after Anthropic research appears to temper quantum jitters",
+      "titleOriginal": "Bitcoin rallies after Anthropic research appears to temper quantum jitters",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/22/bitcoin-rallies-after-as-anthropic-research-tempers-quantum-jitters.html",
+      "publishedKst": "12-23 09:08",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "774b1dc78a25b93b",
+      "market": "global",
+      "title": "Jim Cramer says these 5 stocks would make great Christmas gifts for your kids",
+      "titleOriginal": "Jim Cramer says these 5 stocks would make great Christmas gifts for your kids",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/22/jim-cramer-these-5-stocks-could-be-the-best-christmas-gifts-for-kids.html",
+      "publishedKst": "12-23 08:56",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "0c3e8d402f497cf4",
+      "market": "global",
+      "title": "This Nvidia ETF is up about 40% in the quarter. Think twice before you hop in",
+      "titleOriginal": "This Nvidia ETF is up about 40% in the quarter. Think twice before you hop in",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/22/nvidia-inverse-etf-performance-and-risks.html",
+      "publishedKst": "12-23 08:24",
       "analyzedBy": "fallback"
     },
     {
@@ -395,23 +684,6 @@
       "analyzedBy": "fallback"
     },
     {
-      "id": "fdcc45fb517310fe",
-      "market": "global",
-      "title": "Op-ed: The AI chip exports bill threat most likely to trigger Chinese retaliation",
-      "titleOriginal": "Op-ed: The AI chip exports bill threat most likely to trigger Chinese retaliation",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/22/chip-export-controls-china.html",
-      "publishedKst": "12-23 04:14",
-      "analyzedBy": "fallback"
-    },
-    {
       "id": "d7d11962aab04c7a",
       "market": "global",
       "title": "IRS, Treasury limit tax credit refunds for some immigrants. Up to 700,000 filers could be affected",
@@ -429,108 +701,6 @@
       "analyzedBy": "fallback"
     },
     {
-      "id": "63bd7464106145c4",
-      "market": "global",
-      "title": "Trump touts SpaceX stock gift. How Trump Accounts compare with 529s and custodial accounts",
-      "titleOriginal": "Trump touts SpaceX stock gift. How Trump Accounts compare with 529s and custodial accounts",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/22/trump-accounts-529-plans-custodial-accounts-year-end-gifts.html",
-      "publishedKst": "12-23 01:46",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "0bbef4ce34133bd9",
-      "market": "global",
-      "title": "SAP looks to catch up in AI with Pigment deal. Source puts price at $3 billion",
-      "titleOriginal": "SAP looks to catch up in AI with Pigment deal. Source puts price at $3 billion",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/22/sap-agrees-to-buy-ai-business-planning-startup-pigment.html",
-      "publishedKst": "12-23 01:32",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "ea84ce8e5f465b4f",
-      "market": "global",
-      "title": "SpaceX shares hit Trump Accounts on Monday, earlier than expected",
-      "titleOriginal": "SpaceX shares hit Trump Accounts on Monday, earlier than expected",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/21/spacex-trump-accounts.html",
-      "publishedKst": "12-22 23:56",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "e5b03a9fbca67aa9",
-      "market": "global",
-      "title": "What 20 years of CNBC polling reveal about how Americans see the economy and themselves",
-      "titleOriginal": "What 20 years of CNBC polling reveal about how Americans see the economy and themselves",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/22/all-america-survey-20-years.html",
-      "publishedKst": "12-22 22:12",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "9181eab17ea6c483",
-      "market": "global",
-      "title": "Timothée Chalamet draws praise from Democrats after his 'SNL' call for AI guardrails",
-      "titleOriginal": "Timothée Chalamet draws praise from Democrats after his 'SNL' call for AI guardrails",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/21/timothee-chalamet-snl-ai-guardrails-schumer-warren.html",
-      "publishedKst": "12-22 21:36",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "19929481e49c323c",
-      "market": "global",
-      "title": "Congress passes bill to ban prediction market event contracts on terrorism, death, war and military operations",
-      "titleOriginal": "Congress passes bill to ban prediction market event contracts on terrorism, death, war and military operations",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/21/congress-passes-first-prediction-market-bill.html",
-      "publishedKst": "12-22 11:53",
-      "analyzedBy": "fallback"
-    },
-    {
       "id": "cb2288012fe57a17",
       "market": "global",
       "title": "China's record-low bond yields are stoking worries of a Japan-style stagnation",
@@ -541,61 +711,10 @@
         "매크로"
       ],
       "source": "CNBC",
-      "sourceSection": "Top News",
+      "sourceSection": "Markets",
       "official": false,
       "url": "https://www.cnbc.com/2026/12/22/china-bonds-record-low-stagnation-japan.html",
       "publishedKst": "12-22 11:48",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "6f5254adf5db5d5d",
-      "market": "global",
-      "title": "Amazon strikes AI shopping deal with Instinct, ending ban on outside agents",
-      "titleOriginal": "Amazon strikes AI shopping deal with Instinct, ending ban on outside agents",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/21/amazon-instinct-ai-agent.html",
-      "publishedKst": "12-22 09:32",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "2b4a91e6c9dc4793",
-      "market": "global",
-      "title": "Jim Cramer breaks down the catalysts behind Wall Street’s remarkable turnaround",
-      "titleOriginal": "Jim Cramer breaks down the catalysts behind Wall Street’s remarkable turnaround",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/21/cramer-breaks-down-catalysts-behind-wall-streets-shocking-turnaround.html",
-      "publishedKst": "12-22 08:25",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "43339d72f0f00798",
-      "market": "global",
-      "title": "Nvidia CEO Jensen Huang vows to work ‘tirelessly’ to regain trust. Here's his holiday letter to employees",
-      "titleOriginal": "Nvidia CEO Jensen Huang vows to work ‘tirelessly’ to regain trust. Here's his holiday letter to employees",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/21/nvidia-jensen-huang-holiday-letter-employees-trust.html",
-      "publishedKst": "12-22 05:09",
       "analyzedBy": "fallback"
     }
   ],
@@ -605,19 +724,19 @@
       "count": 11,
       "items": [
         {
-          "title": "This Nvidia ETF is up about 40% in the quarter. Think twice before you hop in",
+          "title": "U.S., China extend trade truce by six months as Trump weighs AI chip export bill",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/22/nvidia-inverse-etf-performance-and-risks.html"
+          "url": "https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html"
         },
         {
-          "title": "Nvidia and other chip stocks slide after the Match Act passes. China’s next move is the big question.",
+          "title": "U.S. and China extend trade truce by six months as tensions mount over chip-export bill",
           "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/nvidia-and-asml-stock-fall-after-congress-passes-the-match-act-why-beijing-may-hold-its-fire-e17ea024?mod=mw_rss_topstories"
+          "url": "https://www.marketwatch.com/story/rare-earth-stocks-surge-as-china-weighs-banning-critical-mineral-exports-threatening-new-u-s-trade-war-fe6a5c3f?mod=mw_rss_topstories"
         },
         {
-          "title": "Trump leaves open whether he’ll sign AI chip export control bill",
+          "title": "Altimeter’s Gerstner got back into buying Nvidia and CoreWeave after stocks got ‘too cheap to ignore’",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/22/trump-ai-chip-export-controls-bill-china-nvidia.html"
+          "url": "https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html"
         }
       ]
     },
@@ -638,8 +757,19 @@
     },
     {
       "name": "금융",
-      "count": 0,
-      "items": []
+      "count": 2,
+      "items": [
+        {
+          "title": "Looking to 'cash-maxx' in the new year? Here's when financial planners say a higher rate is worth switching banks",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/make-it/2026/12/23/when-to-switch-savings-accounts.html"
+        },
+        {
+          "title": "Japan’s megabanks are betting billions on India’s credit boom",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/23/japan-bank-india-economy-invest.html"
+        }
+      ]
     },
     {
       "name": "자동차",
@@ -658,8 +788,19 @@
     },
     {
       "name": "유통·소비",
-      "count": 0,
-      "items": []
+      "count": 2,
+      "items": [
+        {
+          "title": "Retailers are patenting tech that could use your data to set in-store prices — and takes it further online",
+          "source": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/retailers-are-patenting-tech-that-could-use-your-data-to-set-in-store-prices-and-takes-it-further-online-de179efa?mod=mw_rss_topstories"
+        },
+        {
+          "title": "This consumer stock just went through a dramatic momentum shift. How to trade it from here",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/23/this-consumer-stocks-just-went-through-a-dramatic-momentum-shift-how-to-trade-it-from-here.html"
+        }
+      ]
     },
     {
       "name": "인터넷·플랫폼",
@@ -668,22 +809,22 @@
     },
     {
       "name": "매크로",
-      "count": 12,
+      "count": 15,
       "items": [
         {
-          "title": "Jim Cramer identifies 5 stock market ‘no-fly zones’ for investors to avoid",
+          "title": "Stake in Golden State Warriors parent company being sold at roughly $11 billion valuation",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/22/jim-cramer-5-stock-market-no-fly-zones-for-investors-to-avoid.html"
+          "url": "https://www.cnbc.com/2026/12/23/stake-in-golden-state-warriors-parent-company-being-sold-for-about-11-billion-valuation.html"
         },
         {
-          "title": "10-year yield remains above 5% as investors look ahead to a key inflation gauge",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/22/us-treasury-yields-investors-key-inflation-gauge.html"
-        },
-        {
-          "title": "SpaceX achieves its ‘holy grail’ — and Wall Street should pay attention",
+          "title": "As Trump signs farm bill into law, there’s a boost in it for grocery stocks",
           "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/spacex-achieves-its-holy-grail-and-wall-street-should-pay-attention-cdfa384f?mod=mw_rss_topstories"
+          "url": "https://www.marketwatch.com/story/as-trump-signs-farm-bill-into-law-theres-a-boost-in-it-for-grocery-stocks-f131e2ac?mod=mw_rss_topstories"
+        },
+        {
+          "title": "Anthropic’s stock jumps 10% as analysts chart a path to more gains in 2027",
+          "source": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/anthropics-stock-jumps-10-as-analysts-chart-a-path-to-more-gains-in-2027-5713d15e?mod=mw_rss_topstories"
         }
       ]
     }
