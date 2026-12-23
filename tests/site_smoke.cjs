@@ -6669,10 +6669,28 @@ async function checkGrocery(page, width) {
   await page.selectOption('#gpSort', 'low');
   await page.waitForTimeout(80);
 
-  assert.equal(await page.locator('#gpGrid .gp-card[data-stale="1"]').count(), 0,
-    `${tag}: 실데이터에 이전 수집값 카드가 섞임`);
-  assert.equal(await page.evaluate(() => document.getElementById('gpStaleNote').hidden), true,
-    `${tag}: 승계값이 없는데 제외 안내가 보임`);
+  // 정상 수집일에는 승계 카드가 없고 제외 안내가 숨는다. KAMIS 장애로 전체가 승계된 날에는
+  // 승계 품목 수만큼 카드가 보이고 제외 안내가 그 건수를 보여 준다(데이터와 화면이 일치하는지 본다).
+  const staleInfo = await page.evaluate(() => {
+    const data = JSON.parse(document.getElementById('gpData').textContent);
+    const region = data.regionList[0].id;
+    const isStale = (stats) => !!(stats.stale || stats.inherited);
+    return {
+      staleCount: data.items.filter((item) => isStale(item.byRegion[region])).length,
+      staleCards: document.querySelectorAll('#gpGrid .gp-card[data-stale="1"]').length,
+      noteHidden: document.getElementById('gpStaleNote').hidden,
+      noteText: document.getElementById('gpStaleNote').textContent.trim(),
+    };
+  });
+  assert.equal(staleInfo.staleCards, staleInfo.staleCount,
+    `${tag}: 승계 카드 수 ${staleInfo.staleCards}/${staleInfo.staleCount}`);
+  if (staleInfo.staleCount === 0) {
+    assert.equal(staleInfo.noteHidden, true, `${tag}: 승계값이 없는데 제외 안내가 보임`);
+  } else {
+    assert.equal(staleInfo.noteHidden, false, `${tag}: 승계값이 있는데 제외 안내가 숨겨짐`);
+    assert.equal(staleInfo.noteText, `이전 수집값 ${staleInfo.staleCount}건 제외`,
+      `${tag}: 제외 안내 ${staleInfo.noteText}`);
+  }
 
   await page.evaluate(() => localStorage.removeItem('secjobs-grocery-saved-v1'));
 }
