@@ -137,18 +137,20 @@ def check_grading(data):
     check("수량 3개 합계", three["total"] == prices["apple"] * 3, three["total"])
 
     print("== 최고 조합 ==")
-    best = bk.best_combination(mission, data)
+    # 오늘 시세에서 만점이 나오는 미션은 mission_for 가 보정해 준다(과일값처럼 시세가 바뀌어도 검사가 흔들리지 않게).
+    win_mission = bk.mission_for(date(2026, 11, 24), data)
+    best = bk.best_combination(win_mission, data)
     check("최고 조합 S", best["grade"] == "S", best)
     check("최고 조합 100점", best["points"] == 100, best["points"])
-    check("최고 조합 예산 안", abs(best["total"] - mission["budget"]) <= mission["tolerance"],
-          (best["total"], mission["budget"]))
+    check("최고 조합 예산 안", abs(best["total"] - win_mission["budget"]) <= win_mission["tolerance"],
+          (best["total"], win_mission["budget"]))
     # 완전탐색 재검증 — 더 높은 점수가 없는지
     ids = [item["id"] for item in data["items"]]
     best_points = 0
     for combo in itertools.product(range(4), repeat=len(ids)):
         if not any(combo):
             continue
-        points = bk.evaluate(dict(zip(ids, combo)), mission, data)["points"]
+        points = bk.evaluate(dict(zip(ids, combo)), win_mission, data)["points"]
         best_points = max(best_points, points)
     check("완전탐색 최고점 일치", best_points == best["points"], (best_points, best["points"]))
 
