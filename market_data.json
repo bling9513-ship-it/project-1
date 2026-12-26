@@ -1,11 +1,11 @@
 {
   "meta": {
-    "collectedAt": "2026-12-26 08:30:18 KST",
-    "collectedAtIso": "2026-12-26T08:30:18+09:00",
+    "collectedAt": "2026-12-27 08:25:29 KST",
+    "collectedAtIso": "2026-12-27T08:25:29+09:00",
     "ai": {
       "used": false,
       "analyzed": 0,
-      "fallback": 14,
+      "fallback": 5,
       "model": ""
     },
     "sources": [
@@ -14,28 +14,28 @@
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
         "status": "ok",
-        "count": 11
+        "count": 4
       },
       {
         "name": "CNBC Markets",
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html",
         "status": "ok",
-        "count": 1
+        "count": 0
       },
       {
         "name": "CNBC World Markets",
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
         "status": "ok",
-        "count": 1
+        "count": 0
       },
       {
         "name": "MarketWatch Top Stories",
         "kind": "뉴스",
         "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
         "status": "ok",
-        "count": 3
+        "count": 1
       },
       {
         "name": "연방준비제도 보도자료",
@@ -95,7 +95,7 @@
       "장 상태는 거래소 캘린더(휴장·조기 마감) 기준입니다. 임시 휴장·거래시간 변경은 거래소 공지를 확인하세요.",
       "일정의 한국시간은 서머타임에 따라 1시간 달라질 수 있습니다(현지 시각을 함께 적었습니다)."
     ],
-    "newsCount": 14,
+    "newsCount": 5,
     "calendarCount": 3
   },
   "sessions": {
@@ -106,8 +106,8 @@
       "marketName": "한국거래소(KRX)",
       "timezone": "Asia/Seoul",
       "tzLabel": "KST",
-      "localNow": "12-26 08:30",
-      "localDate": "2026-12-26",
+      "localNow": "12-27 08:25",
+      "localDate": "2026-12-27",
       "sessionText": "09:00~15:30",
       "earlyClose": false,
       "lastTradingDate": "2026-12-24",
@@ -121,12 +121,12 @@
     "global": {
       "state": "holiday",
       "stateLabel": "휴장",
-      "reason": "크리스마스",
+      "reason": "주말",
       "marketName": "NYSE·Nasdaq",
       "timezone": "America/New_York",
       "tzLabel": "ET",
-      "localNow": "12-25 18:30",
-      "localDate": "2026-12-25",
+      "localNow": "12-26 18:25",
+      "localDate": "2026-12-26",
       "sessionText": "09:30~16:00",
       "earlyClose": false,
       "lastTradingDate": "2026-12-24",
@@ -196,11 +196,11 @@
     "global": {
       "issues": [
         "MarketWatch: ‘This keeps me awake at night’: Could rogue AI agents empty my bank…",
-        "CNBC: AI is accelerating cyberattacks. The playbook looks familiar",
+        "CNBC: An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predic…",
         "CNBC: Copper faces a $332 billion mining investment gap even as prices slide"
       ],
       "next": [
-        "현재 휴장(크리스마스) · 거래 시간 09:30~16:00 ET",
+        "현재 휴장(주말) · 거래 시간 09:30~16:00 ET",
         "다음 일정 12/31 04:00 FOMC 의사록 공개",
         "그다음 일정 01/08 22:30 미 고용보고서(비농업 고용)"
       ]
@@ -221,14 +221,14 @@
       "sourceSection": "Top Stories",
       "official": false,
       "url": "https://www.marketwatch.com/story/this-keeps-me-awake-at-night-could-rogue-ai-agents-empty-my-bank-account-and-life-savings-814bf053?mod=mw_rss_topstories",
-      "publishedKst": "12-26 05:30",
+      "publishedKst": "12-27 03:45",
       "analyzedBy": "fallback"
     },
     {
-      "id": "d7ab66ff1fe1bed4",
+      "id": "300d1f6feb857808",
       "market": "global",
-      "title": "AI is accelerating cyberattacks. The playbook looks familiar",
-      "titleOriginal": "AI is accelerating cyberattacks. The playbook looks familiar",
+      "title": "An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027",
+      "titleOriginal": "An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -237,8 +237,8 @@
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/2026/12/25/ai-cyberattacks-stolen-credentials-phishing.html",
-      "publishedKst": "12-25 21:00",
+      "url": "https://www.cnbc.com/2026/12/26/syz-group-2027-market-surprises.html",
+      "publishedKst": "12-26 15:00",
       "analyzedBy": "fallback"
     },
     {
@@ -259,6 +259,23 @@
       "analyzedBy": "fallback"
     },
     {
+      "id": "1512b7c3aeb837ff",
+      "market": "global",
+      "title": "Tech CEO’s top interview tip: Be ready to explain how you caught AI mistakes",
+      "titleOriginal": "Tech CEO’s top interview tip: Be ready to explain how you caught AI mistakes",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/24/job-interview-ai-skills-2027.html",
+      "publishedKst": "12-25 10:00",
+      "analyzedBy": "fallback"
+    },
+    {
       "id": "db0256d80b79d8c3",
       "market": "global",
       "title": "UAE ‘Spy Sheikh’ gives up 49% stake in Trump family’s proposed crypto bank, source says",
@@ -274,182 +291,12 @@
       "url": "https://www.cnbc.com/2026/12/24/uae-spy-sheikh-trump-world-liberty-crypto-bank.html",
       "publishedKst": "12-25 09:22",
       "analyzedBy": "fallback"
-    },
-    {
-      "id": "3639752c6559b8fd",
-      "market": "global",
-      "title": "An inside look at OpenAI’s viral wedding of AI agents: ‘These are alien minds’",
-      "titleOriginal": "An inside look at OpenAI’s viral wedding of AI agents: ‘These are alien minds’",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/an-inside-look-at-openais-viral-wedding-of-ai-agents-these-are-alien-minds-453683f1?mod=mw_rss_topstories",
-      "publishedKst": "12-25 06:03",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "a36b947fa5705a02",
-      "market": "global",
-      "title": "Is the stock market open on Christmas? Will the post office deliver mail?",
-      "titleOriginal": "Is the stock market open on Christmas? Will the post office deliver mail?",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/does-the-stock-market-close-early-tomorrow-for-christmas-eve-whats-open-on-christmas-day-cb31faa4?mod=mw_rss_topstories",
-      "publishedKst": "12-25 06:00",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "147de654dccfe871",
-      "market": "global",
-      "title": "Christmas Eve rally lifts our stocks — and why we’re not sweating Meta’s glasses setback",
-      "titleOriginal": "Christmas Eve rally lifts our stocks — and why we’re not sweating Meta’s glasses setback",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/investingclub/2026/12/24/christmas-eve-rally-lifts-our-stocks-and-why-were-not-sweating-metas-glasses-setback.html",
-      "publishedKst": "12-25 01:44",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "e6ff741044dd7e80",
-      "market": "global",
-      "title": "Weaponized AI makes cybersecurity my top play in 2027, says early Airbnb investor Rick Heitzmann",
-      "titleOriginal": "Weaponized AI makes cybersecurity my top play in 2027, says early Airbnb investor Rick Heitzmann",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/24/ai-thats-weaponized-makes-cybersecurity-2027s-top-play-heitzmann-.html",
-      "publishedKst": "12-25 01:34",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "774b1dc78a25b93b",
-      "market": "global",
-      "title": "Jim Cramer says these 5 stocks would make great Christmas gifts for your kids",
-      "titleOriginal": "Jim Cramer says these 5 stocks would make great Christmas gifts for your kids",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/22/jim-cramer-these-5-stocks-could-be-the-best-christmas-gifts-for-kids.html",
-      "publishedKst": "12-25 01:11",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "fe857836feef629b",
-      "market": "global",
-      "title": "Tom Lee defends $188 million Bitmine pay package as shares and ether suffer steep losses",
-      "titleOriginal": "Tom Lee defends $188 million Bitmine pay package as shares and ether suffer steep losses",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/23/tom-lee-bitmine-pay-package.html",
-      "publishedKst": "12-24 22:43",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "0fd56601f5c3a8bb",
-      "market": "global",
-      "title": "From a KOSPI boom to K-pop AI: How the technology reshaped South Korea in 2026",
-      "titleOriginal": "From a KOSPI boom to K-pop AI: How the technology reshaped South Korea in 2026",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/24/south-korea-ai-boom-2026.html",
-      "publishedKst": "12-24 15:41",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "77b9e53a5995d96b",
-      "market": "global",
-      "title": "The controversial Rosebank oil field in Britain highlights a global energy tension",
-      "titleOriginal": "The controversial Rosebank oil field in Britain highlights a global energy tension",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/24/rosebank-oil-field-uk-approval-north-sea.html",
-      "publishedKst": "12-24 15:07",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "322485c9303035bb",
-      "market": "global",
-      "title": "AI is accelerating cyberattacks — experts warn of even more damage in 2027",
-      "titleOriginal": "AI is accelerating cyberattacks — experts warn of even more damage in 2027",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/24/ai-cyberattacks-hackers-defense-2027-outlook.html",
-      "publishedKst": "12-24 15:00",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "1b88407cd8154016",
-      "market": "global",
-      "title": "Stake in Golden State Warriors parent company being sold at roughly $11 billion valuation",
-      "titleOriginal": "Stake in Golden State Warriors parent company being sold at roughly $11 billion valuation",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/23/stake-in-golden-state-warriors-parent-company-being-sold-for-about-11-billion-valuation.html",
-      "publishedKst": "12-24 09:27",
-      "analyzedBy": "fallback"
     }
   ],
   "sectors": [
     {
       "name": "AI·반도체",
-      "count": 6,
+      "count": 3,
       "items": [
         {
           "title": "‘This keeps me awake at night’: Could rogue AI agents empty my bank account and life savings?",
@@ -457,14 +304,14 @@
           "url": "https://www.marketwatch.com/story/this-keeps-me-awake-at-night-could-rogue-ai-agents-empty-my-bank-account-and-life-savings-814bf053?mod=mw_rss_topstories"
         },
         {
-          "title": "AI is accelerating cyberattacks. The playbook looks familiar",
+          "title": "An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/25/ai-cyberattacks-stolen-credentials-phishing.html"
+          "url": "https://www.cnbc.com/2026/12/26/syz-group-2027-market-surprises.html"
         },
         {
-          "title": "An inside look at OpenAI’s viral wedding of AI agents: ‘These are alien minds’",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/an-inside-look-at-openais-viral-wedding-of-ai-agents-these-are-alien-minds-453683f1?mod=mw_rss_topstories"
+          "title": "Tech CEO’s top interview tip: Be ready to explain how you caught AI mistakes",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/24/job-interview-ai-skills-2027.html"
         }
       ]
     },
@@ -485,17 +332,12 @@
     },
     {
       "name": "금융",
-      "count": 2,
+      "count": 1,
       "items": [
         {
           "title": "UAE ‘Spy Sheikh’ gives up 49% stake in Trump family’s proposed crypto bank, source says",
           "source": "CNBC",
           "url": "https://www.cnbc.com/2026/12/24/uae-spy-sheikh-trump-world-liberty-crypto-bank.html"
-        },
-        {
-          "title": "The controversial Rosebank oil field in Britain highlights a global energy tension",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/24/rosebank-oil-field-uk-approval-north-sea.html"
         }
       ]
     },
@@ -526,22 +368,12 @@
     },
     {
       "name": "매크로",
-      "count": 6,
+      "count": 1,
       "items": [
         {
           "title": "Copper faces a $332 billion mining investment gap even as prices slide",
           "source": "CNBC",
           "url": "https://www.cnbc.com/2026/12/25/copper-prices-supply-mining.html"
-        },
-        {
-          "title": "Is the stock market open on Christmas? Will the post office deliver mail?",
-          "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/does-the-stock-market-close-early-tomorrow-for-christmas-eve-whats-open-on-christmas-day-cb31faa4?mod=mw_rss_topstories"
-        },
-        {
-          "title": "Christmas Eve rally lifts our stocks — and why we’re not sweating Meta’s glasses setback",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/investingclub/2026/12/24/christmas-eve-rally-lifts-our-stocks-and-why-were-not-sweating-metas-glasses-setback.html"
         }
       ]
     }
