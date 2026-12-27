@@ -1,11 +1,11 @@
 {
   "meta": {
-    "collectedAt": "2026-12-27 08:25:29 KST",
-    "collectedAtIso": "2026-12-27T08:25:29+09:00",
+    "collectedAt": "2026-12-28 08:42:50 KST",
+    "collectedAtIso": "2026-12-28T08:42:50+09:00",
     "ai": {
       "used": false,
       "analyzed": 0,
-      "fallback": 5,
+      "fallback": 7,
       "model": ""
     },
     "sources": [
@@ -14,7 +14,7 @@
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
         "status": "ok",
-        "count": 4
+        "count": 3
       },
       {
         "name": "CNBC Markets",
@@ -35,7 +35,7 @@
         "kind": "뉴스",
         "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
         "status": "ok",
-        "count": 1
+        "count": 4
       },
       {
         "name": "연방준비제도 보도자료",
@@ -95,19 +95,19 @@
       "장 상태는 거래소 캘린더(휴장·조기 마감) 기준입니다. 임시 휴장·거래시간 변경은 거래소 공지를 확인하세요.",
       "일정의 한국시간은 서머타임에 따라 1시간 달라질 수 있습니다(현지 시각을 함께 적었습니다)."
     ],
-    "newsCount": 5,
+    "newsCount": 7,
     "calendarCount": 3
   },
   "sessions": {
     "domestic": {
-      "state": "holiday",
-      "stateLabel": "휴장",
-      "reason": "주말",
+      "state": "preopen",
+      "stateLabel": "개장 전",
+      "reason": "",
       "marketName": "한국거래소(KRX)",
       "timezone": "Asia/Seoul",
       "tzLabel": "KST",
-      "localNow": "12-27 08:25",
-      "localDate": "2026-12-27",
+      "localNow": "12-28 08:42",
+      "localDate": "2026-12-28",
       "sessionText": "09:00~15:30",
       "earlyClose": false,
       "lastTradingDate": "2026-12-24",
@@ -125,8 +125,8 @@
       "marketName": "NYSE·Nasdaq",
       "timezone": "America/New_York",
       "tzLabel": "ET",
-      "localNow": "12-26 18:25",
-      "localDate": "2026-12-26",
+      "localNow": "12-27 18:42",
+      "localDate": "2026-12-27",
       "sessionText": "09:30~16:00",
       "earlyClose": false,
       "lastTradingDate": "2026-12-24",
@@ -188,16 +188,16 @@
         "국내 공식 발표(한국은행) 일정은 아래 '이번 주 시장 일정'에 정리했습니다."
       ],
       "next": [
-        "현재 휴장(주말) · 거래 시간 09:00~15:30 KST",
+        "현재 개장 전 · 거래 시간 09:00~15:30 KST",
         "예정된 공식 일정이 없습니다. 거래소·기관 일정표를 확인하세요.",
         "시세는 이 페이지에 싣지 않습니다. 위 '공식 시세 확인' 링크를 쓰세요."
       ]
     },
     "global": {
       "issues": [
-        "MarketWatch: ‘This keeps me awake at night’: Could rogue AI agents empty my bank…",
-        "CNBC: An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predic…",
-        "CNBC: Copper faces a $332 billion mining investment gap even as prices slide"
+        "CNBC: Lawmakers recoil from potential war with Cuba, as Trump intensifies threat…",
+        "CNBC: 2 big things we're watching in the stock market in the week ahead",
+        "MarketWatch: The stock market hasn’t bottomed yet. Here’s why I’m buying anyway."
       ],
       "next": [
         "현재 휴장(주말) · 거래 시간 09:30~16:00 ET",
@@ -207,6 +207,57 @@
     }
   },
   "issues": [
+    {
+      "id": "dba4da1394c22f19",
+      "market": "global",
+      "title": "Lawmakers recoil from potential war with Cuba, as Trump intensifies threats",
+      "titleOriginal": "Lawmakers recoil from potential war with Cuba, as Trump intensifies threats",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "에너지·화학"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/27/lawmakers-recoil-from-potential-war-with-cuba-as-trump-intensifies-threats.html",
+      "publishedKst": "12-28 07:45",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "a8468a90b678e0d2",
+      "market": "global",
+      "title": "2 big things we're watching in the stock market in the week ahead",
+      "titleOriginal": "2 big things we're watching in the stock market in the week ahead",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/investingclub/2026/12/27/2-big-things-were-watching-in-the-stock-market-in-the-week-ahead.html",
+      "publishedKst": "12-28 07:30",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "4b884a12212359be",
+      "market": "global",
+      "title": "The stock market hasn’t bottomed yet. Here’s why I’m buying anyway.",
+      "titleOriginal": "The stock market hasn’t bottomed yet. Here’s why I’m buying anyway.",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/the-stock-market-hasnt-bottomed-yet-heres-why-im-buying-anyway-aa98ac39?mod=mw_rss_topstories",
+      "publishedKst": "12-28 03:29",
+      "analyzedBy": "fallback"
+    },
     {
       "id": "3e6ea46c57fafd66",
       "market": "global",
@@ -221,7 +272,41 @@
       "sourceSection": "Top Stories",
       "official": false,
       "url": "https://www.marketwatch.com/story/this-keeps-me-awake-at-night-could-rogue-ai-agents-empty-my-bank-account-and-life-savings-814bf053?mod=mw_rss_topstories",
-      "publishedKst": "12-27 03:45",
+      "publishedKst": "12-28 00:30",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "28a803dc6d5a18ed",
+      "market": "global",
+      "title": "Why history gives the stock market a 74.1% chance of rising again in 2027",
+      "titleOriginal": "Why history gives the stock market a 74.1% chance of rising again in 2027",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/why-history-gives-the-stock-market-a-74-1-chance-of-rising-again-in-2027-85f05ac2?mod=mw_rss_topstories",
+      "publishedKst": "12-28 00:25",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "d04852e581ba95be",
+      "market": "global",
+      "title": "Wall Street’s big year-end worry: Will Santa skip town for the 4th year in a row?",
+      "titleOriginal": "Wall Street’s big year-end worry: Will Santa skip town for the 4th year in a row?",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/wall-streets-big-year-end-worry-will-santa-skip-town-for-the-4th-year-in-a-row-341b81b7?mod=mw_rss_topstories",
+      "publishedKst": "12-27 23:00",
       "analyzedBy": "fallback"
     },
     {
@@ -240,63 +325,12 @@
       "url": "https://www.cnbc.com/2026/12/26/syz-group-2027-market-surprises.html",
       "publishedKst": "12-26 15:00",
       "analyzedBy": "fallback"
-    },
-    {
-      "id": "5e2b45bdc8d3e3d0",
-      "market": "global",
-      "title": "Copper faces a $332 billion mining investment gap even as prices slide",
-      "titleOriginal": "Copper faces a $332 billion mining investment gap even as prices slide",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/25/copper-prices-supply-mining.html",
-      "publishedKst": "12-25 11:26",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "1512b7c3aeb837ff",
-      "market": "global",
-      "title": "Tech CEO’s top interview tip: Be ready to explain how you caught AI mistakes",
-      "titleOriginal": "Tech CEO’s top interview tip: Be ready to explain how you caught AI mistakes",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/24/job-interview-ai-skills-2027.html",
-      "publishedKst": "12-25 10:00",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "db0256d80b79d8c3",
-      "market": "global",
-      "title": "UAE ‘Spy Sheikh’ gives up 49% stake in Trump family’s proposed crypto bank, source says",
-      "titleOriginal": "UAE ‘Spy Sheikh’ gives up 49% stake in Trump family’s proposed crypto bank, source says",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/24/uae-spy-sheikh-trump-world-liberty-crypto-bank.html",
-      "publishedKst": "12-25 09:22",
-      "analyzedBy": "fallback"
     }
   ],
   "sectors": [
     {
       "name": "AI·반도체",
-      "count": 3,
+      "count": 2,
       "items": [
         {
           "title": "‘This keeps me awake at night’: Could rogue AI agents empty my bank account and life savings?",
@@ -307,11 +341,6 @@
           "title": "An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027",
           "source": "CNBC",
           "url": "https://www.cnbc.com/2026/12/26/syz-group-2027-market-surprises.html"
-        },
-        {
-          "title": "Tech CEO’s top interview tip: Be ready to explain how you caught AI mistakes",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/24/job-interview-ai-skills-2027.html"
         }
       ]
     },
@@ -332,14 +361,8 @@
     },
     {
       "name": "금융",
-      "count": 1,
-      "items": [
-        {
-          "title": "UAE ‘Spy Sheikh’ gives up 49% stake in Trump family’s proposed crypto bank, source says",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/24/uae-spy-sheikh-trump-world-liberty-crypto-bank.html"
-        }
-      ]
+      "count": 0,
+      "items": []
     },
     {
       "name": "자동차",
@@ -353,8 +376,14 @@
     },
     {
       "name": "에너지·화학",
-      "count": 0,
-      "items": []
+      "count": 1,
+      "items": [
+        {
+          "title": "Lawmakers recoil from potential war with Cuba, as Trump intensifies threats",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/27/lawmakers-recoil-from-potential-war-with-cuba-as-trump-intensifies-threats.html"
+        }
+      ]
     },
     {
       "name": "유통·소비",
@@ -368,12 +397,22 @@
     },
     {
       "name": "매크로",
-      "count": 1,
+      "count": 4,
       "items": [
         {
-          "title": "Copper faces a $332 billion mining investment gap even as prices slide",
+          "title": "2 big things we're watching in the stock market in the week ahead",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/25/copper-prices-supply-mining.html"
+          "url": "https://www.cnbc.com/investingclub/2026/12/27/2-big-things-were-watching-in-the-stock-market-in-the-week-ahead.html"
+        },
+        {
+          "title": "The stock market hasn’t bottomed yet. Here’s why I’m buying anyway.",
+          "source": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/the-stock-market-hasnt-bottomed-yet-heres-why-im-buying-anyway-aa98ac39?mod=mw_rss_topstories"
+        },
+        {
+          "title": "Why history gives the stock market a 74.1% chance of rising again in 2027",
+          "source": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/why-history-gives-the-stock-market-a-74-1-chance-of-rising-again-in-2027-85f05ac2?mod=mw_rss_topstories"
         }
       ]
     }
