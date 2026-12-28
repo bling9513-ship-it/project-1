@@ -1,11 +1,11 @@
 {
   "meta": {
-    "collectedAt": "2026-12-28 08:42:50 KST",
-    "collectedAtIso": "2026-12-28T08:42:50+09:00",
+    "collectedAt": "2026-12-29 08:26:46 KST",
+    "collectedAtIso": "2026-12-29T08:26:46+09:00",
     "ai": {
       "used": false,
       "analyzed": 0,
-      "fallback": 7,
+      "fallback": 15,
       "model": ""
     },
     "sources": [
@@ -14,21 +14,21 @@
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
         "status": "ok",
-        "count": 3
+        "count": 11
       },
       {
         "name": "CNBC Markets",
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/20910258/device/rss/rss.html",
         "status": "ok",
-        "count": 0
+        "count": 2
       },
       {
         "name": "CNBC World Markets",
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
         "status": "ok",
-        "count": 0
+        "count": 2
       },
       {
         "name": "MarketWatch Top Stories",
@@ -76,7 +76,7 @@
         "kind": "공식 일정",
         "url": "https://www.bok.or.kr/portal/singl/crncyPolicyDrcMtg/listYear.do?menuNo=200755&mtgSe=A&pYear=2026",
         "status": "ok",
-        "count": 0
+        "count": 3
       },
       {
         "name": "Nasdaq 실적 캘린더",
@@ -95,8 +95,8 @@
       "장 상태는 거래소 캘린더(휴장·조기 마감) 기준입니다. 임시 휴장·거래시간 변경은 거래소 공지를 확인하세요.",
       "일정의 한국시간은 서머타임에 따라 1시간 달라질 수 있습니다(현지 시각을 함께 적었습니다)."
     ],
-    "newsCount": 7,
-    "calendarCount": 3
+    "newsCount": 15,
+    "calendarCount": 7
   },
   "sessions": {
     "domestic": {
@@ -106,33 +106,33 @@
       "marketName": "한국거래소(KRX)",
       "timezone": "Asia/Seoul",
       "tzLabel": "KST",
-      "localNow": "12-28 08:42",
-      "localDate": "2026-12-28",
+      "localNow": "12-29 08:26",
+      "localDate": "2026-12-29",
       "sessionText": "09:00~15:30",
       "earlyClose": false,
-      "lastTradingDate": "2026-12-24",
-      "lastTradingLabel": "12월 24일(목)",
-      "nextTradingDate": "2026-12-28",
-      "nextTradingLabel": "12월 28일(월)",
+      "lastTradingDate": "2026-12-28",
+      "lastTradingLabel": "12월 28일(월)",
+      "nextTradingDate": "2026-12-29",
+      "nextTradingLabel": "12월 29일(화)",
       "outsideCalendar": false,
       "calendarName": "한국거래소 증시일정(휴장일)",
       "calendarUrl": "https://www.krx.co.kr/main/main.jsp"
     },
     "global": {
-      "state": "holiday",
-      "stateLabel": "휴장",
-      "reason": "주말",
+      "state": "closed",
+      "stateLabel": "오늘 장 마감",
+      "reason": "",
       "marketName": "NYSE·Nasdaq",
       "timezone": "America/New_York",
       "tzLabel": "ET",
-      "localNow": "12-27 18:42",
-      "localDate": "2026-12-27",
+      "localNow": "12-28 18:26",
+      "localDate": "2026-12-28",
       "sessionText": "09:30~16:00",
       "earlyClose": false,
-      "lastTradingDate": "2026-12-24",
-      "lastTradingLabel": "12월 24일(목)",
-      "nextTradingDate": "2026-12-28",
-      "nextTradingLabel": "12월 28일(월)",
+      "lastTradingDate": "2026-12-28",
+      "lastTradingLabel": "12월 28일(월)",
+      "nextTradingDate": "2026-12-29",
+      "nextTradingLabel": "12월 29일(화)",
       "outsideCalendar": false,
       "calendarName": "NYSE 거래시간·휴장일",
       "calendarUrl": "https://www.nyse.com/trade/hours-calendars"
@@ -189,18 +189,18 @@
       ],
       "next": [
         "현재 개장 전 · 거래 시간 09:00~15:30 KST",
-        "예정된 공식 일정이 없습니다. 거래소·기관 일정표를 확인하세요.",
+        "다음 일정 01/14 시간 미정 한국은행 금통위 기준금리 결정",
         "시세는 이 페이지에 싣지 않습니다. 위 '공식 시세 확인' 링크를 쓰세요."
       ]
     },
     "global": {
       "issues": [
-        "CNBC: Lawmakers recoil from potential war with Cuba, as Trump intensifies threat…",
-        "CNBC: 2 big things we're watching in the stock market in the week ahead",
-        "MarketWatch: The stock market hasn’t bottomed yet. Here’s why I’m buying anyway."
+        "CNBC: U.S. investors double down on domestic prediction markets after regulatory…",
+        "MarketWatch: Trump calls the Fed America’s biggest enemy. Here’s why — and why h…",
+        "MarketWatch: Natural-gas prices tumble on mild weather outlook, as Cuba shipping…"
       ],
       "next": [
-        "현재 휴장(주말) · 거래 시간 09:30~16:00 ET",
+        "현재 오늘 장 마감 · 거래 시간 09:30~16:00 ET",
         "다음 일정 12/31 04:00 FOMC 의사록 공개",
         "그다음 일정 01/08 22:30 미 고용보고서(비농업 고용)"
       ]
@@ -208,27 +208,10 @@
   },
   "issues": [
     {
-      "id": "dba4da1394c22f19",
+      "id": "b1200d890c6175ba",
       "market": "global",
-      "title": "Lawmakers recoil from potential war with Cuba, as Trump intensifies threats",
-      "titleOriginal": "Lawmakers recoil from potential war with Cuba, as Trump intensifies threats",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "에너지·화학"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/27/lawmakers-recoil-from-potential-war-with-cuba-as-trump-intensifies-threats.html",
-      "publishedKst": "12-28 07:45",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "a8468a90b678e0d2",
-      "market": "global",
-      "title": "2 big things we're watching in the stock market in the week ahead",
-      "titleOriginal": "2 big things we're watching in the stock market in the week ahead",
+      "title": "U.S. investors double down on domestic prediction markets after regulatory losses in India",
+      "titleOriginal": "U.S. investors double down on domestic prediction markets after regulatory losses in India",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -237,15 +220,15 @@
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/investingclub/2026/12/27/2-big-things-were-watching-in-the-stock-market-in-the-week-ahead.html",
-      "publishedKst": "12-28 07:30",
+      "url": "https://www.cnbc.com/2026/12/28/india-online-gaming-ban-us-prediction-markets-investors.html",
+      "publishedKst": "12-29 07:02",
       "analyzedBy": "fallback"
     },
     {
-      "id": "4b884a12212359be",
+      "id": "8a61c51418f62a71",
       "market": "global",
-      "title": "The stock market hasn’t bottomed yet. Here’s why I’m buying anyway.",
-      "titleOriginal": "The stock market hasn’t bottomed yet. Here’s why I’m buying anyway.",
+      "title": "Trump calls the Fed America’s biggest enemy. Here’s why — and why he can’t stop rate hikes.",
+      "titleOriginal": "Trump calls the Fed America’s biggest enemy. Here’s why — and why he can’t stop rate hikes.",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -254,15 +237,66 @@
       "source": "MarketWatch",
       "sourceSection": "Top Stories",
       "official": false,
-      "url": "https://www.marketwatch.com/story/the-stock-market-hasnt-bottomed-yet-heres-why-im-buying-anyway-aa98ac39?mod=mw_rss_topstories",
-      "publishedKst": "12-28 03:29",
+      "url": "https://www.marketwatch.com/story/trump-calls-the-fed-americas-biggest-enemy-heres-why-and-why-he-cant-stop-rate-hikes-4ae8f598?mod=mw_rss_topstories",
+      "publishedKst": "12-29 05:59",
       "analyzedBy": "fallback"
     },
     {
-      "id": "3e6ea46c57fafd66",
+      "id": "0c25102204fea298",
       "market": "global",
-      "title": "‘This keeps me awake at night’: Could rogue AI agents empty my bank account and life savings?",
-      "titleOriginal": "‘This keeps me awake at night’: Could rogue AI agents empty my bank account and life savings?",
+      "title": "Natural-gas prices tumble on mild weather outlook, as Cuba shipping risks raise supply-glut fears",
+      "titleOriginal": "Natural-gas prices tumble on mild weather outlook, as Cuba shipping risks raise supply-glut fears",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/this-map-shows-why-the-strike-on-cuba-is-rattling-the-natural-gas-market-700f55bd?mod=mw_rss_topstories",
+      "publishedKst": "12-29 05:55",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "47d03de7a5862fb9",
+      "market": "global",
+      "title": "Stocks are hit with a double-whammy — plus, our Anthropic investment case",
+      "titleOriginal": "Stocks are hit with a double-whammy — plus, our Anthropic investment case",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/investingclub/2026/12/28/stocks-are-hit-with-a-double-whammy-plus-our-anthropic-investment-case.html",
+      "publishedKst": "12-29 05:02",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "e15ffa818e4f40e2",
+      "market": "global",
+      "title": "The housing market is still struggling, but prices keep rising. Here's why",
+      "titleOriginal": "The housing market is still struggling, but prices keep rising. Here's why",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/28/the-housing-market-is-still-struggling-but-prices-keep-rising-heres-why.html",
+      "publishedKst": "12-29 04:56",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "bf0f9feff6c6651e",
+      "market": "global",
+      "title": "The ‘Dogs of the Dow’ have lagged the S&P 500 for years. This blue-chip strategy does better.",
+      "titleOriginal": "The ‘Dogs of the Dow’ have lagged the S&P 500 for years. This blue-chip strategy does better.",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -271,49 +305,32 @@
       "source": "MarketWatch",
       "sourceSection": "Top Stories",
       "official": false,
-      "url": "https://www.marketwatch.com/story/this-keeps-me-awake-at-night-could-rogue-ai-agents-empty-my-bank-account-and-life-savings-814bf053?mod=mw_rss_topstories",
-      "publishedKst": "12-28 00:30",
+      "url": "https://www.marketwatch.com/story/the-dogs-of-the-dow-have-lagged-the-s-p-500-for-years-this-blue-chip-strategy-does-better-61c5a65b?mod=mw_rss_topstories",
+      "publishedKst": "12-29 04:31",
       "analyzedBy": "fallback"
     },
     {
-      "id": "28a803dc6d5a18ed",
+      "id": "bc6bcd3195fa35d3",
       "market": "global",
-      "title": "Why history gives the stock market a 74.1% chance of rising again in 2027",
-      "titleOriginal": "Why history gives the stock market a 74.1% chance of rising again in 2027",
+      "title": "It’s not just chips — how new controls on exports to China could hit the broader AI trade",
+      "titleOriginal": "It’s not just chips — how new controls on exports to China could hit the broader AI trade",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
-        "매크로"
+        "AI·반도체"
       ],
       "source": "MarketWatch",
       "sourceSection": "Top Stories",
       "official": false,
-      "url": "https://www.marketwatch.com/story/why-history-gives-the-stock-market-a-74-1-chance-of-rising-again-in-2027-85f05ac2?mod=mw_rss_topstories",
-      "publishedKst": "12-28 00:25",
+      "url": "https://www.marketwatch.com/story/its-not-just-chips-how-new-controls-on-exports-to-china-could-hit-the-broader-ai-trade-7a982943?mod=mw_rss_topstories",
+      "publishedKst": "12-29 03:13",
       "analyzedBy": "fallback"
     },
     {
-      "id": "d04852e581ba95be",
+      "id": "432f6f40c45866a9",
       "market": "global",
-      "title": "Wall Street’s big year-end worry: Will Santa skip town for the 4th year in a row?",
-      "titleOriginal": "Wall Street’s big year-end worry: Will Santa skip town for the 4th year in a row?",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/wall-streets-big-year-end-worry-will-santa-skip-town-for-the-4th-year-in-a-row-341b81b7?mod=mw_rss_topstories",
-      "publishedKst": "12-27 23:00",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "300d1f6feb857808",
-      "market": "global",
-      "title": "An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027",
-      "titleOriginal": "An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027",
+      "title": "From AI bets to oil shocks: Turbulent 2026 in six charts",
+      "titleOriginal": "From AI bets to oil shocks: Turbulent 2026 in six charts",
       "why": "뚜렷한 원인 미확인",
       "confidence": "미확인",
       "sectors": [
@@ -322,25 +339,149 @@
       "source": "CNBC",
       "sourceSection": "Top News",
       "official": false,
-      "url": "https://www.cnbc.com/2026/12/26/syz-group-2027-market-surprises.html",
-      "publishedKst": "12-26 15:00",
+      "url": "https://www.cnbc.com/2026/12/28/2026-markets-in-six-charts-sp-500-nvidia-oil-and-the-fed.html",
+      "publishedKst": "12-29 02:31",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "d305b2ab3c2718b3",
+      "market": "global",
+      "title": "Singapore charges former Nvidia customer Megaspeed over $162 million in alleged criminal proceeds",
+      "titleOriginal": "Singapore charges former Nvidia customer Megaspeed over $162 million in alleged criminal proceeds",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/28/singapore-megaspeed-charges-nvidia-servers.html",
+      "publishedKst": "12-29 02:16",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "5617fc14200cbea8",
+      "market": "global",
+      "title": "Nvidia may be a coiled spring. Here's how Mike Khouw is trading it",
+      "titleOriginal": "Nvidia may be a coiled spring. Here's how Mike Khouw is trading it",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/28/nvidia-may-be-a-coiled-spring-heres-how-mike-khouw-is-trading-it.html",
+      "publishedKst": "12-29 01:59",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "f6b628eb1530a685",
+      "market": "global",
+      "title": "The Federal Reserve is the 'most dangerous enemy' of the U.S., Trump says, calling for lower rates",
+      "titleOriginal": "The Federal Reserve is the 'most dangerous enemy' of the U.S., Trump says, calling for lower rates",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/28/trump-fed-rates-inflation-warsh.html",
+      "publishedKst": "12-28 23:33",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "afe4e31fe6a91922",
+      "market": "global",
+      "title": "Trump could hike tariffs on Canadian vehicles and auto parts to 50% on Jan. 1",
+      "titleOriginal": "Trump could hike tariffs on Canadian vehicles and auto parts to 50% on Jan. 1",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/28/trump-canada-auto-tariffs-jan-1.html",
+      "publishedKst": "12-28 22:00",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "8609fd56b4748502",
+      "market": "global",
+      "title": "Op-ed: The hidden economic cost of the U.S. measles resurgence",
+      "titleOriginal": "Op-ed: The hidden economic cost of the U.S. measles resurgence",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/28/the-hidden-economic-cost-of-the-us-measles-resurgence-op-ed.html",
+      "publishedKst": "12-28 20:00",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "0fd56601f5c3a8bb",
+      "market": "global",
+      "title": "From a Kospi boom to K-pop AI: How the technology reshaped South Korea in 2026",
+      "titleOriginal": "From a Kospi boom to K-pop AI: How the technology reshaped South Korea in 2026",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/24/south-korea-ai-boom-2026.html",
+      "publishedKst": "12-28 12:51",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "f6b6356ff2b5647e",
+      "market": "global",
+      "title": "Japan’s megabanks are betting billions on India’s credit boom",
+      "titleOriginal": "Japan’s megabanks are betting billions on India’s credit boom",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "금융"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2026/12/23/japan-bank-india-economy-invest.html",
+      "publishedKst": "12-28 11:01",
       "analyzedBy": "fallback"
     }
   ],
   "sectors": [
     {
       "name": "AI·반도체",
-      "count": 2,
+      "count": 6,
       "items": [
         {
-          "title": "‘This keeps me awake at night’: Could rogue AI agents empty my bank account and life savings?",
+          "title": "The ‘Dogs of the Dow’ have lagged the S&P 500 for years. This blue-chip strategy does better.",
           "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/this-keeps-me-awake-at-night-could-rogue-ai-agents-empty-my-bank-account-and-life-savings-814bf053?mod=mw_rss_topstories"
+          "url": "https://www.marketwatch.com/story/the-dogs-of-the-dow-have-lagged-the-s-p-500-for-years-this-blue-chip-strategy-does-better-61c5a65b?mod=mw_rss_topstories"
         },
         {
-          "title": "An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027",
+          "title": "It’s not just chips — how new controls on exports to China could hit the broader AI trade",
+          "source": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/its-not-just-chips-how-new-controls-on-exports-to-china-could-hit-the-broader-ai-trade-7a982943?mod=mw_rss_topstories"
+        },
+        {
+          "title": "From AI bets to oil shocks: Turbulent 2026 in six charts",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/26/syz-group-2027-market-surprises.html"
+          "url": "https://www.cnbc.com/2026/12/28/2026-markets-in-six-charts-sp-500-nvidia-oil-and-the-fed.html"
         }
       ]
     },
@@ -361,8 +502,14 @@
     },
     {
       "name": "금융",
-      "count": 0,
-      "items": []
+      "count": 1,
+      "items": [
+        {
+          "title": "Japan’s megabanks are betting billions on India’s credit boom",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/23/japan-bank-india-economy-invest.html"
+        }
+      ]
     },
     {
       "name": "자동차",
@@ -376,14 +523,8 @@
     },
     {
       "name": "에너지·화학",
-      "count": 1,
-      "items": [
-        {
-          "title": "Lawmakers recoil from potential war with Cuba, as Trump intensifies threats",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/27/lawmakers-recoil-from-potential-war-with-cuba-as-trump-intensifies-threats.html"
-        }
-      ]
+      "count": 0,
+      "items": []
     },
     {
       "name": "유통·소비",
@@ -397,22 +538,22 @@
     },
     {
       "name": "매크로",
-      "count": 4,
+      "count": 8,
       "items": [
         {
-          "title": "2 big things we're watching in the stock market in the week ahead",
+          "title": "U.S. investors double down on domestic prediction markets after regulatory losses in India",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/investingclub/2026/12/27/2-big-things-were-watching-in-the-stock-market-in-the-week-ahead.html"
+          "url": "https://www.cnbc.com/2026/12/28/india-online-gaming-ban-us-prediction-markets-investors.html"
         },
         {
-          "title": "The stock market hasn’t bottomed yet. Here’s why I’m buying anyway.",
+          "title": "Trump calls the Fed America’s biggest enemy. Here’s why — and why he can’t stop rate hikes.",
           "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/the-stock-market-hasnt-bottomed-yet-heres-why-im-buying-anyway-aa98ac39?mod=mw_rss_topstories"
+          "url": "https://www.marketwatch.com/story/trump-calls-the-fed-americas-biggest-enemy-heres-why-and-why-he-cant-stop-rate-hikes-4ae8f598?mod=mw_rss_topstories"
         },
         {
-          "title": "Why history gives the stock market a 74.1% chance of rising again in 2027",
+          "title": "Natural-gas prices tumble on mild weather outlook, as Cuba shipping risks raise supply-glut fears",
           "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/why-history-gives-the-stock-market-a-74-1-chance-of-rising-again-in-2027-85f05ac2?mod=mw_rss_topstories"
+          "url": "https://www.marketwatch.com/story/this-map-shows-why-the-strike-on-cuba-is-rattling-the-natural-gas-market-700f55bd?mod=mw_rss_topstories"
         }
       ]
     }
@@ -457,6 +598,60 @@
       "localDate": "2027-01-13",
       "snapshotDate": "2026-12-13",
       "archiveUrl": "https://web.archive.org/web/20261213094158/https://www.bls.gov/schedule/news_release/cpi.htm"
+    },
+    {
+      "id": "bok-2027-01-14",
+      "date": "2027-01-14",
+      "timeKst": "",
+      "title": "한국은행 금통위 기준금리 결정",
+      "category": "금리",
+      "region": "국내",
+      "note": "결정문 발표 시각은 당일 공지(보통 오전)",
+      "source": "한국은행",
+      "sourceUrl": "https://www.bok.or.kr/portal/singl/crncyPolicyDrcMtg/listYear.do?menuNo=200755",
+      "localDate": "2027-01-14"
+    },
+    {
+      "id": "jobs-2027-02-05",
+      "date": "2027-02-05",
+      "timeKst": "22:30",
+      "title": "미 고용보고서(비농업 고용)",
+      "category": "고용",
+      "region": "해외",
+      "note": "현지 08:30 발표",
+      "source": "미 노동통계국(BLS)",
+      "sourceUrl": "https://www.bls.gov/schedule/news_release/empsit.htm",
+      "localDate": "2027-02-05",
+      "snapshotDate": "2026-12-21",
+      "archiveUrl": "https://web.archive.org/web/20261221164158/https://www.bls.gov/schedule/news_release/empsit.htm"
+    },
+    {
+      "id": "jobs-2027-03-05",
+      "date": "2027-03-05",
+      "timeKst": "22:30",
+      "title": "미 고용보고서(비농업 고용)",
+      "category": "고용",
+      "region": "해외",
+      "note": "현지 08:30 발표",
+      "source": "미 노동통계국(BLS)",
+      "sourceUrl": "https://www.bls.gov/schedule/news_release/empsit.htm",
+      "localDate": "2027-03-05",
+      "snapshotDate": "2026-12-21",
+      "archiveUrl": "https://web.archive.org/web/20261221164158/https://www.bls.gov/schedule/news_release/empsit.htm"
+    },
+    {
+      "id": "jobs-2027-04-02",
+      "date": "2027-04-02",
+      "timeKst": "21:30",
+      "title": "미 고용보고서(비농업 고용)",
+      "category": "고용",
+      "region": "해외",
+      "note": "현지 08:30 발표",
+      "source": "미 노동통계국(BLS)",
+      "sourceUrl": "https://www.bls.gov/schedule/news_release/empsit.htm",
+      "localDate": "2027-04-02",
+      "snapshotDate": "2026-12-21",
+      "archiveUrl": "https://web.archive.org/web/20261221164158/https://www.bls.gov/schedule/news_release/empsit.htm"
     }
   ]
 }
