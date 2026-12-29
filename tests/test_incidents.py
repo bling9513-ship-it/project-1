@@ -490,12 +490,12 @@ def check_2026_additions():
     # 연도 기준별 집계
     occ = bih.year_counts(data["incidents"], "occurred")
     evt = bih.year_counts(data["incidents"], "event")
-    check("발생일 기준 2026년 216건", occ.get("2026") == 216, occ.get("2026"))
-    check("처분·공개일 기준 2026년 341건", evt.get("2026") == 341, evt.get("2026"))
+    check("발생일 기준 2026년 227건", occ.get("2026") == 227, occ.get("2026"))
+    check("처분·공개일 기준 2026년 353건", evt.get("2026") == 353, evt.get("2026"))
     check("기준별 합계 일치",
           sum(occ.values()) == len(data["incidents"]) and sum(evt.values()) == len(data["incidents"]),
           (sum(occ.values()), sum(evt.values())))
-    check("처분·공개일 기준 연도 미확인 12건", evt.get("0000") == 12, evt.get("0000"))
+    check("처분·공개일 기준 연도 미확인 13건", evt.get("0000") == 13, evt.get("0000"))
 
     # event_date_of: 결정일·공개일 중 더 늦은 날짜
     probe = {"decision_date": "2026-01-28", "decision_precision": "day",
@@ -1103,7 +1103,7 @@ def check_expansion_1129():
                "cdk-global-2024", "dell-2024", "uber-2016", "wannacry-nhs-2017")
     check("보강 24건 수록", all(i in by_id for i in new_ids),
           [i for i in new_ids if i not in by_id])
-    check("보강 후 총 462건", len(data["incidents"]) == 462, len(data["incidents"]))
+    check("보강 후 총 475건", len(data["incidents"]) == 475, len(data["incidents"]))
     check("보강 사례 모두 https 근거 2개 이상",
           all(len(i.get("sources") or []) >= 1 and all((s.get("url") or "").startswith("https://")
               for s in i["sources"]) for i in data["incidents"] if i["incident_id"] in new_ids))
@@ -1151,7 +1151,7 @@ def check_expansion_1129():
     check("콜로니얼 공개일 보강 2021-05-07",
           by_id["colonial-pipeline-2021"]["disclosed_date"] == "2021-05-07",
           by_id["colonial-pipeline-2021"]["disclosed_date"])
-    check("연도 미확인 122건 이하", sum(1 for i in data["incidents"] if not i.get("occurred_date")) <= 122,
+    check("연도 미확인 123건 이하", sum(1 for i in data["incidents"] if not i.get("occurred_date")) <= 123,
           sum(1 for i in data["incidents"] if not i.get("occurred_date")))
 
 
@@ -1304,6 +1304,10 @@ def check_evidence_levels():
         # 2026-12-29 추가분: 보도만 확인한 국내 5건·해외 3건
         "matrixcloud-2026", "eland-mall-2026", "kyobo-securities-2026", "mistral-vibe-2026",
         "twosome-place-2026", "bgf-cu-cuschool-2026", "blackboard-2026", "springer-nature-2026",
+        # 2026-12-30 추가분: 보도만 확인한 국내 8건·해외 2건 (와이오밍·구글·시트릭스는 공식 원문 확인)
+        "riss-2026", "toss-securities-2026", "medistaff-2026", "neowiz-pmang-2026",
+        "glowpick-2026", "yupdduk-2026", "jeonbuk-common-system-2026", "kakao-cloud-2026",
+        "ansible-galaxy-2026", "lantern-2026",
 }, unconfirmed)
     check("보도만 있는 건 목록", press_only == {
         "samsung-securities-2026", "danawa-2026", "pcloud-pass-2026",
@@ -1403,7 +1407,11 @@ def check_evidence_levels():
         "webzen-mu-online-2026", "orion-2026", "samsung-ds-vendor-2026", "toss-nightfall-2026",
         "typica-2026", "fidelity-international-2026", "vodafone-uk-2026", "rogers-2026",
         "matrixcloud-2026", "eland-mall-2026", "kyobo-securities-2026", "mistral-vibe-2026",
-        "twosome-place-2026", "bgf-cu-cuschool-2026", "blackboard-2026", "springer-nature-2026"},
+        "twosome-place-2026", "bgf-cu-cuschool-2026", "blackboard-2026", "springer-nature-2026",
+        # 2026-12-30 추가분: 보도만 확인한 국내 8건·해외 2건
+        "riss-2026", "toss-securities-2026", "medistaff-2026", "neowiz-pmang-2026",
+        "glowpick-2026", "yupdduk-2026", "jeonbuk-common-system-2026", "kakao-cloud-2026",
+        "ansible-galaxy-2026", "lantern-2026"},
           sorted(press_only))
 
     # ② 스위스 NCSC — 공지 원문과 보도 수치의 분리
@@ -1595,7 +1603,7 @@ def check_20261130_chatgpt_corrections():
     """
     data = load("incidents_data.json")
     by_id = {i["incident_id"]: i for i in data["incidents"]}
-    check("보완 후 총 462건", len(data["incidents"]) == 462, len(data["incidents"]))
+    check("보완 후 총 475건", len(data["incidents"]) == 475, len(data["incidents"]))
 
     # 1) 웰컴페이먼츠 — 홈페이지 공지 원문을 확인해 공식 근거로 올린다.
     wp = by_id.get("welcome-payments-2026") or {}
@@ -1662,15 +1670,15 @@ def check_20261130_chatgpt_corrections():
         check("Lineage 매사추세츠 25명 표기", "25명" in (lineage.get("impact") or {}).get("label", ""),
               (lineage.get("impact") or {}).get("label", ""))
 
-    # 집계: 침해사고 429 + 규제 33 = 462, 국내 254 · 해외 208 (2026-12-29 8건 추가 후)
+    # 집계: 침해사고 442 + 규제 33 = 475, 국내 262 · 해외 213 (2026-12-30 13건 추가 후)
     check("보완 후 분류·지역 집계",
           (sum(1 for i in data["incidents"] if i["incident_category"] == "breach"),
            sum(1 for i in data["incidents"] if i["incident_category"] == "regulatory"),
            sum(1 for i in data["incidents"] if i["region"] == "domestic"),
-           sum(1 for i in data["incidents"] if i["region"] == "overseas")) == (429, 33, 254, 208),
+           sum(1 for i in data["incidents"] if i["region"] == "overseas")) == (442, 33, 262, 213),
           (sum(1 for i in data["incidents"] if i["incident_category"] == "breach"),
            sum(1 for i in data["incidents"] if i["region"] == "overseas")))
-    check("설명 문구 462건", "462건" in data["meta"]["description"] and "462건" in data["meta"]["curated_note"],
+    check("설명 문구 475건", "475건" in data["meta"]["description"] and "475건" in data["meta"]["curated_note"],
           data["meta"]["description"][:60])
 
 
