@@ -91,8 +91,10 @@ def _page_build_date(html):
     return m.group(1) if m else None
 
 
-def _expired_in_labels(jobs):
-    """라벨에 적힌 실제 날짜(MM/DD)가 오늘(KST)보다 지난 공고 (수집일 기준 상대 표기는 날짜가 없어 제외)."""
+def _expired_in_labels(jobs, ref_date=None):
+    """라벨에 적힌 실제 날짜(MM/DD)가 기준일(기본 TODAY, 빌드 산출물은 실제 오늘 KST)보다 지난 공고
+    (수집일 기준 상대 표기는 날짜가 없어 제외)."""
+    ref = ref_date or TODAY
     out = []
     for job in jobs:
         for key in ("deadline_label", "deadline"):
@@ -102,12 +104,12 @@ def _expired_in_labels(jobs):
                 continue
             month, day = int(m.group(1)), int(m.group(2))
             try:
-                target = date(TODAY.year, month, day)
+                target = date(ref.year, month, day)
             except ValueError:
                 continue
-            if (TODAY - target).days > 180:
-                target = date(TODAY.year + 1, month, day)
-            if target < TODAY:
+            if (ref - target).days > 180:
+                target = date(ref.year + 1, month, day)
+            if target < ref:
                 out.append((job.get("company"), text, target.isoformat()))
             break
     return out
@@ -134,7 +136,8 @@ def test_build_artifacts():
     jobs = json.loads(_read("jobs.json") or "[]")
     check("jobs.json 존재", isinstance(jobs, list) and len(jobs) > 0)
 
-    expired = _expired_in_labels(jobs)
+    today_ref = datetime.now(KST).date()
+    expired = _expired_in_labels(jobs, today_ref)
     if built and stale_build:
         if expired:
             warnings.append(
@@ -155,8 +158,8 @@ def test_build_artifacts():
             check("index.html JOBS 파싱", False, str(error))
             embedded = []
         if embedded and not (built and stale_build):
-            check("index.html 마감 공고 0건", not _expired_in_labels(embedded),
-                  ", ".join("%s %s" % (item[0], item[1]) for item in _expired_in_labels(embedded)[:5]))
+            check("index.html 마감 공고 0건", not _expired_in_labels(embedded, today_ref),
+                  ", ".join("%s %s" % (item[0], item[1]) for item in _expired_in_labels(embedded, today_ref)[:5]))
 
 
 if __name__ == "__main__":

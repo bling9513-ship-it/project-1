@@ -437,7 +437,7 @@ def check_2026_additions():
           [i for i in expected if i not in by_id])
 
     # 아직 처분 전인 국내 사건: 규제 상태 '조사', 처분 없음, 사고 상태 대응 중/미확인
-    for iid in ("tving-2026", "kepco-2026", "kyowon-2026", "ttareungyi-2026", "google-digital-crime-2026"):
+    for iid in ("kepco-2026", "kyowon-2026", "ttareungyi-2026", "google-digital-crime-2026"):
         inc = by_id.get(iid)
         if not inc:
             continue
@@ -472,6 +472,15 @@ def check_2026_additions():
     tv = by_id.get("tving-2026") or {}
     check("티빙 발생일 2026-06-02", tv.get("occurred_date") == "2026-06-02", tv.get("occurred_date"))
     check("티빙 공개일 2026-06-04", tv.get("disclosed_date") == "2026-06-04", tv.get("disclosed_date"))
+    # 2026-12-31 보강: 방송미디어통신위원회 과태료 1,125만 원·시정명령 (2026-12-30 의결)
+    check("티빙 방미통위 결정", tv.get("regulatory_status") == "결정" and tv.get("decision_date") == "2026-12-30",
+          (tv.get("regulatory_status"), tv.get("decision_date")))
+    check("티빙 과태료 1,125만 원",
+          [p for p in tv.get("penalties") or [] if p.get("currency") == "KRW" and p.get("amount_min") == 11250000] != [],
+          tv.get("penalties"))
+    check("티빙 과태료 근거 데일리시큐", any("idxno=210616" in (p.get("source_url") or "") for p in tv.get("penalties") or []),
+          [p.get("source_url") for p in tv.get("penalties") or []])
+    check("티빙 연계정보 1,323만 건 표기", "1,323만 5,452건" in (tv.get("summary") or ""), (tv.get("summary") or "")[-120:])
     kepco = by_id.get("kepco-2026") or {}
     check("한전 발생일 미확인", kepco.get("occurred_date") is None, kepco.get("occurred_date"))
     check("한전 공개일 2026-11-23", kepco.get("disclosed_date") == "2026-11-23", kepco.get("disclosed_date"))
@@ -490,8 +499,8 @@ def check_2026_additions():
     # 연도 기준별 집계
     occ = bih.year_counts(data["incidents"], "occurred")
     evt = bih.year_counts(data["incidents"], "event")
-    check("발생일 기준 2026년 227건", occ.get("2026") == 227, occ.get("2026"))
-    check("처분·공개일 기준 2026년 353건", evt.get("2026") == 353, evt.get("2026"))
+    check("발생일 기준 2026년 229건", occ.get("2026") == 229, occ.get("2026"))
+    check("처분·공개일 기준 2026년 356건", evt.get("2026") == 356, evt.get("2026"))
     check("기준별 합계 일치",
           sum(occ.values()) == len(data["incidents"]) and sum(evt.values()) == len(data["incidents"]),
           (sum(occ.values()), sum(evt.values())))
@@ -1103,7 +1112,7 @@ def check_expansion_1129():
                "cdk-global-2024", "dell-2024", "uber-2016", "wannacry-nhs-2017")
     check("보강 24건 수록", all(i in by_id for i in new_ids),
           [i for i in new_ids if i not in by_id])
-    check("보강 후 총 475건", len(data["incidents"]) == 475, len(data["incidents"]))
+    check("보강 후 총 478건", len(data["incidents"]) == 478, len(data["incidents"]))
     check("보강 사례 모두 https 근거 2개 이상",
           all(len(i.get("sources") or []) >= 1 and all((s.get("url") or "").startswith("https://")
               for s in i["sources"]) for i in data["incidents"] if i["incident_id"] in new_ids))
@@ -1151,7 +1160,7 @@ def check_expansion_1129():
     check("콜로니얼 공개일 보강 2021-05-07",
           by_id["colonial-pipeline-2021"]["disclosed_date"] == "2021-05-07",
           by_id["colonial-pipeline-2021"]["disclosed_date"])
-    check("연도 미확인 123건 이하", sum(1 for i in data["incidents"] if not i.get("occurred_date")) <= 123,
+    check("연도 미확인 124건 이하", sum(1 for i in data["incidents"] if not i.get("occurred_date")) <= 124,
           sum(1 for i in data["incidents"] if not i.get("occurred_date")))
 
 
@@ -1191,7 +1200,7 @@ def check_evidence_levels():
     press_only = {i["incident_id"] for i in incidents
                   if i.get("sources") and all(s.get("kind") == "언론" for s in i["sources"])}
     unconfirmed = {i["incident_id"] for i in incidents if bih.is_unconfirmed_report(i)}
-    check("확인 전 표기는 220건", unconfirmed == {
+    check("확인 전 표기는 230건", unconfirmed == {
         "usaf-cloud-one-2026", "sunchang-library-2026", "kla-library-assoc-2026", "naonow-2026",
         "samprotv-ebroadcasting-2026", "suhyup-bank-2026", "sap-github-2026",
         "boston-scientific-vishing-2026",
@@ -1293,7 +1302,7 @@ def check_evidence_levels():
         "watcha-2026", "qanda-2026", "toyoko-inn-2026", "uk-labour-2026", "nhg-health-2026",
         # 2026-12-26 추가분: 보도만 확인한 국내 4건·해외 2건
         "yonsei-dec-2026", "yonsei-portal-2026", "naver-cloud-2026", "customs-2026",
-        "adoptium-2026", "coinbase-deposit-2026",
+        "adoptium-2026",
         # 2026-12-27 추가분: 보도만 확인한 국내 2건·해외 6건
         "jungwon-univ-2026", "gist-openhpc-2026", "jga-2026", "jp-digital-agency-2026",
         "sumitomo-vitality-2026", "supre-skimmer-2026", "orlando-health-2026", "nexi-2026",
@@ -1308,6 +1317,8 @@ def check_evidence_levels():
         "riss-2026", "toss-securities-2026", "medistaff-2026", "neowiz-pmang-2026",
         "glowpick-2026", "yupdduk-2026", "jeonbuk-common-system-2026", "kakao-cloud-2026",
         "ansible-galaxy-2026", "lantern-2026",
+        # 2026-12-31 추가분: 보도만 확인한 국내 1건 (코인베이스는 공식 블로그 직접 열람으로 official 전환)
+        "daouoffice-mail-2026",
 }, unconfirmed)
     check("보도만 있는 건 목록", press_only == {
         "samsung-securities-2026", "danawa-2026", "pcloud-pass-2026",
@@ -1398,7 +1409,7 @@ def check_evidence_levels():
         "watcha-2026", "qanda-2026", "toyoko-inn-2026", "uk-labour-2026", "nhg-health-2026",
         # 2026-12-26 추가분: 보도만 확인한 국내 4건·해외 2건
         "yonsei-dec-2026", "yonsei-portal-2026", "naver-cloud-2026", "customs-2026",
-        "adoptium-2026", "coinbase-deposit-2026",
+        "adoptium-2026",
         # 2026-12-27 추가분: 보도만 확인한 국내 2건·해외 6건
         "jungwon-univ-2026", "gist-openhpc-2026", "jga-2026", "jp-digital-agency-2026",
         "sumitomo-vitality-2026", "supre-skimmer-2026", "orlando-health-2026", "nexi-2026",
@@ -1411,7 +1422,9 @@ def check_evidence_levels():
         # 2026-12-30 추가분: 보도만 확인한 국내 8건·해외 2건
         "riss-2026", "toss-securities-2026", "medistaff-2026", "neowiz-pmang-2026",
         "glowpick-2026", "yupdduk-2026", "jeonbuk-common-system-2026", "kakao-cloud-2026",
-        "ansible-galaxy-2026", "lantern-2026"},
+        "ansible-galaxy-2026", "lantern-2026",
+        # 2026-12-31 추가분: 보도만 확인한 국내 1건 (코인베이스는 공식 블로그 직접 열람으로 제외)
+        "daouoffice-mail-2026"},
           sorted(press_only))
 
     # ② 스위스 NCSC — 공지 원문과 보도 수치의 분리
@@ -1603,7 +1616,7 @@ def check_20261130_chatgpt_corrections():
     """
     data = load("incidents_data.json")
     by_id = {i["incident_id"]: i for i in data["incidents"]}
-    check("보완 후 총 475건", len(data["incidents"]) == 475, len(data["incidents"]))
+    check("보완 후 총 478건", len(data["incidents"]) == 478, len(data["incidents"]))
 
     # 1) 웰컴페이먼츠 — 홈페이지 공지 원문을 확인해 공식 근거로 올린다.
     wp = by_id.get("welcome-payments-2026") or {}
@@ -1670,15 +1683,15 @@ def check_20261130_chatgpt_corrections():
         check("Lineage 매사추세츠 25명 표기", "25명" in (lineage.get("impact") or {}).get("label", ""),
               (lineage.get("impact") or {}).get("label", ""))
 
-    # 집계: 침해사고 442 + 규제 33 = 475, 국내 262 · 해외 213 (2026-12-30 13건 추가 후)
+    # 집계: 침해사고 445 + 규제 33 = 478, 국내 263 · 해외 215 (2026-12-31 3건 추가 후)
     check("보완 후 분류·지역 집계",
           (sum(1 for i in data["incidents"] if i["incident_category"] == "breach"),
            sum(1 for i in data["incidents"] if i["incident_category"] == "regulatory"),
            sum(1 for i in data["incidents"] if i["region"] == "domestic"),
-           sum(1 for i in data["incidents"] if i["region"] == "overseas")) == (442, 33, 262, 213),
+           sum(1 for i in data["incidents"] if i["region"] == "overseas")) == (445, 33, 263, 215),
           (sum(1 for i in data["incidents"] if i["incident_category"] == "breach"),
            sum(1 for i in data["incidents"] if i["region"] == "overseas")))
-    check("설명 문구 475건", "475건" in data["meta"]["description"] and "475건" in data["meta"]["curated_note"],
+    check("설명 문구 478건", "478건" in data["meta"]["description"] and "478건" in data["meta"]["curated_note"],
           data["meta"]["description"][:60])
 
 
