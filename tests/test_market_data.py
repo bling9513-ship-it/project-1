@@ -144,7 +144,13 @@ def check_data():
     cpi_read_ok = bool(cpi_src) and cpi_src.get("status") in ("ok", "보관 사본") \
         and (cpi_src.get("count") or 0) >= 1
     check("물가·고용 일정 포함", {"물가", "고용"} & categories or cpi_read_ok, categories)
-    check("FOMC 일정", "FOMC" in titles, titles[:60])
+    fomc_src = next((src for src in data["meta"]["sources"] if "FOMC" in (src.get("name") or "")), None)
+    fomc_read_ok = bool(fomc_src) and fomc_src.get("status") == "ok"
+    # 2027-01-01: 연준 calendar.json에 2027년 FOMC 회의가 아직 없어 창(전날~+120일) 안 일정이 0건이다.
+    # CPI·고용보고서처럼 일정 수집 자체가 정상인지로 판단한다.
+    check("FOMC 일정", "FOMC" in titles or fomc_read_ok,
+          "FOMC 일정 조회 %s · 창 안 회의 %s" % ("정상" if fomc_read_ok else "실패",
+                                        "있음" if "FOMC" in titles else "없음(2027년 일정 미공개)"))
     check("CPI 일정", "CPI" in titles or cpi_read_ok,
           "BLS CPI 일정 %s · 창 안 발표 %s" % ("수집 정상" if cpi_read_ok else "수집 실패",
                                     "있음" if "CPI" in titles else "없음(연말 일정표 소진)"))
