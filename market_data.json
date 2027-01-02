@@ -1,11 +1,11 @@
 {
   "meta": {
-    "collectedAt": "2027-01-01 08:45:28 KST",
-    "collectedAtIso": "2027-01-01T08:45:28+09:00",
+    "collectedAt": "2027-01-02 09:20:25 KST",
+    "collectedAtIso": "2027-01-02T09:20:25+09:00",
     "ai": {
       "used": false,
       "analyzed": 0,
-      "fallback": 20,
+      "fallback": 12,
       "model": ""
     },
     "sources": [
@@ -14,7 +14,7 @@
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
         "status": "ok",
-        "count": 16
+        "count": 10
       },
       {
         "name": "CNBC Markets",
@@ -28,21 +28,21 @@
         "kind": "뉴스",
         "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
         "status": "ok",
-        "count": 2
+        "count": 0
       },
       {
         "name": "MarketWatch Top Stories",
         "kind": "뉴스",
         "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
         "status": "ok",
-        "count": 3
+        "count": 2
       },
       {
         "name": "연방준비제도 보도자료",
         "kind": "공식 발표",
         "url": "https://www.federalreserve.gov/feeds/press_all.xml",
         "status": "ok",
-        "count": 1
+        "count": 0
       },
       {
         "name": "연준(FOMC)",
@@ -95,19 +95,19 @@
       "장 상태는 거래소 캘린더(휴장·조기 마감) 기준입니다. 임시 휴장·거래시간 변경은 거래소 공지를 확인하세요.",
       "일정의 한국시간은 서머타임에 따라 1시간 달라질 수 있습니다(현지 시각을 함께 적었습니다)."
     ],
-    "newsCount": 20,
+    "newsCount": 12,
     "calendarCount": 3
   },
   "sessions": {
     "domestic": {
       "state": "holiday",
       "stateLabel": "휴장",
-      "reason": "신정",
+      "reason": "주말",
       "marketName": "한국거래소(KRX)",
       "timezone": "Asia/Seoul",
       "tzLabel": "KST",
-      "localNow": "01-01 08:45",
-      "localDate": "2027-01-01",
+      "localNow": "01-02 09:20",
+      "localDate": "2027-01-02",
       "sessionText": "09:00~15:30",
       "earlyClose": false,
       "lastTradingDate": "2026-12-30",
@@ -119,14 +119,14 @@
       "calendarUrl": "https://www.krx.co.kr/main/main.jsp"
     },
     "global": {
-      "state": "closed",
-      "stateLabel": "오늘 장 마감",
-      "reason": "",
+      "state": "holiday",
+      "stateLabel": "휴장",
+      "reason": "신정",
       "marketName": "NYSE·Nasdaq",
       "timezone": "America/New_York",
       "tzLabel": "ET",
-      "localNow": "12-31 18:45",
-      "localDate": "2026-12-31",
+      "localNow": "01-01 19:20",
+      "localDate": "2027-01-01",
       "sessionText": "09:30~16:00",
       "earlyClose": false,
       "lastTradingDate": "2026-12-31",
@@ -188,25 +188,93 @@
         "국내 공식 발표(한국은행) 일정은 아래 '이번 주 시장 일정'에 정리했습니다."
       ],
       "next": [
-        "현재 휴장(신정) · 거래 시간 09:00~15:30 KST",
+        "현재 휴장(주말) · 거래 시간 09:00~15:30 KST",
         "다음 일정 01/14 시간 미정 한국은행 금통위 기준금리 결정",
         "시세는 이 페이지에 싣지 않습니다. 위 '공식 시세 확인' 링크를 쓰세요."
       ]
     },
     "global": {
       "issues": [
-        "CNBC: Trump hikes Canada auto tariffs to 35%",
-        "CNBC: FAA strikes deal for potential stake in AI firm Air Space Intelligence",
-        "MarketWatch: Nvidia’s stock just had its worst year since 2022. Why analysts are…"
+        "MarketWatch: 6 stocks that look attractive because they are beaten down by tax-l…",
+        "MarketWatch: ‘This keeps me awake at night’: Could rogue AI agents empty my bank…",
+        "CNBC: OpenAI, Anthropic, Google, Meta and other AI companies will be regulated u…"
       ],
       "next": [
-        "현재 오늘 장 마감 · 거래 시간 09:30~16:00 ET",
+        "현재 휴장(신정) · 거래 시간 09:30~16:00 ET",
         "다음 일정 01/08 22:30 미 고용보고서(비농업 고용)",
         "그다음 일정 01/13 22:30 미 소비자물가지수(CPI)"
       ]
     }
   },
   "issues": [
+    {
+      "id": "0aec8febcf50ab79",
+      "market": "global",
+      "title": "6 stocks that look attractive because they are beaten down by tax-loss selling",
+      "titleOriginal": "6 stocks that look attractive because they are beaten down by tax-loss selling",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/6-stocks-that-look-attractive-because-they-are-beaten-down-by-tax-loss-selling-4012b457?mod=mw_rss_topstories",
+      "publishedKst": "01-02 03:04",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "3e6ea46c57fafd66",
+      "market": "global",
+      "title": "‘This keeps me awake at night’: Could rogue AI agents empty my bank account and life savings?",
+      "titleOriginal": "‘This keeps me awake at night’: Could rogue AI agents empty my bank account and life savings?",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "MarketWatch",
+      "sourceSection": "Top Stories",
+      "official": false,
+      "url": "https://www.marketwatch.com/story/this-keeps-me-awake-at-night-could-rogue-ai-agents-empty-my-bank-account-and-life-savings-814bf053?mod=mw_rss_topstories",
+      "publishedKst": "01-02 02:45",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "717902f6c55cd740",
+      "market": "global",
+      "title": "OpenAI, Anthropic, Google, Meta and other AI companies will be regulated under New York's RAISE Act, which goes into effect Jan. 1",
+      "titleOriginal": "OpenAI, Anthropic, Google, Meta and other AI companies will be regulated under New York's RAISE Act, which goes into effect Jan. 1",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "AI·반도체"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2027/01/01/new-york-raise-act-ai-safety-incident-reporting.html",
+      "publishedKst": "01-02 02:22",
+      "analyzedBy": "fallback"
+    },
+    {
+      "id": "dc5a0e2f58e26119",
+      "market": "global",
+      "title": "The strongest El Niño in decades is set to push up shipping and food prices in 2027",
+      "titleOriginal": "The strongest El Niño in decades is set to push up shipping and food prices in 2027",
+      "why": "뚜렷한 원인 미확인",
+      "confidence": "미확인",
+      "sectors": [
+        "매크로"
+      ],
+      "source": "CNBC",
+      "sourceSection": "Top News",
+      "official": false,
+      "url": "https://www.cnbc.com/2027/01/01/el-nino-shipping-costs-food-prices-2027.html",
+      "publishedKst": "01-01 14:01",
+      "analyzedBy": "fallback"
+    },
     {
       "id": "f2867be592b82c66",
       "market": "global",
@@ -222,40 +290,6 @@
       "official": false,
       "url": "https://www.cnbc.com/2026/12/31/trump-canada-auto-tariffs.html",
       "publishedKst": "01-01 08:22",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "ba274643ad030711",
-      "market": "global",
-      "title": "FAA strikes deal for potential stake in AI firm Air Space Intelligence",
-      "titleOriginal": "FAA strikes deal for potential stake in AI firm Air Space Intelligence",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/31/faa-air-space-intelligence-deal-equity-stake.html",
-      "publishedKst": "01-01 06:18",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "95584d63d76ce716",
-      "market": "global",
-      "title": "Nvidia’s stock just had its worst year since 2022. Why analysts are betting on a big 2027 comeback.",
-      "titleOriginal": "Nvidia’s stock just had its worst year since 2022. Why analysts are betting on a big 2027 comeback.",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/nvidias-stock-is-having-its-worst-year-since-2022-why-analysts-are-betting-on-a-big-2027-comeback-74e95c28?mod=mw_rss_topstories",
-      "publishedKst": "01-01 05:35",
       "analyzedBy": "fallback"
     },
     {
@@ -307,40 +341,6 @@
       "official": false,
       "url": "https://www.cnbc.com/2026/12/31/copper-prices-trump-tariff.html",
       "publishedKst": "01-01 04:21",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "82dc161ded1410dd",
-      "market": "global",
-      "title": "The bond market is flashing a 5% warning for stocks and the economy ahead of 2027",
-      "titleOriginal": "The bond market is flashing a 5% warning for stocks and the economy ahead of 2027",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/the-bond-market-is-flashing-a-5-warning-for-stocks-and-the-economy-ahead-of-2027-5c24b740?mod=mw_rss_topstories",
-      "publishedKst": "01-01 03:43",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "b27b2eb7bea024bc",
-      "market": "global",
-      "title": "How the stock market has been transformed heading into 2027",
-      "titleOriginal": "How the stock market has been transformed heading into 2027",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "MarketWatch",
-      "sourceSection": "Top Stories",
-      "official": false,
-      "url": "https://www.marketwatch.com/story/how-the-stock-market-has-been-transformed-heading-into-2027-f71b8478?mod=mw_rss_topstories",
-      "publishedKst": "01-01 03:16",
       "analyzedBy": "fallback"
     },
     {
@@ -410,163 +410,22 @@
       "url": "https://www.cnbc.com/2026/12/31/crypto-hack-losses-2026.html",
       "publishedKst": "12-31 12:26",
       "analyzedBy": "fallback"
-    },
-    {
-      "id": "18942df020fe8f17",
-      "market": "global",
-      "title": "Prediction market traders are split on rate outlook for 2027",
-      "titleOriginal": "Prediction market traders are split on rate outlook for 2027",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/30/prediction-market-traders-are-split-on-rate-outlook-for-2027.html",
-      "publishedKst": "12-31 04:47",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "0473438e3e5de9f5",
-      "market": "global",
-      "title": "Fed officials see more rate hikes ahead, with some open to bigger moves, minutes show",
-      "titleOriginal": "Fed officials see more rate hikes ahead, with some open to bigger moves, minutes show",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/30/fed-officials-see-more-rate-hikes-ahead-with-some-open-to-bigger-moves-minutes-show.html",
-      "publishedKst": "12-31 04:43",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "94e0b48d0b9c3a9a",
-      "market": "global",
-      "title": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
-      "titleOriginal": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "연방준비제도",
-      "sourceSection": "보도자료",
-      "official": true,
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm",
-      "publishedKst": "12-31 04:00",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "39d5995bc3724ecc",
-      "market": "global",
-      "title": "Google says the Gemini hack was material. It hasn’t said why",
-      "titleOriginal": "Google says the Gemini hack was material. It hasn’t said why",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/30/google-says-the-gemini-hack-was-material-it-hasnt-said-why.html",
-      "publishedKst": "12-31 03:24",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "84b4e5e94629d1a1",
-      "market": "global",
-      "title": "In-person career fairs in the age of AI: Why college kids will wait hours to talk to a human",
-      "titleOriginal": "In-person career fairs in the age of AI: Why college kids will wait hours to talk to a human",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "AI·반도체"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/make-it/2026/12/30/gen-z-college-career-fairs.html",
-      "publishedKst": "12-31 03:14",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "c3ddcded230329e5",
-      "market": "global",
-      "title": "Restaurant bankruptcies hit record high in 2026",
-      "titleOriginal": "Restaurant bankruptcies hit record high in 2026",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/30/restaurant-bankruptcies-2026.html",
-      "publishedKst": "12-31 02:39",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "4b38884b4b05659e",
-      "market": "global",
-      "title": "Asian bank cyberattacks led to $20 million in unauthorized transfers. Customers could face longer waits",
-      "titleOriginal": "Asian bank cyberattacks led to $20 million in unauthorized transfers. Customers could face longer waits",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "금융"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/30/asia-bank-cyberattacks-transfer-delays.html",
-      "publishedKst": "12-30 16:50",
-      "analyzedBy": "fallback"
-    },
-    {
-      "id": "e5ab19c178c6a61a",
-      "market": "global",
-      "title": "China's stock market is headed for its worst year since 2022. Here’s what to expect in 2027",
-      "titleOriginal": "China's stock market is headed for its worst year since 2022. Here’s what to expect in 2027",
-      "why": "뚜렷한 원인 미확인",
-      "confidence": "미확인",
-      "sectors": [
-        "매크로"
-      ],
-      "source": "CNBC",
-      "sourceSection": "Top News",
-      "official": false,
-      "url": "https://www.cnbc.com/2026/12/30/china-stock-slump-ai-2027.html",
-      "publishedKst": "12-30 13:51",
-      "analyzedBy": "fallback"
     }
   ],
   "sectors": [
     {
       "name": "AI·반도체",
-      "count": 3,
+      "count": 2,
       "items": [
         {
-          "title": "FAA strikes deal for potential stake in AI firm Air Space Intelligence",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/31/faa-air-space-intelligence-deal-equity-stake.html"
-        },
-        {
-          "title": "Nvidia’s stock just had its worst year since 2022. Why analysts are betting on a big 2027 comeback.",
+          "title": "‘This keeps me awake at night’: Could rogue AI agents empty my bank account and life savings?",
           "source": "MarketWatch",
-          "url": "https://www.marketwatch.com/story/nvidias-stock-is-having-its-worst-year-since-2022-why-analysts-are-betting-on-a-big-2027-comeback-74e95c28?mod=mw_rss_topstories"
+          "url": "https://www.marketwatch.com/story/this-keeps-me-awake-at-night-could-rogue-ai-agents-empty-my-bank-account-and-life-savings-814bf053?mod=mw_rss_topstories"
         },
         {
-          "title": "In-person career fairs in the age of AI: Why college kids will wait hours to talk to a human",
+          "title": "OpenAI, Anthropic, Google, Meta and other AI companies will be regulated under New York's RAISE Act, which goes into effect Jan. 1",
           "source": "CNBC",
-          "url": "https://www.cnbc.com/make-it/2026/12/30/gen-z-college-career-fairs.html"
+          "url": "https://www.cnbc.com/2027/01/01/new-york-raise-act-ai-safety-incident-reporting.html"
         }
       ]
     },
@@ -587,19 +446,8 @@
     },
     {
       "name": "금융",
-      "count": 2,
-      "items": [
-        {
-          "title": "Restaurant bankruptcies hit record high in 2026",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/30/restaurant-bankruptcies-2026.html"
-        },
-        {
-          "title": "Asian bank cyberattacks led to $20 million in unauthorized transfers. Customers could face longer waits",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/30/asia-bank-cyberattacks-transfer-delays.html"
-        }
-      ]
+      "count": 0,
+      "items": []
     },
     {
       "name": "자동차",
@@ -639,22 +487,22 @@
     },
     {
       "name": "매크로",
-      "count": 13,
+      "count": 8,
       "items": [
+        {
+          "title": "6 stocks that look attractive because they are beaten down by tax-loss selling",
+          "source": "MarketWatch",
+          "url": "https://www.marketwatch.com/story/6-stocks-that-look-attractive-because-they-are-beaten-down-by-tax-loss-selling-4012b457?mod=mw_rss_topstories"
+        },
+        {
+          "title": "The strongest El Niño in decades is set to push up shipping and food prices in 2027",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2027/01/01/el-nino-shipping-costs-food-prices-2027.html"
+        },
         {
           "title": "Trump hikes Canada auto tariffs to 35%",
           "source": "CNBC",
           "url": "https://www.cnbc.com/2026/12/31/trump-canada-auto-tariffs.html"
-        },
-        {
-          "title": "Our top and bottom 3 stocks this year — and what the laggards need to get back on track",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/investingclub/2026/12/31/our-top-and-bottom-3-stocks-this-year-and-what-the-laggards-need-to-get-back-on-track.html"
-        },
-        {
-          "title": "Copper prices jump the most since July 2025 after Trump’s 15% tariff",
-          "source": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/31/copper-prices-trump-tariff.html"
         }
       ]
     }
